@@ -3,7 +3,7 @@ import type { ChallengeReward } from '@/types/domain'
 
 type PrizeCardProps = {
   reward: ChallengeReward
-  /** Selo no canto ("X1" ou "300 pts"). */
+  /** Selo no canto ("Vencedor" ou "300 pts"). */
   badge: string
   description: string
   tone: 'coral' | 'cooperative'

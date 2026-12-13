@@ -21,7 +21,7 @@ export function LoginPage() {
         <p className="text-body-md text-on-surface-variant">
           {cameFromInvite
             ? 'Você recebeu um convite! Entre ou crie sua conta para aceitar.'
-            : 'Desafio fitness a dois: placar X1, meta do casal e muito treino.'}
+            : 'Desafio fitness a dois: placar competitivo, meta do casal e muito treino.'}
         </p>
       </div>
 

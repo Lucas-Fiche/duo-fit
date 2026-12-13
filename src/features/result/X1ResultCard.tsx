@@ -21,7 +21,7 @@ export function X1ResultCard({ result, userId }: X1ResultCardProps) {
   const ordered = outcome.kind === 'win' ? [outcome.winner.userId, outcome.loser.userId] : result.members.map((m) => m.user_id)
 
   return (
-    <Card aria-label="Resultado do X1" className="flex flex-col items-center gap-4 text-center">
+    <Card aria-label="Resultado do placar competitivo" className="flex flex-col items-center gap-4 text-center">
       <CardTitle className="self-start">Placar final</CardTitle>
 
       {outcome.kind === 'win' ? (
@@ -76,7 +76,7 @@ function WinnerHeadline({ winner, isMe }: { winner: MemberWithProfile; isMe: boo
         </span>
       </div>
       <p className="font-display text-headline-md text-balance text-on-surface">
-        {isMe ? 'Você venceu o X1!' : `${firstName(winner.profile.display_name)} venceu o X1!`}
+        {isMe ? 'Você venceu o desafio!' : `${firstName(winner.profile.display_name)} venceu o desafio!`}
       </p>
     </div>
   )

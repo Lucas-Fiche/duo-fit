@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: 'DuoFit — Desafio fitness a dois',
           short_name: 'DuoFit',
-          description: 'Desafio fitness para casais: placar X1, meta cooperativa e diário de treinos.',
+          description: 'Desafio fitness para casais: placar competitivo, meta cooperativa e diário de treinos.',
           lang: 'pt-BR',
           start_url: '/',
           scope: '/',

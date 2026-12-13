@@ -105,7 +105,7 @@ export function WaitingRoomPage() {
               <dd className="font-display text-title-md">{challenge.duration_days} dias</dd>
             </div>
             <div className="rounded-md bg-primary-soft p-3">
-              <dt className="text-on-surface-variant">Prêmio X1</dt>
+              <dt className="text-on-surface-variant">Prêmio do Vencedor</dt>
               <dd className="font-display text-title-md">
                 {x1Reward?.emoji} {x1Reward?.title}
               </dd>

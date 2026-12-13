@@ -52,8 +52,8 @@ export function PastChallengeCard({ challenge }: { challenge: PastChallenge }) {
         {x1Reward && (
           <p>
             {outcome.kind === 'tie'
-              ? `Empate no X1: ${x1Reward.emoji} ${x1Reward.title} fica para a revanche.`
-              : `${winnerName} venceu o X1${outcome.decidedBy === 'streak' ? ' no desempate pelo streak' : ''} e ganhou ${x1Reward.emoji} ${x1Reward.title}.`}
+              ? `Empate no placar: ${x1Reward.emoji} ${x1Reward.title} fica para a revanche.`
+              : `${winnerName} venceu o desafio${outcome.decidedBy === 'streak' ? ' no desempate pelo streak' : ''} e ganhou ${x1Reward.emoji} ${x1Reward.title}.`}
           </p>
         )}
         {coopReward && (

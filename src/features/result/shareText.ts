@@ -14,12 +14,12 @@ export function buildShareText(result: ChallengeResult): string {
 
   const lines = [`🏁 Desafio “${result.name}” encerrado no DuoFit!`]
   if (outcome.kind === 'win') {
-    lines.push(`🏆 ${nameOf(outcome.winner.userId)} venceu o X1: ${points} pts`)
+    lines.push(`🏆 ${nameOf(outcome.winner.userId)} venceu o desafio: ${points} pts`)
     if (outcome.decidedBy === 'streak') {
       lines.push(`(desempate pelo melhor streak: ${formatDays(outcome.winner.bestStreak)} × ${formatDays(outcome.loser.bestStreak)})`)
     }
   } else {
-    lines.push(`🤝 Empate no X1: ${points} pts`)
+    lines.push(`🤝 Empate no placar: ${points} pts`)
   }
   lines.push(
     coop.totalPoints >= coop.goalPoints
