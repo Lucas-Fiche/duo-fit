@@ -43,3 +43,15 @@ export function formatWeekdayShort(isoDate: string): string {
 export function formatTime(isoDateTime: string, timezone = DEFAULT_TIMEZONE): string {
   return new Date(isoDateTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: timezone })
 }
+
+/** "Hoje, 07:45" · "Ontem, 18:20" · "12 Dez, 09:10" (fuso do desafio). */
+export function formatRelativeDateTime(isoDateTime: string, timezone = DEFAULT_TIMEZONE): string {
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(isoDateTime))
+  const diff = daysBetween(date, todayIn(timezone))
+  const time = formatTime(isoDateTime, timezone)
+  if (diff === 0) return `Hoje, ${time}`
+  if (diff === 1) return `Ontem, ${time}`
+  const d = new Date(`${date}T12:00:00Z`)
+  const month = d.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', '')
+  return `${d.getUTCDate()} ${month.charAt(0).toUpperCase() + month.slice(1)}, ${time}`
+}

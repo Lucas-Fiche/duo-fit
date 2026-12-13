@@ -62,3 +62,27 @@ export type CoopProgress = {
   totalPoints: number
   goalPoints: number
 }
+
+export type Reaction = Tables<'reactions'>
+export type WeightLog = Tables<'weight_logs'>
+
+/** Item do Feed: check-in + atividade + reações + URL temporária da foto. */
+export type FeedItem = CheckIn & {
+  activity: Pick<Activity, 'name' | 'icon' | 'points'> | null
+  reactions: Reaction[]
+  photoUrl: string | null
+}
+
+/** Filtros do Feed (chips no topo). */
+export type FeedFilter = 'todos' | 'meus' | 'parceiro' | 'juntos'
+
+/** Grid 2x2 da aba Evolução (RPC get_challenge_stats). */
+export type ChallengeStats = {
+  togetherWorkouts: number
+  bestStreak: number
+  favoriteActivity: string | null
+  totalCheckIns: number
+}
+
+/** Dias com treino por semana e por pessoa (RPC get_weekly_consistency). */
+export type WeeklyConsistency = { weekNumber: number; userId: string; activeDays: number }

@@ -1,4 +1,5 @@
 // Ponto único de import: import { Button, Card } from '@/components/ui'
+export { ActivityIcon } from './ActivityIcon'
 export { Avatar } from './Avatar'
 export { Badge } from './Badge'
 export { Button } from './Button'

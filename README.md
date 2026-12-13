@@ -131,7 +131,7 @@ Login → Lobby → Sala de espera → Abas do app.
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
 - [x] Novo Check-in + Carta de Imunidade
-- [ ] Diário: Feed com reações e Evolução
+- [x] Diário: Feed com reações e Evolução
 - [ ] Regras & Inventário
 - [ ] Perfil & Ajustes
 - [ ] Notificações push (cutucada e lembrete de pesagem)

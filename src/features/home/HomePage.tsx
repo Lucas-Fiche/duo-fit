@@ -19,7 +19,7 @@ export function HomePage() {
         eyebrow="Painel do casal"
         title={challenge.name}
         action={
-          <span className="tabular inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1 text-label-sm shadow-card">
+          <span className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1 text-label-sm shadow-card">
             <CalendarDays className="size-3.5 text-primary" aria-hidden />
             {getTimingLabel(timing)}
           </span>

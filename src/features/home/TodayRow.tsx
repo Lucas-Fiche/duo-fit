@@ -14,7 +14,7 @@ export function TodayRow({ icon, title, subtitle, action }: Props) {
       <span className="shrink-0">{icon}</span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-body-md text-on-surface">{title}</span>
-        {subtitle && <span className="tabular text-body-sm text-on-surface-variant">{subtitle}</span>}
+        {subtitle && <span className="text-body-sm text-on-surface-variant">{subtitle}</span>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

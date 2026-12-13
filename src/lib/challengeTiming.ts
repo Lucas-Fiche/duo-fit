@@ -32,3 +32,17 @@ export function getTimingLabel(timing: ChallengeTiming): string {
   if (timing.daysLeft === 0) return 'Último dia!'
   return timing.daysLeft === 1 ? 'Falta 1 dia' : `Faltam ${timing.daysLeft} dias`
 }
+
+/**
+ * Semana atual do desafio (S1, S2…), igual à conta do banco na pesagem:
+ * antes do início conta como S1.
+ */
+export function getCurrentWeek(challenge: Pick<Challenge, 'start_date' | 'timezone'>): number {
+  const elapsed = daysBetween(challenge.start_date, todayIn(challenge.timezone))
+  return Math.max(1, Math.floor(elapsed / 7) + 1)
+}
+
+/** Total de semanas do desafio (a última pode ser incompleta). */
+export function getTotalWeeks(challenge: Pick<Challenge, 'start_date' | 'end_date'>): number {
+  return Math.floor(daysBetween(challenge.start_date, challenge.end_date) / 7) + 1
+}

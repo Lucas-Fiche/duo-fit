@@ -16,4 +16,8 @@ export const queryKeys = {
   coopProgress: (challengeId: string) => ['challenge', challengeId, 'coop'] as const,
   todayCheckIns: (challengeId: string, date: string) => ['challenge', challengeId, 'today-check-ins', date] as const,
   todayNudges: (challengeId: string, date: string) => ['challenge', challengeId, 'today-nudges', date] as const,
+  feed: (challengeId: string, filter: string) => ['challenge', challengeId, 'feed', filter] as const,
+  weightLogs: (challengeId: string, userId: string) => ['challenge', challengeId, 'weight', userId] as const,
+  challengeStats: (challengeId: string) => ['challenge', challengeId, 'stats'] as const,
+  weeklyConsistency: (challengeId: string) => ['challenge', challengeId, 'consistency'] as const,
 }

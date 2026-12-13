@@ -47,7 +47,16 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 ## Sem VAR — reações
 
 - Não existe aprovação nem contestação: o check-in publicado já conta os pontos na hora.
-- O parceiro reage com 🔥 👏 💪 ❤️ (não dá para reagir ao próprio check-in).
+- O parceiro reage com 🔥 👏 💪 ❤️ (não dá para reagir ao próprio check-in). Cada emoji liga/desliga; dá para usar mais de um.
+- No próprio check-in a pessoa vê as reações recebidas (“🔥 Ana reagiu”).
+- Cards de Day Off não recebem reações.
+
+## Diário → Feed
+
+- Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
+- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino e reagir 👏” da Home já abre filtrado no parceiro.
+- As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga.
+- Carta estornada aparece no Feed como “Estornada: treinou no mesmo dia”.
 
 ## Cartas de Imunidade / Day Off
 
@@ -68,7 +77,10 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 
 - Pesagem semanal opcional (ligada no Setup). Uma por semana (S1, S2… a partir do início); pode corrigir na mesma semana.
 - **O peso é privado:** só a própria pessoa vê o seu (RLS em `weight_logs`).
-- Evolução: gráfico de peso com botão de ocultar valor, consistência semanal do casal e grid 2x2 (`get_challenge_stats`, `get_weekly_consistency`).
+- Banner “Pesagem semanal” aparece enquanto o peso da semana atual não foi registrado; depois vira “registrado · Editar”. Não aparece depois que o desafio termina.
+- Gráfico de peso só com a linha da própria pessoa, na cor dela. O botão de olho esconde os valores (preferência lembrada no aparelho).
+- Consistência Semanal: dias com treino por semana, casal lado a lado, nas últimas 4 semanas. Cada pessoa mantém sempre a sua cor.
+- Grid 2x2: Total de Treinos Juntos (dias com bônus), Maior Sequência (a maior entre os dois), Atividade Favorita (mais registrada pelo casal) e Total de Check-ins (sem contar Day Off).
 
 ## Cutucada
 

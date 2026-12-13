@@ -95,7 +95,7 @@ export function ProofPicker({ proof, onChange, onCompressingChange }: Props) {
       {!isCompressing && preview && (
         <div className="relative overflow-hidden rounded-md">
           <img src={preview.url} alt="Pré-visualização da foto" className="max-h-72 w-full object-cover" />
-          <span className="tabular absolute bottom-2 left-2 rounded-full bg-inverse-surface/80 px-2 py-0.5 text-label-sm text-white">
+          <span className="absolute bottom-2 left-2 rounded-full bg-inverse-surface/80 px-2 py-0.5 text-label-sm text-white">
             {formatSize(preview.file.size)}
           </span>
           <button

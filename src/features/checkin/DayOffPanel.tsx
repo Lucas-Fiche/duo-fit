@@ -36,7 +36,7 @@ export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Pro
         </span>
         <span className="flex flex-1 flex-col">
           <span className="font-display text-title-md text-on-tertiary-container">Usar Carta de Imunidade / Day Off</span>
-          <span className="tabular text-label-sm text-tertiary">
+          <span className="text-label-sm text-tertiary">
             Restam {cardsLeft} {cardsLeft === 1 ? 'carta disponível' : 'cartas disponíveis'}
           </span>
         </span>

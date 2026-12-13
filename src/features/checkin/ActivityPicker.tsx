@@ -47,7 +47,7 @@ export function ActivityPicker({ activities, selectedId, doneIds, disabled, onSe
                 <Icon className={cn('size-5 shrink-0', isDone ? 'text-on-surface-variant' : 'text-primary')} aria-hidden />
                 <span className="flex flex-1 flex-col">
                   <span className={cn('text-label-lg', isSelected && 'font-bold')}>{activity.name}</span>
-                  {isDone && <span className="tabular text-body-sm">{formatPoints(activity.points)}</span>}
+                  {isDone && <span className="text-body-sm">{formatPoints(activity.points)}</span>}
                 </span>
                 {isDone ? (
                   <span className="inline-flex items-center gap-1 text-label-sm text-success">

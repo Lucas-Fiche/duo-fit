@@ -29,7 +29,7 @@ export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
         title={`${name} já treinou hoje`}
         subtitle={formatTime(status.firstWorkout.created_at, challenge.timezone)}
         action={
-          <Link to="/diario" className={rowActionClass}>
+          <Link to="/diario?filtro=parceiro" className={rowActionClass}>
             Ver treino e reagir 👏
           </Link>
         }

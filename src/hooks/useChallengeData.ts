@@ -48,8 +48,8 @@ export function useTodayNudges() {
 
 /**
  * Mantém as telas atualizadas ao vivo: quando o parceiro publica um
- * check-in, uma carta é estornada (UPDATE) ou chega uma cutucada, o
- * Supabase Realtime avisa e recarregamos os dados do desafio.
+ * check-in, uma carta é estornada (UPDATE), alguém reage ou chega uma
+ * cutucada, o Supabase Realtime avisa e recarregamos os dados do desafio.
  * Montado uma vez no AppShell.
  */
 export function useChallengeRealtime() {
@@ -66,6 +66,8 @@ export function useChallengeRealtime() {
         { event: '*', schema: 'public', table: 'check_ins', filter: `challenge_id=eq.${challenge.id}` },
         refresh,
       )
+      // reactions não tem challenge_id; a RLS já garante que só chegam eventos do meu desafio.
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, refresh)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${me.user_id}` }, refresh)
       .subscribe()
 

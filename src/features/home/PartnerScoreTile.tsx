@@ -34,7 +34,7 @@ export function PartnerScoreTile({ member, score, isMe }: Props) {
         title="Sequência de dias ativos"
       >
         <Flame className="size-4 fill-coral-accent text-coral-accent" aria-hidden />
-        <span className="tabular">
+        <span>
           {streak} {streak === 1 ? 'dia' : 'dias'}
         </span>
       </span>
