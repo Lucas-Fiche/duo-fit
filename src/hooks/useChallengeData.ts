@@ -1,0 +1,76 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { useChallenge } from '@/contexts/ChallengeContext'
+import { todayIn } from '@/lib/dates'
+import { queryKeys } from '@/lib/queryKeys'
+import { supabase } from '@/lib/supabase'
+import { getCheckInsOfDay } from '@/services/checkins.service'
+import { getNudgesOfDay } from '@/services/nudges.service'
+import { getCoopProgress, getScoreboard } from '@/services/scoreboard.service'
+
+/** Placar X1 do desafio atual. */
+export function useScoreboard() {
+  const { challenge } = useChallenge()
+  return useQuery({
+    queryKey: queryKeys.scoreboard(challenge.id),
+    queryFn: () => getScoreboard(challenge.id),
+  })
+}
+
+/** Meta cooperativa do desafio atual. */
+export function useCoopProgress() {
+  const { challenge } = useChallenge()
+  return useQuery({
+    queryKey: queryKeys.coopProgress(challenge.id),
+    queryFn: () => getCoopProgress(challenge.id),
+  })
+}
+
+/** Check-ins de hoje (dos dois). */
+export function useTodayCheckIns() {
+  const { challenge } = useChallenge()
+  const today = todayIn(challenge.timezone)
+  return useQuery({
+    queryKey: queryKeys.todayCheckIns(challenge.id, today),
+    queryFn: () => getCheckInsOfDay(challenge.id, today),
+  })
+}
+
+/** Cutucadas de hoje (enviadas e recebidas). */
+export function useTodayNudges() {
+  const { challenge } = useChallenge()
+  const today = todayIn(challenge.timezone)
+  return useQuery({
+    queryKey: queryKeys.todayNudges(challenge.id, today),
+    queryFn: () => getNudgesOfDay(challenge.id, today),
+  })
+}
+
+/**
+ * Mantém as telas atualizadas ao vivo: quando o parceiro publica um
+ * check-in, uma carta é estornada (UPDATE) ou chega uma cutucada, o
+ * Supabase Realtime avisa e recarregamos os dados do desafio.
+ * Montado uma vez no AppShell.
+ */
+export function useChallengeRealtime() {
+  const { challenge, me } = useChallenge()
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
+
+    const channel = supabase
+      .channel(`challenge:${challenge.id}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'check_ins', filter: `challenge_id=eq.${challenge.id}` },
+        refresh,
+      )
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${me.user_id}` }, refresh)
+      .subscribe()
+
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [challenge.id, me.user_id, queryClient])
+}

@@ -1,0 +1,34 @@
+import type { Challenge } from '@/types/domain'
+import { daysBetween, todayIn } from './dates'
+
+export type ChallengeTiming = {
+  /** Hoje (YYYY-MM-DD) no fuso do desafio. */
+  today: string
+  hasStarted: boolean
+  /** Dias até começar (0 se já começou). */
+  daysUntilStart: number
+  /** Dias restantes depois de hoje (0 = hoje é o último dia). */
+  daysLeft: number
+  /** "Dia 18 de 60" */
+  dayNumber: number
+}
+
+/** Calcula em que ponto do desafio estamos (usado na Home e no Check-in). */
+export function getChallengeTiming(challenge: Pick<Challenge, 'start_date' | 'end_date' | 'timezone'>): ChallengeTiming {
+  const today = todayIn(challenge.timezone)
+  const daysUntilStart = Math.max(0, daysBetween(today, challenge.start_date))
+  return {
+    today,
+    hasStarted: daysUntilStart === 0,
+    daysUntilStart,
+    daysLeft: Math.max(0, daysBetween(today, challenge.end_date)),
+    dayNumber: Math.max(0, daysBetween(challenge.start_date, today) + 1),
+  }
+}
+
+/** Texto do selo do topo da Home. */
+export function getTimingLabel(timing: ChallengeTiming): string {
+  if (!timing.hasStarted) return timing.daysUntilStart === 1 ? 'Começa amanhã' : `Começa em ${timing.daysUntilStart} dias`
+  if (timing.daysLeft === 0) return 'Último dia!'
+  return timing.daysLeft === 1 ? 'Falta 1 dia' : `Faltam ${timing.daysLeft} dias`
+}

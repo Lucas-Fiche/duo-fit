@@ -1,0 +1,73 @@
+import { supabase } from '@/lib/supabase'
+import type { CheckIn } from '@/types/domain'
+import { removeCheckInPhoto, uploadCheckInPhoto } from './storage.service'
+
+/** Todos os check-ins do casal no dia (para "Concluído hoje" e Status de Hoje). */
+export async function getCheckInsOfDay(challengeId: string, date: string): Promise<CheckIn[]> {
+  const { data, error } = await supabase
+    .from('check_ins')
+    .select('*')
+    .eq('challenge_id', challengeId)
+    .eq('local_date', date)
+    .order('created_at')
+  if (error) throw error
+  return data
+}
+
+export type ActivityCheckInInput = {
+  challengeId: string
+  userId: string
+  activityId: string
+  effort: number
+  caption: string
+  trainedTogether: boolean
+  /** Foto já comprimida (ou null para atividades sem comprovação). */
+  photo: File | null
+}
+
+/**
+ * Publica um check-in de atividade.
+ * 1) sobe a foto; 2) grava o check-in. Pontos, data e validações (limite
+ * diário, foto obrigatória) são decididos pelo trigger no banco.
+ * Se o passo 2 falhar, apaga a foto para não deixar arquivo órfão.
+ */
+export async function createActivityCheckIn(input: ActivityCheckInInput): Promise<CheckIn> {
+  const photoPath = input.photo ? await uploadCheckInPhoto(input.challengeId, input.userId, input.photo) : null
+
+  const { data, error } = await supabase
+    .from('check_ins')
+    .insert({
+      challenge_id: input.challengeId,
+      user_id: input.userId,
+      kind: 'activity',
+      activity_id: input.activityId,
+      effort: input.effort,
+      caption: input.caption.trim() || null,
+      trained_together: input.trainedTogether,
+      photo_path: photoPath,
+    })
+    .select()
+    .single()
+
+  if (error) {
+    if (photoPath) await removeCheckInPhoto(photoPath)
+    throw error
+  }
+  return data
+}
+
+/** Ativa uma Carta de Imunidade / Day Off (sempre por ação manual do usuário). */
+export async function activateDayOff(input: { challengeId: string; userId: string; reason: string }): Promise<CheckIn> {
+  const { data, error } = await supabase
+    .from('check_ins')
+    .insert({
+      challenge_id: input.challengeId,
+      user_id: input.userId,
+      kind: 'day_off',
+      day_off_reason: input.reason.trim() || null,
+    })
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}

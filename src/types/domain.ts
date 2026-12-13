@@ -39,3 +39,26 @@ export type ActivityDraft = {
   proof: ProofType
   countsAsWorkout: boolean
 }
+
+export type Nudge = Tables<'nudges'>
+
+/** Linha do placar X1 (RPC get_scoreboard). */
+export type ScoreboardEntry = {
+  userId: string
+  color: PartnerColor
+  points: number
+  currentStreak: number
+  bestStreak: number
+  cardsLeft: number
+  trainedToday: boolean
+  dayOffToday: boolean
+}
+
+/** Meta cooperativa (RPC get_coop_progress). */
+export type CoopProgress = {
+  membersPoints: number
+  togetherDays: number
+  bonusPoints: number
+  totalPoints: number
+  goalPoints: number
+}

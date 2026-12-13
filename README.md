@@ -118,8 +118,8 @@ Login → Lobby → Sala de espera → Abas do app.
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
-- [ ] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
-- [ ] Novo Check-in + Carta de Imunidade
+- [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
+- [x] Novo Check-in + Carta de Imunidade
 - [ ] Diário: Feed com reações e Evolução
 - [ ] Regras & Inventário
 - [ ] Perfil & Ajustes

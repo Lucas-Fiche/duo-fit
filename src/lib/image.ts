@@ -1,16 +1,23 @@
 import imageCompression from 'browser-image-compression'
+// O ?url faz o Vite publicar o script junto com o app e devolver o endereço dele.
+import compressionLibUrl from 'browser-image-compression/dist/browser-image-compression.js?url'
 
 /**
  * Comprime a foto no navegador antes do upload.
- * Fotos de celular (3–8 MB) viram ~300 KB em WebP, economizando
- * dados móveis e espaço no Storage.
+ * Fotos de celular (3–8 MB) viram ~300 KB, economizando dados móveis e
+ * espaço no Storage. Usamos JPEG porque alguns iPhones antigos não
+ * conseguem gerar WebP no navegador.
  */
 export async function compressImage(file: File): Promise<File> {
   return imageCompression(file, {
     maxSizeMB: 0.4,
     maxWidthOrHeight: 1600,
-    fileType: 'image/webp',
+    fileType: 'image/jpeg',
     initialQuality: 0.8,
+    // Comprime num Web Worker para não travar a tela. Por padrão a biblioteca
+    // baixaria o script do worker de uma CDN; aqui ele vem do próprio app
+    // (funciona offline e não faz requisição a terceiros).
     useWebWorker: true,
+    libURL: new URL(compressionLibUrl, window.location.origin).href,
   })
 }

@@ -20,6 +20,12 @@ const AUTH_MESSAGES: Record<string, string> = {
   validation_failed: 'Confira os dados informados.',
 }
 
+/**
+ * Erro com mensagem já pronta para o usuário (lançado pelos nossos services,
+ * ex.: falha no upload da foto).
+ */
+export class AppError extends Error {}
+
 function isPostgrestError(error: unknown): error is PostgrestError {
   return typeof error === 'object' && error !== null && 'code' in error && 'details' in error
 }
@@ -29,6 +35,8 @@ function isPostgrestError(error: unknown): error is PostgrestError {
  * pronta para exibir na interface.
  */
 export function getErrorMessage(error: unknown): string {
+  if (error instanceof AppError) return error.message
+
   if (error instanceof AuthError) {
     return (error.code && AUTH_MESSAGES[error.code]) || 'Não foi possível autenticar. Tente novamente.'
   }

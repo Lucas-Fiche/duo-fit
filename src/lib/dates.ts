@@ -38,3 +38,8 @@ export function formatWeekdayShort(isoDate: string): string {
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
   return `${cap(weekday)}, ${day} ${cap(month)}`
 }
+
+/** "07:45" no fuso do desafio. */
+export function formatTime(isoDateTime: string, timezone = DEFAULT_TIMEZONE): string {
+  return new Date(isoDateTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: timezone })
+}

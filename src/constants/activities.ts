@@ -46,8 +46,12 @@ export const DEFAULT_ACTIVITIES: ActivityDraft[] = [
   { id: 'agua', name: 'Meta de Água', icon: 'droplet', points: 0.5, proof: 'photo_or_print', countsAsWorkout: false },
 ]
 
-/** "+2 pts", "+1 pt", "+0.5 pt" (como nos prints) */
+/** 2 → "2", 0.5 → "0,5" (padrão brasileiro) */
+export function formatNumber(value: number): string {
+  return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+}
+
+/** "+2 pts", "+1 pt", "+0,5 pt" */
 export function formatPoints(points: number): string {
-  const value = Number.isInteger(points) ? points.toString() : points.toFixed(1)
-  return `+${value} ${points >= 2 ? 'pts' : 'pt'}`
+  return `+${formatNumber(points)} ${points >= 2 ? 'pts' : 'pt'}`
 }

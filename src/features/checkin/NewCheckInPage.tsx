@@ -1,19 +1,188 @@
-import { X } from 'lucide-react'
-import { useNavigate } from 'react-router'
-import { ComingSoon } from '@/components/layout/ComingSoon'
-import { IconButton } from '@/components/ui'
+import { CalendarClock, Info, Send, Shield, X } from 'lucide-react'
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { BottomActionBar } from '@/components/layout/BottomActionBar'
+import { Button, Card, ErrorMessage, IconButton, TextArea } from '@/components/ui'
+import { formatPoints } from '@/constants/activities'
+import { useChallenge } from '@/contexts/ChallengeContext'
+import { useActivateDayOff, useCreateCheckIn } from '@/hooks/useCheckInMutations'
+import { useScoreboard } from '@/hooks/useChallengeData'
+import { useTodayStatus } from '@/hooks/useTodayStatus'
+import { getChallengeTiming } from '@/lib/challengeTiming'
+import { formatDateBR } from '@/lib/dates'
+import { getErrorMessage } from '@/lib/errors'
+import type { FlashState } from '@/features/home/FlashMessage'
+import type { Activity } from '@/types/domain'
+import { ActivityPicker } from './ActivityPicker'
+import { DayOffButton } from './DayOffButton'
+import { DayOffPanel } from './DayOffPanel'
+import { getDayOffBlockedReason } from './dayOffRules'
+import { EffortSelector } from './EffortSelector'
+import { ProofPicker } from './ProofPicker'
+import { TogetherToggle } from './TogetherToggle'
 
-// Próxima etapa: catálogo, Treino Junto, foto comprimida, esforço, legenda e Day Off.
+type Mode = 'activity' | 'day_off'
+
+/** Novo Check-in (prints 3 e 3b). */
 export function NewCheckInPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { challenge, me } = useChallenge()
+  const timing = getChallengeTiming(challenge)
+  const today = useTodayStatus()
+  const { data: scores } = useScoreboard()
+  const createCheckIn = useCreateCheckIn()
+  const activateDayOff = useActivateDayOff()
+
+  // Estado do formulário
+  const [mode, setMode] = useState<Mode>('activity')
+  const [activity, setActivity] = useState<Activity | null>(null)
+  const [trainedTogether, setTrainedTogether] = useState(false)
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [isCompressing, setIsCompressing] = useState(false)
+  const [effort, setEffort] = useState(3)
+  const [caption, setCaption] = useState('')
+  const [dayOffReason, setDayOffReason] = useState('')
+
+  const cardsLeft = scores?.find((score) => score.userId === me.user_id)?.cardsLeft
+  const dayOffBlockedReason = getDayOffBlockedReason(today.me, cardsLeft)
+
+  // Fecha o modal: volta para a tela anterior, ou para a Home se abriu direto pelo link.
+  const close = () => (location.key === 'default' ? navigate('/') : navigate(-1))
+  const finish = (flash: string) => navigate('/', { replace: true, state: { flash } satisfies FlashState })
+
+  function selectActivity(next: Activity) {
+    setActivity(next)
+    // A foto vale só para a atividade escolhida (regras de comprovação diferentes).
+    if (next.id !== activity?.id) setPhoto(null)
+    if (!next.counts_as_workout) setTrainedTogether(false)
+  }
+
+  const needsPhoto = activity !== null && activity.proof !== 'none'
+  const canPublish = activity !== null && (!needsPhoto || photo !== null) && !isCompressing
+
+  function handlePublish() {
+    if (!activity || !canPublish) return
+    createCheckIn.mutate(
+      { activityId: activity.id, effort, caption, trainedTogether, photo },
+      { onSuccess: () => finish(`Check-in publicado! ${formatPoints(activity.points)}`) },
+    )
+  }
+
+  function handleActivateDayOff() {
+    activateDayOff.mutate(dayOffReason, {
+      onSuccess: () => finish('Carta de Imunidade ativada. Seu streak está protegido! 🛡️'),
+    })
+  }
+
+  const mutationError = mode === 'activity' ? createCheckIn.error : activateDayOff.error
+
   return (
-    <div className="mx-auto min-h-dvh max-w-md">
-      <div className="flex justify-end px-4 pt-4">
-        <IconButton label="Fechar" onClick={() => navigate(-1)}>
+    <div className="mx-auto min-h-dvh max-w-md pb-28">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-outline-variant bg-surface-container-lowest px-4 pt-4 pb-3">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-label-sm text-on-surface-variant">Registro diário</span>
+          <h1 className="text-headline-md">Novo Check-in</h1>
+        </div>
+        <IconButton label="Fechar" onClick={close}>
           <X className="size-5" />
         </IconButton>
-      </div>
-      <ComingSoon eyebrow="Registro diário" title="Novo Check-in" />
+      </header>
+
+      <main className="flex flex-col gap-4 px-4 pt-4">
+        {!timing.hasStarted ? (
+          <Card className="flex flex-col items-center gap-2 py-8 text-center">
+            <CalendarClock className="size-8 text-primary" aria-hidden />
+            <p className="font-display text-title-md">O desafio começa em {formatDateBR(challenge.start_date)}</p>
+            <p className="text-body-sm text-on-surface-variant">Os check-ins são liberados a partir desse dia.</p>
+          </Card>
+        ) : mode === 'day_off' ? (
+          <DayOffPanel
+            cardsLeft={cardsLeft ?? 0}
+            reason={dayOffReason}
+            onReasonChange={setDayOffReason}
+            onCancel={() => setMode('activity')}
+          />
+        ) : (
+          <>
+            {today.me.dayOff && (
+              <div className="flex items-start gap-2 rounded-md bg-tertiary-container p-3 text-body-sm text-on-tertiary-container">
+                <Info className="mt-px size-4 shrink-0" aria-hidden />
+                Você está de Day Off hoje. Se registrar um treino, a carta volta para o seu saldo.
+              </div>
+            )}
+
+            <ActivityPicker
+              activities={challenge.activities}
+              selectedId={activity?.id ?? null}
+              doneIds={today.doneActivityIds}
+              disabled={today.isLoading || isCompressing}
+              onSelect={selectActivity}
+            />
+
+            <DayOffButton cardsLeft={cardsLeft} blockedReason={dayOffBlockedReason} onClick={() => setMode('day_off')} />
+
+            {activity?.counts_as_workout && (
+              <TogetherToggle
+                checked={trainedTogether}
+                bonusPoints={challenge.together_bonus_pts}
+                onChange={setTrainedTogether}
+              />
+            )}
+
+            {activity && (
+              <>
+                <ProofPicker
+                  key={activity.id}
+                  proof={activity.proof}
+                  onChange={setPhoto}
+                  onCompressingChange={setIsCompressing}
+                />
+                <Card className="flex flex-col gap-4">
+                  <EffortSelector value={effort} onChange={setEffort} />
+                  <TextArea
+                    label="Legenda para o diário"
+                    placeholder="Como foi o treino de hoje? Conta para o seu parceiro…"
+                    maxLength={280}
+                    value={caption}
+                    onChange={(e) => setCaption(e.target.value)}
+                    hint={`${caption.length}/280`}
+                  />
+                </Card>
+              </>
+            )}
+          </>
+        )}
+
+        <ErrorMessage message={mutationError ? getErrorMessage(mutationError) : null} />
+      </main>
+
+      {timing.hasStarted && (
+        <BottomActionBar>
+          {mode === 'day_off' ? (
+            <Button
+              variant="cooperative"
+              fullWidth
+              isLoading={activateDayOff.isPending}
+              disabled={Boolean(dayOffBlockedReason)}
+              onClick={handleActivateDayOff}
+              leftIcon={<Shield className="size-4" />}
+            >
+              Ativar Carta de Imunidade (Usar 1 de {cardsLeft ?? 0})
+            </Button>
+          ) : (
+            <Button
+              fullWidth
+              isLoading={createCheckIn.isPending}
+              disabled={!canPublish}
+              onClick={handlePublish}
+              leftIcon={<Send className="size-4" />}
+            >
+              {needsPhoto && !photo && activity ? 'Adicione a foto para publicar' : 'Publicar Check-in'}
+            </Button>
+          )}
+        </BottomActionBar>
+      )}
     </div>
   )
 }

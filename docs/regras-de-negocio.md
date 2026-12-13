@@ -28,7 +28,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - `photo_or_print` (“Foto/Print”): permite escolher da galeria.
   - `none`: sem foto.
   - Atividades com comprovação exigem foto (trigger `check_ins_before_insert`).
-- Fotos são **comprimidas no navegador** (WebP, ~400 KB, máx. 1600 px) antes do upload (`src/lib/image.ts`).
+- Fotos são **comprimidas no navegador** (JPEG, até ~400 KB, máx. 1600 px) antes do upload, num Web Worker servido pelo próprio app (`src/lib/image.ts`).
 - O check-in tem nível de esforço (1–5) e legenda curta (até 280 caracteres).
 - A data do check-in é sempre **hoje, no fuso do desafio** (`America/Sao_Paulo`). Não existe registro retroativo.
 - Check-in só é aceito com o desafio `active` e entre a data de início e a data final.
@@ -74,4 +74,10 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 
 - Na Home, se o parceiro ainda não treinou: botão **Cutucar parceiro** (1 por dia, respeitando a preferência “Permitir cutucadas”).
 - Se já treinou: **Ver treino e reagir 👏**.
+- Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Nesta versão as cutucadas chegam **dentro do app** (Realtime). Notificação push fica para uma fase posterior.
+
+## Atualização ao vivo
+
+- Enquanto o app está aberto nas abas principais, novos check-ins, estornos de carta e cutucadas
+  chegam pelo Supabase Realtime e recarregam placar, meta e Status de Hoje automaticamente.
