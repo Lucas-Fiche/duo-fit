@@ -133,7 +133,8 @@ Supabase (secrets da Edge Function e Vault), nunca no front, no `.env.local` ou 
    ```
    Guarde a *Public Key* e a *Private Key* num gerenciador de senhas.
 2. **Chave pública no front:** na Vercel (*Settings → Environment Variables*) adicione
-   `VITE_VAPID_PUBLIC_KEY` com a *Public Key* e faça **Redeploy**. Para testar local, ponha a
+   `VITE_VAPID_PUBLIC_KEY` (ou `VT_VAPID_PUBLIC_KEY`, se a Vercel reclamar do nome) com a
+   *Public Key* e faça **Redeploy**. Para testar local, ponha a
    mesma variável no `.env.local`.
 3. **Migration:** rode `supabase/migrations/20261215000000_push_notifications.sql` no SQL Editor
    (ela ativa as extensões `pg_net` e `pg_cron`).
