@@ -15,6 +15,9 @@
 --   select vault.create_secret('<url da função>', 'push_function_url');
 --   select vault.create_secret('<segredo>',       'push_webhook_secret');
 -- Sem esses dois segredos o app funciona normalmente, só não envia push.
+--
+-- Pode ser executada de novo sem problema (se parou no meio por algum
+-- erro, basta corrigir e rodar o arquivo inteiro outra vez).
 -- =====================================================================
 
 create extension if not exists pg_net with schema extensions;
@@ -28,7 +31,7 @@ revoke all on schema private from public, anon, authenticated;
 -- ---------------------------------------------------------------------
 -- 1. Aparelhos inscritos
 -- ---------------------------------------------------------------------
-create table public.push_subscriptions (
+create table if not exists public.push_subscriptions (
   id            uuid primary key default gen_random_uuid(),
   user_id       uuid not null references public.profiles (id) on delete cascade,
   endpoint      text not null unique check (endpoint like 'https://%' and length(endpoint) <= 2048),
@@ -38,11 +41,12 @@ create table public.push_subscriptions (
   created_at    timestamptz not null default now(),
   last_seen_at  timestamptz not null default now()
 );
-create index push_subscriptions_user_idx on public.push_subscriptions (user_id);
+create index if not exists push_subscriptions_user_idx on public.push_subscriptions (user_id);
 
 alter table public.push_subscriptions enable row level security;
 
 -- Cada um só enxerga os próprios aparelhos. Gravar e apagar é só pelas RPCs.
+drop policy if exists push_subscriptions_select on public.push_subscriptions;
 create policy push_subscriptions_select on public.push_subscriptions
   for select to authenticated using (user_id = auth.uid());
 
@@ -178,6 +182,7 @@ begin
 end;
 $$;
 
+drop trigger if exists check_ins_notify_partner on public.check_ins;
 create trigger check_ins_notify_partner
   after insert on public.check_ins
   for each row execute function private.notify_partner_check_in();
@@ -204,6 +209,7 @@ begin
 end;
 $$;
 
+drop trigger if exists nudges_notify on public.nudges;
 create trigger nudges_notify
   after insert on public.nudges
   for each row execute function private.notify_nudge();
@@ -311,3 +317,7 @@ grant execute on function
   public.unregister_push_subscription(text),
   public.send_test_push()
 to authenticated;
+
+-- Avisa a API (PostgREST) para recarregar a lista de tabelas e funções,
+-- senão o app pode receber "Could not find the function ... in the schema cache".
+notify pgrst, 'reload schema';
