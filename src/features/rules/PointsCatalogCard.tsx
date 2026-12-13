@@ -41,7 +41,7 @@ export function PointsCatalogCard() {
         )}
       </ul>
       <p className="text-body-sm text-on-surface-variant">
-        Os pontos das atividades valem para o placar X1 e para a meta do casal.
+        Os pontos das atividades valem para o placar competitivo e para a meta do casal.
         {bonus > 0 && ' O bônus de Treino Junto vale só para a meta do casal.'}
       </p>
     </Card>
