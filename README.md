@@ -71,6 +71,17 @@ npm run dev
 
 Para testar o fluxo do casal, use duas janelas (uma anônima) com contas diferentes.
 
+### Contas de teste
+
+Para não precisar de e-mails reais, rode no SQL Editor do Supabase:
+
+- [`supabase/seed/contas-teste.sql`](supabase/seed/contas-teste.sql): cria `lucas.teste@example.com` e
+  `ana.teste@example.com`, já confirmadas. **Troque a senha na linha marcada antes de rodar.** O repositório
+  é público, então não grave a senha no arquivo.
+- [`supabase/seed/resetar-dados-teste.sql`](supabase/seed/resetar-dados-teste.sql): apaga os desafios dessas
+  contas para refazer o fluxo do zero. No final dele há o comando (comentado) para apagar as contas antes de
+  publicar o app.
+
 ### Scripts
 
 | Comando | O que faz |
