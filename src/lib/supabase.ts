@@ -5,8 +5,10 @@ const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
 if (!url || !key) {
-  // Falha cedo e com mensagem clara se o .env.local não foi configurado.
-  throw new Error('Configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no arquivo .env.local')
+  // Falha cedo e com mensagem clara se as variáveis não foram configuradas.
+  throw new Error(
+    'Configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no .env.local (ou nas Environment Variables da Vercel)',
+  )
 }
 
 /** Cliente único do Supabase, tipado com o schema do banco. */

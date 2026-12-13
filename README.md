@@ -101,6 +101,26 @@ Para não precisar de e-mails reais, rode no SQL Editor do Supabase:
 npx supabase gen types typescript --project-id <id-do-projeto> --schema public > src/lib/database.types.ts
 ```
 
+## Publicação (Vercel)
+
+O app é estático (Vite) e fala direto com o Supabase, então qualquer hospedagem
+estática serve. Usamos a Vercel; o `vercel.json` já configura as rotas da SPA
+(qualquer endereço abre o `index.html`) e o cache do service worker.
+
+1. Em **vercel.com**, entre com o GitHub e clique em **Add New → Project**.
+2. Importe o repositório `duo-fit` (autorize o acesso da Vercel a ele, se pedir).
+   O preset **Vite** é detectado sozinho; não mude Build Command nem Output Directory.
+3. Em **Environment Variables**, adicione as mesmas do `.env.local`:
+   `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`. Nunca a Secret key.
+4. Clique em **Deploy** e anote o endereço gerado (ex.: `https://duo-fit.vercel.app`).
+5. **Supabase → Authentication → URL Configuration:**
+   - **Site URL:** o endereço da Vercel (é para onde vão os links de confirmação de e-mail);
+   - **Redirect URLs:** adicione `https://<seu-endereco>/**` e mantenha `http://localhost:5173/**`.
+6. **Google Cloud → Clientes → DuoFit Web → Origens JavaScript autorizadas:** adicione
+   `https://<seu-endereco>`. O URI de redirecionamento (callback do Supabase) não muda.
+
+Cada `git push` na branch de produção gera um deploy novo automaticamente.
+
 ## Arquitetura
 
 ```
