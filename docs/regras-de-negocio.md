@@ -53,7 +53,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - `none`: sem foto.
   - Atividades com comprovação exigem foto (trigger `check_ins_before_insert`).
 - Fotos são **comprimidas no navegador** (JPEG, até ~400 KB, máx. 1600 px) antes do upload, num Web Worker servido pelo próprio app (`src/lib/image.ts`).
-- O check-in tem nível de esforço (1–5) e legenda curta (até 280 caracteres).
+- O check-in tem legenda curta (até 280 caracteres) e, **só em atividades que contam como treino**, nível de esforço (1–5). Nos hábitos (Dieta, Água) o seletor não aparece, o esforço é gravado como `null` (o trigger garante, mesmo que o app mande um valor) e o card do Feed não mostra as bolinhas (`check_ins_shape`, migration `20261218000000_effort_only_workouts.sql`).
 - A data do check-in é sempre **hoje, no fuso do desafio** (`America/Sao_Paulo`). Não existe registro retroativo.
 - Check-in só é aceito com o desafio `active` e entre a data de início e a data final.
 - **Check-in publicado é definitivo:** não pode ser editado nem apagado (nesta versão).
@@ -61,6 +61,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 ## “Conta como treino”
 
 Só atividades marcadas como treino (padrão: Musculação e Cardio):
+- pedem o **nível de esforço**;
 - mantêm o **streak**;
 - **estornam** a carta de imunidade do dia;
 - permitem o toggle **Treinamos juntos hoje?**;

@@ -79,7 +79,14 @@ export function NewCheckInPage() {
   function handlePublish() {
     if (!activity || !canPublish) return
     createCheckIn.mutate(
-      { activityId: activity.id, effort, caption, trainedTogether: effectiveTogether, photo },
+      {
+        activityId: activity.id,
+        // Esforço só em treinos (issue #3); nos hábitos vai null.
+        effort: activity.counts_as_workout ? effort : null,
+        caption,
+        trainedTogether: effectiveTogether,
+        photo,
+      },
       { onSuccess: () => finish(`Check-in publicado! ${formatPoints(activity.points)}`) },
     )
   }
@@ -155,10 +162,14 @@ export function NewCheckInPage() {
                   onCompressingChange={setIsCompressing}
                 />
                 <Card className="flex flex-col gap-4">
-                  <EffortSelector value={effort} onChange={setEffort} />
+                  {activity.counts_as_workout && <EffortSelector value={effort} onChange={setEffort} />}
                   <TextArea
                     label="Legenda para o diário"
-                    placeholder="Como foi o treino de hoje? Conta para o seu parceiro…"
+                    placeholder={
+                      activity.counts_as_workout
+                        ? 'Como foi o treino de hoje? Conta para o seu parceiro…'
+                        : 'Quer contar algo para o seu parceiro?'
+                    }
                     maxLength={280}
                     value={caption}
                     onChange={(e) => setCaption(e.target.value)}

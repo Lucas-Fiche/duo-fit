@@ -36,6 +36,7 @@ diário de treinos com fotos, cartas de imunidade e evolução de peso.
    3. `20261215000000_push_notifications.sql` (notificações push; veja a seção própria)
    4. `20261216000000_challenge_result.sql` (tela de fim do desafio e o push “O desafio acabou!”)
    5. `20261217000000_together_consistency.sql` (Treino Junto igual para os dois; issue #2)
+   6. `20261218000000_effort_only_workouts.sql` (nível de esforço só em treinos; issue #3)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash

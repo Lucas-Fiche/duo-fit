@@ -18,7 +18,8 @@ export type ActivityCheckInInput = {
   challengeId: string
   userId: string
   activityId: string
-  effort: number
+  /** 1 a 5 nos treinos; null nos hábitos (Dieta, Água…). */
+  effort: number | null
   caption: string
   trainedTogether: boolean
   /** Foto já comprimida (ou null para atividades sem comprovação). */
