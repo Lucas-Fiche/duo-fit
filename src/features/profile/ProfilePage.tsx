@@ -4,7 +4,7 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { useMyProfile } from '@/hooks/useProfile'
 import { AccountLinksCard } from './AccountLinksCard'
 import { EditProfileSheet } from './EditProfileSheet'
-import { InstallAppCard } from './InstallAppCard'
+import { InstallAppCard } from './install/InstallAppCard'
 import { NotificationSettingsCard } from './NotificationSettingsCard'
 import { ProfileHeaderCard } from './ProfileHeaderCard'
 

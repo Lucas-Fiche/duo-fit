@@ -122,7 +122,11 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 
 - **Editar perfil:** nome de exibição (2 a 40 letras) e foto. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
 - **Notificações:** os interruptores valem para a conta (todos os aparelhos). “Permitir cutucadas” também bloqueia a cutucada no banco. O lembrete de pesagem só aparece se o desafio tiver pesagem semanal. Veja a seção Notificações push.
-- **Instalar App:** no Chrome/Android aparece o botão de instalar; no iPhone, o passo a passo do Safari (Compartilhar → Adicionar à Tela de Início); se já estiver instalado, o card só confirma.
+- **Instalar App:** o card se adapta ao aparelho (`src/lib/pwaInstall.ts` guarda o evento de instalação do navegador desde a abertura do app, antes de a pessoa chegar ao Perfil):
+  - **Chrome (Android/computador):** botão “Instalar DuoFit agora”, que abre o diálogo do navegador. Se a pessoa recusar, o navegador não deixa abrir de novo na hora: o card passa a mostrar a instrução pelo menu.
+  - **iPhone/iPad:** passo a passo em 3 etapas (Compartilhar → “Adicionar à Tela de Início” → “Adicionar”). No Chrome/Firefox do iPhone o ícone fica “na barra do navegador”; no navegador de dentro do Instagram/Facebook, o card pede para abrir no Safari.
+  - **Outros navegadores:** “Abra o menu do navegador e procure ‘Instalar app’…”.
+  - **Já instalado:** aberto pelo ícone, o card não aparece; logo depois de instalar pela aba do navegador, ele confirma “DuoFit instalado!”.
 - **Histórico de desafios** (`/historico`, também no Lobby): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Cancelados na sala de espera não aparecem.
 
 ## Notificações push

@@ -1,3 +1,4 @@
+import { isIos, isStandalone } from '@/lib/device'
 import { AppError } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 
@@ -15,15 +16,6 @@ import { supabase } from '@/lib/supabase'
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY
 
 export type PushSupport = 'supported' | 'unsupported' | 'ios-needs-install' | 'not-configured'
-
-function isIos(): boolean {
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-}
-
-function isStandalone(): boolean {
-  const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
-  return iosStandalone || window.matchMedia('(display-mode: standalone)').matches
-}
 
 export function getPushSupport(): PushSupport {
   if (!VAPID_PUBLIC_KEY) return 'not-configured'
