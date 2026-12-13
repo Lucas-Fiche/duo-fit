@@ -6,6 +6,8 @@ import { getErrorMessage } from '@/lib/errors'
 
 /** Mensagens para os casos em que não dá para ativar neste aparelho. */
 const BLOCKED_MESSAGES: Partial<Record<PushStatus, string>> = {
+  'not-configured':
+    'As notificações push ainda não foram configuradas nesta publicação do app (falta a chave pública VAPID).',
   'ios-needs-install':
     'No iPhone, as notificações só funcionam com o DuoFit instalado na Tela de Início. Instale pelo card acima e abra o app pelo ícone.',
   unsupported: 'Este navegador não suporta notificações push. No Android, use o Chrome.',
@@ -25,7 +27,6 @@ export function PushDeviceSetting() {
   const { status, isLoading, enable, disable, test } = usePushNotifications()
   const error = enable.error ?? disable.error ?? test.error
 
-  if (status === 'not-configured') return null
   if (isLoading) return <Skeleton className="h-24" />
 
   const blocked = BLOCKED_MESSAGES[status]
