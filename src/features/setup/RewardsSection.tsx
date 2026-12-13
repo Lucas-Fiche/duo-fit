@@ -1,4 +1,5 @@
 import type { RewardKind, RewardOption } from '@/types/domain'
+import { CoopGoalSelector } from './CoopGoalSelector'
 import { NewRewardForm } from './NewRewardForm'
 import { RewardCard } from './RewardCard'
 import { SetupSection } from './SetupSection'
@@ -59,24 +60,7 @@ export function RewardsSection({ draft, onChange, onSelectReward, onAddReward }:
 
       <hr className="border-outline-variant" />
 
-      <div className="flex items-center justify-between gap-3">
-        <label htmlFor="coop-goal" className="text-label-lg">
-          Meta de pontos do casal
-        </label>
-        <div className="flex items-center gap-2">
-          <input
-            id="coop-goal"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={99999}
-            value={draft.coopGoalPts || ''}
-            onChange={(e) => onChange({ coopGoalPts: Number(e.target.value) })}
-            className="tabular h-9 w-20 rounded-full bg-surface-container-low text-center font-mono text-input font-semibold text-tertiary outline-none focus:ring-2 focus:ring-tertiary"
-          />
-          <span className="text-body-sm text-on-surface-variant">pts</span>
-        </div>
-      </div>
+      <CoopGoalSelector draft={draft} onChange={onChange} />
 
       <div className="flex flex-col gap-2">
         <h3 className="text-label-lg">Prêmio Conjunto (Cooperativo)</h3>

@@ -9,7 +9,7 @@ import { ActivityCatalogSection } from './ActivityCatalogSection'
 import { BasicsSection } from './BasicsSection'
 import { CoupleRulesSection } from './CoupleRulesSection'
 import { RewardsSection } from './RewardsSection'
-import { useChallengeDraft, validateDraft } from './useChallengeDraft'
+import { getDraftCoopGoal, useChallengeDraft, validateDraft } from './useChallengeDraft'
 
 /** Quanto da página já foi rolado (0–100), para a barrinha do topo. */
 function useScrollProgress() {
@@ -48,7 +48,7 @@ export function CreateChallengePage() {
         name: draft.name,
         startDate: draft.startDate,
         durationDays: draft.durationDays,
-        coopGoalPts: draft.coopGoalPts,
+        coopGoalPts: getDraftCoopGoal(draft),
         togetherBonusPts: draft.togetherBonusPts,
         immunityCards: draft.immunityCards,
         weeklyWeight: draft.weeklyWeight,

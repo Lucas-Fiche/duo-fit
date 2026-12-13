@@ -1,0 +1,112 @@
+import { CircleCheck, Pencil } from 'lucide-react'
+import { formatNumber } from '@/constants/activities'
+import { cn } from '@/lib/cn'
+import { GOAL_INTENSITIES, MAX_COOP_GOAL, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
+import { getDraftCoopGoal, type ChallengeDraft } from './useChallengeDraft'
+
+type Props = {
+  draft: ChallengeDraft
+  onChange: (patch: Partial<ChallengeDraft>) => void
+}
+
+/**
+ * Meta do casal por intensidade (Leve / Equilibrado / Intenso). Os valores
+ * são calculados a cada render a partir da duração e do catálogo, então
+ * mudam sozinhos quando o casal edita essas partes. "Personalizar" troca
+ * para um número digitado, que não é mais recalculado.
+ */
+export function CoopGoalSelector({ draft, onChange }: Props) {
+  const isCustom = draft.coopGoalMode === 'custom'
+
+  function selectIntensity(intensity: GoalIntensity) {
+    onChange({ coopGoalMode: intensity })
+  }
+
+  function openCustom() {
+    // Começa do valor que estava valendo, para o casal só ajustar.
+    onChange({
+      coopGoalMode: 'custom',
+      customCoopGoalPts: draft.customCoopGoalPts || getDraftCoopGoal(draft),
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-label-lg">Meta de pontos do casal</h3>
+        <p className="text-body-sm text-on-surface-variant">
+          Calculada pela duração e pelo Catálogo de Pontos. Muda sozinha se vocês editarem essas partes.
+        </p>
+      </div>
+
+      <div role="radiogroup" aria-label="Intensidade da meta do casal" className="flex flex-col gap-2">
+        {GOAL_INTENSITIES.map((intensity) => {
+          const selected = draft.coopGoalMode === intensity.id
+          return (
+            <button
+              key={intensity.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => selectIntensity(intensity.id)}
+              className={cn(
+                'flex items-center gap-3 rounded-md border-2 px-3 py-2.5 text-left transition duration-[120ms]',
+                selected
+                  ? 'border-tertiary bg-tertiary-container text-on-tertiary-container'
+                  : 'border-transparent bg-surface-container-low hover:bg-surface-container',
+              )}
+            >
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="flex items-center gap-1.5 text-label-lg">
+                  {intensity.label}
+                  {selected && <CircleCheck className="size-4 text-tertiary" aria-hidden />}
+                </span>
+                <span className="text-body-sm text-on-surface-variant">{intensity.subtitle}</span>
+              </div>
+              <span className="tabular shrink-0 font-display text-headline-md text-tertiary">
+                {formatNumber(suggestCoopGoal(draft.activities, draft.durationDays, intensity.id))}
+                <span className="ml-1 text-label-sm text-on-surface-variant">pts</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {isCustom ? (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-3 rounded-md border-2 border-tertiary bg-tertiary-container px-3 py-2">
+            <label htmlFor="coop-goal" className="text-label-lg text-on-tertiary-container">
+              Valor personalizado
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="coop-goal"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_COOP_GOAL}
+                autoFocus
+                value={draft.customCoopGoalPts || ''}
+                onChange={(e) => onChange({ customCoopGoalPts: Number(e.target.value) })}
+                className="tabular h-10 w-24 rounded-full bg-surface-container-lowest text-center font-display text-input text-tertiary outline-none focus:ring-2 focus:ring-tertiary"
+              />
+              <span className="text-body-sm text-on-surface-variant">pts</span>
+            </div>
+          </div>
+          <p className="text-body-sm text-on-surface-variant">
+            Toque numa intensidade para voltar ao cálculo automático.
+          </p>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={openCustom}
+          className="inline-flex items-center gap-1.5 self-start text-label-lg text-tertiary hover:underline"
+        >
+          <Pencil className="size-3.5" aria-hidden />
+          Personalizar valor manualmente
+        </button>
+      )}
+    </div>
+  )
+}

@@ -21,6 +21,21 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Treino Junto consistente:** a mesma atividade, no mesmo dia, não pode ser “solo” para um e “junto” para o outro. Se o parceiro já registrou a atividade, o toggle **Treinamos juntos hoje?** fica travado no valor dele (desligado se ele treinou sozinho, ligado se marcou junto), com um aviso explicando. O banco recusa a combinação oposta, inclusive se os dois publicarem ao mesmo tempo (`check_ins_before_insert`, migration `20261217000000_together_consistency.sql`).
 - Os pontos de cada check-in são copiados da atividade **no servidor** (o cliente não consegue enviar outro valor).
 
+## Meta Cooperativa
+
+**Definição no Setup** (`src/lib/coopGoal.ts`):
+- **Dia ativo de uma pessoa** = a atividade de treino que vale mais pontos (um treino por dia) + todos os hábitos (atividades que não contam como treino).
+- **Potencial do casal** = dia ativo × 2 pessoas × dias do desafio. O bônus de Treino Junto fica de fora: é uma ajuda extra para bater a meta.
+- **Intensidades:** Leve 50% (~3 a 4 dias ativos/sem), **Equilibrado 70% (padrão)** (~5 dias/sem), Intenso 85% (~6 dias/sem).
+- **Arredondamento:** de 10 em 10 a partir de 100 pts; abaixo disso, de 5 em 5 (mínimo 5, máximo 99.999).
+- Exemplo com o catálogo padrão (dia ativo = 2 + 1 + 0,5 = 3,5 pts) em 60 dias: Leve 210, Equilibrado 290, Intenso 360.
+- Os cartões se recalculam ao mudar a duração ou o catálogo. **Personalizar valor manualmente** grava o número digitado, que não muda mais sozinho; tocar numa intensidade volta para o cálculo automático. O banco guarda só a meta final (`coop_goal_pts`).
+
+**Card na Home:**
+- Pontos do casal e meta, percentual concluído e **ritmo**: compara os pontos com o esperado para os dias que já terminaram (hoje ainda não conta). Em dia → “No ritmo”; atrás → “Precisam de ~X pts/dia”, contando de hoje até o último dia.
+- **Barra em 3 fatias:** pontos de cada parceiro (na cor dele) e bônus de Treino Junto (roxo), com legenda de nome e valor. Fatia com pontos tem largura mínima visível; passando de 100%, as fatias viram proporções do total e a barra fica cheia.
+- **Marcos** em 25%, 50% e 75% (pontos abaixo da barra, acendem quando ultrapassados) e o **prêmio na linha de chegada**, que ganha destaque quando a meta é batida. A mesma barra aparece na tela de resultado.
+
 ## Regras & Inventário
 
 - Tela só de consulta (as regras são definidas no Setup e não mudam durante o desafio).

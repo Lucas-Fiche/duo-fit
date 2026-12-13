@@ -1,6 +1,7 @@
 import { useReducer } from 'react'
 import { DEFAULT_ACTIVITIES } from '@/constants/activities'
 import { PRESET_REWARDS } from '@/constants/rewards'
+import { DEFAULT_GOAL_INTENSITY, MAX_COOP_GOAL, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
 import { todayIn } from '@/lib/dates'
 import type { ActivityDraft, RewardKind, RewardOption } from '@/types/domain'
 
@@ -9,7 +10,12 @@ export type ChallengeDraft = {
   name: string
   startDate: string
   durationDays: number
-  coopGoalPts: number
+  /**
+   * Meta cooperativa: uma intensidade (valor calculado na hora a partir da
+   * duração e do catálogo) ou 'custom' (valor digitado em customCoopGoalPts).
+   */
+  coopGoalMode: GoalIntensity | 'custom'
+  customCoopGoalPts: number
   togetherBonusPts: number
   immunityCards: number
   weeklyWeight: boolean
@@ -68,7 +74,8 @@ function createInitialDraft(): ChallengeDraft {
     name: 'Projeto 60 Dias',
     startDate: todayIn(),
     durationDays: 60,
-    coopGoalPts: 300,
+    coopGoalMode: DEFAULT_GOAL_INTENSITY,
+    customCoopGoalPts: 0,
     togetherBonusPts: 2,
     immunityCards: 3,
     weeklyWeight: true,
@@ -79,12 +86,24 @@ function createInitialDraft(): ChallengeDraft {
   }
 }
 
+/**
+ * Meta que será gravada. Nas intensidades ela é recalculada a cada render,
+ * então acompanha qualquer mudança de duração ou de catálogo; o valor
+ * personalizado não muda sozinho.
+ */
+export function getDraftCoopGoal(draft: ChallengeDraft): number {
+  if (draft.coopGoalMode === 'custom') return draft.customCoopGoalPts
+  return suggestCoopGoal(draft.activities, draft.durationDays, draft.coopGoalMode)
+}
+
 /** Lista de problemas que impedem criar o desafio (vazia = pode criar). */
 export function validateDraft(draft: ChallengeDraft): string[] {
   const errors: string[] = []
   if (!draft.name.trim()) errors.push('Dê um nome ao desafio.')
   if (!draft.startDate || draft.startDate < todayIn()) errors.push('A data de início não pode estar no passado.')
-  if (!(draft.coopGoalPts > 0)) errors.push('Defina a meta de pontos do casal.')
+  const goal = getDraftCoopGoal(draft)
+  if (!(goal > 0)) errors.push('Defina a meta de pontos do casal.')
+  else if (goal > MAX_COOP_GOAL) errors.push(`A meta do casal pode ter no máximo ${MAX_COOP_GOAL} pts.`)
   if (!draft.x1RewardId) errors.push('Escolha o prêmio do vencedor (X1).')
   if (!draft.coopRewardId) errors.push('Escolha o prêmio conjunto.')
   if (draft.activities.length === 0) errors.push('Adicione ao menos uma atividade ao catálogo.')
