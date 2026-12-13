@@ -172,6 +172,35 @@
   padding-bottom: calc(var(--nav-height) + var(--nav-safe) + var(--fab-rise) + 24px);
 }
 
+/* Brilho que atravessa os blocos de carregamento (Skeleton). Uma faixa clara
+   desliza da esquerda para a direita sem parar. Quem pediu ao sistema para
+   reduzir movimento vê só o bloco parado. */
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    display: none;
+  }
+}
+
 /* Confete da tela de resultado: cai uma vez e some. Quem pediu ao sistema
    para reduzir movimento não vê a animação (o 🎉 do título continua). */
 @keyframes confetti-fall {

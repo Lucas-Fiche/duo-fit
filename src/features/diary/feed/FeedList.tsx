@@ -1,11 +1,12 @@
 import { ImageOff } from 'lucide-react'
-import { Button, ErrorMessage, Skeleton } from '@/components/ui'
+import { Button, ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useFeed } from '@/hooks/useDiary'
 import { getErrorMessage } from '@/lib/errors'
 import type { FeedFilter } from '@/types/domain'
 import { CheckInCard } from './CheckInCard'
 import { DayOffCard } from './DayOffCard'
+import { FeedSkeleton } from './FeedSkeleton'
 
 const EMPTY_MESSAGES: Record<FeedFilter, string> = {
   todos: 'Nenhum check-in ainda. O primeiro treino do casal aparece aqui!',
@@ -19,18 +20,13 @@ export function FeedList({ filter }: { filter: FeedFilter }) {
   const { me, partner } = useChallenge()
   const feed = useFeed(filter)
 
-  if (feed.isLoading) {
-    return (
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-80" />
-        <Skeleton className="h-28" />
-      </div>
-    )
-  }
+  if (feed.isLoading) return <FeedSkeleton />
 
   if (feed.error) return <ErrorMessage message={getErrorMessage(feed.error)} />
 
   const items = feed.data?.pages.flat() ?? []
+  // Só a primeira foto da lista ganha prioridade de download.
+  const firstPhotoId = items.find((item) => item.photoUrl)?.id
 
   if (items.length === 0) {
     return (
@@ -50,7 +46,7 @@ export function FeedList({ filter }: { filter: FeedFilter }) {
         return item.kind === 'day_off' ? (
           <DayOffCard key={item.id} item={item} author={author} isMine={isMine} />
         ) : (
-          <CheckInCard key={item.id} item={item} author={author} isMine={isMine} />
+          <CheckInCard key={item.id} item={item} author={author} isMine={isMine} priority={item.id === firstPhotoId} />
         )
       })}
 

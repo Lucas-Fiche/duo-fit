@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ErrorMessage, Skeleton } from '@/components/ui'
+import { ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useMyWeightLogs, useWeeklyConsistency } from '@/hooks/useDiary'
 import { getChallengeTiming, getCurrentWeek, getTotalWeeks } from '@/lib/challengeTiming'
 import { getErrorMessage } from '@/lib/errors'
 import { ConsistencyChart } from './ConsistencyChart'
+import { ConsistencyChartSkeleton, WeightBannerSkeleton, WeightChartSkeleton } from './EvolutionSkeletons'
 import { StatsGrid } from './StatsGrid'
 import { useHiddenWeight } from './useHiddenWeight'
 import { WeightBanner } from './WeightBanner'
@@ -34,7 +35,10 @@ export default function EvolutionTab() {
       {showWeight && (
         <>
           {weightLogs.isLoading ? (
-            <Skeleton className="h-60" />
+            <>
+              {!isOver && <WeightBannerSkeleton />}
+              <WeightChartSkeleton />
+            </>
           ) : weightLogs.error ? (
             <ErrorMessage message={getErrorMessage(weightLogs.error)} />
           ) : (
@@ -57,7 +61,7 @@ export default function EvolutionTab() {
       )}
 
       {consistency.isLoading ? (
-        <Skeleton className="h-60" />
+        <ConsistencyChartSkeleton />
       ) : consistency.error ? (
         <ErrorMessage message={getErrorMessage(consistency.error)} />
       ) : (

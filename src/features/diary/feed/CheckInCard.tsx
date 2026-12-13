@@ -5,12 +5,19 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { formatRelativeDateTime } from '@/lib/dates'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { EffortDots } from './EffortDots'
+import { FeedPhoto } from './FeedPhoto'
 import { ReactionBar } from './ReactionBar'
 
-type CheckInCardProps = { item: FeedItem; author: MemberWithProfile; isMine: boolean }
+type CheckInCardProps = {
+  item: FeedItem
+  author: MemberWithProfile
+  isMine: boolean
+  /** Primeiro card do Feed: a foto carrega com prioridade. */
+  priority?: boolean
+}
 
 /** Card de um check-in de atividade no Feed. */
-export function CheckInCard({ item, author, isMine }: CheckInCardProps) {
+export function CheckInCard({ item, author, isMine, priority = false }: CheckInCardProps) {
   const { challenge } = useChallenge()
   const name = author.profile.display_name.split(' ')[0]
 
@@ -30,12 +37,8 @@ export function CheckInCard({ item, author, isMine }: CheckInCardProps) {
       </header>
 
       {item.photoUrl && (
-        <img
-          src={item.photoUrl}
-          alt={`Foto do check-in de ${name}`}
-          loading="lazy"
-          className="aspect-[4/3] w-full rounded-md bg-surface-container-high object-cover"
-        />
+        // key: se o link da foto for renovado, o quadro volta ao estado "carregando".
+        <FeedPhoto key={item.photoUrl} src={item.photoUrl} alt={`Foto do check-in de ${name}`} priority={priority} />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">

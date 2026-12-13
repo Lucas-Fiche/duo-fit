@@ -1,9 +1,10 @@
 import { CircleCheck, Flame, Users, type LucideIcon } from 'lucide-react'
-import { Card, CardTitle, Skeleton } from '@/components/ui'
+import { Card, CardTitle } from '@/components/ui'
 import { getActivityIcon } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useChallengeStats } from '@/hooks/useDiary'
 import { cn } from '@/lib/cn'
+import { StatsTilesSkeleton } from './EvolutionSkeletons'
 
 type StatTileProps = { icon: LucideIcon; iconClass: string; value: string; label: string }
 
@@ -32,11 +33,7 @@ export function StatsGrid() {
     <Card className="flex flex-col gap-3">
       <CardTitle>Estatísticas do Casal</CardTitle>
       {isLoading || !stats ? (
-        <div className="grid grid-cols-2 gap-3">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-28" />
-          ))}
-        </div>
+        <StatsTilesSkeleton />
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <StatTile

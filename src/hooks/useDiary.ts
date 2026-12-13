@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ReactionEmoji } from '@/constants/reactions'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { queryKeys } from '@/lib/queryKeys'
@@ -44,12 +44,23 @@ export function useToggleReaction() {
   })
 }
 
+// Consultas da aba Evolução. Ficam como "opções" para serem usadas tanto
+// pelos hooks quanto pelo pré-carregamento (usePrefetchEvolution).
+const weightLogsQuery = (challengeId: string, userId: string) =>
+  queryOptions({
+    queryKey: queryKeys.weightLogs(challengeId, userId),
+    queryFn: () => getMyWeightLogs(challengeId, userId),
+  })
+
+const challengeStatsQuery = (challengeId: string) =>
+  queryOptions({ queryKey: queryKeys.challengeStats(challengeId), queryFn: () => getChallengeStats(challengeId) })
+
+const weeklyConsistencyQuery = (challengeId: string) =>
+  queryOptions({ queryKey: queryKeys.weeklyConsistency(challengeId), queryFn: () => getWeeklyConsistency(challengeId) })
+
 export function useMyWeightLogs() {
   const { challenge, me } = useChallenge()
-  return useQuery({
-    queryKey: queryKeys.weightLogs(challenge.id, me.user_id),
-    queryFn: () => getMyWeightLogs(challenge.id, me.user_id),
-  })
+  return useQuery(weightLogsQuery(challenge.id, me.user_id))
 }
 
 export function useSaveWeight() {
@@ -64,13 +75,25 @@ export function useSaveWeight() {
 
 export function useChallengeStats() {
   const { challenge } = useChallenge()
-  return useQuery({ queryKey: queryKeys.challengeStats(challenge.id), queryFn: () => getChallengeStats(challenge.id) })
+  return useQuery(challengeStatsQuery(challenge.id))
 }
 
 export function useWeeklyConsistency() {
   const { challenge } = useChallenge()
-  return useQuery({
-    queryKey: queryKeys.weeklyConsistency(challenge.id),
-    queryFn: () => getWeeklyConsistency(challenge.id),
-  })
+  return useQuery(weeklyConsistencyQuery(challenge.id))
+}
+
+/**
+ * Devolve uma função que já começa a buscar os dados da aba Evolução.
+ * É chamada quando o dedo encosta na aba, antes do toque terminar.
+ * Dados buscados há menos de 30s não são buscados de novo.
+ */
+export function usePrefetchEvolution() {
+  const { challenge, me } = useChallenge()
+  const queryClient = useQueryClient()
+  return () => {
+    if (challenge.weekly_weight_enabled) void queryClient.prefetchQuery(weightLogsQuery(challenge.id, me.user_id))
+    void queryClient.prefetchQuery(weeklyConsistencyQuery(challenge.id))
+    void queryClient.prefetchQuery(challengeStatsQuery(challenge.id))
+  }
 }

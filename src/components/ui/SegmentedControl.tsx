@@ -1,6 +1,11 @@
 import { cn } from '@/lib/cn'
 
-type Option<T extends string> = { value: T; label: string }
+type Option<T extends string> = {
+  value: T
+  label: string
+  /** Chamado quando o dedo encosta (ou o foco chega) na opção, antes do toque terminar. */
+  onIntent?: () => void
+}
 
 type SegmentedControlProps<T extends string> = {
   options: Option<T>[]
@@ -29,6 +34,8 @@ export function SegmentedControl<T extends string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(option.value)}
+            onPointerDown={option.onIntent}
+            onFocus={option.onIntent}
             className={cn(
               'h-9 flex-1 rounded-full text-label-lg transition duration-[120ms]',
               isActive ? 'bg-surface-container-lowest text-on-surface shadow-card' : 'text-on-surface-variant',
