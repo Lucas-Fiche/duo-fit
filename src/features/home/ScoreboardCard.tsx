@@ -4,7 +4,7 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { PartnerScoreTile } from './PartnerScoreTile'
 
-/** Card "Placar Competitivo (X1)". */
+/** Card "Placar Competitivo". */
 export function ScoreboardCard() {
   const { me, partner } = useChallenge()
   const { data: scores, isLoading } = useScoreboard()
@@ -26,9 +26,9 @@ export function ScoreboardCard() {
   }
 
   return (
-    <Card aria-label="Placar Competitivo X1" className="flex flex-col gap-3">
+    <Card aria-label="Placar Competitivo" className="flex flex-col gap-3">
       <header className="flex items-center justify-between gap-2">
-        <CardTitle>Placar Competitivo (X1)</CardTitle>
+        <CardTitle>Placar Competitivo</CardTitle>
         {renderLeaderBadge()}
       </header>
 

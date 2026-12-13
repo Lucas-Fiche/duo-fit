@@ -47,7 +47,7 @@ export function RewardsSection({ draft, onChange, onSelectReward, onAddReward }:
   return (
     <SetupSection title="2. Recompensas">
       <div className="flex flex-col gap-2">
-        <h3 className="text-label-lg">Prêmio do Vencedor (X1)</h3>
+        <h3 className="text-label-lg">Prêmio do Vencedor</h3>
         <p className="-mt-1 text-body-sm text-on-surface-variant">Pago por quem ficar em 2º lugar no placar.</p>
         <RewardGrid
           kind="x1"

@@ -11,10 +11,10 @@ type AvatarProps = {
 }
 
 const SIZES = {
-  sm: 'size-8 text-label-sm',
-  md: 'size-10 text-label-lg',
-  lg: 'size-14 text-title-md',
-  xl: 'size-24 text-headline-lg',
+  sm: 'size-10 text-label-lg',
+  md: 'size-12 text-title-md',
+  lg: 'size-[72px] text-headline-lg',
+  xl: 'size-28 text-display-md',
 }
 
 /** Foto do usuário com anel na cor do parceiro; sem foto, mostra as iniciais. */
@@ -30,13 +30,13 @@ export function Avatar({ name, src, color, size = 'md', className }: AvatarProps
   const fallbackColors = color ? PARTNER_STYLES[color].solid : 'bg-surface-container-high text-on-surface'
 
   if (src) {
-    return <img src={src} alt={`Foto de ${name}`} className={cn('rounded-full object-cover', SIZES[size], ring, className)} />
+    return <img src={src} alt={`Foto de ${name}`} className={cn('shrink-0 rounded-full object-cover', SIZES[size], ring, className)} />
   }
 
   return (
     <span
       aria-label={name}
-      className={cn('inline-flex items-center justify-center rounded-full font-display', SIZES[size], fallbackColors, ring, className)}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-display', SIZES[size], fallbackColors, ring, className)}
     >
       {initials}
     </span>

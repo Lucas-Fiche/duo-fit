@@ -4,7 +4,7 @@ import { ImmunityCardsCard } from './ImmunityCardsCard'
 import { PointsCatalogCard } from './PointsCatalogCard'
 import { PrizesCard } from './PrizesCard'
 
-/** Regras & Inventário (print 4): prêmios, cartas de imunidade e catálogo de pontos. */
+/** Regras & Inventário (print 4): prêmios, Days Off e catálogo de pontos. */
 export function RulesPage() {
   const { challenge } = useChallenge()
 

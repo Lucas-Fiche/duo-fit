@@ -8,7 +8,7 @@ type Props = {
   onClick: () => void
 }
 
-/** Botão "Usar Carta de Imunidade / Day Off" no modo atividade (print 3). */
+/** Botão "Usar Day Off" no modo atividade (print 3). */
 export function DayOffButton({ cardsLeft, blockedReason, onClick }: Props) {
   return (
     <button
@@ -19,7 +19,7 @@ export function DayOffButton({ cardsLeft, blockedReason, onClick }: Props) {
     >
       <Shield className="size-5 shrink-0" aria-hidden />
       <span className="flex flex-1 flex-col">
-        <span className="text-label-lg">Usar Carta de Imunidade / Day Off</span>
+        <span className="text-label-lg">Usar Day Off</span>
         {blockedReason && <span className="text-body-sm text-on-surface-variant">{blockedReason}</span>}
       </span>
       {cardsLeft !== undefined && <Badge tone="cooperative">Restam {cardsLeft}</Badge>}

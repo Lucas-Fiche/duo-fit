@@ -57,7 +57,7 @@ export async function createActivityCheckIn(input: ActivityCheckInInput): Promis
   return data
 }
 
-/** Ativa uma Carta de Imunidade / Day Off (sempre por ação manual do usuário). */
+/** Ativa um Day Off (sempre por ação manual do usuário). */
 export async function activateDayOff(input: { challengeId: string; userId: string; reason: string }): Promise<CheckIn> {
   const { data, error } = await supabase
     .from('check_ins')

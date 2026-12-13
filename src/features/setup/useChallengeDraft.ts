@@ -104,7 +104,7 @@ export function validateDraft(draft: ChallengeDraft): string[] {
   const goal = getDraftCoopGoal(draft)
   if (!(goal > 0)) errors.push('Defina a meta de pontos do casal.')
   else if (goal > MAX_COOP_GOAL) errors.push(`A meta do casal pode ter no máximo ${MAX_COOP_GOAL} pts.`)
-  if (!draft.x1RewardId) errors.push('Escolha o prêmio do vencedor (X1).')
+  if (!draft.x1RewardId) errors.push('Escolha o prêmio do vencedor.')
   if (!draft.coopRewardId) errors.push('Escolha o prêmio conjunto.')
   if (draft.activities.length === 0) errors.push('Adicione ao menos uma atividade ao catálogo.')
 

@@ -1,7 +1,7 @@
 # DuoFit
 
 PWA mobile-first de desafio fitness para **casais**: placar competitivo (X1), meta cooperativa,
-diário de treinos com fotos, cartas de imunidade e evolução de peso.
+diário de treinos com fotos, Days Off e evolução de peso.
 
 > Regras de negócio detalhadas: [`docs/regras-de-negocio.md`](docs/regras-de-negocio.md)
 > Referência visual (Stitch): [`docs/stitch/`](docs/stitch/). Os HTMLs são de uma versão antiga e
@@ -37,6 +37,7 @@ diário de treinos com fotos, cartas de imunidade e evolução de peso.
    4. `20261216000000_challenge_result.sql` (tela de fim do desafio e o push “O desafio acabou!”)
    5. `20261217000000_together_consistency.sql` (Treino Junto igual para os dois; issue #2)
    6. `20261218000000_effort_only_workouts.sql` (nível de esforço só em treinos; issue #3)
+   7. `20261219000000_day_off_messages.sql` (mensagens de erro com o nome Day Off)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
@@ -205,7 +206,7 @@ src/
 ```
 
 **Fluxo de dados:** `componente → hook (React Query) → service → Supabase`.
-Regras sensíveis (pontos, limite diário, cartas, estorno, streak) ficam **no banco**, em triggers e
+Regras sensíveis (pontos, limite diário, Days Off, estorno, streak) ficam **no banco**, em triggers e
 funções SQL. Assim o front não consegue burlar, e os números são sempre calculados a partir dos check-ins.
 
 **Guards de rota** (`src/app/guards.tsx`): de acordo com o estado do usuário, levam para
@@ -217,7 +218,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
-- [x] Novo Check-in + Carta de Imunidade
+- [x] Novo Check-in + Day Off
 - [x] Diário: Feed com reações e Evolução
 - [x] Regras & Inventário
 - [x] Perfil & Ajustes + Histórico de desafios

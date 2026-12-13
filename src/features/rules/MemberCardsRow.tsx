@@ -10,10 +10,10 @@ type MemberCardsRowProps = {
   isMe: boolean
 }
 
-/** Saldo de cartas de uma pessoa: "2 / 3" + um escudo por carta (cheio = disponível). */
+/** Saldo de Days Off de uma pessoa: "2 / 3" + um escudo por Day Off (cheio = disponível). */
 export function MemberCardsRow({ member, cardsLeft, totalCards, isMe }: MemberCardsRowProps) {
   const name = member.profile.display_name.split(' ')[0]
-  const label = cardsLeft === 1 ? '1 carta restante' : `${cardsLeft} cartas restantes`
+  const label = cardsLeft === 1 ? '1 Day Off restante' : `${cardsLeft} Days Off restantes`
 
   return (
     <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">

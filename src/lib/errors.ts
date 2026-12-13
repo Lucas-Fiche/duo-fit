@@ -3,7 +3,7 @@ import { AuthError, type PostgrestError } from '@supabase/supabase-js'
 /** Violações de UNIQUE do schema traduzidas para mensagens amigáveis. */
 const UNIQUE_MESSAGES: Record<string, string> = {
   check_ins_one_activity_per_day: 'Você já registrou essa atividade hoje.',
-  check_ins_one_day_off_per_day: 'Você já usou uma carta de imunidade hoje.',
+  check_ins_one_day_off_per_day: 'Você já usou um Day Off hoje.',
   nudges_challenge_id_from_user_local_date_key: 'Você já cutucou seu parceiro hoje.',
   reactions_pkey: 'Você já reagiu com esse emoji.',
 }

@@ -22,7 +22,7 @@ export function X1ResultCard({ result, userId }: X1ResultCardProps) {
 
   return (
     <Card aria-label="Resultado do X1" className="flex flex-col items-center gap-4 text-center">
-      <CardTitle className="self-start">Placar final (X1)</CardTitle>
+      <CardTitle className="self-start">Placar final</CardTitle>
 
       {outcome.kind === 'win' ? (
         <WinnerHeadline winner={memberOf(outcome.winner.userId)} isMe={outcome.winner.userId === userId} />

@@ -42,7 +42,7 @@ export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
       <TodayRow
         icon={<Shield className="size-5 text-tertiary" aria-hidden />}
         title={`${name} está de Day Off hoje`}
-        subtitle="Carta de imunidade ativa"
+        subtitle="Day Off ativo"
       />
     )
   }

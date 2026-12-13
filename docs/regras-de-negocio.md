@@ -40,7 +40,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
 - Tela só de consulta (as regras são definidas no Setup e não mudam durante o desafio).
 - **Prêmios em jogo:** o do X1 (“pago pelo 2º lugar”) e o cooperativo, com a meta em pontos.
-- **Cartas de Imunidade:** saldo de cada um (“2/3”, um escudo por carta). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 cartas, a tela avisa.
+- **Days Off:** saldo de cada um (“2/3”, um escudo por Day Off). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 Days Off, a tela avisa.
 - **Catálogo de Pontos:** atividades na ordem do Setup, com a prova exigida e se “conta como treino”, mais o Bônus Treino Junto (só aparece se o bônus for maior que 0).
 
 ## Catálogo e check-in
@@ -64,7 +64,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 Só atividades marcadas como treino (padrão: Musculação e Cardio):
 - pedem o **nível de esforço**;
 - mantêm o **streak**;
-- **estornam** a carta de imunidade do dia;
+- **estornam** o Day Off do dia;
 - permitem o toggle **Treinamos juntos hoje?**;
 - contam para “Ana já treinou hoje” e para a Consistência Semanal.
 
@@ -82,20 +82,23 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
 - Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino e reagir 👏” da Home já abre filtrado no parceiro.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga.
-- Carta estornada aparece no Feed como “Estornada: treinou no mesmo dia”.
+- Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
 
-## Cartas de Imunidade / Day Off
+## Day Off
+
+> No app o nome é só **Day Off** (plural **Days Off**). No banco os nomes
+> antigos continuam (`immunity_cards_per_person`, `cards_left`).
 
 - Quantidade por pessoa definida no Setup (0 a 10).
-- **Uso sempre manual.** O app nunca ativa uma carta sozinho.
+- **Uso sempre manual.** O app nunca ativa um Day Off sozinho.
 - Efeito: protege o streak do dia, soma 0 pontos, sem foto/esforço, motivo opcional. Gera card compacto no Feed.
 - Não dá para usar se já treinou no dia, nem se o saldo acabou. Máximo 1 por dia.
-- **Estorno automático:** se a pessoa usar a carta e depois fizer um check-in de treino no mesmo dia, a carta volta ao saldo (trigger `refund_day_off_on_workout`).
-- Saldo = cartas do Setup − cartas usadas e não estornadas (nada de contador que possa dessincronizar).
+- **Estorno automático:** se a pessoa usar o Day Off e depois fizer um check-in de treino no mesmo dia, ele volta ao saldo (trigger `refund_day_off_on_workout`).
+- Saldo = Days Off do Setup − Days Off usados e não estornados (nada de contador que possa dessincronizar).
 
 ## Streak
 
-- Dia ativo = dia com check-in de treino **ou** com carta de imunidade não estornada.
+- Dia ativo = dia com check-in de treino **ou** com Day Off não estornado.
 - Streak atual = sequência de dias ativos que termina **hoje ou ontem** (hoje ainda dá tempo de treinar).
 - Maior sequência = maior bloco de dias ativos seguidos.
 
@@ -141,11 +144,11 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 - **Último dia:** a Home mostra o aviso “🔥 Último dia!” com quem está na frente no X1 (e por quanto, ou se está empatado).
 - **Tela de resultado** (`/resultado/:id`): aparece **uma vez por pessoa**, antes do Lobby, na primeira abertura depois do último dia. Também abre pela notificação “O desafio acabou!” e pelo Histórico (“Ver resultado completo”), quantas vezes a pessoa quiser.
 - **“Já vi”** fica no servidor (`challenge_members.result_seen_at`, via `mark_challenge_result_seen`): quem viu no celular não vê de novo no computador. Só é marcado ao tocar em “Começar novo desafio”, “Ir para o início” ou “Ir para o desafio atual”; fechar o app no meio mostra a tela de novo na próxima abertura. Só o desafio encerrado **mais recente** pode abrir sozinho.
-- **Conteúdo:** vencedor do X1 (com o critério: pontos ou desempate pelo streak), placar final, prêmio do X1 com o texto do ponto de vista de quem vê (“Você ganhou! Quem paga é…” / “Você paga para…” / revanche no empate), meta do casal (batida ou quanto faltou) e retrospectiva: dias treinados, melhor streak e cartas usadas de cada um; treinos juntos, total de check-ins e atividade favorita do casal. O peso fica de fora.
+- **Conteúdo:** vencedor do X1 (com o critério: pontos ou desempate pelo streak), placar final, prêmio do X1 com o texto do ponto de vista de quem vê (“Você ganhou! Quem paga é…” / “Você paga para…” / revanche no empate), meta do casal (batida ou quanto faltou) e retrospectiva: dias treinados, melhor streak e Days Off usados de cada um; treinos juntos, total de check-ins e atividade favorita do casal. O peso fica de fora.
 - **Compartilhar** abre o compartilhamento do celular com um resumo em texto; onde não existe, copia o resumo.
 - Quem já está num desafio novo (ex.: abriu pelo Histórico) não vê “Começar novo desafio”.
 
 ## Atualização ao vivo
 
-- Enquanto o app está aberto nas abas principais, novos check-ins, estornos de carta e cutucadas
+- Enquanto o app está aberto nas abas principais, novos check-ins, estornos de Day Off e cutucadas
   chegam pelo Supabase Realtime e recarregam placar, meta e Status de Hoje automaticamente.

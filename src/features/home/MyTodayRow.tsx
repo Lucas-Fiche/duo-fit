@@ -24,7 +24,7 @@ export function MyTodayRow({ status }: { status: PersonDayStatus }) {
       <TodayRow
         icon={<Shield className="size-5 text-tertiary" aria-hidden />}
         title="Você está de Day Off hoje"
-        subtitle="Se treinar, a carta volta para o seu saldo"
+        subtitle="Se treinar, o Day Off volta para o seu saldo"
         action={
           <Link to="/check-in" className={rowActionClass}>
             Treinar

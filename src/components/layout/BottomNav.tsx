@@ -36,20 +36,22 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-outline-variant bg-surface-container-lowest"
+      className="pb-nav-safe fixed inset-x-0 bottom-0 z-20 border-t border-outline-variant bg-surface-container-lowest"
     >
-      <div className="mx-auto flex h-[72px] max-w-md items-stretch px-2">
+      <div className="mx-auto flex h-(--nav-height) max-w-md items-stretch px-2">
         {LEFT_TABS.map((tab) => (
           <TabLink key={tab.to} {...tab} />
         ))}
 
-        <div className="flex flex-1 items-start justify-center">
+        {/* Espaço fixo do "+", que sobe --fab-rise acima da barra; a borda
+            branca "recorta" a linha do topo da navegação. */}
+        <div className="flex w-20 shrink-0 items-start justify-center">
           <Link
             to="/check-in"
             aria-label="Novo check-in"
-            className="-mt-5 inline-flex size-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-fab transition active:scale-95"
+            className="-mt-(--fab-rise) inline-flex size-16 items-center justify-center rounded-full border-4 border-surface-container-lowest bg-primary text-on-primary shadow-fab transition active:scale-95"
           >
-            <Plus className="size-7" strokeWidth={2.5} aria-hidden />
+            <Plus className="size-8" strokeWidth={2.5} aria-hidden />
           </Link>
         </div>
 

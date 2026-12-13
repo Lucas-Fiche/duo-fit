@@ -93,7 +93,7 @@ export function NewCheckInPage() {
 
   function handleActivateDayOff() {
     activateDayOff.mutate(dayOffReason, {
-      onSuccess: () => finish('Carta de Imunidade ativada. Seu streak está protegido! 🛡️'),
+      onSuccess: () => finish('Day Off ativado. Seu streak está protegido! 🛡️'),
     })
   }
 
@@ -130,7 +130,7 @@ export function NewCheckInPage() {
             {today.me.dayOff && (
               <div className="flex items-start gap-2 rounded-md bg-tertiary-container p-3 text-body-sm text-on-tertiary-container">
                 <Info className="mt-px size-4 shrink-0" aria-hidden />
-                Você está de Day Off hoje. Se registrar um treino, a carta volta para o seu saldo.
+                Você está de Day Off hoje. Se registrar um treino, o Day Off volta para o seu saldo.
               </div>
             )}
 
@@ -197,7 +197,7 @@ export function NewCheckInPage() {
               onClick={handleActivateDayOff}
               leftIcon={<Shield className="size-4" />}
             >
-              Ativar Carta de Imunidade (Usar 1 de {cardsLeft ?? 0})
+              Ativar Day Off (usar 1 de {cardsLeft ?? 0})
             </Button>
           ) : (
             <Button

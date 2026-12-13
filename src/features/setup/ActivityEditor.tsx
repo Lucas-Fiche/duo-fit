@@ -91,7 +91,7 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-label-lg">Conta como treino</span>
-          <span className="text-body-sm text-on-surface-variant">Mantém o streak e devolve a carta de imunidade.</span>
+          <span className="text-body-sm text-on-surface-variant">Mantém o streak e devolve o Day Off usado no dia.</span>
         </div>
         <Toggle
           label="Conta como treino"

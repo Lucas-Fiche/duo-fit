@@ -8,7 +8,7 @@ export type PersonDayStatus = {
   trainedToday: boolean
   /** Primeiro treino do dia (para mostrar "07:45"). */
   firstWorkout: CheckIn | null
-  /** Carta de imunidade ativa hoje (não estornada). */
+  /** Day Off ativo hoje (não estornado). */
   dayOff: CheckIn | null
 }
 

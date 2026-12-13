@@ -12,7 +12,7 @@ const VARIANTS: Record<Variant, string> = {
   outline: 'border border-primary bg-primary-soft text-primary hover:bg-primary/10',
   // Cinza discreto ("Anexar print")
   tonal: 'bg-surface-container-low text-on-surface hover:bg-surface-container',
-  // Roxo: imunidade e metas cooperativas
+  // Roxo: Day Off e metas cooperativas
   cooperative: 'bg-tertiary text-on-tertiary hover:brightness-110',
   // Turquesa: ações do parceiro B
   secondary: 'bg-secondary text-on-secondary hover:brightness-110',

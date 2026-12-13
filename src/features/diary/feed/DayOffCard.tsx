@@ -7,9 +7,9 @@ import type { FeedItem, MemberWithProfile } from '@/types/domain'
 type DayOffCardProps = { item: FeedItem; author: MemberWithProfile; isMine: boolean }
 
 /**
- * Card compacto da Carta de Imunidade (Day Off). Sem foto, sem esforço e
- * sem reações. Se a pessoa treinou depois no mesmo dia, a carta foi
- * estornada automaticamente e o card mostra isso.
+ * Card compacto do Day Off. Sem foto, sem esforço e
+ * sem reações. Se a pessoa treinou depois no mesmo dia, o Day Off foi
+ * estornado automaticamente e o card mostra isso.
  */
 export function DayOffCard({ item, author, isMine }: DayOffCardProps) {
   const { challenge } = useChallenge()
@@ -23,14 +23,14 @@ export function DayOffCard({ item, author, isMine }: DayOffCardProps) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <p className="text-label-lg text-on-surface">
-          {name} ativou uma Carta de Imunidade •{'\u00a0'}Day{'\u00a0'}Off
+          {name} tirou Day{'\u00a0'}Off
         </p>
         <time dateTime={item.created_at} className="text-body-sm text-on-surface-variant">
           {formatRelativeDateTime(item.created_at, challenge.timezone)}
         </time>
         {refunded ? (
           <Badge tone="neutral" className="self-start">
-            <Undo2 className="size-3" aria-hidden /> Estornada: treinou no mesmo dia
+            <Undo2 className="size-3" aria-hidden /> Estornado: treinou no mesmo dia
           </Badge>
         ) : (
           <Badge tone="cooperative" className="self-start">

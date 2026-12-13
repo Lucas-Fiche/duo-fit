@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase'
 import type { CoopProgress, ScoreboardEntry } from '@/types/domain'
 
 /**
- * Placar X1 de cada membro. Pontos, streak e cartas restantes são
+ * Placar X1 de cada membro. Pontos, streak e Days Off restantes são
  * calculados no banco (função get_scoreboard) a partir dos check-ins.
  */
 export async function getScoreboard(challengeId: string): Promise<ScoreboardEntry[]> {

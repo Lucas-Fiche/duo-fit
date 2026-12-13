@@ -9,7 +9,7 @@ type Props = {
   onCancel: () => void
 }
 
-/** Modo Carta de Imunidade / Day Off (print 3b). */
+/** Modo Day Off (print 3b). */
 export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Props) {
   return (
     <div className="flex flex-col gap-4">
@@ -24,7 +24,7 @@ export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Pro
         <ChevronDown className="size-4" aria-hidden />
       </button>
 
-      {/* Carta selecionada (toque para desmarcar) */}
+      {/* Day Off selecionado (toque para desmarcar) */}
       <button
         type="button"
         aria-pressed="true"
@@ -35,9 +35,9 @@ export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Pro
           <Shield className="size-5" aria-hidden />
         </span>
         <span className="flex flex-1 flex-col">
-          <span className="font-display text-title-md text-on-tertiary-container">Usar Carta de Imunidade / Day Off</span>
+          <span className="font-display text-title-md text-on-tertiary-container">Usar Day Off</span>
           <span className="text-label-sm text-tertiary">
-            Restam {cardsLeft} {cardsLeft === 1 ? 'carta disponível' : 'cartas disponíveis'}
+            Restam {cardsLeft} {cardsLeft === 1 ? 'Day Off disponível' : 'Days Off disponíveis'}
           </span>
         </span>
         <CircleCheck className="size-6 shrink-0 text-tertiary" aria-hidden />
@@ -58,7 +58,7 @@ export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Pro
           </li>
           <li className="flex items-start gap-2">
             <RefreshCw className="mt-px size-4 shrink-0 text-success" aria-hidden />
-            Se você acabar treinando hoje, a carta é estornada automaticamente
+            Se você acabar treinando hoje, o Day Off é estornado automaticamente
           </li>
         </ul>
       </Card>

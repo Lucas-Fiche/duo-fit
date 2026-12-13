@@ -153,6 +153,25 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Medidas da navegação inferior. O "home indicator" do iPhone tem ~34px de
+   área segura, mas a barra não precisa de tudo isso: usamos 12px a menos
+   (mínimo de 6px em telas sem área segura). */
+:root {
+  --nav-height: 58px;
+  --nav-safe: max(calc(env(safe-area-inset-bottom) - 12px), 6px);
+  --fab-rise: 24px; /* quanto o botão "+" sobe acima da barra */
+}
+
+@utility pb-nav-safe {
+  padding-bottom: var(--nav-safe);
+}
+
+/* Espaço no fim das telas com navegação: barra + área segura + o "+" que
+   sobe + 24px de respiro, para o último card nunca ficar escondido. */
+@utility pb-nav-clearance {
+  padding-bottom: calc(var(--nav-height) + var(--nav-safe) + var(--fab-rise) + 24px);
+}
+
 /* Confete da tela de resultado: cai uma vez e some. Quem pediu ao sistema
    para reduzir movimento não vê a animação (o 🎉 do título continua). */
 @keyframes confetti-fall {

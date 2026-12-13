@@ -12,11 +12,11 @@ export function CoupleRulesSection({ draft, onChange }: Props) {
     <SetupSection title="4. Regras do Casal">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
-          <span className="text-body-md">Cartas de Imunidade por pessoa</span>
+          <span className="text-body-md">Days Off por pessoa</span>
           <span className="text-body-sm text-on-surface-variant">Day Off que protege o streak.</span>
         </div>
         <Stepper
-          label="cartas de imunidade"
+          label="Days Off por pessoa"
           value={draft.immunityCards}
           min={0}
           max={10}

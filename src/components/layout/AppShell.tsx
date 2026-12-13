@@ -5,8 +5,8 @@ import { BottomNav } from './BottomNav'
 export function AppShell() {
   return (
     <>
-      {/* pb-28 = espaço para o conteúdo não ficar atrás da navegação fixa */}
-      <div className="mx-auto min-h-dvh max-w-md pb-28">
+      {/* Espaço para o conteúdo não ficar atrás da navegação fixa */}
+      <div className="mx-auto min-h-dvh max-w-md pb-nav-clearance">
         <Outlet />
       </div>
       <BottomNav />

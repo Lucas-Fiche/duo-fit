@@ -11,7 +11,7 @@ type StepperProps = {
   valueClassName?: string
 }
 
-/** Contador "−  3  +" (cartas de imunidade, bônus de treino junto). */
+/** Contador "−  3  +" (Days Off por pessoa, bônus de treino junto). */
 export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, valueClassName }: StepperProps) {
   const buttonClass =
     'inline-flex size-8 items-center justify-center rounded-full bg-surface-container-low text-on-surface disabled:opacity-40'

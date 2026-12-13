@@ -18,7 +18,7 @@ export function RetrospectiveCard({ result, userId }: { result: ChallengeResult;
     { label: 'Melhor streak', valueOf: (id) => formatDays(scoreOf(id)?.bestStreak ?? 0) },
   ]
   if (cards > 0) {
-    rows.push({ label: 'Cartas usadas', valueOf: (id) => `${cards - (scoreOf(id)?.cardsLeft ?? cards)}/${cards}` })
+    rows.push({ label: 'Days Off usados', valueOf: (id) => `${cards - (scoreOf(id)?.cardsLeft ?? cards)}/${cards}` })
   }
 
   return (
