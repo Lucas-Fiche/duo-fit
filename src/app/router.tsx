@@ -13,10 +13,12 @@ import { ResultPage } from '@/features/result/ResultPage'
 import { RulesPage } from '@/features/rules/RulesPage'
 import { CreateChallengePage } from '@/features/setup/CreateChallengePage'
 import { ChallengeGate, PublicOnly, RequireAuth } from './guards'
+import { RootLayout } from './RootLayout'
 
 /**
  * Mapa de rotas. Os "guards" são rotas sem path que decidem se o usuário
- * pode ver as filhas ou deve ser redirecionado:
+ * pode ver as filhas ou deve ser redirecionado. Tudo fica dentro do
+ * RootLayout, que cuida da posição da rolagem entre as telas:
  *
  *   /login                      → só para quem NÃO está logado
  *   RequireAuth
@@ -28,42 +30,47 @@ import { ChallengeGate, PublicOnly, RequireAuth } from './guards'
  */
 export const router = createBrowserRouter([
   {
-    element: <PublicOnly />,
-    children: [{ path: '/login', element: <LoginPage /> }],
-  },
-  {
-    element: <RequireAuth />,
+    element: <RootLayout />,
     children: [
-      { path: '/historico', element: <HistoryPage /> },
-      { path: '/resultado/:challengeId', element: <ResultPage /> },
       {
-        element: <ChallengeGate phase="none" />,
-        children: [
-          { path: '/lobby', element: <LobbyPage /> },
-          { path: '/desafio/novo', element: <CreateChallengePage /> },
-          { path: '/convite/:code', element: <JoinChallengePage /> },
-        ],
+        element: <PublicOnly />,
+        children: [{ path: '/login', element: <LoginPage /> }],
       },
       {
-        element: <ChallengeGate phase="waiting" />,
-        children: [{ path: '/sala-de-espera', element: <WaitingRoomPage /> }],
-      },
-      {
-        element: <ChallengeGate phase="active" />,
+        element: <RequireAuth />,
         children: [
+          { path: '/historico', element: <HistoryPage /> },
+          { path: '/resultado/:challengeId', element: <ResultPage /> },
           {
-            element: <AppShell />,
+            element: <ChallengeGate phase="none" />,
             children: [
-              { path: '/', element: <HomePage /> },
-              { path: '/diario', element: <DiaryPage /> },
-              { path: '/regras', element: <RulesPage /> },
-              { path: '/perfil', element: <ProfilePage /> },
+              { path: '/lobby', element: <LobbyPage /> },
+              { path: '/desafio/novo', element: <CreateChallengePage /> },
+              { path: '/convite/:code', element: <JoinChallengePage /> },
             ],
           },
-          { path: '/check-in', element: <NewCheckInPage /> },
+          {
+            element: <ChallengeGate phase="waiting" />,
+            children: [{ path: '/sala-de-espera', element: <WaitingRoomPage /> }],
+          },
+          {
+            element: <ChallengeGate phase="active" />,
+            children: [
+              {
+                element: <AppShell />,
+                children: [
+                  { path: '/', element: <HomePage /> },
+                  { path: '/diario', element: <DiaryPage /> },
+                  { path: '/regras', element: <RulesPage /> },
+                  { path: '/perfil', element: <ProfilePage /> },
+                ],
+              },
+              { path: '/check-in', element: <NewCheckInPage /> },
+            ],
+          },
         ],
       },
+      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-  { path: '*', element: <Navigate to="/" replace /> },
 ])
