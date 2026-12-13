@@ -132,6 +132,6 @@ Login → Lobby → Sala de espera → Abas do app.
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
 - [x] Novo Check-in + Carta de Imunidade
 - [x] Diário: Feed com reações e Evolução
-- [ ] Regras & Inventário
+- [x] Regras & Inventário
 - [ ] Perfil & Ajustes
 - [ ] Notificações push (cutucada e lembrete de pesagem)

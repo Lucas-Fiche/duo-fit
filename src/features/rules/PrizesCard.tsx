@@ -1,0 +1,28 @@
+import { Card, CardTitle } from '@/components/ui'
+import { formatNumber } from '@/constants/activities'
+import { useChallenge } from '@/contexts/ChallengeContext'
+import { PrizeCard } from './PrizeCard'
+
+/** "Prêmios em jogo": o do X1 (vencedor) e o cooperativo (meta do casal). */
+export function PrizesCard() {
+  const { challenge } = useChallenge()
+  const x1 = challenge.rewards.find((reward) => reward.kind === 'x1')
+  const coop = challenge.rewards.find((reward) => reward.kind === 'coop')
+
+  return (
+    <Card aria-label="Prêmios em jogo" className="flex flex-col gap-3">
+      <CardTitle>Prêmios em jogo</CardTitle>
+      <div className="grid grid-cols-2 gap-3">
+        {x1 && <PrizeCard reward={x1} badge="X1" tone="coral" description="Prêmio do Vencedor pago pelo 2º lugar." />}
+        {coop && (
+          <PrizeCard
+            reward={coop}
+            badge={`${formatNumber(challenge.coop_goal_pts)} pts`}
+            tone="cooperative"
+            description="Prêmio Conjunto ao bater a meta do casal."
+          />
+        )}
+      </div>
+    </Card>
+  )
+}

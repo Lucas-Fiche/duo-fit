@@ -1,8 +1,21 @@
-import { ComingSoon } from '@/components/layout/ComingSoon'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { ImmunityCardsCard } from './ImmunityCardsCard'
+import { PointsCatalogCard } from './PointsCatalogCard'
+import { PrizesCard } from './PrizesCard'
 
-// Próxima etapa: Prêmios em jogo, Cartas de Imunidade e Catálogo de Pontos.
+/** Regras & Inventário (print 4): prêmios, cartas de imunidade e catálogo de pontos. */
 export function RulesPage() {
   const { challenge } = useChallenge()
-  return <ComingSoon eyebrow={challenge.name} title="Regras & Inventário" />
+
+  return (
+    <>
+      <PageHeader eyebrow={challenge.name} title="Regras & Inventário" />
+      <main className="flex flex-col gap-4 px-4">
+        <PrizesCard />
+        <ImmunityCardsCard />
+        <PointsCatalogCard />
+      </main>
+    </>
+  )
 }

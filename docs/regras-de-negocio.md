@@ -19,6 +19,13 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Bônus de Treino Junto:** vale **1 vez por dia para o casal**, mesmo que os dois marquem o toggle. Só entra na barra cooperativa.
 - Os pontos de cada check-in são copiados da atividade **no servidor** (o cliente não consegue enviar outro valor).
 
+## Regras & Inventário
+
+- Tela só de consulta (as regras são definidas no Setup e não mudam durante o desafio).
+- **Prêmios em jogo:** o do X1 (“pago pelo 2º lugar”) e o cooperativo, com a meta em pontos.
+- **Cartas de Imunidade:** saldo de cada um (“2/3”, um escudo por carta). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 cartas, a tela avisa.
+- **Catálogo de Pontos:** atividades na ordem do Setup, com a prova exigida e se “conta como treino”, mais o Bônus Treino Junto (só aparece se o bônus for maior que 0).
+
 ## Catálogo e check-in
 
 - Catálogo configurável no Setup: nome, ícone, pontos, comprovação e “conta como treino”.
