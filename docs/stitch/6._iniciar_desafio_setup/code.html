@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar Novo Desafio | DuoFit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral-accent': '#FF5A36',
+        'teal-accent': '#0D9488',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#B52603',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FF5A36',
+        'light-on-primary-container': '#5A0C00',
+        'light-primary-soft': '#FFEDE9',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#004D46',
+        'light-secondary-soft': '#E6FAF7',
+        'light-tertiary': '#732EE4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EADDFF',
+        'light-on-tertiary-container': '#380081',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F8F9FA',
+        'light-surface-dim': '#D9DADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F5',
+        'light-surface-container': '#EDEEEF',
+        'light-surface-container-high': '#E7E8E9',
+        'light-surface-container-highest': '#E1E3E4',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#F0F1F2',
+        'light-on-surface-variant': '#5C5F60',
+        'light-outline': '#757778',
+        'light-outline-variant': '#E1E3E4',
+        'light-inverse-surface': '#2E3132',
+        'light-inverse-on-surface': '#F0F1F2',
+        'light-inverse-primary': '#FFB4A3',
+        'dark-primary': '#FFB4A3',
+        'dark-on-primary': '#630F00',
+        'dark-primary-container': '#FF5A36',
+        'dark-on-primary-container': '#5A0C00',
+        'dark-primary-soft': '#3D0600',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-secondary-soft': '#00201D',
+        'dark-tertiary': '#D2BBFF',
+        'dark-on-tertiary': '#3F008E',
+        'dark-tertiary-container': '#A579FF',
+        'dark-on-tertiary-container': '#380081',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111415',
+        'dark-on-background': '#E1E3E4',
+        'dark-surface': '#111415',
+        'dark-surface-dim': '#111415',
+        'dark-surface-bright': '#373A3B',
+        'dark-surface-container-lowest': '#0C0F10',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E1E3E4',
+        'dark-surface-variant': '#2E3132',
+        'dark-on-surface-variant': '#AAABAC',
+        'dark-outline': '#8F9192',
+        'dark-outline-variant': '#2E3132',
+        'dark-inverse-surface': '#E1E3E4',
+        'dark-inverse-on-surface': '#2E3132',
+        'dark-inverse-primary': '#B52603',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header + Discreet Progress -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md bg-light-surface-container-lowest border-b border-light-outline-variant flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../home/HomePainelDoDesafio.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Voltar" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Criar Novo Desafio</h1>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Configuração</span>
+      </div>
+      <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+        <div class="h-full rounded-full bg-light-primary" style="width: 75%;"></div>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Seção 1: Básico -->
+      <section aria-label="Informações básicas" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">1. Básico</h2>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="challenge-name" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Nome do Desafio</label>
+          <input id="challenge-name" type="text" value="Projeto 60 Dias" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="start-date" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Data de Início</label>
+          <input id="start-date" type="date" value="2026-12-14" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Duração</span>
+          <div class="grid grid-cols-3 gap-gutter-sm" role="group" aria-label="Duração do desafio">
+            <button type="button" data-dur="30" class="dur-chip py-gutter-sm px-gutter-md rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg">30 dias</button>
+            <button type="button" data-dur="60" aria-pressed="true" class="dur-chip py-gutter-sm px-gutter-md rounded-full bg-light-on-surface text-light-surface-container-lowest font-label text-label-lg">60 dias</button>
+            <button type="button" data-dur="90" class="dur-chip py-gutter-sm px-gutter-md rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg">90 dias</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção 2: Recompensas -->
+      <section aria-label="Recompensas" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">2. Recompensas</h2>
+
+        <!-- Prêmio do Vencedor (X1) -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Prêmio do Vencedor (X1)</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" aria-pressed="true" class="relative p-gutter-md rounded-md bg-light-primary-soft border-2 border-light-primary flex flex-col items-start gap-gutter-xs text-left">
+              <span class="material-symbols-outlined text-title-md text-light-primary absolute top-2 right-2" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              <span class="text-headline-md" aria-hidden="true">🍣</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Jantar Sushi</span>
+            </button>
+
+            <button type="button" aria-pressed="false" class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col items-start gap-gutter-xs text-left hover:border-light-primary">
+              <span class="text-headline-md" aria-hidden="true">💆</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Massagem Relaxante</span>
+            </button>
+
+            <button type="button" aria-pressed="false" class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col items-start gap-gutter-xs text-left hover:border-light-primary">
+              <span class="text-headline-md" aria-hidden="true">🎬</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Noite de Cinema</span>
+            </button>
+
+            <button type="button" aria-pressed="false" class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col items-start gap-gutter-xs text-left hover:border-light-primary">
+              <span class="text-headline-md" aria-hidden="true">🍕</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Rodízio de Pizza</span>
+            </button>
+
+            <button type="button" class="col-span-2 p-gutter-md rounded-md border border-dashed border-light-outline text-light-primary hover:bg-light-primary-soft flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova recompensa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Prêmio Conjunto (Cooperativo) -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <label for="coop-goal" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Meta de pontos do casal</label>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <input id="coop-goal" type="number" value="300" class="w-20 rounded-md border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-mono text-mono-md text-light-tertiary text-right tabular-nums focus:border-light-tertiary focus:ring-light-tertiary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">pts</span>
+            </div>
+          </div>
+
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Prêmio Conjunto (Cooperativo)</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" aria-pressed="false" class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col items-start gap-gutter-xs text-left hover:border-light-tertiary">
+              <span class="text-headline-md" aria-hidden="true">🍣</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Jantar Sushi</span>
+            </button>
+
+            <button type="button" aria-pressed="true" class="relative p-gutter-md rounded-md bg-light-tertiary-container border-2 border-light-tertiary flex flex-col items-start gap-gutter-xs text-left">
+              <span class="material-symbols-outlined text-title-md text-light-tertiary absolute top-2 right-2" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              <span class="text-headline-md" aria-hidden="true">💆</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-tertiary-container">Massagem Relaxante</span>
+            </button>
+
+            <button type="button" aria-pressed="false" class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col items-start gap-gutter-xs text-left hover:border-light-tertiary">
+              <span class="text-headline-md" aria-hidden="true">🎬</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Noite de Cinema</span>
+            </button>
+
+            <button type="button" aria-pressed="false" class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col items-start gap-gutter-xs text-left hover:border-light-tertiary">
+              <span class="text-headline-md" aria-hidden="true">🍕</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Rodízio de Pizza</span>
+            </button>
+
+            <button type="button" class="col-span-2 p-gutter-md rounded-md border border-dashed border-light-outline text-light-tertiary hover:bg-light-tertiary-container flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova recompensa</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção 3: Catálogo de Pontos -->
+      <section aria-label="Catálogo de Pontos" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">3. Catálogo de Pontos</h2>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">fitness_center</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Musculação • +2 pts • Foto na hora</span>
+            </div>
+            <button type="button" aria-label="Editar Musculação" class="text-light-on-surface-variant hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">directions_run</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Cardio • +2 pts • Foto na hora</span>
+            </div>
+            <button type="button" aria-label="Editar Cardio" class="text-light-on-surface-variant hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+            </button>
+          </div>
+
+          <button type="button" class="w-full py-gutter-md px-gutter-md rounded-md border border-dashed border-light-outline text-light-primary hover:bg-light-primary-soft transition-colors duration-state-change flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Adicionar atividade</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Seção 4: Regras do Casal -->
+      <section aria-label="Regras do Casal" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">4. Regras do Casal</h2>
+
+        <div class="flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Cartas de Imunidade por pessoa</span>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button type="button" data-step="-1" data-target="cards-count" aria-label="Diminuir cartas" class="stepper-btn w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface font-title text-title-md">-</button>
+            <span id="cards-count" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface w-6 text-center tabular-nums">3</span>
+            <button type="button" data-step="1" data-target="cards-count" aria-label="Aumentar cartas" class="stepper-btn w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface font-title text-title-md">+</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Bônus de Treino Junto (pts)</span>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button type="button" data-step="-1" data-target="bonus-count" aria-label="Diminuir bônus" class="stepper-btn w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface font-title text-title-md">-</button>
+            <span id="bonus-count" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-tertiary w-6 text-center tabular-nums">2</span>
+            <button type="button" data-step="1" data-target="bonus-count" aria-label="Aumentar bônus" class="stepper-btn w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface font-title text-title-md">+</button>
+          </div>
+        </div>
+
+        <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant cursor-pointer">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Ativar lembrete semanal de peso</span>
+          <button type="button" role="switch" aria-checked="true" class="setup-switch relative inline-flex h-7 w-12 shrink-0 items-center justify-end rounded-full bg-light-tertiary p-1 transition-colors duration-state-change">
+            <span class="inline-block h-5 w-5 rounded-full bg-light-on-tertiary shadow-sm"></span>
+          </button>
+        </label>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Primary CTA -->
+    <div class="fixed bottom-0 inset-x-0 z-40 bg-light-surface-container-lowest border-t border-light-outline-variant p-page-margin">
+      <div class="max-w-md mx-auto">
+        <a href="../home/HomePainelDoDesafio.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">share</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Criar Desafio e Gerar Convite</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const durChips = document.querySelectorAll('.dur-chip');
+    durChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        durChips.forEach((c) => {
+          c.setAttribute('aria-pressed', 'false');
+          c.className = 'dur-chip py-gutter-sm px-gutter-md rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg';
+        });
+        chip.setAttribute('aria-pressed', 'true');
+        chip.className = 'dur-chip py-gutter-sm px-gutter-md rounded-full bg-light-on-surface text-light-surface-container-lowest font-label text-label-lg';
+      });
+    });
+
+    document.querySelectorAll('.stepper-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.target);
+        const delta = Number(btn.dataset.step);
+        if (!el) return;
+        const next = Math.max(0, Number(el.textContent) + delta);
+        el.textContent = String(next);
+      });
+    });
+
+    document.querySelectorAll('.setup-switch').forEach((sw) => {
+      sw.addEventListener('click', (e) => {
+        e.preventDefault();
+        const checked = sw.getAttribute('aria-checked') === 'true';
+        sw.setAttribute('aria-checked', String(!checked));
+        sw.classList.toggle('justify-end', !checked);
+        sw.classList.toggle('bg-light-tertiary', !checked);
+        sw.classList.toggle('justify-start', checked);
+        sw.classList.toggle('bg-light-surface-container-highest', checked);
+      });
+    });
+  </script>
+
+
+</body></html>

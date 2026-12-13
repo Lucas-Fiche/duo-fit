@@ -1,0 +1,98 @@
+import { MailCheck } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { Button, ErrorMessage, TextField } from '@/components/ui'
+import { getErrorMessage } from '@/lib/errors'
+import { signInWithEmail, signUpWithEmail } from '@/services/auth.service'
+
+export type AuthMode = 'signin' | 'signup'
+
+type AuthFormProps = {
+  mode: AuthMode
+  /** Erro vindo de fora (ex.: botão do Google). */
+  externalError: string | null
+}
+
+/** Formulário de e-mail/senha que serve tanto para entrar quanto para criar conta. */
+export function AuthForm({ mode, externalError }: AuthFormProps) {
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [confirmationSentTo, setConfirmationSentTo] = useState<string | null>(null)
+
+  const isSignUp = mode === 'signup'
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setIsSubmitting(true)
+    try {
+      if (isSignUp) {
+        const { needsConfirmation } = await signUpWithEmail(name.trim(), email.trim(), password)
+        if (needsConfirmation) setConfirmationSentTo(email.trim())
+        // Sem confirmação obrigatória, a sessão já existe e o guard redireciona.
+      } else {
+        await signInWithEmail(email.trim(), password)
+      }
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  if (confirmationSentTo) {
+    return (
+      <div className="flex flex-col items-center gap-2 py-4 text-center">
+        <MailCheck className="size-10 text-success" aria-hidden />
+        <p className="font-display text-title-md">Confira seu e-mail</p>
+        <p className="text-body-md text-on-surface-variant">
+          Enviamos um link de confirmação para <strong className="text-on-surface">{confirmationSentTo}</strong>. Depois é
+          só voltar aqui e entrar.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {isSignUp && (
+        <TextField
+          label="Seu nome"
+          placeholder="Como seu parceiro vai te ver"
+          autoComplete="given-name"
+          required
+          maxLength={40}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      )}
+      <TextField
+        label="E-mail"
+        type="email"
+        placeholder="voce@email.com"
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <TextField
+        label="Senha"
+        type="password"
+        placeholder={isSignUp ? 'Mínimo de 6 caracteres' : 'Sua senha'}
+        autoComplete={isSignUp ? 'new-password' : 'current-password'}
+        required
+        minLength={6}
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+
+      <ErrorMessage message={error ?? externalError} />
+
+      <Button type="submit" fullWidth isLoading={isSubmitting}>
+        {isSignUp ? 'Criar conta' : 'Entrar'}
+      </Button>
+    </form>
+  )
+}

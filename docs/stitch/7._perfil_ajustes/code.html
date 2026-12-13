@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil &amp; Ajustes | DuoFit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral-accent': '#FF5A36',
+        'teal-accent': '#0D9488',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#B52603',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FF5A36',
+        'light-on-primary-container': '#5A0C00',
+        'light-primary-soft': '#FFEDE9',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#004D46',
+        'light-secondary-soft': '#E6FAF7',
+        'light-tertiary': '#732EE4',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EADDFF',
+        'light-on-tertiary-container': '#380081',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F8F9FA',
+        'light-surface-dim': '#D9DADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F5',
+        'light-surface-container': '#EDEEEF',
+        'light-surface-container-high': '#E7E8E9',
+        'light-surface-container-highest': '#E1E3E4',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#F0F1F2',
+        'light-on-surface-variant': '#5C5F60',
+        'light-outline': '#757778',
+        'light-outline-variant': '#E1E3E4',
+        'light-inverse-surface': '#2E3132',
+        'light-inverse-on-surface': '#F0F1F2',
+        'light-inverse-primary': '#FFB4A3',
+        'dark-primary': '#FFB4A3',
+        'dark-on-primary': '#630F00',
+        'dark-primary-container': '#FF5A36',
+        'dark-on-primary-container': '#5A0C00',
+        'dark-primary-soft': '#3D0600',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-secondary-soft': '#00201D',
+        'dark-tertiary': '#D2BBFF',
+        'dark-on-tertiary': '#3F008E',
+        'dark-tertiary-container': '#A579FF',
+        'dark-on-tertiary-container': '#380081',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111415',
+        'dark-on-background': '#E1E3E4',
+        'dark-surface': '#111415',
+        'dark-surface-dim': '#111415',
+        'dark-surface-bright': '#373A3B',
+        'dark-surface-container-lowest': '#0C0F10',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E1E3E4',
+        'dark-surface-variant': '#2E3132',
+        'dark-on-surface-variant': '#AAABAC',
+        'dark-outline': '#8F9192',
+        'dark-outline-variant': '#2E3132',
+        'dark-inverse-surface': '#E1E3E4',
+        'dark-inverse-on-surface': '#2E3132',
+        'dark-inverse-primary': '#B52603',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Profile Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex flex-col items-center text-center gap-gutter-md">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBu4lJ4ktkRFyiBtOxi18lq867sUEnl5svd1CFYKxrHDeLGtqSfDhgYpf-A3j9YTjd07QOEhvmuI3QS5q3Wo30Z0qsJboERSM-Hslef82PqKR2SXr5e6YtEOQ389xtTm88UFngvb7BNPoyeGD6gSKIAwqgCMP8kcId1w0k_klZc-NLQl0ApRwQDvJD4_NapdD2-PNr6Qc0_qxrBbrmGPqDd5oVIlLW0JtIxj0Y7SiJVWHXFw8HUSQ" alt="Foto de perfil de Lucas" class="w-20 h-20 rounded-full object-cover ring-4 ring-teal-accent shadow-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Lucas Mendes</h1>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">lucas.mendes@duofit.app</span>
+      </div>
+
+      <!-- Card compacto de status da dupla -->
+      <div class="w-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center -space-x-2 shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBu4lJ4ktkRFyiBtOxi18lq867sUEnl5svd1CFYKxrHDeLGtqSfDhgYpf-A3j9YTjd07QOEhvmuI3QS5q3Wo30Z0qsJboERSM-Hslef82PqKR2SXr5e6YtEOQ389xtTm88UFngvb7BNPoyeGD6gSKIAwqgCMP8kcId1w0k_klZc-NLQl0ApRwQDvJD4_NapdD2-PNr6Qc0_qxrBbrmGPqDd5oVIlLW0JtIxj0Y7SiJVWHXFw8HUSQ" alt="Lucas" class="w-9 h-9 rounded-full object-cover ring-2 ring-teal-accent">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6mCwoMb9FX1tOVk5LsTu-slc6sARysZXhd75wzXsybXOW_5SOAE3pZY0mf_m5LXWMQ3unNx0ljH2ks2T-aRpD2cN40TWE3vx-1N9SKBgqlf6xlFeUkxpr95RturQEUJaRG7nZ0ImEOsFoJN4eVOZBGFduwCe-pipJ0fZ8yOSJO93Jev_X8cRvkr70jZb8r6y_r3zPIHaau0BIcNmzpGE8CUPd5QktQyC9H-7re7rm8-_vKbQ" alt="Ana" class="w-9 h-9 rounded-full object-cover ring-2 ring-coral-accent">
+        </div>
+        <div class="flex flex-col text-left flex-1">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Em desafio com Ana</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">Código: #FIT24</span>
+        </div>
+        <span class="material-symbols-outlined text-title-md text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">link</span>
+      </div>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+      <!-- Card Instalar App (PWA) -->
+      <button type="button" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="w-full bg-light-primary-soft rounded-lg p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md text-left hover:opacity-95 transition-opacity duration-state-change">
+        <div class="flex items-start gap-gutter-md">
+          <div class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">install_mobile</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Instalar App (PWA)</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container text-pretty">
+              Instalar na tela inicial para acesso rápido e notificações
+            </p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">download</span>
+      </button>
+
+      <!-- Seção Notificações -->
+      <section aria-label="Notificações" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Notificações</h2>
+
+        <div class="flex flex-col divide-y divide-light-outline-variant">
+          <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="py-gutter-md first:pt-0 flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">Novo check-in do parceiro</span>
+            <button type="button" role="switch" aria-checked="true" class="notif-switch relative inline-flex h-7 w-12 shrink-0 items-center justify-end rounded-full bg-light-tertiary p-1 transition-colors duration-state-change">
+              <span class="inline-block h-5 w-5 rounded-full bg-light-on-tertiary shadow-sm"></span>
+            </button>
+          </label>
+
+          <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="py-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">Permitir cutucadas do parceiro</span>
+            <button type="button" role="switch" aria-checked="true" class="notif-switch relative inline-flex h-7 w-12 shrink-0 items-center justify-end rounded-full bg-light-tertiary p-1 transition-colors duration-state-change">
+              <span class="inline-block h-5 w-5 rounded-full bg-light-on-tertiary shadow-sm"></span>
+            </button>
+          </label>
+
+          <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="py-gutter-md last:pb-0 flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">Lembrete semanal de pesagem (Domingos)</span>
+            <button type="button" role="switch" aria-checked="true" class="notif-switch relative inline-flex h-7 w-12 shrink-0 items-center justify-end rounded-full bg-light-tertiary p-1 transition-colors duration-state-change">
+              <span class="inline-block h-5 w-5 rounded-full bg-light-on-tertiary shadow-sm"></span>
+            </button>
+          </label>
+        </div>
+      </section>
+
+      <!-- Seção Conta e Desafio -->
+      <section aria-label="Conta e Desafio" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Conta e Desafio</h2>
+
+        <div class="flex flex-col divide-y divide-light-outline-variant">
+          <a href="#editar-perfil" class="py-gutter-md flex items-center justify-between gap-gutter-md text-light-on-surface hover:text-light-primary">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">edit</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Editar perfil</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../regras/RegrasEInventario.html" class="py-gutter-md flex items-center justify-between gap-gutter-md text-light-on-surface hover:text-light-primary">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">rule</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Regras do desafio atual</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../evolucao/EvolucaoEDados.html" class="py-gutter-md flex items-center justify-between gap-gutter-md text-light-on-surface hover:text-light-primary">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">history</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Histórico de desafios</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <button type="button" class="mt-gutter-sm py-gutter-sm w-full inline-flex items-center justify-center gap-gutter-xs rounded-full text-light-error hover:bg-light-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sair da conta</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav aria-label="Navegação principal" class="fixed bottom-0 inset-x-0 z-40 bg-light-surface-container-lowest border-t border-light-outline-variant">
+      <div class="max-w-md mx-auto h-[72px] px-gutter-sm grid grid-cols-5 items-center relative">
+        <a href="../home/HomePainelDoDesafio.html" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../diario/DiarioDoCasal.html" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">photo_library</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Diário</span>
+        </a>
+        <div class="flex items-center justify-center">
+          <a href="../checkin/NovoCheckin.html" aria-label="Novo Check-in" class="w-14 h-14 -mt-6 rounded-full bg-light-primary text-light-on-primary shadow-lg flex items-center justify-center hover:opacity-95 active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">add</span>
+          </a>
+        </div>
+        <a href="../regras/RegrasEInventario.html" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">rule</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Regras</span>
+        </a>
+        <a href="PerfilEAjustes.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs text-light-primary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    document.querySelectorAll('.notif-switch').forEach((sw) => {
+      sw.addEventListener('click', (e) => {
+        e.preventDefault();
+        const checked = sw.getAttribute('aria-checked') === 'true';
+        sw.setAttribute('aria-checked', String(!checked));
+        sw.classList.toggle('justify-end', !checked);
+        sw.classList.toggle('bg-light-tertiary', !checked);
+        sw.classList.toggle('justify-start', checked);
+        sw.classList.toggle('bg-light-surface-container-highest', checked);
+      });
+    });
+  </script>
+
+
+</body></html>

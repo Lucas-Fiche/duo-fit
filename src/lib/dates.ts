@@ -1,0 +1,40 @@
+/**
+ * Utilitários de data.
+ *
+ * O banco grava datas "locais" (YYYY-MM-DD) no fuso do desafio. Aqui
+ * replicamos a mesma conta no navegador para exibir "Faltam 42 dias" etc.
+ */
+
+export const DEFAULT_TIMEZONE = 'America/Sao_Paulo'
+
+/** Data de hoje (YYYY-MM-DD) num fuso específico. */
+export function todayIn(timezone = DEFAULT_TIMEZONE): string {
+  // O locale en-CA formata como YYYY-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())
+}
+
+/** Converte YYYY-MM-DD em Date (meio-dia UTC, para evitar pulo de fuso). */
+function parseIsoDate(isoDate: string): Date {
+  return new Date(`${isoDate}T12:00:00Z`)
+}
+
+/** Diferença em dias entre duas datas YYYY-MM-DD (b - a). */
+export function daysBetween(a: string, b: string): number {
+  const ms = parseIsoDate(b).getTime() - parseIsoDate(a).getTime()
+  return Math.round(ms / 86_400_000)
+}
+
+/** "14/12/2026" */
+export function formatDateBR(isoDate: string): string {
+  return parseIsoDate(isoDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
+}
+
+/** "Sábado, 12 Dez" */
+export function formatWeekdayShort(isoDate: string): string {
+  const d = parseIsoDate(isoDate)
+  const weekday = d.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' })
+  const day = d.getUTCDate()
+  const month = d.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', '')
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+  return `${cap(weekday)}, ${day} ${cap(month)}`
+}

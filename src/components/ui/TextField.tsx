@@ -1,0 +1,63 @@
+import { useId, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { cn } from '@/lib/cn'
+
+const fieldClass =
+  'w-full rounded-md bg-surface-container-low px-3 text-body-md text-on-surface placeholder:text-on-surface-variant/70 ' +
+  'border border-transparent outline-none transition duration-[120ms] focus:border-primary focus:bg-surface-container-lowest'
+
+type FieldWrapperProps = { label?: string; error?: string; hint?: string }
+
+type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & FieldWrapperProps
+
+/** Campo de texto com rótulo e mensagem de erro. */
+export function TextField({ label, error, hint, className, id, ...rest }: TextFieldProps) {
+  const autoId = useId()
+  const inputId = id ?? autoId
+  return (
+    <div className="flex flex-col gap-1.5">
+      {label && (
+        <label htmlFor={inputId} className="text-label-lg text-on-surface">
+          {label}
+        </label>
+      )}
+      <input
+        id={inputId}
+        aria-invalid={Boolean(error)}
+        className={cn(fieldClass, 'h-11', error && 'border-error', className)}
+        {...rest}
+      />
+      {error ? (
+        <span className="text-body-sm text-error">{error}</span>
+      ) : (
+        hint && <span className="text-body-sm text-on-surface-variant">{hint}</span>
+      )}
+    </div>
+  )
+}
+
+type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & FieldWrapperProps
+
+export function TextArea({ label, error, hint, className, id, ...rest }: TextAreaProps) {
+  const autoId = useId()
+  const inputId = id ?? autoId
+  return (
+    <div className="flex flex-col gap-1.5">
+      {label && (
+        <label htmlFor={inputId} className="text-label-lg text-on-surface">
+          {label}
+        </label>
+      )}
+      <textarea
+        id={inputId}
+        aria-invalid={Boolean(error)}
+        className={cn(fieldClass, 'min-h-24 resize-none py-2.5', error && 'border-error', className)}
+        {...rest}
+      />
+      {error ? (
+        <span className="text-body-sm text-error">{error}</span>
+      ) : (
+        hint && <span className="text-body-sm text-on-surface-variant">{hint}</span>
+      )}
+    </div>
+  )
+}

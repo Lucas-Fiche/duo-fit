@@ -1,0 +1,10 @@
+import type { ReactNode } from 'react'
+
+/** Barra fixa no rodapé para o botão principal de telas de formulário. */
+export function BottomActionBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-outline-variant bg-surface-container-lowest">
+      <div className="mx-auto max-w-md px-4 py-3">{children}</div>
+    </div>
+  )
+}

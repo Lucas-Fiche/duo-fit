@@ -1,0 +1,120 @@
+# DuoFit
+
+PWA mobile-first de desafio fitness para **casais**: placar competitivo (X1), meta cooperativa,
+diário de treinos com fotos, cartas de imunidade e evolução de peso.
+
+> Regras de negócio detalhadas: [`docs/regras-de-negocio.md`](docs/regras-de-negocio.md)
+> Referência visual (Stitch): [`docs/stitch/`](docs/stitch/). Os HTMLs são de uma versão antiga e
+> ainda citam “VAR”; vale o que está nas regras de negócio.
+
+## Stack
+
+| Camada | Tecnologia |
+| --- | --- |
+| Front-end | React 19 + Vite + TypeScript |
+| Estilo | Tailwind CSS v4 (tokens do design system em `src/index.css`) |
+| Rotas | React Router |
+| Dados/cache | TanStack Query |
+| Back-end | Supabase (Postgres, Auth, Storage, Realtime) |
+| PWA | vite-plugin-pwa |
+| Outros | lucide-react (ícones), recharts (gráficos), browser-image-compression |
+
+## Como rodar
+
+### 1. Criar o projeto no Supabase
+
+1. Crie um projeto em [supabase.com](https://supabase.com).
+2. Rode a migration `supabase/migrations/20261213000000_init.sql`:
+   - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo do arquivo e execute.
+   - **Opção B (CLI):**
+     ```bash
+     npx supabase login
+     ```
+     ```bash
+     npx supabase link --project-ref <id-do-projeto>
+     ```
+     ```bash
+     npx supabase db push
+     ```
+3. **Authentication → URL Configuration:**
+   - *Site URL:* `http://localhost:5173` (troque pela URL de produção depois).
+   - *Redirect URLs:* adicione `http://localhost:5173/**` (e a URL de produção com `/**`).
+4. **Login com Google (opcional):**
+   - No Google Cloud Console, crie um *OAuth Client ID* do tipo “Web application”.
+   - Em *Authorized redirect URIs*, use a URL de callback mostrada em
+     **Supabase → Authentication → Sign In / Providers → Google**.
+   - Cole o Client ID e o Client Secret nesse mesmo provedor do Supabase e ative-o.
+5. **Confirmação de e-mail:** por padrão o Supabase exige confirmar o e-mail no cadastro.
+   Para testar mais rápido, desative em *Authentication → Sign In / Providers → Email → Confirm email*.
+
+### 2. Configurar e iniciar o app
+
+```bash
+cp .env.example .env.local
+```
+
+Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys).
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Para testar o fluxo do casal, use duas janelas (uma anônima) com contas diferentes.
+
+### Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Checagem de tipos + build de produção (gera o service worker) |
+| `npm run preview` | Serve o build (use para testar a instalação do PWA) |
+| `npm run lint` | Lint com oxlint |
+
+### Tipos do banco
+
+`src/lib/database.types.ts` espelha o schema. Depois de alterar uma migration, regenere:
+
+```bash
+npx supabase gen types typescript --project-id <id-do-projeto> --schema public > src/lib/database.types.ts
+```
+
+## Arquitetura
+
+```
+supabase/migrations/   Schema, triggers, RPCs, RLS, Storage e Realtime
+src/
+├─ app/                Rotas (router.tsx), guards e providers
+├─ lib/                Cliente Supabase, tipos do banco, datas, erros, compressão de imagem
+├─ constants/          Recompensas e atividades padrão, emojis de reação
+├─ types/              Tipos de domínio
+├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio atual, eu × parceiro)
+├─ services/           Funções que conversam com o Supabase (uma por domínio)
+├─ hooks/              Hooks do React Query que usam os services
+├─ components/
+│  ├─ ui/              Botões, cards, chips, toggle, stepper, campos…
+│  ├─ layout/          AppShell, BottomNav (+ FAB), PageHeader
+│  └─ brand/           Logo
+└─ features/           Uma pasta por tela/fluxo (auth, lobby, setup, home, diary, checkin, rules, profile)
+```
+
+**Fluxo de dados:** `componente → hook (React Query) → service → Supabase`.
+Regras sensíveis (pontos, limite diário, cartas, estorno, streak) ficam **no banco**, em triggers e
+funções SQL. Assim o front não consegue burlar, e os números são sempre calculados a partir dos check-ins.
+
+**Guards de rota** (`src/app/guards.tsx`): de acordo com o estado do usuário, levam para
+Login → Lobby → Sala de espera → Abas do app.
+
+## Status
+
+- [x] Base: design system, componentes de UI, navegação inferior, PWA
+- [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
+- [ ] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
+- [ ] Novo Check-in + Carta de Imunidade
+- [ ] Diário: Feed com reações e Evolução
+- [ ] Regras & Inventário
+- [ ] Perfil & Ajustes
+- [ ] Notificações push (cutucada e lembrete de pesagem)

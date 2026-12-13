@@ -1,0 +1,41 @@
+import type { Enums, Tables } from '@/lib/database.types'
+
+// Atalhos para os tipos do banco usados em todo o app.
+export type Profile = Tables<'profiles'>
+export type Challenge = Tables<'challenges'>
+export type ChallengeMember = Tables<'challenge_members'>
+export type ChallengeReward = Tables<'challenge_rewards'>
+export type Activity = Tables<'activities'>
+export type CheckIn = Tables<'check_ins'>
+
+export type PartnerColor = Enums<'partner_color'>
+export type ProofType = Enums<'proof_type'>
+export type RewardKind = Enums<'reward_kind'>
+
+/** Membro do desafio já com o perfil carregado. */
+export type MemberWithProfile = ChallengeMember & { profile: Profile }
+
+/** Desafio atual com tudo que as telas precisam. */
+export type ChallengeDetails = Challenge & {
+  members: MemberWithProfile[]
+  rewards: ChallengeReward[]
+  activities: Activity[]
+}
+
+/** Card de recompensa (pré-definido ou criado pelo casal) no Setup. */
+export type RewardOption = {
+  id: string
+  emoji: string
+  title: string
+  isCustom: boolean
+}
+
+/** Atividade do catálogo ainda não salva (tela de Setup). */
+export type ActivityDraft = {
+  id: string // id local, só para a lista do React
+  name: string
+  icon: string
+  points: number
+  proof: ProofType
+  countsAsWorkout: boolean
+}

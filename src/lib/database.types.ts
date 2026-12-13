@@ -1,0 +1,530 @@
+/**
+ * Tipos do banco (schema "public").
+ *
+ * Escrito no mesmo formato gerado pela CLI do Supabase. Sempre que mudar
+ * uma migration, regenere com:
+ *   npx supabase gen types typescript --project-id <id> --schema public > src/lib/database.types.ts
+ */
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+type PartnerColor = Database['public']['Enums']['partner_color']
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: '13.0.5'
+  }
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          id: string
+          display_name: string
+          avatar_url: string | null
+          notify_partner_checkin: boolean
+          allow_nudges: boolean
+          weekly_weight_reminder: boolean
+          created_at: string
+        }
+        Insert: {
+          id: string
+          display_name: string
+          avatar_url?: string | null
+          notify_partner_checkin?: boolean
+          allow_nudges?: boolean
+          weekly_weight_reminder?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          display_name?: string
+          avatar_url?: string | null
+          notify_partner_checkin?: boolean
+          allow_nudges?: boolean
+          weekly_weight_reminder?: boolean
+          created_at?: string
+        }
+        Relationships: []
+      }
+      challenges: {
+        Row: {
+          id: string
+          name: string
+          start_date: string
+          duration_days: number
+          end_date: string
+          coop_goal_pts: number
+          together_bonus_pts: number
+          immunity_cards_per_person: number
+          weekly_weight_enabled: boolean
+          timezone: string
+          invite_code: string
+          status: Database['public']['Enums']['challenge_status']
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          start_date: string
+          duration_days: number
+          coop_goal_pts: number
+          together_bonus_pts?: number
+          immunity_cards_per_person?: number
+          weekly_weight_enabled?: boolean
+          timezone?: string
+          invite_code: string
+          status?: Database['public']['Enums']['challenge_status']
+          created_by: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          start_date?: string
+          duration_days?: number
+          coop_goal_pts?: number
+          together_bonus_pts?: number
+          immunity_cards_per_person?: number
+          weekly_weight_enabled?: boolean
+          timezone?: string
+          invite_code?: string
+          status?: Database['public']['Enums']['challenge_status']
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'challenges_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      challenge_members: {
+        Row: {
+          challenge_id: string
+          user_id: string
+          color: PartnerColor
+          joined_at: string
+        }
+        Insert: {
+          challenge_id: string
+          user_id: string
+          color: PartnerColor
+          joined_at?: string
+        }
+        Update: {
+          challenge_id?: string
+          user_id?: string
+          color?: PartnerColor
+          joined_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_members_challenge_id_fkey'
+            columns: ['challenge_id']
+            isOneToOne: false
+            referencedRelation: 'challenges'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'challenge_members_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      challenge_rewards: {
+        Row: {
+          id: string
+          challenge_id: string
+          kind: Database['public']['Enums']['reward_kind']
+          emoji: string
+          title: string
+          is_custom: boolean
+        }
+        Insert: {
+          id?: string
+          challenge_id: string
+          kind: Database['public']['Enums']['reward_kind']
+          emoji: string
+          title: string
+          is_custom?: boolean
+        }
+        Update: {
+          id?: string
+          challenge_id?: string
+          kind?: Database['public']['Enums']['reward_kind']
+          emoji?: string
+          title?: string
+          is_custom?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_rewards_challenge_id_fkey'
+            columns: ['challenge_id']
+            isOneToOne: false
+            referencedRelation: 'challenges'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      activities: {
+        Row: {
+          id: string
+          challenge_id: string
+          name: string
+          icon: string
+          points: number
+          proof: Database['public']['Enums']['proof_type']
+          counts_as_workout: boolean
+          position: number
+        }
+        Insert: {
+          id?: string
+          challenge_id: string
+          name: string
+          icon?: string
+          points: number
+          proof?: Database['public']['Enums']['proof_type']
+          counts_as_workout?: boolean
+          position?: number
+        }
+        Update: {
+          id?: string
+          challenge_id?: string
+          name?: string
+          icon?: string
+          points?: number
+          proof?: Database['public']['Enums']['proof_type']
+          counts_as_workout?: boolean
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'activities_challenge_id_fkey'
+            columns: ['challenge_id']
+            isOneToOne: false
+            referencedRelation: 'challenges'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      check_ins: {
+        Row: {
+          id: string
+          challenge_id: string
+          user_id: string
+          kind: Database['public']['Enums']['checkin_kind']
+          local_date: string
+          activity_id: string | null
+          points: number
+          is_workout: boolean
+          trained_together: boolean
+          effort: number | null
+          caption: string | null
+          photo_path: string | null
+          day_off_reason: string | null
+          refunded_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          challenge_id: string
+          user_id: string
+          kind: Database['public']['Enums']['checkin_kind']
+          /** Preenchido pelo trigger: não envie. */
+          local_date?: string
+          activity_id?: string | null
+          points?: number
+          is_workout?: boolean
+          trained_together?: boolean
+          effort?: number | null
+          caption?: string | null
+          photo_path?: string | null
+          day_off_reason?: string | null
+          refunded_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          challenge_id?: string
+          user_id?: string
+          kind?: Database['public']['Enums']['checkin_kind']
+          local_date?: string
+          activity_id?: string | null
+          points?: number
+          is_workout?: boolean
+          trained_together?: boolean
+          effort?: number | null
+          caption?: string | null
+          photo_path?: string | null
+          day_off_reason?: string | null
+          refunded_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'check_ins_challenge_id_fkey'
+            columns: ['challenge_id']
+            isOneToOne: false
+            referencedRelation: 'challenges'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'check_ins_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'check_ins_activity_id_fkey'
+            columns: ['activity_id']
+            isOneToOne: false
+            referencedRelation: 'activities'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      reactions: {
+        Row: {
+          check_in_id: string
+          user_id: string
+          emoji: string
+          created_at: string
+        }
+        Insert: {
+          check_in_id: string
+          user_id: string
+          emoji: string
+          created_at?: string
+        }
+        Update: {
+          check_in_id?: string
+          user_id?: string
+          emoji?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'reactions_check_in_id_fkey'
+            columns: ['check_in_id']
+            isOneToOne: false
+            referencedRelation: 'check_ins'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'reactions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      weight_logs: {
+        Row: {
+          id: string
+          challenge_id: string
+          user_id: string
+          week_number: number
+          weight_kg: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          challenge_id: string
+          user_id: string
+          /** Preenchido pelo trigger: não envie. */
+          week_number?: number
+          weight_kg: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          challenge_id?: string
+          user_id?: string
+          week_number?: number
+          weight_kg?: number
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'weight_logs_challenge_id_fkey'
+            columns: ['challenge_id']
+            isOneToOne: false
+            referencedRelation: 'challenges'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'weight_logs_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      nudges: {
+        Row: {
+          id: string
+          challenge_id: string
+          from_user: string
+          to_user: string
+          local_date: string
+          seen_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          challenge_id: string
+          from_user: string
+          to_user: string
+          /** Preenchido pelo trigger: não envie. */
+          local_date?: string
+          seen_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          challenge_id?: string
+          from_user?: string
+          to_user?: string
+          local_date?: string
+          seen_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'nudges_challenge_id_fkey'
+            columns: ['challenge_id']
+            isOneToOne: false
+            referencedRelation: 'challenges'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'nudges_from_user_fkey'
+            columns: ['from_user']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'nudges_to_user_fkey'
+            columns: ['to_user']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      create_challenge: {
+        Args: {
+          p_name: string
+          p_start_date: string
+          p_duration_days: number
+          p_coop_goal_pts: number
+          p_together_bonus_pts: number
+          p_immunity_cards: number
+          p_weekly_weight: boolean
+          p_x1_reward: Json
+          p_coop_reward: Json
+          p_activities: Json
+        }
+        Returns: Database['public']['Tables']['challenges']['Row']
+      }
+      get_invite_preview: {
+        Args: { p_code: string }
+        Returns: {
+          challenge_name: string
+          creator_name: string
+          start_date: string
+          duration_days: number
+          is_open: boolean
+        }[]
+      }
+      join_challenge: {
+        Args: { p_code: string }
+        Returns: string
+      }
+      cancel_challenge: {
+        Args: { p_challenge_id: string }
+        Returns: undefined
+      }
+      get_scoreboard: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          user_id: string
+          display_name: string
+          avatar_url: string | null
+          color: PartnerColor
+          points: number
+          current_streak: number
+          best_streak: number
+          cards_left: number
+          trained_today: boolean
+          day_off_today: boolean
+          last_check_in_at: string | null
+        }[]
+      }
+      get_coop_progress: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          members_points: number
+          together_days: number
+          bonus_points: number
+          total_points: number
+          goal_points: number
+        }[]
+      }
+      get_challenge_stats: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          together_workouts: number
+          best_streak: number
+          favorite_activity: string | null
+          total_check_ins: number
+        }[]
+      }
+      get_weekly_consistency: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          week_number: number
+          user_id: string
+          active_days: number
+        }[]
+      }
+    }
+    Enums: {
+      challenge_status: 'waiting' | 'active' | 'cancelled'
+      partner_color: 'coral' | 'teal'
+      proof_type: 'live_photo' | 'photo_or_print' | 'none'
+      reward_kind: 'x1' | 'coop'
+      checkin_kind: 'activity' | 'day_off'
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type PublicSchema = Database['public']
+
+/** Linha de uma tabela: Tables<'profiles'> */
+export type Tables<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Row']
+/** Payload de insert: TablesInsert<'check_ins'> */
+export type TablesInsert<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Insert']
+/** Payload de update: TablesUpdate<'profiles'> */
+export type TablesUpdate<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Update']
+/** Valores de um enum: Enums<'proof_type'> */
+export type Enums<T extends keyof PublicSchema['Enums']> = PublicSchema['Enums'][T]
