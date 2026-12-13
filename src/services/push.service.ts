@@ -33,12 +33,36 @@ export function getPushSupport(): PushSupport {
   return 'supported'
 }
 
-/** A chave VAPID vem em base64url; o navegador quer os bytes. */
+/** Texto técnico curto do erro, para aparecer entre parênteses e ajudar no diagnóstico. */
+function describe(error: unknown): string {
+  if (error instanceof Error) return `${error.name}: ${error.message}`
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const { code, message } = error as { code?: string; message: string }
+    return code ? `${code}: ${message}` : message
+  }
+  return String(error)
+}
+
+/**
+ * A chave VAPID vem em base64url; o navegador quer os bytes.
+ * Uma chave pública válida tem 65 bytes e começa com 0x04 (ponto da curva P-256).
+ */
 function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
-  const base64 = (value + '='.repeat((4 - (value.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')
-  const raw = atob(base64)
+  const clean = value.trim().replace(/^["']|["']$/g, '') // tolera espaço/aspas coladas por engano
+  let raw: string
+  try {
+    const base64 = (clean + '='.repeat((4 - (clean.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')
+    raw = atob(base64)
+  } catch {
+    raw = ''
+  }
   const bytes = new Uint8Array(new ArrayBuffer(raw.length))
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+  if (bytes.length !== 65 || bytes[0] !== 4) {
+    throw new AppError(
+      `A chave pública VAPID configurada é inválida (${clean.length} caracteres). Confira se VT_VAPID_PUBLIC_KEY na Vercel tem a Public Key inteira, sem aspas nem espaços.`,
+    )
+  }
   return bytes
 }
 
@@ -68,7 +92,7 @@ async function saveSubscription(subscription: PushSubscription): Promise<void> {
     p_auth: keys.auth,
     p_user_agent: navigator.userAgent,
   })
-  if (error) throw error
+  if (error) throw new AppError(`Não foi possível salvar este aparelho no servidor (${describe(error)}).`)
 }
 
 /** Este aparelho está inscrito? (sem pedir nada ao usuário) */
@@ -79,8 +103,18 @@ export async function getCurrentSubscription(): Promise<PushSubscription | null>
 
 /** Ativa as notificações neste aparelho. Precisa ser chamado num toque do usuário. */
 export async function enablePush(): Promise<void> {
+  try {
+    await enablePushSteps()
+  } catch (error) {
+    if (error instanceof AppError) throw error
+    throw new AppError(`Não foi possível ativar as notificações (${describe(error)}).`)
+  }
+}
+
+async function enablePushSteps(): Promise<void> {
   if (!VAPID_PUBLIC_KEY) throw new AppError('Notificações não configuradas.')
 
+  const serverKey = base64UrlToBytes(VAPID_PUBLIC_KEY)
   const permission = await Notification.requestPermission()
   if (permission === 'denied') {
     throw new AppError('Você bloqueou as notificações. Libere nas configurações do navegador e tente de novo.')
@@ -88,7 +122,6 @@ export async function enablePush(): Promise<void> {
   if (permission !== 'granted') throw new AppError('Permissão não concedida.')
 
   const registration = await getRegistration()
-  const serverKey = base64UrlToBytes(VAPID_PUBLIC_KEY)
   let subscription = await registration.pushManager.getSubscription()
 
   // Inscrição antiga feita com outra chave VAPID não funciona mais: refaz.
@@ -97,7 +130,13 @@ export async function enablePush(): Promise<void> {
     subscription = null
   }
 
-  subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey })
+  if (!subscription) {
+    try {
+      subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey })
+    } catch (error) {
+      throw new AppError(`O serviço de notificações do celular recusou a inscrição (${describe(error)}).`)
+    }
+  }
   await saveSubscription(subscription)
 }
 
@@ -121,7 +160,7 @@ export async function syncPushSubscription(subscription: PushSubscription): Prom
 /** Manda uma notificação de teste para os meus aparelhos. */
 export async function sendTestPush(): Promise<void> {
   const { error } = await supabase.rpc('send_test_push')
-  if (error) throw error
+  if (error) throw new AppError(`Não foi possível pedir o teste ao servidor (${describe(error)}).`)
 }
 
 /**
