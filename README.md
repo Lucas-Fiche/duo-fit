@@ -23,7 +23,13 @@ diário de treinos com fotos, cartas de imunidade e evolução de peso.
 
 ### 1. Criar o projeto no Supabase
 
-1. Crie um projeto em [supabase.com](https://supabase.com).
+1. Crie um projeto em [supabase.com](https://supabase.com):
+   - **Region:** South America (São Paulo).
+   - **Enable Data API:** marcado.
+   - **Grant API access to new tables automatically:** desmarcado (a migration dá as permissões
+     explícitas, seção 7 do SQL).
+   - **Enable RLS on new tables automatically:** marcado.
+   - Guarde a senha do banco num gerenciador de senhas (a CLI pede; o app não usa).
 2. Rode a migration `supabase/migrations/20261213000000_init.sql`:
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo do arquivo e execute.
    - **Opção B (CLI):**

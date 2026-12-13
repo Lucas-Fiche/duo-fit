@@ -824,40 +824,69 @@ create policy nudges_update on public.nudges
   for update to authenticated
   using (to_user = auth.uid()) with check (to_user = auth.uid());
 
--- Privilégios por coluna: limitam O QUE pode ser alterado (a RLS limita QUAIS linhas).
-revoke update on public.nudges   from anon, authenticated;
-grant  update (seen_at) on public.nudges to authenticated;
-revoke update on public.profiles from anon, authenticated;
-grant  update (display_name, avatar_url, notify_partner_checkin, allow_nudges, weekly_weight_reminder)
-  on public.profiles to authenticated;
-revoke update on public.weight_logs from anon, authenticated;
-grant  update (weight_kg) on public.weight_logs to authenticated;
+-- =====================================================================
+-- 7. PERMISSÕES (GRANTS)
+-- ---------------------------------------------------------------------
+-- O projeto foi criado com "Grant API access to new tables automatically"
+-- DESLIGADO: nenhuma tabela/função fica acessível pela Data API até
+-- receber um GRANT explícito. As duas camadas se completam:
+--   * GRANT → O QUE cada papel pode fazer (ler, inserir, quais colunas alterar)
+--   * RLS   → EM QUAIS LINHAS ele pode fazer isso
+-- Papéis do Supabase: anon (sem login), authenticated (logado) e
+-- service_role (só no servidor; ignora RLS).
+-- =====================================================================
 
--- RPCs: só usuários logados executam.
-revoke execute on function
-  public.create_challenge(text, date, int, numeric, numeric, smallint, boolean, jsonb, jsonb, jsonb),
-  public.join_challenge(text),
-  public.cancel_challenge(uuid),
-  public.get_invite_preview(text),
-  public.get_scoreboard(uuid),
-  public.get_coop_progress(uuid),
-  public.get_challenge_stats(uuid),
-  public.get_weekly_consistency(uuid)
-from public, anon;
-grant execute on function
-  public.create_challenge(text, date, int, numeric, numeric, smallint, boolean, jsonb, jsonb, jsonb),
-  public.join_challenge(text),
-  public.cancel_challenge(uuid),
-  public.get_invite_preview(text),
-  public.get_scoreboard(uuid),
-  public.get_coop_progress(uuid),
-  public.get_challenge_stats(uuid),
-  public.get_weekly_consistency(uuid)
+-- Ponto de partida limpo, independente da configuração do projeto.
+revoke all on all tables in schema public from anon, authenticated;
+revoke execute on all functions in schema public from public, anon, authenticated;
+
+grant usage on schema public to anon, authenticated, service_role;
+
+-- service_role: acesso total (para futuras Edge Functions, ex.: notificações push).
+grant all on all tables in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
+-- anon: nada. Todas as telas com dados exigem login.
+
+-- authenticated: leitura (a RLS filtra para os dados do próprio desafio).
+grant select on
+  public.profiles, public.challenges, public.challenge_members, public.challenge_rewards,
+  public.activities, public.check_ins, public.reactions, public.weight_logs, public.nudges
 to authenticated;
+
+-- authenticated: escrita só onde o app escreve direto (o resto passa pelas RPCs).
+grant insert on public.check_ins, public.reactions, public.weight_logs, public.nudges to authenticated;
+grant delete on public.reactions to authenticated;   -- desfazer reação
+
+-- Updates por coluna: mesmo dono da linha, só altera estes campos.
+grant update (display_name, avatar_url, notify_partner_checkin, allow_nudges, weekly_weight_reminder)
+  on public.profiles to authenticated;
+grant update (weight_kg) on public.weight_logs to authenticated;
+grant update (seen_at) on public.nudges to authenticated;
+
+-- Funções que o usuário logado executa:
+grant execute on function
+  -- RPCs chamadas pelo front
+  public.create_challenge(text, date, int, numeric, numeric, smallint, boolean, jsonb, jsonb, jsonb),
+  public.join_challenge(text),
+  public.cancel_challenge(uuid),
+  public.get_invite_preview(text),
+  public.get_scoreboard(uuid),
+  public.get_coop_progress(uuid),
+  public.get_challenge_stats(uuid),
+  public.get_weekly_consistency(uuid),
+  -- Usadas dentro das policies de RLS (rodam com o papel de quem consulta)
+  public.is_challenge_member(uuid),
+  public.is_challenge_member_text(text),
+  public.shares_challenge_with(uuid)
+to authenticated;
+-- Funções de trigger e auxiliares internas (generate_invite_code,
+-- has_ongoing_challenge, challenge_today...) não precisam de GRANT: só são
+-- chamadas de dentro de funções SECURITY DEFINER, que rodam como o dono.
 
 
 -- =====================================================================
--- 7. STORAGE
+-- 8. STORAGE
 -- =====================================================================
 -- checkin-photos (privado): {challenge_id}/{user_id}/{uuid}.webp
 --   lido via signed URL, apenas por membros do desafio.
@@ -897,7 +926,7 @@ create policy avatars_delete on storage.objects
 
 
 -- =====================================================================
--- 8. REALTIME (feed, reações, cutucadas e sala de espera ao vivo)
+-- 9. REALTIME (feed, reações, cutucadas e sala de espera ao vivo)
 -- =====================================================================
 alter table public.reactions replica identity full;  -- eventos de DELETE com dados completos
 alter publication supabase_realtime
