@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
         filename: 'sw.ts',
         // O service worker se atualiza sozinho quando sai uma versão nova.
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+        includeAssets: ['favicon.png', 'icons/apple-touch-icon.png'],
         manifest: {
           name: 'DuoFit — Desafio fitness a dois',
           short_name: 'DuoFit',
@@ -46,7 +46,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         injectManifest: {
-          globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         },
       }),
     ],

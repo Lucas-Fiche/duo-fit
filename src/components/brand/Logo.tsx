@@ -1,22 +1,13 @@
+import heartUrl from '@/assets/brand/duofit-heart.webp'
 import { cn } from '@/lib/cn'
 
 /**
- * Marca do DuoFit: dois círculos (coral + turquesa) cuja interseção roxa
- * representa o que o casal conquista junto.
+ * Marca do DuoFit: dois laços em forma de coração (coral + turquesa) que se
+ * entrelaçam no roxo, a cor do que o casal conquista junto. É a mesma
+ * imagem dos ícones do app (public/icons).
  */
 export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden className={cn('size-12', className)}>
-      <defs>
-        <clipPath id="duofit-left">
-          <circle cx="24" cy="32" r="16" />
-        </clipPath>
-      </defs>
-      <circle cx="24" cy="32" r="16" fill="#FF5A36" />
-      <circle cx="40" cy="32" r="16" fill="#0D9488" />
-      <circle cx="40" cy="32" r="16" fill="#732EE4" clipPath="url(#duofit-left)" />
-    </svg>
-  )
+  return <img src={heartUrl} alt="" aria-hidden className={cn('size-12 object-contain', className)} />
 }
 
 export function Logo({ className }: { className?: string }) {
