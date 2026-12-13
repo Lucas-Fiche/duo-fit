@@ -94,14 +94,27 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 - Na Home, se o parceiro ainda não treinou: botão **Cutucar parceiro** (1 por dia, respeitando a preferência “Permitir cutucadas”).
 - Se já treinou: **Ver treino e reagir 👏**.
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
-- Nesta versão as cutucadas chegam **dentro do app** (Realtime). Notificação push fica para uma fase posterior.
+- Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
 
 ## Perfil & Ajustes
 
 - **Editar perfil:** nome de exibição (2 a 40 letras) e foto. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
-- **Notificações:** “Permitir cutucadas” já vale agora (o banco recusa cutucadas se estiver desligado). “Novo check-in do parceiro” e “Lembrete semanal de pesagem” ficam salvos para as notificações push (fase posterior). O lembrete de pesagem só aparece se o desafio tiver pesagem semanal.
+- **Notificações:** os interruptores valem para a conta (todos os aparelhos). “Permitir cutucadas” também bloqueia a cutucada no banco. O lembrete de pesagem só aparece se o desafio tiver pesagem semanal. Veja a seção Notificações push.
 - **Instalar App:** no Chrome/Android aparece o botão de instalar; no iPhone, o passo a passo do Safari (Compartilhar → Adicionar à Tela de Início); se já estiver instalado, o card só confirma.
 - **Histórico de desafios** (`/historico`, também no Lobby): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Cancelados na sala de espera não aparecem.
+
+## Notificações push
+
+- **Ativar é por aparelho:** Perfil → “Ativar notificações neste aparelho” pede a permissão do navegador e salva a inscrição (`push_subscriptions`). Uma pessoa pode ter vários aparelhos. “Desativar” remove a inscrição.
+- **iPhone:** só funciona com o app instalado na Tela de Início (iOS 16.4+). Pelo Safari normal, o app explica isso em vez de mostrar o botão.
+- **Sair da conta** remove a inscrição do aparelho antes do logout. Se outra conta entrar no mesmo navegador e ativar, o aparelho passa a ser dela.
+- **Quando dispara:**
+  - **Novo check-in do parceiro** (só atividades, não Day Off), se o parceiro deixou “Novo check-in do parceiro” ligado. Abre o Diário filtrado no parceiro.
+  - **Cutucada**, para quem foi cutucado. Abre a Home.
+  - **Lembrete de pesagem**: todo dia às 9h (Brasília) o banco verifica quem está no 1º dia de uma semana do desafio (S1 é o dia do início), com pesagem semanal ativa, lembrete ligado e sem peso registrado naquela semana. Abre Diário → Evolução.
+  - **Teste**: botão “Enviar teste” no Perfil, só para os próprios aparelhos.
+- **Quem decide o texto e o destinatário é o banco** (triggers e `private.send_weight_reminders`); a Edge Function `send-push` só cifra e entrega, e apaga inscrições que o navegador invalidou (404/410).
+- Se o push não estiver configurado (sem os segredos no Vault), nada muda no app: check-ins e cutucadas funcionam normalmente. Um erro no envio nunca impede um check-in.
 
 ## Atualização ao vivo
 

@@ -3,12 +3,13 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { useMyProfile, useUpdateProfile } from '@/hooks/useProfile'
 import { getErrorMessage } from '@/lib/errors'
 import type { ProfilePatch } from '@/services/profiles.service'
+import { PushDeviceSetting } from './PushDeviceSetting'
 import { SettingRow } from './SettingRow'
 
 /**
- * Preferências de notificação. "Permitir cutucadas" já vale agora (o
- * banco recusa cutucadas se estiver desligado). As outras duas ficam
- * salvas para quando as notificações push chegarem.
+ * Notificações: o bloco do topo liga o push neste aparelho; os
+ * interruptores escolhem quais avisos a conta recebe (em todos os
+ * aparelhos). "Permitir cutucadas" também bloqueia a cutucada no banco.
  */
 export function NotificationSettingsCard() {
   const { challenge } = useChallenge()
@@ -20,6 +21,7 @@ export function NotificationSettingsCard() {
   return (
     <Card aria-label="Notificações" className="flex flex-col gap-3">
       <CardTitle>Notificações</CardTitle>
+      <PushDeviceSetting />
 
       {!profile ? (
         <Skeleton className="h-32" />
@@ -65,8 +67,7 @@ export function NotificationSettingsCard() {
 
       <ErrorMessage message={updateProfile.error ? getErrorMessage(updateProfile.error) : null} />
       <p className="text-body-sm text-on-surface-variant">
-        Por enquanto os avisos aparecem dentro do app. As notificações no celular (push) chegam numa próxima versão e já
-        vão respeitar estas escolhas.
+        Estas escolhas valem para todos os seus aparelhos. Com o app aberto, tudo também atualiza ao vivo na tela.
       </p>
     </Card>
   )

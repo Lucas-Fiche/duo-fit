@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { unregisterDeviceOnSignOut } from './push.service'
 
 /** Login com e-mail e senha. */
 export async function signInWithEmail(email: string, password: string) {
@@ -34,6 +35,8 @@ export async function signInWithGoogle(redirectPath = '/') {
 }
 
 export async function signOut() {
+  // Antes de sair, este aparelho deixa de receber as notificações desta conta.
+  await unregisterDeviceOnSignOut()
   const { error } = await supabase.auth.signOut()
   if (error) throw error
 }

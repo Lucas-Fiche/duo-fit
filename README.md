@@ -33,6 +33,7 @@ diário de treinos com fotos, cartas de imunidade e evolução de peso.
 2. Rode as migrations de `supabase/migrations/`, **em ordem** (o nome começa pela data):
    1. `20261213000000_init.sql` (schema completo)
    2. `20261214000000_avatars_select.sql` (permite apagar a foto de perfil antiga)
+   3. `20261215000000_push_notifications.sql` (notificações push; veja a seção própria)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
@@ -121,10 +122,59 @@ estática serve. Usamos a Vercel; o `vercel.json` já configura as rotas da SPA
 
 Cada `git push` na branch de produção gera um deploy novo automaticamente.
 
+## Notificações push
+
+Configuração única. A chave **privada** VAPID e o segredo do webhook ficam só no
+Supabase (secrets da Edge Function e Vault), nunca no front, no `.env.local` ou no Git.
+
+1. **Gerar as chaves VAPID** (no seu computador):
+   ```bash
+   npx web-push generate-vapid-keys
+   ```
+   Guarde a *Public Key* e a *Private Key* num gerenciador de senhas.
+2. **Chave pública no front:** na Vercel (*Settings → Environment Variables*) adicione
+   `VITE_VAPID_PUBLIC_KEY` com a *Public Key* e faça **Redeploy**. Para testar local, ponha a
+   mesma variável no `.env.local`.
+3. **Migration:** rode `supabase/migrations/20261215000000_push_notifications.sql` no SQL Editor
+   (ela ativa as extensões `pg_net` e `pg_cron`).
+4. **Publicar a Edge Function** `supabase/functions/send-push/index.ts`:
+   - **Pelo painel:** *Edge Functions → Deploy a new function → Via Editor*, nome `send-push`,
+     cole o conteúdo do arquivo e publique. Depois, nos detalhes da função, **desligue
+     “Verify JWT”** (quem chama é o banco, protegido pelo segredo do passo 5).
+   - **Pela CLI:**
+     ```bash
+     npx supabase functions deploy send-push --no-verify-jwt --project-ref <id-do-projeto>
+     ```
+5. **Segredos no Vault** (SQL Editor; troque `<id-do-projeto>`):
+   ```sql
+   select vault.create_secret('https://<id-do-projeto>.supabase.co/functions/v1/send-push', 'push_function_url');
+   select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'push_webhook_secret');
+   select decrypted_secret from vault.decrypted_secrets where name = 'push_webhook_secret';
+   ```
+   O último comando mostra o segredo gerado: copie para o passo 6.
+6. **Secrets da Edge Function** (*Edge Functions → Secrets*):
+   | Nome | Valor |
+   |---|---|
+   | `VAPID_PUBLIC_KEY` | Public Key do passo 1 |
+   | `VAPID_PRIVATE_KEY` | Private Key do passo 1 |
+   | `VAPID_SUBJECT` | endereço do app, ex.: `https://duo-fit-tan.vercel.app` |
+   | `PUSH_WEBHOOK_SECRET` | segredo mostrado no passo 5 |
+7. **Testar:** no celular (iPhone: app instalado na Tela de Início), *Perfil → Ativar
+   notificações neste aparelho → Enviar teste*.
+
+**Diagnóstico:** *Edge Functions → send-push → Logs*, e no SQL Editor:
+```sql
+select created, status_code, content from net._http_response order by created desc limit 5;
+```
+`401` = segredo diferente entre Vault e função · `404` = URL errada ou função não publicada ·
+`500` com "Função sem configuração" = faltou algum secret. Para trocar um segredo do Vault:
+`select vault.update_secret((select id from vault.secrets where name = 'push_webhook_secret'), '<novo>');`
+
 ## Arquitetura
 
 ```
-supabase/migrations/   Schema, triggers, RPCs, RLS, Storage e Realtime
+supabase/migrations/   Schema, triggers, RPCs, RLS, Storage, Realtime e push
+supabase/functions/    Edge Function send-push (entrega das notificações)
 src/
 ├─ app/                Rotas (router.tsx), guards e providers
 ├─ lib/                Cliente Supabase, tipos do banco, datas, erros, compressão de imagem
@@ -156,4 +206,4 @@ Login → Lobby → Sala de espera → Abas do app.
 - [x] Diário: Feed com reações e Evolução
 - [x] Regras & Inventário
 - [x] Perfil & Ajustes + Histórico de desafios
-- [ ] Notificações push (cutucada e lembrete de pesagem)
+- [x] Notificações push (check-in do parceiro, cutucada e lembrete de pesagem)
