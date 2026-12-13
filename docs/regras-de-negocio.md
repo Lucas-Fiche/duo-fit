@@ -15,6 +15,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 ## Pontuação
 
 - **Competitivo (X1):** soma dos pontos dos check-ins de cada pessoa + **streak** (dias seguidos ativos) (`get_scoreboard`).
+- **Quem vence o X1:** mais pontos. **Empate nos pontos:** vence quem teve o **maior melhor streak** do desafio. Empate nos dois = empate de verdade, e o prêmio do X1 fica para a revanche (`src/lib/challengeResult.ts`, usado na tela de resultado, no Histórico e no aviso de último dia).
 - **Cooperativo:** soma dos pontos dos dois + bônus de Treino Junto, rumo à meta definida no Setup (`get_coop_progress`).
 - **Bônus de Treino Junto:** vale **1 vez por dia para o casal**, mesmo que os dois marquem o toggle. Só entra na barra cooperativa.
 - Os pontos de cada check-in são copiados da atividade **no servidor** (o cliente não consegue enviar outro valor).
@@ -112,9 +113,19 @@ Dieta e Água somam pontos, mas não fazem nada disso.
   - **Novo check-in do parceiro** (só atividades, não Day Off), se o parceiro deixou “Novo check-in do parceiro” ligado. Abre o Diário filtrado no parceiro.
   - **Cutucada**, para quem foi cutucado. Abre a Home.
   - **Lembrete de pesagem**: todo dia às 9h (Brasília) o banco verifica quem está no 1º dia de uma semana do desafio (S1 é o dia do início), com pesagem semanal ativa, lembrete ligado e sem peso registrado naquela semana. Abre Diário → Evolução.
+  - **Fim do desafio**: às 9h (Brasília) do dia seguinte ao último dia, “🏁 O desafio acabou!” para os dois, sem interruptor para desligar (é um aviso único). Abre a tela de resultado.
   - **Teste**: botão “Enviar teste” no Perfil, só para os próprios aparelhos.
-- **Quem decide o texto e o destinatário é o banco** (triggers e `private.send_weight_reminders`); a Edge Function `send-push` só cifra e entrega, e apaga inscrições que o navegador invalidou (404/410).
+- **Quem decide o texto e o destinatário é o banco** (triggers, `private.send_weight_reminders` e `private.send_challenge_ended_notices`); a Edge Function `send-push` só cifra e entrega, e apaga inscrições que o navegador invalidou (404/410).
 - Se o push não estiver configurado (sem os segredos no Vault), nada muda no app: check-ins e cutucadas funcionam normalmente. Um erro no envio nunca impede um check-in.
+
+## Fim do desafio
+
+- **Último dia:** a Home mostra o aviso “🔥 Último dia!” com quem está na frente no X1 (e por quanto, ou se está empatado).
+- **Tela de resultado** (`/resultado/:id`): aparece **uma vez por pessoa**, antes do Lobby, na primeira abertura depois do último dia. Também abre pela notificação “O desafio acabou!” e pelo Histórico (“Ver resultado completo”), quantas vezes a pessoa quiser.
+- **“Já vi”** fica no servidor (`challenge_members.result_seen_at`, via `mark_challenge_result_seen`): quem viu no celular não vê de novo no computador. Só é marcado ao tocar em “Começar novo desafio”, “Ir para o início” ou “Ir para o desafio atual”; fechar o app no meio mostra a tela de novo na próxima abertura. Só o desafio encerrado **mais recente** pode abrir sozinho.
+- **Conteúdo:** vencedor do X1 (com o critério: pontos ou desempate pelo streak), placar final, prêmio do X1 com o texto do ponto de vista de quem vê (“Você ganhou! Quem paga é…” / “Você paga para…” / revanche no empate), meta do casal (batida ou quanto faltou) e retrospectiva: dias treinados, melhor streak e cartas usadas de cada um; treinos juntos, total de check-ins e atividade favorita do casal. O peso fica de fora.
+- **Compartilhar** abre o compartilhamento do celular com um resumo em texto; onde não existe, copia o resumo.
+- Quem já está num desafio novo (ex.: abriu pelo Histórico) não vê “Começar novo desafio”.
 
 ## Atualização ao vivo
 

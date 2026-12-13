@@ -9,6 +9,7 @@ import { JoinChallengePage } from '@/features/lobby/JoinChallengePage'
 import { LobbyPage } from '@/features/lobby/LobbyPage'
 import { WaitingRoomPage } from '@/features/lobby/WaitingRoomPage'
 import { ProfilePage } from '@/features/profile/ProfilePage'
+import { ResultPage } from '@/features/result/ResultPage'
 import { RulesPage } from '@/features/rules/RulesPage'
 import { CreateChallengePage } from '@/features/setup/CreateChallengePage'
 import { ChallengeGate, PublicOnly, RequireAuth } from './guards'
@@ -20,6 +21,7 @@ import { ChallengeGate, PublicOnly, RequireAuth } from './guards'
  *   /login                      → só para quem NÃO está logado
  *   RequireAuth
  *   ├─ /historico               → em qualquer fase (desafios encerrados)
+ *   ├─ /resultado/:challengeId  → tela de fim de um desafio encerrado
  *   ├─ ChallengeGate "none"     → /lobby, /desafio/novo, /convite/:code
  *   ├─ ChallengeGate "waiting"  → /sala-de-espera
  *   └─ ChallengeGate "active"   → abas (/, /diario, /regras, /perfil) e /check-in
@@ -33,6 +35,7 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       { path: '/historico', element: <HistoryPage /> },
+      { path: '/resultado/:challengeId', element: <ResultPage /> },
       {
         element: <ChallengeGate phase="none" />,
         children: [

@@ -1,0 +1,59 @@
+import { ArrowLeft } from 'lucide-react'
+import { useLocation, useNavigate, useParams } from 'react-router'
+import { ErrorMessage, IconButton, Skeleton } from '@/components/ui'
+import { useRequiredUser } from '@/contexts/AuthContext'
+import { useChallengeResult } from '@/hooks/useChallengeResult'
+import { getErrorMessage } from '@/lib/errors'
+import { CoopResultCard } from './CoopResultCard'
+import { ResultActions } from './ResultActions'
+import { ResultHero } from './ResultHero'
+import { RetrospectiveCard } from './RetrospectiveCard'
+import { X1ResultCard } from './X1ResultCard'
+
+/**
+ * Tela de fim do desafio (/resultado/:challengeId). Aparece sozinha uma vez
+ * antes do Lobby, pela notificação "O desafio acabou!" ou pelo Histórico.
+ */
+export function ResultPage() {
+  const { challengeId = '' } = useParams()
+  const user = useRequiredUser()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { data: result, isLoading, error } = useChallengeResult(challengeId)
+
+  // Aberta pelo Histórico? Mostra a seta de voltar para a lista.
+  const cameFromHistory = (location.state as { fromHistory?: boolean } | null)?.fromHistory === true
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4 pb-10">
+      {cameFromHistory && (
+        <IconButton label="Voltar" onClick={() => navigate(-1)} className="self-start">
+          <ArrowLeft className="size-5" />
+        </IconButton>
+      )}
+
+      {isLoading ? (
+        <>
+          <Skeleton className="mt-8 h-24" />
+          <Skeleton className="h-80" />
+          <Skeleton className="h-40" />
+        </>
+      ) : error || !result ? (
+        <div className="flex flex-col gap-3 pt-10">
+          <ErrorMessage message={getErrorMessage(error)} />
+          <button type="button" onClick={() => navigate('/')} className="text-label-lg text-primary">
+            Ir para o início
+          </button>
+        </div>
+      ) : (
+        <>
+          <ResultHero result={result} />
+          <X1ResultCard result={result} userId={user.id} />
+          <CoopResultCard result={result} />
+          <RetrospectiveCard result={result} userId={user.id} />
+          <ResultActions result={result} />
+        </>
+      )}
+    </main>
+  )
+}

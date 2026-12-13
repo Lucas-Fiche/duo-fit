@@ -1,8 +1,9 @@
 import { ArrowRight, History, LogOut, Ticket, Trophy } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
-import { Button, Card, TextField } from '@/components/ui'
+import { Button, Card, FullScreenLoader, TextField } from '@/components/ui'
+import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { useMyProfile } from '@/hooks/useProfile'
 import { normalizeInviteCode } from '@/services/challenges.service'
 import { signOut } from '@/services/auth.service'
@@ -12,12 +13,18 @@ export function LobbyPage() {
   const navigate = useNavigate()
   const { data: profile } = useMyProfile()
   const [code, setCode] = useState('')
+  const unseenResult = useUnseenResult()
 
   function handleJoin(event: FormEvent) {
     event.preventDefault()
     const normalized = normalizeInviteCode(code)
     if (normalized) navigate(`/convite/${normalized}`)
   }
+
+  // Desafio acabou e a pessoa ainda não viu o resultado? Mostra antes do Lobby.
+  // (Se a consulta falhar, segue para o Lobby normalmente.)
+  if (unseenResult.isLoading) return <FullScreenLoader />
+  if (unseenResult.data) return <Navigate to={`/resultado/${unseenResult.data}`} replace />
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-6 pb-10">

@@ -140,3 +140,30 @@
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* Confete da tela de resultado: cai uma vez e some. Quem pediu ao sistema
+   para reduzir movimento não vê a animação (o 🎉 do título continua). */
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-16px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--confetti-fall, 240px)) rotate(var(--confetti-spin, 360deg));
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  opacity: 0;
+  animation: confetti-fall 2.6s ease-in var(--confetti-delay, 0s) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece {
+    display: none;
+  }
+}

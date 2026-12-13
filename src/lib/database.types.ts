@@ -108,18 +108,21 @@ export type Database = {
           user_id: string
           color: PartnerColor
           joined_at: string
+          result_seen_at: string | null
         }
         Insert: {
           challenge_id: string
           user_id: string
           color: PartnerColor
           joined_at?: string
+          result_seen_at?: string | null
         }
         Update: {
           challenge_id?: string
           user_id?: string
           color?: PartnerColor
           joined_at?: string
+          result_seen_at?: string | null
         }
         Relationships: [
           {
@@ -512,6 +515,10 @@ export type Database = {
       }
       send_test_push: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      mark_challenge_result_seen: {
+        Args: { p_challenge_id: string }
         Returns: undefined
       }
       get_scoreboard: {

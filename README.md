@@ -34,6 +34,7 @@ diário de treinos com fotos, cartas de imunidade e evolução de peso.
    1. `20261213000000_init.sql` (schema completo)
    2. `20261214000000_avatars_select.sql` (permite apagar a foto de perfil antiga)
    3. `20261215000000_push_notifications.sql` (notificações push; veja a seção própria)
+   4. `20261216000000_challenge_result.sql` (tela de fim do desafio e o push “O desafio acabou!”)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
@@ -198,7 +199,7 @@ src/
 │  ├─ ui/              Botões, cards, chips, toggle, stepper, campos…
 │  ├─ layout/          AppShell, BottomNav (+ FAB), PageHeader
 │  └─ brand/           Logo
-└─ features/           Uma pasta por tela/fluxo (auth, lobby, setup, home, diary, checkin, rules, profile)
+└─ features/           Uma pasta por tela/fluxo (auth, lobby, setup, home, diary, checkin, rules, profile, history, result)
 ```
 
 **Fluxo de dados:** `componente → hook (React Query) → service → Supabase`.
@@ -206,7 +207,8 @@ Regras sensíveis (pontos, limite diário, cartas, estorno, streak) ficam **no b
 funções SQL. Assim o front não consegue burlar, e os números são sempre calculados a partir dos check-ins.
 
 **Guards de rota** (`src/app/guards.tsx`): de acordo com o estado do usuário, levam para
-Login → Lobby → Sala de espera → Abas do app.
+Login → Lobby → Sala de espera → Abas do app. Quando um desafio termina, o Lobby abre antes a tela
+de resultado (`/resultado/:id`), uma vez por pessoa.
 
 ## Status
 
@@ -217,4 +219,5 @@ Login → Lobby → Sala de espera → Abas do app.
 - [x] Diário: Feed com reações e Evolução
 - [x] Regras & Inventário
 - [x] Perfil & Ajustes + Histórico de desafios
-- [x] Notificações push (check-in do parceiro, cutucada e lembrete de pesagem)
+- [x] Notificações push (check-in do parceiro, cutucada, lembrete de pesagem e fim do desafio)
+- [x] Tela de fim do desafio (vencedor, prêmios, retrospectiva e compartilhar) + aviso de último dia

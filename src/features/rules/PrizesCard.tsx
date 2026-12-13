@@ -13,7 +13,7 @@ export function PrizesCard() {
     <Card aria-label="Prêmios em jogo" className="flex flex-col gap-3">
       <CardTitle>Prêmios em jogo</CardTitle>
       <div className="grid grid-cols-2 gap-3">
-        {x1 && <PrizeCard reward={x1} badge="X1" tone="coral" description="Prêmio do Vencedor pago pelo 2º lugar." />}
+        {x1 && <PrizeCard reward={x1} badge="X1" tone="coral" description="Prêmio do Vencedor pago pelo 2º lugar. Empate nos pontos: vence o melhor streak." />}
         {coop && (
           <PrizeCard
             reward={coop}

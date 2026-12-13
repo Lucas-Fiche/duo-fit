@@ -4,6 +4,7 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { getChallengeTiming, getTimingLabel } from '@/lib/challengeTiming'
 import { CoopGoalCard } from './CoopGoalCard'
 import { FlashMessage } from './FlashMessage'
+import { LastDayBanner } from './LastDayBanner'
 import { NudgeBanner } from './NudgeBanner'
 import { ScoreboardCard } from './ScoreboardCard'
 import { TodayStatusCard } from './TodayStatusCard'
@@ -27,6 +28,7 @@ export function HomePage() {
       />
       <main className="flex flex-col gap-4 px-4">
         <FlashMessage />
+        <LastDayBanner />
         <NudgeBanner />
         <ScoreboardCard />
         <CoopGoalCard />
