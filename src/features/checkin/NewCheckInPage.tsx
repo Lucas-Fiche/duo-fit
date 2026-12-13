@@ -162,7 +162,9 @@ export function NewCheckInPage() {
                   onCompressingChange={setIsCompressing}
                 />
                 <Card className="flex flex-col gap-4">
-                  {activity.counts_as_workout && <EffortSelector value={effort} onChange={setEffort} />}
+                  {activity.counts_as_workout && (
+                    <EffortSelector value={effort} onChange={setEffort} color={me.color} />
+                  )}
                   <TextArea
                     label="Legenda para o diário"
                     placeholder={
