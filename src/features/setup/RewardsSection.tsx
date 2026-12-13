@@ -72,7 +72,7 @@ export function RewardsSection({ draft, onChange, onSelectReward, onAddReward }:
             max={99999}
             value={draft.coopGoalPts || ''}
             onChange={(e) => onChange({ coopGoalPts: Number(e.target.value) })}
-            className="tabular h-9 w-20 rounded-full bg-surface-container-low text-center font-mono text-mono-md text-tertiary outline-none focus:ring-2 focus:ring-tertiary"
+            className="tabular h-9 w-20 rounded-full bg-surface-container-low text-center font-mono text-input font-semibold text-tertiary outline-none focus:ring-2 focus:ring-tertiary"
           />
           <span className="text-body-sm text-on-surface-variant">pts</span>
         </div>

@@ -1,8 +1,9 @@
 import { useId, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
 
+// text-input = 16px: abaixo disso o iPhone dá zoom ao focar o campo (issue #1).
 const fieldClass =
-  'w-full rounded-md bg-surface-container-low px-3 text-body-md text-on-surface placeholder:text-on-surface-variant/70 ' +
+  'w-full rounded-md bg-surface-container-low px-3 text-input text-on-surface placeholder:text-on-surface-variant/70 ' +
   'border border-transparent outline-none transition duration-[120ms] focus:border-primary focus:bg-surface-container-lowest'
 
 type FieldWrapperProps = { label?: string; error?: string; hint?: string }
