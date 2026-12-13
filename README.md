@@ -168,8 +168,18 @@ Supabase (secrets da Edge Function e Vault), nunca no front, no `.env.local` ou 
 select created, status_code, content from net._http_response order by created desc limit 5;
 ```
 `401` = segredo diferente entre Vault e função · `404` = URL errada ou função não publicada ·
-`500` com "Função sem configuração" = faltou algum secret. Para trocar um segredo do Vault:
-`select vault.update_secret((select id from vault.secrets where name = 'push_webhook_secret'), '<novo>');`
+`500` com "Função sem configuração" = faltou algum secret · `timed_out` com "DNS time" =
+falha de rede intermitente do Supabase (a chamada nem chegou na função).
+
+**Corrigir o `401`** (costuma ser um espaço ou quebra de linha colado junto): gere um segredo
+novo no Vault, copie o valor mostrado e cole o mesmo no `PUSH_WEBHOOK_SECRET` da função
+(*Edge Functions → Secrets*; não precisa republicar):
+```sql
+select vault.update_secret(id, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
+from vault.secrets where name = 'push_webhook_secret';
+
+select decrypted_secret from vault.decrypted_secrets where name = 'push_webhook_secret';
+```
 
 ## Arquitetura
 
