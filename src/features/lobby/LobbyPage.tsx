@@ -1,6 +1,6 @@
-import { ArrowRight, LogOut, Ticket, Trophy } from 'lucide-react'
+import { ArrowRight, History, LogOut, Ticket, Trophy } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Button, Card, TextField } from '@/components/ui'
 import { useMyProfile } from '@/hooks/useProfile'
@@ -85,6 +85,14 @@ export function LobbyPage() {
           </Button>
         </form>
       </Card>
+
+      <Link
+        to="/historico"
+        className="inline-flex items-center justify-center gap-1.5 self-center text-label-lg text-on-surface-variant hover:text-primary"
+      >
+        <History className="size-4" aria-hidden />
+        Ver desafios anteriores
+      </Link>
     </main>
   )
 }

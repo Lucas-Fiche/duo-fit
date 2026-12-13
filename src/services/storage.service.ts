@@ -57,3 +57,35 @@ export async function getSignedPhotoUrls(paths: string[]): Promise<Map<string, s
   }
   return result
 }
+
+// ---------------------------------------------------------------------
+// Avatares (bucket público)
+// ---------------------------------------------------------------------
+const AVATAR_BUCKET = 'avatars'
+
+/**
+ * Envia a nova foto de perfil e devolve a URL pública.
+ * Cada envio usa um nome novo ({usuário}/avatar-{data}.jpg) para o
+ * navegador e a CDN não continuarem mostrando a foto antiga do cache.
+ */
+export async function uploadAvatar(userId: string, file: File): Promise<string> {
+  const path = `${userId}/avatar-${Date.now()}.jpg`
+  const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
+    contentType: 'image/jpeg',
+    upsert: false,
+  })
+  if (error) throw new AppError('Não foi possível enviar a foto. Verifique sua conexão e tente de novo.')
+  return supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl
+}
+
+/**
+ * Apaga a foto anterior (melhor esforço: se falhar, só sobra um arquivo
+ * pequeno no Storage). Ignora URLs que não são do nosso bucket, como a
+ * foto que vem da conta Google.
+ */
+export async function removeAvatarByUrl(publicUrl: string | null): Promise<void> {
+  const marker = `/object/public/${AVATAR_BUCKET}/`
+  if (!publicUrl?.includes(marker)) return
+  const path = decodeURIComponent(publicUrl.split(marker)[1]?.split('?')[0] ?? '')
+  if (path) await supabase.storage.from(AVATAR_BUCKET).remove([path])
+}

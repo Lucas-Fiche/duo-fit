@@ -1,18 +1,30 @@
-import { LogOut } from 'lucide-react'
-import { ComingSoon } from '@/components/layout/ComingSoon'
-import { Button } from '@/components/ui'
-import { signOut } from '@/services/auth.service'
+import { useState } from 'react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { useChallenge } from '@/contexts/ChallengeContext'
+import { useMyProfile } from '@/hooks/useProfile'
+import { AccountLinksCard } from './AccountLinksCard'
+import { EditProfileSheet } from './EditProfileSheet'
+import { InstallAppCard } from './InstallAppCard'
+import { NotificationSettingsCard } from './NotificationSettingsCard'
+import { ProfileHeaderCard } from './ProfileHeaderCard'
 
-// Próxima etapa: dados da dupla, instalar PWA, notificações e conta.
+/** Perfil & Ajustes (print 7). */
 export function ProfilePage() {
+  const { me } = useChallenge()
+  const { data: profile } = useMyProfile()
+  const [editing, setEditing] = useState(false)
+  const openEditor = () => setEditing(true)
+
   return (
     <>
-      <ComingSoon title="Perfil & Ajustes" />
-      <div className="flex justify-center p-4">
-        <Button variant="ghost" leftIcon={<LogOut className="size-4" />} onClick={() => void signOut()}>
-          Sair da conta
-        </Button>
-      </div>
+      <PageHeader title="Perfil & Ajustes" />
+      <main className="flex flex-col gap-4 px-4">
+        <ProfileHeaderCard onEdit={openEditor} />
+        <InstallAppCard />
+        <NotificationSettingsCard />
+        <AccountLinksCard onEditProfile={openEditor} />
+      </main>
+      {editing && profile && <EditProfileSheet profile={profile} color={me.color} onClose={() => setEditing(false)} />}
     </>
   )
 }

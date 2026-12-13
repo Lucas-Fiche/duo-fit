@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Button, ErrorMessage, TextField } from '@/components/ui'
+import { useState, type FormEvent } from 'react'
+import { Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
 import { useSaveWeight } from '@/hooks/useDiary'
 import { getErrorMessage } from '@/lib/errors'
 import type { WeightLog } from '@/types/domain'
@@ -17,18 +17,11 @@ function parseWeight(raw: string): number | null {
   return Number.isFinite(value) && value >= 20 && value <= 400 ? Math.round(value * 10) / 10 : null
 }
 
-/** Folha (dialog nativo) para registrar o peso da semana. */
+/** Folha para registrar o peso da semana. */
 export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const [value, setValue] = useState(existingLog ? String(existingLog.weight_kg).replace('.', ',') : '')
   const [touched, setTouched] = useState(false)
   const saveWeight = useSaveWeight()
-
-  // O <dialog> nativo cuida do foco, do fundo escuro e da tecla Esc.
-  useEffect(() => {
-    dialogRef.current?.showModal()
-  }, [])
-
   const weight = parseWeight(value)
 
   function handleSubmit(event: FormEvent) {
@@ -39,20 +32,12 @@ export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogP
   }
 
   return (
-    <dialog
-      ref={dialogRef}
+    <Sheet
+      title={`Peso da semana ${weekNumber}`}
+      description="Só você vê o seu peso. Seu parceiro não tem acesso."
       onClose={onClose}
-      aria-labelledby="weight-dialog-title"
-      className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-xl bg-surface-container-lowest p-0 backdrop:bg-on-surface/40"
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-5 pb-safe">
-        <div className="flex flex-col gap-1">
-          <h2 id="weight-dialog-title" className="font-display text-headline-md text-on-surface">
-            Peso da semana {weekNumber}
-          </h2>
-          <p className="text-body-sm text-on-surface-variant">Só você vê o seu peso. Seu parceiro não tem acesso.</p>
-        </div>
-
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <TextField
           label="Peso (kg)"
           inputMode="decimal"
@@ -63,11 +48,9 @@ export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogP
           error={touched && weight === null ? 'Informe um peso entre 20 e 400 kg' : undefined}
           autoFocus
         />
-
         <ErrorMessage message={saveWeight.error ? getErrorMessage(saveWeight.error) : null} />
-
         <div className="flex gap-3">
-          <Button variant="tonal" className="flex-1" onClick={() => dialogRef.current?.close()}>
+          <Button variant="tonal" className="flex-1" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" variant="cooperative" className="flex-1" isLoading={saveWeight.isPending}>
@@ -75,6 +58,6 @@ export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogP
           </Button>
         </div>
       </form>
-    </dialog>
+    </Sheet>
   )
 }

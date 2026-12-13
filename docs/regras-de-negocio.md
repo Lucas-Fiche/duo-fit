@@ -96,6 +96,13 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Nesta versão as cutucadas chegam **dentro do app** (Realtime). Notificação push fica para uma fase posterior.
 
+## Perfil & Ajustes
+
+- **Editar perfil:** nome de exibição (2 a 40 letras) e foto. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
+- **Notificações:** “Permitir cutucadas” já vale agora (o banco recusa cutucadas se estiver desligado). “Novo check-in do parceiro” e “Lembrete semanal de pesagem” ficam salvos para as notificações push (fase posterior). O lembrete de pesagem só aparece se o desafio tiver pesagem semanal.
+- **Instalar App:** no Chrome/Android aparece o botão de instalar; no iPhone, o passo a passo do Safari (Compartilhar → Adicionar à Tela de Início); se já estiver instalado, o card só confirma.
+- **Histórico de desafios** (`/historico`, também no Lobby): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Cancelados na sala de espera não aparecem.
+
 ## Atualização ao vivo
 
 - Enquanto o app está aberto nas abas principais, novos check-ins, estornos de carta e cutucadas

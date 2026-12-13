@@ -9,6 +9,7 @@
 export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
   currentChallenge: (userId: string) => ['current-challenge', userId] as const,
+  challengeHistory: (userId: string) => ['challenge-history', userId] as const,
   invitePreview: (code: string) => ['invite-preview', code] as const,
 
   challengeData: (challengeId: string) => ['challenge', challengeId] as const,

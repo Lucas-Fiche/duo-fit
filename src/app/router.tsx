@@ -3,6 +3,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { NewCheckInPage } from '@/features/checkin/NewCheckInPage'
 import { DiaryPage } from '@/features/diary/DiaryPage'
+import { HistoryPage } from '@/features/history/HistoryPage'
 import { HomePage } from '@/features/home/HomePage'
 import { JoinChallengePage } from '@/features/lobby/JoinChallengePage'
 import { LobbyPage } from '@/features/lobby/LobbyPage'
@@ -18,6 +19,7 @@ import { ChallengeGate, PublicOnly, RequireAuth } from './guards'
  *
  *   /login                      → só para quem NÃO está logado
  *   RequireAuth
+ *   ├─ /historico               → em qualquer fase (desafios encerrados)
  *   ├─ ChallengeGate "none"     → /lobby, /desafio/novo, /convite/:code
  *   ├─ ChallengeGate "waiting"  → /sala-de-espera
  *   └─ ChallengeGate "active"   → abas (/, /diario, /regras, /perfil) e /check-in
@@ -30,6 +32,7 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
+      { path: '/historico', element: <HistoryPage /> },
       {
         element: <ChallengeGate phase="none" />,
         children: [

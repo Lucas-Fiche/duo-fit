@@ -8,10 +8,15 @@ import compressionLibUrl from 'browser-image-compression/dist/browser-image-comp
  * espaço no Storage. Usamos JPEG porque alguns iPhones antigos não
  * conseguem gerar WebP no navegador.
  */
-export async function compressImage(file: File): Promise<File> {
+type CompressOptions = { maxSizeMB?: number; maxWidthOrHeight?: number }
+
+export async function compressImage(
+  file: File,
+  { maxSizeMB = 0.4, maxWidthOrHeight = 1600 }: CompressOptions = {},
+): Promise<File> {
   return imageCompression(file, {
-    maxSizeMB: 0.4,
-    maxWidthOrHeight: 1600,
+    maxSizeMB,
+    maxWidthOrHeight,
     fileType: 'image/jpeg',
     initialQuality: 0.8,
     // Comprime num Web Worker para não travar a tela. Por padrão a biblioteca

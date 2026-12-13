@@ -30,8 +30,10 @@ diário de treinos com fotos, cartas de imunidade e evolução de peso.
      explícitas, seção 7 do SQL).
    - **Enable RLS on new tables automatically:** marcado.
    - Guarde a senha do banco num gerenciador de senhas (a CLI pede; o app não usa).
-2. Rode a migration `supabase/migrations/20261213000000_init.sql`:
-   - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo do arquivo e execute.
+2. Rode as migrations de `supabase/migrations/`, **em ordem** (o nome começa pela data):
+   1. `20261213000000_init.sql` (schema completo)
+   2. `20261214000000_avatars_select.sql` (permite apagar a foto de perfil antiga)
+   - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
      npx supabase login
@@ -133,5 +135,5 @@ Login → Lobby → Sala de espera → Abas do app.
 - [x] Novo Check-in + Carta de Imunidade
 - [x] Diário: Feed com reações e Evolução
 - [x] Regras & Inventário
-- [ ] Perfil & Ajustes
+- [x] Perfil & Ajustes + Histórico de desafios
 - [ ] Notificações push (cutucada e lembrete de pesagem)
