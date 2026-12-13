@@ -18,6 +18,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Quem vence o X1:** mais pontos. **Empate nos pontos:** vence quem teve o **maior melhor streak** do desafio. Empate nos dois = empate de verdade, e o prêmio do X1 fica para a revanche (`src/lib/challengeResult.ts`, usado na tela de resultado, no Histórico e no aviso de último dia).
 - **Cooperativo:** soma dos pontos dos dois + bônus de Treino Junto, rumo à meta definida no Setup (`get_coop_progress`).
 - **Bônus de Treino Junto:** vale **1 vez por dia para o casal**, mesmo que os dois marquem o toggle. Só entra na barra cooperativa.
+- **Treino Junto consistente:** a mesma atividade, no mesmo dia, não pode ser “solo” para um e “junto” para o outro. Se o parceiro já registrou a atividade, o toggle **Treinamos juntos hoje?** fica travado no valor dele (desligado se ele treinou sozinho, ligado se marcou junto), com um aviso explicando. O banco recusa a combinação oposta, inclusive se os dois publicarem ao mesmo tempo (`check_ins_before_insert`, migration `20261217000000_together_consistency.sql`).
 - Os pontos de cada check-in são copiados da atividade **no servidor** (o cliente não consegue enviar outro valor).
 
 ## Regras & Inventário

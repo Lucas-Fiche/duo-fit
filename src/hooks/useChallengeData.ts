@@ -50,7 +50,7 @@ export function useTodayNudges() {
  * Mantém as telas atualizadas ao vivo: quando o parceiro publica um
  * check-in, uma carta é estornada (UPDATE), alguém reage ou chega uma
  * cutucada, o Supabase Realtime avisa e recarregamos os dados do desafio.
- * Montado uma vez no AppShell.
+ * Montado uma vez no ChallengeGate (abas + Novo Check-in).
  */
 export function useChallengeRealtime() {
   const { challenge, me } = useChallenge()

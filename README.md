@@ -35,6 +35,7 @@ diário de treinos com fotos, cartas de imunidade e evolução de peso.
    2. `20261214000000_avatars_select.sql` (permite apagar a foto de perfil antiga)
    3. `20261215000000_push_notifications.sql` (notificações push; veja a seção própria)
    4. `20261216000000_challenge_result.sql` (tela de fim do desafio e o push “O desafio acabou!”)
+   5. `20261217000000_together_consistency.sql` (Treino Junto igual para os dois; issue #2)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash

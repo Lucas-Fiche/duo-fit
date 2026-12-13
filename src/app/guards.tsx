@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router'
 import { ErrorMessage, FullScreenLoader } from '@/components/ui'
 import { ChallengeProvider } from '@/contexts/ChallengeContext'
 import { useAuth, useRequiredUser } from '@/contexts/AuthContext'
+import { useChallengeRealtime } from '@/hooks/useChallengeData'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
 
@@ -60,7 +61,19 @@ export function ChallengeGate({ phase }: { phase: ChallengePhase }) {
   if (!challenge) return <Outlet />
   return (
     <ChallengeProvider challenge={challenge} userId={user.id}>
+      {phase === 'active' && <ChallengeRealtime />}
       <Outlet />
     </ChallengeProvider>
   )
+}
+
+/**
+ * Atualização ao vivo (check-ins, reações e cutucadas do parceiro).
+ * Fica aqui, e não no AppShell, para valer também no Novo Check-in, que
+ * abre fora das abas: assim o toggle "Treinamos juntos" reage na hora a um
+ * check-in do parceiro. Montado uma vez; trocar de aba não reconecta.
+ */
+function ChallengeRealtime() {
+  useChallengeRealtime()
+  return null
 }

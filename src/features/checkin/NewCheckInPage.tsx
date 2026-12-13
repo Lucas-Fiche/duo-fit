@@ -10,6 +10,7 @@ import { useScoreboard } from '@/hooks/useChallengeData'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { getChallengeTiming } from '@/lib/challengeTiming'
 import { formatDateBR } from '@/lib/dates'
+import { firstName } from '@/lib/names'
 import { getErrorMessage } from '@/lib/errors'
 import type { FlashState } from '@/features/home/FlashMessage'
 import type { Activity } from '@/types/domain'
@@ -19,6 +20,7 @@ import { DayOffPanel } from './DayOffPanel'
 import { getDayOffBlockedReason } from './dayOffRules'
 import { EffortSelector } from './EffortSelector'
 import { ProofPicker } from './ProofPicker'
+import { getPartnerTogetherLock } from './togetherRules'
 import { TogetherToggle } from './TogetherToggle'
 
 type Mode = 'activity' | 'day_off'
@@ -27,7 +29,7 @@ type Mode = 'activity' | 'day_off'
 export function NewCheckInPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { challenge, me } = useChallenge()
+  const { challenge, me, partner } = useChallenge()
   const timing = getChallengeTiming(challenge)
   const today = useTodayStatus()
   const { data: scores } = useScoreboard()
@@ -58,13 +60,26 @@ export function NewCheckInPage() {
     if (!next.counts_as_workout) setTrainedTogether(false)
   }
 
+  // Toggle travado se o parceiro já registrou esta atividade hoje (issue #2).
+  // O valor travado é derivado (não copiado para o estado): se o check-in
+  // do parceiro chegar pelo Realtime com o formulário aberto, já vale.
+  const togetherLock = activity ? getPartnerTogetherLock(today.partner?.checkIns ?? [], activity.id) : null
+  const effectiveTogether = togetherLock ? togetherLock === 'together' : trainedTogether
+  const partnerName = partner ? firstName(partner.profile.display_name) : 'Seu parceiro'
+  const togetherLockedMessage =
+    togetherLock === 'solo'
+      ? `${partnerName} já registrou esta atividade como treino individual hoje.`
+      : togetherLock === 'together'
+        ? `${partnerName} registrou esta atividade como treino junto hoje, então o seu também conta como junto.`
+        : null
+
   const needsPhoto = activity !== null && activity.proof !== 'none'
   const canPublish = activity !== null && (!needsPhoto || photo !== null) && !isCompressing
 
   function handlePublish() {
     if (!activity || !canPublish) return
     createCheckIn.mutate(
-      { activityId: activity.id, effort, caption, trainedTogether, photo },
+      { activityId: activity.id, effort, caption, trainedTogether: effectiveTogether, photo },
       { onSuccess: () => finish(`Check-in publicado! ${formatPoints(activity.points)}`) },
     )
   }
@@ -124,9 +139,10 @@ export function NewCheckInPage() {
 
             {activity?.counts_as_workout && (
               <TogetherToggle
-                checked={trainedTogether}
+                checked={effectiveTogether}
                 bonusPoints={challenge.together_bonus_pts}
                 onChange={setTrainedTogether}
+                lockedMessage={togetherLockedMessage}
               />
             )}
 
