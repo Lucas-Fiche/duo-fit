@@ -1,10 +1,11 @@
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { CancelChallengeCard } from './cancel/CancelChallengeCard'
 import { ImmunityCardsCard } from './ImmunityCardsCard'
 import { PointsCatalogCard } from './PointsCatalogCard'
 import { PrizesCard } from './PrizesCard'
 
-/** Regras & Inventário (print 4): prêmios, Days Off e catálogo de pontos. */
+/** Regras & Inventário (print 4): prêmios, Days Off, catálogo de pontos e cancelar desafio. */
 export function RulesPage() {
   const { challenge } = useChallenge()
 
@@ -15,6 +16,7 @@ export function RulesPage() {
         <PrizesCard />
         <ImmunityCardsCard />
         <PointsCatalogCard />
+        <CancelChallengeCard />
       </main>
     </>
   )

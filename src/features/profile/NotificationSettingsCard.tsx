@@ -39,6 +39,17 @@ export function NotificationSettingsCard() {
             }
           />
           <SettingRow
+            title="Reações nos meus treinos"
+            description="Avisar quando seu parceiro reagir a um check-in seu"
+            control={
+              <Toggle
+                label="Reações nos meus treinos"
+                checked={profile.notify_reactions}
+                onChange={(value) => change({ notify_reactions: value })}
+              />
+            }
+          />
+          <SettingRow
             title="Permitir cutucadas do parceiro"
             description="Desligado, seu parceiro não consegue te cutucar"
             control={

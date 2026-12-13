@@ -11,6 +11,11 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`).
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
 - Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`).
+- **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
+  - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão final só libera com o texto certo, e o banco confere o texto de novo.
+  - O desafio vira `cancelled`, com `cancelled_by` e `cancelled_at`. Não há vencedor, prêmio nem tela de resultado; não dá para desfazer. Check-ins e fotos ficam guardados, mas não aparecem mais em lugar nenhum.
+  - Os dois voltam ao Lobby e podem criar ou entrar em outro desafio na hora. O parceiro recebe um push (“❌ Fulano cancelou o desafio”) e, com o app aberto, é levado ao Lobby na hora.
+  - Check-in em desafio cancelado é recusado com “Este desafio foi cancelado”.
 
 ## Pontuação
 
@@ -127,7 +132,7 @@ Dieta e Água somam pontos, mas não fazem nada disso.
   - **iPhone/iPad:** passo a passo em 3 etapas (Compartilhar → “Adicionar à Tela de Início” → “Adicionar”). No Chrome/Firefox do iPhone o ícone fica “na barra do navegador”; no navegador de dentro do Instagram/Facebook, o card pede para abrir no Safari.
   - **Outros navegadores:** “Abra o menu do navegador e procure ‘Instalar app’…”.
   - **Já instalado:** aberto pelo ícone, o card não aparece; logo depois de instalar pela aba do navegador, ele confirma “DuoFit instalado!”.
-- **Histórico de desafios** (`/historico`, também no Lobby): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Cancelados na sala de espera não aparecem.
+- **Histórico de desafios** (`/historico`, também no Lobby): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Desafios cancelados (na sala de espera ou em andamento) não aparecem.
 
 ## Notificações push
 
@@ -136,7 +141,9 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 - **Sair da conta** remove a inscrição do aparelho antes do logout. Se outra conta entrar no mesmo navegador e ativar, o aparelho passa a ser dela.
 - **Quando dispara:**
   - **Novo check-in do parceiro** (só atividades, não Day Off), se o parceiro deixou “Novo check-in do parceiro” ligado. Abre o Diário filtrado no parceiro.
+  - **Reação**: quando o parceiro reage a um check-in seu (“🔥 Ana reagiu ao seu treino!”, com a atividade e o dia), se você deixou “Reações nos meus treinos” ligado. Várias reações seguidas no mesmo check-in substituem a notificação anterior em vez de empilhar. Abre o Diário em “Meus”.
   - **Cutucada**, para quem foi cutucado. Abre a Home.
+  - **Desafio cancelado**: para o parceiro de quem cancelou, sempre (sem interruptor). Abre o Lobby.
   - **Lembrete de pesagem**: todo dia às 9h (Brasília) o banco verifica quem está no 1º dia de uma semana do desafio (S1 é o dia do início), com pesagem semanal ativa, lembrete ligado e sem peso registrado naquela semana. Abre Diário → Evolução.
   - **Fim do desafio**: às 9h (Brasília) do dia seguinte ao último dia, “🏁 O desafio acabou!” para os dois, sem interruptor para desligar (é um aviso único). Abre a tela de resultado.
   - **Teste**: botão “Enviar teste” no Perfil, só para os próprios aparelhos.

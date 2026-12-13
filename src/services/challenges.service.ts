@@ -113,6 +113,24 @@ export async function cancelChallenge(challengeId: string): Promise<void> {
   if (error) throw error
 }
 
+/**
+ * Cancela o desafio em andamento (qualquer um dos dois pode). O banco
+ * confere de novo o texto "cancelar desafio" e avisa o parceiro por push.
+ */
+export async function cancelActiveChallenge({
+  challengeId,
+  confirmation,
+}: {
+  challengeId: string
+  confirmation: string
+}): Promise<void> {
+  const { error } = await supabase.rpc('cancel_active_challenge', {
+    p_challenge_id: challengeId,
+    p_confirmation: confirmation,
+  })
+  if (error) throw error
+}
+
 /** Link que o parceiro abre para entrar no desafio. */
 export function buildInviteLink(code: string): string {
   return `${window.location.origin}/convite/${code}`

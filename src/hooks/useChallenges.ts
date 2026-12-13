@@ -4,6 +4,7 @@ import { useRequiredUser } from '@/contexts/AuthContext'
 import { queryKeys } from '@/lib/queryKeys'
 import { supabase } from '@/lib/supabase'
 import {
+  cancelActiveChallenge,
   cancelChallenge,
   createChallenge,
   getCurrentChallenge,
@@ -45,6 +46,12 @@ export function useJoinChallenge() {
 export function useCancelChallenge() {
   const invalidate = useInvalidateCurrentChallenge()
   return useMutation({ mutationFn: cancelChallenge, onSuccess: invalidate })
+}
+
+/** Cancela o desafio ativo; os guards levam os dois para o Lobby. */
+export function useCancelActiveChallenge() {
+  const invalidate = useInvalidateCurrentChallenge()
+  return useMutation({ mutationFn: cancelActiveChallenge, onSuccess: invalidate })
 }
 
 export function useInvitePreview(code: string) {

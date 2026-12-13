@@ -9,7 +9,10 @@ export async function getProfile(userId: string): Promise<Profile> {
 
 /** Campos do perfil que o próprio usuário pode alterar (iguais aos GRANTs do banco). */
 export type ProfilePatch = Partial<
-  Pick<Profile, 'display_name' | 'avatar_url' | 'notify_partner_checkin' | 'allow_nudges' | 'weekly_weight_reminder'>
+  Pick<
+    Profile,
+    'display_name' | 'avatar_url' | 'notify_partner_checkin' | 'notify_reactions' | 'allow_nudges' | 'weekly_weight_reminder'
+  >
 >
 
 export async function updateProfile(userId: string, patch: ProfilePatch): Promise<void> {

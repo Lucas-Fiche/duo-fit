@@ -38,6 +38,7 @@ diário de treinos com fotos, Days Off e evolução de peso.
    5. `20261217000000_together_consistency.sql` (Treino Junto igual para os dois; issue #2)
    6. `20261218000000_effort_only_workouts.sql` (nível de esforço só em treinos; issue #3)
    7. `20261219000000_day_off_messages.sql` (mensagens de erro com o nome Day Off)
+   8. `20261220000000_cancel_challenge_and_reaction_push.sql` (cancelar desafio em andamento e push de reações)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash

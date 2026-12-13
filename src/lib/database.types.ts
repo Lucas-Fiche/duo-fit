@@ -23,6 +23,7 @@ export type Database = {
           notify_partner_checkin: boolean
           allow_nudges: boolean
           weekly_weight_reminder: boolean
+          notify_reactions: boolean
           created_at: string
         }
         Insert: {
@@ -32,6 +33,7 @@ export type Database = {
           notify_partner_checkin?: boolean
           allow_nudges?: boolean
           weekly_weight_reminder?: boolean
+          notify_reactions?: boolean
           created_at?: string
         }
         Update: {
@@ -41,6 +43,7 @@ export type Database = {
           notify_partner_checkin?: boolean
           allow_nudges?: boolean
           weekly_weight_reminder?: boolean
+          notify_reactions?: boolean
           created_at?: string
         }
         Relationships: []
@@ -60,6 +63,8 @@ export type Database = {
           invite_code: string
           status: Database['public']['Enums']['challenge_status']
           created_by: string
+          cancelled_at: string | null
+          cancelled_by: string | null
           created_at: string
         }
         Insert: {
@@ -75,6 +80,8 @@ export type Database = {
           invite_code: string
           status?: Database['public']['Enums']['challenge_status']
           created_by: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
         }
         Update: {
@@ -90,6 +97,8 @@ export type Database = {
           invite_code?: string
           status?: Database['public']['Enums']['challenge_status']
           created_by?: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
         }
         Relationships: [
@@ -503,6 +512,10 @@ export type Database = {
       }
       cancel_challenge: {
         Args: { p_challenge_id: string }
+        Returns: undefined
+      }
+      cancel_active_challenge: {
+        Args: { p_challenge_id: string; p_confirmation: string }
         Returns: undefined
       }
       register_push_subscription: {

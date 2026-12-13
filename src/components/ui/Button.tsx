@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Spinner } from './Spinner'
 
-type Variant = 'primary' | 'outline' | 'tonal' | 'cooperative' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'outline' | 'tonal' | 'cooperative' | 'secondary' | 'ghost' | 'danger' | 'danger-outline'
 type Size = 'md' | 'lg'
 
 const VARIANTS: Record<Variant, string> = {
@@ -17,6 +17,10 @@ const VARIANTS: Record<Variant, string> = {
   // Turquesa: ações do parceiro B
   secondary: 'bg-secondary text-on-secondary hover:brightness-110',
   ghost: 'text-primary hover:bg-primary-soft',
+  // Vermelho: ações destrutivas ("Cancelar desafio definitivamente")
+  danger: 'bg-error text-on-error hover:brightness-110',
+  // Vermelho só na borda: abre a confirmação de uma ação destrutiva
+  'danger-outline': 'border border-error text-error hover:bg-error-container',
 }
 
 const SIZES: Record<Size, string> = {

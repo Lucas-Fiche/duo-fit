@@ -48,8 +48,9 @@ export function useTodayNudges() {
 
 /**
  * Mantém as telas atualizadas ao vivo: quando o parceiro publica um
- * check-in, um Day Off é estornado (UPDATE), alguém reage ou chega uma
- * cutucada, o Supabase Realtime avisa e recarregamos os dados do desafio.
+ * check-in, um Day Off é estornado (UPDATE), alguém reage, chega uma
+ * cutucada ou o desafio é cancelado, o Supabase Realtime avisa e
+ * recarregamos os dados.
  * Montado uma vez no ChallengeGate (abas + Novo Check-in).
  */
 export function useChallengeRealtime() {
@@ -58,6 +59,8 @@ export function useChallengeRealtime() {
 
   useEffect(() => {
     const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
+    // O desafio mudou (ex.: o parceiro cancelou): recarrega e os guards levam ao Lobby.
+    const refreshChallenge = () => queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(me.user_id) })
 
     const channel = supabase
       .channel(`challenge:${challenge.id}`)
@@ -69,6 +72,11 @@ export function useChallengeRealtime() {
       // reactions não tem challenge_id; a RLS já garante que só chegam eventos do meu desafio.
       .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, refresh)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${me.user_id}` }, refresh)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'challenges', filter: `id=eq.${challenge.id}` },
+        refreshChallenge,
+      )
       .subscribe()
 
     return () => {
