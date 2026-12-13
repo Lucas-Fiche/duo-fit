@@ -7,3 +7,16 @@ export const PRESET_REWARDS: RewardOption[] = [
   { id: 'cinema', emoji: '🎬', title: 'Noite de Cinema', isCustom: false },
   { id: 'pizza', emoji: '🍕', title: 'Rodízio de Pizza', isCustom: false },
 ]
+
+/**
+ * Emojis do seletor rápido da "Nova recompensa" (issue #6). O navegador não
+ * deixa abrir o teclado de emojis do celular, então oferecemos uma grade.
+ */
+export const REWARD_EMOJIS = [
+  '🍣', '🍕', '🍔', '🌮', '🍝', '🍦', '🍰', '🍫', '🍷', '🥂',
+  '🍺', '☕', '🎬', '🍿', '🎮', '🎤', '🎵', '💆', '🧖', '💅',
+  '🛍️', '👟', '🎁', '💐', '💌', '✈️', '🏖️', '⛺', '🏆', '❤️',
+]
+
+/** Emoji usado quando a pessoa não escolhe nenhum. */
+export const DEFAULT_REWARD_EMOJI = '🎁'

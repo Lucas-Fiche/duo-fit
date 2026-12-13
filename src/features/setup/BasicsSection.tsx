@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Chip, TextField } from '@/components/ui'
 import { todayIn } from '@/lib/dates'
 import { SetupSection } from './SetupSection'
@@ -11,6 +12,21 @@ type Props = {
 }
 
 export function BasicsSection({ draft, onChange }: Props) {
+  // Aviso quando uma data passada é trocada por hoje (issue #5).
+  const [dateAdjusted, setDateAdjusted] = useState(false)
+
+  /**
+   * O "min" bloqueia datas passadas no Chrome, mas o seletor do iPhone
+   * ignora o min e no computador dá para digitar. Então conferimos aqui:
+   * data vazia ou anterior a hoje vira hoje, com um aviso embaixo.
+   */
+  function changeStartDate(value: string) {
+    const today = todayIn()
+    const isPast = !value || value < today
+    setDateAdjusted(isPast)
+    onChange({ startDate: isPast ? today : value })
+  }
+
   return (
     <SetupSection title="1. Básico">
       <TextField
@@ -25,7 +41,8 @@ export function BasicsSection({ draft, onChange }: Props) {
         type="date"
         min={todayIn()}
         value={draft.startDate}
-        onChange={(e) => onChange({ startDate: e.target.value })}
+        onChange={(e) => changeStartDate(e.target.value)}
+        hint={dateAdjusted ? 'O desafio só pode começar a partir de hoje: ajustamos a data para hoje.' : 'A partir de hoje.'}
       />
       <div className="flex flex-col gap-1.5">
         <span className="text-label-lg">Duração</span>

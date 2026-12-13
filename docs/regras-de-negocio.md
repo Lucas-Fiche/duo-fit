@@ -9,6 +9,8 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Cada pessoa participa de **um desafio por vez** (aguardando parceiro ou em andamento) (`has_ongoing_challenge`).
 - Fluxo: Login → Lobby → *Criar Novo Desafio* (Setup) → Sala de espera com código/link → parceiro entra → desafio fica `active`.
 - O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`).
+- **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
+- **Recompensa personalizada:** o ícone é **exatamente 1 emoji**. Ao tocar no ícone abre uma grade com 30 emojis de recompensa; para outro emoji, há um campo que só aceita 1 emoji (sem letras, números ou espaços; símbolos de texto como © e ™ não valem). Sem escolha, fica 🎁.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
 - Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`).
 - **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
