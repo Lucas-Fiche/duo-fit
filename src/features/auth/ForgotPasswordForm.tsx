@@ -33,8 +33,10 @@ export function ForgotPasswordForm({ initialEmail, onBack }: Props) {
   if (sentTo) {
     return (
       <div className="flex flex-col items-center gap-2 py-4 text-center">
-        <MailCheck className="size-10 text-success" aria-hidden />
-        <p className="font-display text-title-md">Confira seu e-mail</p>
+        <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-success-container text-success">
+          <MailCheck className="size-7" aria-hidden />
+        </span>
+        <p className="font-display text-headline-md tracking-tight">Confira seu e-mail</p>
         <p className="text-body-md text-on-surface-variant">
           Se existir uma conta com <strong className="text-on-surface">{sentTo}</strong>, você vai receber um link para
           criar uma senha nova. Abra o link neste mesmo aparelho.
@@ -49,7 +51,7 @@ export function ForgotPasswordForm({ initialEmail, onBack }: Props) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <p className="font-display text-title-md">Esqueceu a senha?</p>
+        <p className="font-display text-headline-md tracking-tight">Esqueceu a senha?</p>
         <p className="text-body-sm text-on-surface-variant">
           Informe o e-mail da sua conta e enviaremos um link para você criar uma senha nova.
         </p>

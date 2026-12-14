@@ -1,7 +1,7 @@
-import { ArrowLeft, CalendarDays, Hourglass, TicketX, UserRound } from 'lucide-react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { ArrowLeft, CalendarDays, Hourglass, TicketX, UserRound, type LucideIcon } from 'lucide-react'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { LogoMark } from '@/components/brand/Logo'
-import { Button, Card, ErrorMessage, Spinner } from '@/components/ui'
+import { Button, Card, ErrorMessage, IconButton, Spinner } from '@/components/ui'
 import { useCurrentChallenge, useInvitePreview, useInviteStatus, useJoinChallenge } from '@/hooks/useChallenges'
 import { formatDateBR } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
@@ -47,9 +47,9 @@ export function JoinChallengePage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-6 pb-10">
-      <Link to="/" className="inline-flex items-center gap-1 text-label-lg text-on-surface-variant">
-        <ArrowLeft className="size-4" aria-hidden /> Voltar
-      </Link>
+      <IconButton label="Voltar" className="self-start" onClick={() => navigate('/')}>
+        <ArrowLeft className="size-5" />
+      </IconButton>
 
       {isLoading && (
         <div className="flex justify-center py-16">
@@ -60,60 +60,74 @@ export function JoinChallengePage() {
       {!isLoading && error && <ErrorMessage message={getErrorMessage(error)} />}
 
       {!isLoading && unavailable && (
-        <Card className="flex flex-col items-center gap-3 py-8 text-center">
-          <TicketX className="size-10 text-on-surface-variant" aria-hidden />
-          <h1 className="font-display text-title-md">{unavailable.title}</h1>
+        <Card className="flex flex-col items-center gap-3 px-6 py-8 text-center">
+          <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant">
+            <TicketX className="size-7" aria-hidden />
+          </span>
+          <h1 className="font-display text-headline-md tracking-tight">{unavailable.title}</h1>
           <p className="text-body-sm text-on-surface-variant">{unavailable.body}</p>
-          <p className="font-mono text-label-sm text-on-surface-variant">{`Código: ${rawCode || '(vazio)'}`}</p>
-          <Button variant="tonal" onClick={() => navigate('/')}>
+          <p className="rounded-md border-2 border-dashed border-stroke px-3 py-1 font-mono text-label-sm break-all text-on-surface-variant">{`Código: ${rawCode || '(vazio)'}`}</p>
+          <Button variant="tonal" fullWidth className="mt-2" onClick={() => navigate('/')}>
             {current.data ? 'Voltar ao meu desafio' : 'Ir para o início'}
           </Button>
         </Card>
       )}
 
       {!isLoading && details && (
-        <Card className="flex flex-col items-center gap-4 p-6 text-center">
-          <LogoMark className="size-16" />
-          <div className="flex flex-col gap-1">
-            <span className="text-label-sm text-on-surface-variant">Convite para o desafio</span>
-            <h1 className="text-headline-lg">{details.challengeName}</h1>
+        <>
+          <div className="flex flex-col items-center gap-2 text-center">
+            <LogoMark className="size-20" />
+            <span className="font-display text-label-sm font-extrabold tracking-wide text-secondary uppercase">
+              Convite para o desafio
+            </span>
+            <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-balance text-on-surface">
+              {details.challengeName}
+            </h1>
           </div>
 
-          <ul className="flex w-full flex-col gap-2 rounded-md bg-surface-container-low p-3 text-left text-body-md">
-            <li className="flex items-center gap-2">
-              <UserRound className="size-4 text-teal-accent" aria-hidden />
-              <span>
-                Criado por <strong>{details.creatorName}</strong>
-              </span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CalendarDays className="size-4 text-teal-accent" aria-hidden />
-              {`Começa em ${formatDateBR(details.startDate)}`}
-            </li>
-            <li className="flex items-center gap-2">
-              <Hourglass className="size-4 text-teal-accent" aria-hidden />
-              {`${details.durationDays} dias de desafio`}
-            </li>
-          </ul>
+          <Card>
+            <dl className="flex flex-col divide-y-2 divide-stroke">
+              <DetailRow icon={UserRound} label="Criado por" value={details.creatorName} />
+              <DetailRow icon={CalendarDays} label="Começa em" value={formatDateBR(details.startDate)} />
+              <DetailRow icon={Hourglass} label="Duração" value={`${details.durationDays} dias de desafio`} />
+            </dl>
+          </Card>
 
           {current.data ? (
             // Já está em outro desafio: o banco recusaria, então explica antes.
-            <>
+            <div className="flex flex-col gap-3">
               <ErrorMessage message="Você já participa de um desafio em andamento. Termine ou cancele o atual para entrar neste." />
               <Button variant="tonal" fullWidth onClick={() => navigate('/')}>
                 Voltar ao meu desafio
               </Button>
-            </>
+            </div>
           ) : (
-            <>
+            <div className="flex flex-col gap-3">
               <ErrorMessage message={join.error ? getErrorMessage(join.error) : null} />
               <Button variant="secondary" fullWidth isLoading={join.isPending} onClick={handleJoin}>
                 Entrar no desafio
               </Button>
-            </>
+            </div>
           )}
-        </Card>
+        </>
       )}
     </main>
+  )
+}
+
+/** Linha dos detalhes do convite: ícone turquesa, rótulo pequeno e valor. */
+function DetailRow({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-secondary">
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="flex min-w-0 flex-col">
+        <dt className="font-display text-label-sm font-extrabold tracking-wide text-on-surface-variant uppercase">
+          {label}
+        </dt>
+        <dd className="font-display text-title-md tracking-tight break-words text-on-surface">{value}</dd>
+      </div>
+    </div>
   )
 }

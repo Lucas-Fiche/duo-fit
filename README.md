@@ -232,7 +232,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 ## Status
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
-- [x] Redesign visual: design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio e Sala de espera
+- [x] Redesign visual: todas as telas (design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio, Sala de espera, Login/Cadastro, Entrar no desafio, Lobby e 404)
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
 - [x] Novo Check-in + Day Off

@@ -10,11 +10,21 @@ export function LogoMark({ className }: { className?: string }) {
   return <img src={heartUrl} alt="" aria-hidden className={cn('size-12 object-contain', className)} />
 }
 
-export function Logo({ className }: { className?: string }) {
+/**
+ * `md`: marca ao lado do nome (cabeçalhos). `lg`: marca grande em cima do
+ * nome, para a tela de entrada.
+ */
+export function Logo({ size = 'md', className }: { size?: 'md' | 'lg'; className?: string }) {
+  const isLarge = size === 'lg'
   return (
-    <div className={cn('flex items-center gap-2', className)}>
-      <LogoMark className="size-10" />
-      <span className="font-display text-headline-lg">
+    <div className={cn('flex items-center', isLarge ? 'flex-col gap-1' : 'gap-2', className)}>
+      <LogoMark className={isLarge ? 'size-20' : 'size-10'} />
+      <span
+        className={cn(
+          'font-display font-black tracking-tight',
+          isLarge ? 'text-[40px] leading-[46px]' : 'text-headline-lg',
+        )}
+      >
         <span className="text-primary">Duo</span>
         <span className="text-secondary">Fit</span>
       </span>

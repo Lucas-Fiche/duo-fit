@@ -37,12 +37,14 @@ export function FlashMessage() {
     <div
       role="status"
       className={cn(
-        'flex items-center gap-3 rounded-lg p-3',
-        isInfo ? 'bg-secondary-soft text-on-surface' : 'bg-success-container text-on-success-container',
+        'flex items-center gap-3 rounded-2xl border-2 p-3',
+        isInfo
+          ? 'border-teal-line bg-secondary-soft text-on-surface'
+          : 'border-success-line bg-success-container text-on-success-container',
       )}
     >
       <Icon className={cn('size-5 shrink-0', isInfo ? 'text-secondary' : 'text-success')} aria-hidden />
-      <span className="flex-1 text-label-lg">{shown.flash}</span>
+      <span className="flex-1 font-display text-label-lg font-extrabold">{shown.flash}</span>
       <button type="button" aria-label="Fechar" onClick={dismiss} className="inline-flex size-8 items-center justify-center rounded-full">
         <X className="size-4" />
       </button>

@@ -1,9 +1,19 @@
-import { ArrowRight, CircleCheck, History, LogOut, Ticket, Trophy, X } from 'lucide-react'
+import {
+  ArrowRight,
+  ChevronRight,
+  CircleCheck,
+  History,
+  LogOut,
+  Ticket,
+  Trophy,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { FlashMessage } from '@/components/layout/FlashMessage'
-import { Button, Card, FullScreenLoader, TextField } from '@/components/ui'
+import { Button, Card, cardClasses, FullScreenLoader, TextField } from '@/components/ui'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { useMyProfile } from '@/hooks/useProfile'
 import { cn } from '@/lib/cn'
@@ -54,13 +64,13 @@ export function LobbyPage() {
   if (unseenResult.data) return <Navigate to={`/resultado/${unseenResult.data}`} replace />
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-6 pb-10">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 pt-6 pb-10">
       <header className="flex items-center justify-between">
         <Logo />
         <button
           type="button"
           onClick={() => void signOut()}
-          className="inline-flex items-center gap-1 text-label-sm text-on-surface-variant hover:text-primary"
+          className="inline-flex items-center gap-1 font-display text-label-lg font-extrabold text-on-surface-variant hover:text-primary"
         >
           <LogOut className="size-4" aria-hidden />
           Sair
@@ -73,39 +83,33 @@ export function LobbyPage() {
       {notice && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md bg-success-container px-3 py-2.5 text-body-sm text-on-success-container"
+          className="flex items-start gap-3 rounded-2xl border-2 border-success-line bg-success-container p-3 text-on-success-container"
         >
-          <CircleCheck className="mt-px size-4 shrink-0" aria-hidden />
-          <span className="flex-1">{notice}</span>
-          <button
-            type="button"
-            aria-label="Fechar aviso"
-            onClick={() => setNotice(null)}
-            className="-m-1 p-1"
-          >
+          <CircleCheck className="size-5 shrink-0 text-success" aria-hidden />
+          <span className="flex-1 font-display text-label-lg font-extrabold">{notice}</span>
+          <button type="button" aria-label="Fechar aviso" onClick={() => setNotice(null)} className="-m-1 p-1">
             <X className="size-4" aria-hidden />
           </button>
         </div>
       )}
 
-      <div className="flex flex-col gap-1 pt-2">
-        <span className="text-label-sm text-on-surface-variant">Olá, {profile?.display_name ?? 'atleta'} 👋</span>
-        <h1 className="text-headline-lg">Bora começar o desafio?</h1>
+      <div className="flex flex-col gap-1">
+        <span className="font-display text-label-lg font-extrabold text-on-surface-variant">
+          Olá, {profile?.display_name ?? 'atleta'} 👋
+        </span>
+        <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-balance text-on-surface">
+          Bora começar o desafio?
+        </h1>
       </div>
 
       {/* Criar desafio (coral) */}
       <Card className="flex flex-col gap-4">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
-            <Trophy className="size-6" aria-hidden />
-          </span>
-          <div className="flex flex-col gap-1">
-            <h2 className="text-title-md">Criar Novo Desafio</h2>
-            <p className="text-body-sm text-on-surface-variant">
-              Defina duração, recompensas e o catálogo de pontos. Depois é só mandar o convite para o seu parceiro.
-            </p>
-          </div>
-        </div>
+        <LobbyCardHeader
+          icon={Trophy}
+          iconClass="bg-coral text-white"
+          title="Criar novo desafio"
+          body="Defina duração, recompensas e o catálogo de pontos. Depois é só mandar o convite para o seu parceiro."
+        />
         <Button fullWidth onClick={() => navigate('/desafio/novo')} leftIcon={<ArrowRight className="size-4" />}>
           Criar desafio
         </Button>
@@ -113,15 +117,12 @@ export function LobbyPage() {
 
       {/* Entrar com código (turquesa) */}
       <Card className="flex flex-col gap-4">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-md bg-secondary-soft text-secondary">
-            <Ticket className="size-6" aria-hidden />
-          </span>
-          <div className="flex flex-col gap-1">
-            <h2 className="text-title-md">Entrar com Código de Convite</h2>
-            <p className="text-body-sm text-on-surface-variant">Seu parceiro já criou? Digite o código que você recebeu.</p>
-          </div>
-        </div>
+        <LobbyCardHeader
+          icon={Ticket}
+          iconClass="bg-teal-accent text-white"
+          title="Entrar com código de convite"
+          body="Seu parceiro já criou? Digite o código que você recebeu."
+        />
         <form onSubmit={handleJoin} className="flex flex-col gap-1.5">
           <div className="flex items-end gap-2">
             <div className="flex-1">
@@ -152,13 +153,44 @@ export function LobbyPage() {
         </form>
       </Card>
 
+      {/* Mesmo estilo das linhas de menu do Perfil. */}
       <Link
         to="/historico"
-        className="inline-flex items-center justify-center gap-1.5 self-center text-label-lg text-on-surface-variant hover:text-primary"
+        className={cardClasses({
+          className: 'group flex items-center gap-3 p-3 font-display text-title-md tracking-tight text-on-surface',
+        })}
       >
-        <History className="size-4" aria-hidden />
-        Ver desafios anteriores
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-surface-container-low text-on-surface-variant">
+          <History className="size-5" aria-hidden />
+        </span>
+        <span className="flex-1 group-hover:underline">Ver desafios anteriores</span>
+        <ChevronRight className="size-5 text-on-surface-variant" aria-hidden />
       </Link>
     </main>
+  )
+}
+
+/** Ícone redondo e colorido + título e explicação dos dois caminhos do Lobby. */
+function LobbyCardHeader({
+  icon: Icon,
+  iconClass,
+  title,
+  body,
+}: {
+  icon: LucideIcon
+  iconClass: string
+  title: string
+  body: string
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className={cn('inline-flex size-11 shrink-0 items-center justify-center rounded-full', iconClass)}>
+        <Icon className="size-6" aria-hidden />
+      </span>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-headline-md tracking-tight">{title}</h2>
+        <p className="text-body-sm text-on-surface-variant">{body}</p>
+      </div>
+    </div>
   )
 }

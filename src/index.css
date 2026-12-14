@@ -50,6 +50,8 @@
   --color-success: #15803d;
   --color-success-container: #dcfce7;
   --color-on-success-container: #14532d;
+  /* Borda dos avisos de sucesso (mesma ideia das *-line dos cards) */
+  --color-success-line: #bbf7d0;
   --color-warning: #b45309;
   --color-warning-container: #fef3c7;
   --color-on-warning-container: #78350f;

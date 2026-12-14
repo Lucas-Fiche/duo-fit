@@ -56,8 +56,10 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
   if (confirmationSentTo) {
     return (
       <div className="flex flex-col items-center gap-2 py-4 text-center">
-        <MailCheck className="size-10 text-success" aria-hidden />
-        <p className="font-display text-title-md">Confira seu e-mail</p>
+        <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-success-container text-success">
+          <MailCheck className="size-7" aria-hidden />
+        </span>
+        <p className="font-display text-headline-md tracking-tight">Confira seu e-mail</p>
         <p className="text-body-md text-on-surface-variant">
           Enviamos um link de confirmação para <strong className="text-on-surface">{confirmationSentTo}</strong>. Depois é
           só voltar aqui e entrar.
@@ -102,7 +104,7 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
         <button
           type="button"
           onClick={() => setForgotPassword(true)}
-          className="-mt-2 self-end text-label-lg text-primary hover:underline"
+          className="-mt-2 self-end font-display text-label-lg font-extrabold text-primary hover:underline"
         >
           Esqueci minha senha
         </button>

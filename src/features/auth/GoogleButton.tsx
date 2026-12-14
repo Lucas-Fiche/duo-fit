@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Spinner } from '@/components/ui'
+import { buttonClasses, Spinner } from '@/components/ui'
 import { getErrorMessage } from '@/lib/errors'
 import { signInWithGoogle } from '@/services/auth.service'
 
@@ -34,7 +34,7 @@ export function GoogleButton({ redirectPath, onError }: { redirectPath: string; 
       type="button"
       onClick={handleClick}
       disabled={isLoading}
-      className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-full border border-outline-variant bg-surface-container-lowest text-label-lg text-on-surface transition hover:bg-surface-container-low disabled:opacity-60"
+      className={buttonClasses({ variant: 'tonal', fullWidth: true })}
     >
       {isLoading ? <Spinner className="size-4" /> : <GoogleIcon />}
       Continuar com Google

@@ -2,7 +2,7 @@ import { CircleCheck, KeyRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
-import { Button, Card, ErrorMessage, FullScreenLoader, TextField } from '@/components/ui'
+import { Button, buttonClasses, Card, ErrorMessage, FullScreenLoader, TextField } from '@/components/ui'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/lib/errors'
 import { MIN_PASSWORD_LENGTH, updatePassword } from '@/services/auth.service'
@@ -53,37 +53,39 @@ export function ResetPasswordPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
-      <div className="flex justify-center">
-        <Logo />
-      </div>
+      <Logo size="lg" className="self-center" />
 
-      <Card className="flex flex-col gap-4 p-5">
+      <Card className="flex flex-col gap-4">
         {!session ? (
           <div className="flex flex-col items-center gap-2 py-2 text-center">
-            <KeyRound className="size-10 text-on-surface-variant" aria-hidden />
-            <h1 className="font-display text-title-md">
+            <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant">
+              <KeyRound className="size-7" aria-hidden />
+            </span>
+            <h1 className="font-display text-headline-md tracking-tight">
               {LINK_ERROR_ON_LOAD ? 'Este link expirou ou já foi usado' : 'Link de redefinição inválido'}
             </h1>
             <p className="text-body-sm text-on-surface-variant">
               Peça um novo link em “Esqueci minha senha” e abra-o neste mesmo aparelho.
             </p>
-            <Link to="/login" className="text-label-lg text-primary hover:underline">
+            <Link to="/login" className={buttonClasses({ variant: 'outline', fullWidth: true, className: 'mt-2' })}>
               Ir para o login
             </Link>
           </div>
         ) : done ? (
           <div className="flex flex-col items-center gap-2 py-2 text-center">
-            <CircleCheck className="size-10 text-success" aria-hidden />
-            <h1 className="font-display text-title-md">Senha alterada!</h1>
+            <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-success-container text-success">
+              <CircleCheck className="size-7" aria-hidden />
+            </span>
+            <h1 className="font-display text-headline-md tracking-tight">Senha alterada!</h1>
             <p className="text-body-sm text-on-surface-variant">Use a senha nova da próxima vez que entrar.</p>
-            <Button fullWidth onClick={() => navigate('/', { replace: true })}>
+            <Button fullWidth className="mt-2" onClick={() => navigate('/', { replace: true })}>
               Continuar
             </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <h1 className="font-display text-title-md">Crie uma senha nova</h1>
+              <h1 className="font-display text-headline-md tracking-tight">Crie uma senha nova</h1>
               <p className="text-body-sm text-on-surface-variant">Para a conta {session.user.email}.</p>
             </div>
             <TextField
