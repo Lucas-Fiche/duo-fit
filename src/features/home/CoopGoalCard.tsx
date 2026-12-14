@@ -1,4 +1,4 @@
-import { PartyPopper } from 'lucide-react'
+import { CoopCelebration } from '@/components/coop/CoopCelebration'
 import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
 import { Card, Skeleton } from '@/components/ui'
@@ -9,6 +9,9 @@ import { getChallengeTiming } from '@/lib/challengeTiming'
 import { getCoopPace } from '@/lib/coopPace'
 import { CoopPaceBadge } from './CoopPaceBadge'
 import { PageSection } from '@/components/layout/PageSection'
+
+/** A partir daqui (em %) aparece o selo "Quase lá!". */
+const ALMOST_THERE_PERCENT = 80
 
 /** Seção "Meta Cooperativa": soma dos dois + bônus de Treino Junto, rumo ao prêmio. */
 export function CoopGoalCard() {
@@ -21,6 +24,8 @@ export function CoopGoalCard() {
   const goal = coop?.goalPoints ?? challenge.coop_goal_pts
   const reached = total >= goal
   const percent = goal > 0 ? Math.floor((total / goal) * 100) : 0
+  // Reta final: um selo discreto de "quase lá" antes da comemoração dos 100%.
+  const almostThere = !reached && percent >= ALMOST_THERE_PERCENT
   const pace = getCoopPace({
     total,
     goal,
@@ -32,9 +37,21 @@ export function CoopGoalCard() {
   return (
     <PageSection
       title="Meta Cooperativa"
-      aside={isLoading ? null : <span className="tabular font-display font-extrabold text-tertiary">{percent}%</span>}
+      aside={
+        isLoading ? null : (
+          <span className="flex items-center gap-2">
+            {almostThere && (
+              <span className="rounded-full border-2 border-tertiary-line bg-tertiary-soft px-2 py-0.5 font-display text-label-sm font-extrabold text-tertiary">
+                Quase lá! 🏆
+              </span>
+            )}
+            <span className="tabular font-display font-extrabold text-tertiary">{percent}%</span>
+          </span>
+        )
+      }
     >
       <Card className="flex flex-col gap-4">
+        {!isLoading && reached && <CoopCelebration rewardTitle={reward?.title} lazy />}
         {isLoading ? (
           <>
             <Skeleton className="h-10 w-40" />
@@ -59,17 +76,12 @@ export function CoopGoalCard() {
           </>
         )}
 
-        {reward &&
-          (reached ? (
-            <p className="flex items-center gap-2 rounded-md bg-tertiary-container px-3 py-2 font-display text-label-lg font-extrabold text-on-tertiary-container">
-              <PartyPopper className="size-4 shrink-0" aria-hidden />
-              Meta batida! Prêmio liberado: {reward.title}
-            </p>
-          ) : (
-            <p className="border-t-2 border-stroke pt-3 text-body-md text-on-surface-variant">
-              Prêmio na chegada: <strong className="font-display font-extrabold text-on-surface">{reward.title}</strong>
-            </p>
-          ))}
+        {/* Meta batida: o prêmio já aparece na comemoração do topo. */}
+        {reward && !reached && (
+          <p className="border-t-2 border-stroke pt-3 text-body-md text-on-surface-variant">
+            Prêmio na chegada: <strong className="font-display font-extrabold text-on-surface">{reward.title}</strong>
+          </p>
+        )}
       </Card>
     </PageSection>
   )

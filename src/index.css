@@ -274,3 +274,31 @@
     display: none;
   }
 }
+
+/* Pulinho do mascote ao enviar a cutucada: sobe, volta e balança de leve,
+   uma vez só. Quem pediu ao sistema para reduzir movimento vê só a mensagem. */
+@keyframes mascot-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-12px) rotate(-4deg);
+  }
+  55% {
+    transform: translateY(0) rotate(3deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(0deg);
+  }
+}
+
+.mascot-hop {
+  animation: mascot-hop 650ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-hop {
+    animation: none;
+  }
+}

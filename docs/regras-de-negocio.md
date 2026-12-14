@@ -54,6 +54,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Pontos do casal e meta, percentual concluído e **ritmo**: compara os pontos com o esperado para os dias que já terminaram (hoje ainda não conta). Em dia → “No ritmo”; atrás → “Precisam de ~X pts/dia”, contando de hoje até o último dia.
 - **Barra em 3 fatias:** pontos de cada parceiro (na cor dele) e bônus de Treino Junto (roxo), com legenda de nome e valor. Fatia com pontos tem largura mínima visível; passando de 100%, as fatias viram proporções do total e a barra fica cheia.
 - **Marcos** em 25%, 50% e 75% (pontos abaixo da barra, acendem quando ultrapassados) e o **prêmio na linha de chegada**, que ganha destaque quando a meta é batida. A mesma barra aparece na tela de resultado.
+- **Reta final e meta batida:** de 80% até antes de 100%, aparece o selo “Quase lá! 🏆” ao lado do percentual. Com 100% ou mais, o topo do card mostra a dupla de mascotes comemorando, “Vocês conseguiram! Meta cooperativa batida! 🏆” e o prêmio do casal (“Hora de aproveitar: …”). A tela de resultado repete essa comemoração quando a meta foi batida.
 
 ## Regras & Inventário
 
@@ -135,8 +136,8 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 
 ## Cutucada
 
-- Na Home, se o parceiro ainda não treinou: botão **Cutucar parceiro** (1 por dia, respeitando a preferência “Permitir cutucadas”).
-- Se já treinou: **Ver treino e reagir 👏**.
+- Na Home, se o parceiro ainda não treinou: mascote com megafone, “Bora cutucar pra não quebrar o streak? 📣” e o botão **Cutucar** (1 por dia, respeitando a preferência “Permitir cutucadas”). Ao cutucar, o mascote dá um pulinho (só sem “reduzir movimento”) e a linha vira “Cutucada enviada! 📣”. Se o parceiro desativou as cutucadas, a linha só avisa, sem mascote.
+- Se já treinou: a dupla comemorando e o botão **Ver treino e reagir 👏**.
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
 

@@ -1,4 +1,5 @@
 import { Shield, Undo2 } from 'lucide-react'
+import { Mascot } from '@/components/brand/Mascot'
 import { Card } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { formatRelativeDateTime } from '@/lib/dates'
@@ -19,9 +20,14 @@ export function DayOffCard({ item, author, isMine }: DayOffCardProps) {
 
   return (
     <Card tone="cooperative" className="flex gap-3 p-3.5">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
-        <Shield className="size-5" aria-hidden />
-      </span>
+      {/* Estornado = a pessoa acabou treinando: a capivara de folga não faz sentido. */}
+      {refunded ? (
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
+          <Shield className="size-5" aria-hidden />
+        </span>
+      ) : (
+        <Mascot pose="day-off" lazy className="w-16 self-center" />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-baseline justify-between gap-2">
           <p className="font-display text-title-md tracking-tight text-on-surface">

@@ -1,9 +1,10 @@
 import { Check, Copy, LogOut, Share2 } from 'lucide-react'
 import { useState } from 'react'
+import { Mascot } from '@/components/brand/Mascot'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PageSection } from '@/components/layout/PageSection'
-import { Avatar, Button, Card, cardClasses } from '@/components/ui'
+import { Button, Card, cardClasses } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCurrentChallenge, useWaitForPartner } from '@/hooks/useChallenges'
 import { formatNumber } from '@/constants/activities'
@@ -15,7 +16,7 @@ import { CancelWaitingSheet } from './CancelWaitingSheet'
 
 /** Tela de quem criou o desafio enquanto o parceiro não entra. */
 export function WaitingRoomPage() {
-  const { challenge, me } = useChallenge()
+  const { challenge } = useChallenge()
   const [copied, setCopied] = useState(false)
   const [confirmingCancel, setConfirmingCancel] = useState(false)
 
@@ -68,14 +69,9 @@ export function WaitingRoomPage() {
       <main className="flex flex-col gap-7 px-4 pt-1">
         {/* Aviso de redirecionamento (ex.: tentou criar outro desafio). */}
         <FlashMessage />
-        {/* Status da dupla */}
-        <Card className="flex flex-col items-center gap-4 py-6 text-center">
-          <div className="flex items-center">
-            <Avatar name={me.profile.display_name} src={me.profile.avatar_url} color={me.color} size="lg" />
-            <span className="-ml-2 inline-flex size-14 items-center justify-center rounded-full border-2 border-dashed border-teal-accent bg-secondary-soft font-display text-headline-md font-extrabold text-secondary">
-              ?
-            </span>
-          </div>
+        {/* Status da dupla: a capivara esperando no banco, logo acima do código. */}
+        <Card className="flex flex-col items-center gap-3 pt-5 pb-6 text-center">
+          <Mascot pose="waiting" className="w-40" />
           <div className="flex flex-col gap-1">
             <p className="flex items-center justify-center gap-2 font-display text-headline-md tracking-tight text-on-surface">
               <span className="relative flex size-2.5">
@@ -84,8 +80,8 @@ export function WaitingRoomPage() {
               </span>
               Aguardando seu parceiro…
             </p>
-            <p className="text-body-sm text-on-surface-variant">
-              Quando o código for usado, o desafio começa e esta tela muda sozinha.
+            <p className="text-body-md text-on-surface-variant">
+              Tudo pronto! Só falta seu parceiro entrar com o código abaixo para começarmos…
             </p>
           </div>
         </Card>

@@ -1,4 +1,4 @@
-import { ImageOff } from 'lucide-react'
+import { Mascot } from '@/components/brand/Mascot'
 import { Button, Card, ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useFeed } from '@/hooks/useDiary'
@@ -9,7 +9,7 @@ import { DayOffCard } from './DayOffCard'
 import { FeedSkeleton } from './FeedSkeleton'
 
 const EMPTY_MESSAGES: Record<FeedFilter, string> = {
-  todos: 'Nenhum check-in ainda. O primeiro treino do casal aparece aqui!',
+  todos: 'Nenhum treino registrado hoje ainda. Quem vai dar o primeiro passo? 💪',
   meus: 'Você ainda não fez nenhum check-in.',
   parceiro: 'Seu parceiro ainda não fez nenhum check-in.',
   juntos: 'Nenhum treino junto registrado ainda.',
@@ -30,11 +30,11 @@ export function FeedList({ filter }: { filter: FeedFilter }) {
 
   if (items.length === 0) {
     return (
-      <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-surface-container-low">
-          <ImageOff className="size-7 text-on-surface-variant" aria-hidden />
-        </span>
-        <p className="text-body-md text-on-surface-variant">{EMPTY_MESSAGES[filter]}</p>
+      <Card className="flex flex-col items-center gap-4 px-6 pt-6 pb-8 text-center">
+        <Mascot pose="training" className="w-40" />
+        <p className="font-display text-title-md tracking-tight text-balance text-on-surface">
+          {EMPTY_MESSAGES[filter]}
+        </p>
       </Card>
     )
   }

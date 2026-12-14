@@ -227,11 +227,17 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Botões em `buttonClasses()` (`src/components/ui/buttonStyles.ts`). O efeito "afundar" vem da
   utilidade `press-3d`: a base é uma sombra sólida que some ao pressionar, sem mexer no layout.
 - Coral `#F26444` para preenchimentos; `#C94629` para texto/links coral (contraste AA).
-- Ícones lucide com traço 2.5 (via `LucideProvider`); emojis só em reações e prêmios.
+- Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações, prêmios e nas falas dos mascotes.
+- Mascotes: a dupla de capivaras (coral e turquesa) em `<Mascot pose="...">`
+  (`src/components/brand/Mascot.tsx`), nos momentos-chave: Sala de espera, cutucada e treino do
+  parceiro na Home, Day Off, meta cooperativa batida e Diário vazio. As imagens ficam em
+  `src/assets/mascots` como WebP de 400px (~25 KB cada), cortadas sem a borda transparente. Não
+  coloque PNGs grandes em `public/`: o PWA guarda todo `.png` de lá no cache offline.
 
 ## Status
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
+- [x] Mascotes nos momentos-chave (Sala de espera, Home, Day Off, meta batida, Diário vazio)
 - [x] Redesign visual: todas as telas (design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio, Sala de espera, Login/Cadastro, Entrar no desafio, Lobby e 404)
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada

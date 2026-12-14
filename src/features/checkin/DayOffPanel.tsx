@@ -1,5 +1,6 @@
 import { ChevronDown, CircleCheck, Dumbbell, Flame, RefreshCw, Shield, ShieldCheck, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Mascot } from '@/components/brand/Mascot'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, cardClasses, TextArea } from '@/components/ui'
 import { cn } from '@/lib/cn'
@@ -58,6 +59,15 @@ export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Pro
           </span>
           <CircleCheck className="size-6 shrink-0 text-tertiary" aria-hidden />
         </button>
+      </div>
+
+      {/* A capivara de folga: deixa claro, de cara, que descansar faz parte. */}
+      <div className="flex flex-col items-center gap-2 text-center">
+        <Mascot pose="day-off" className="w-44" />
+        <p className="max-w-72 font-display text-headline-md tracking-tight text-balance text-on-surface">
+          Hoje é dia de descanso merecido!
+        </p>
+        <p className="font-display text-label-lg font-extrabold text-tertiary">Seu streak está protegido.</p>
       </div>
 
       <PageSection title="Como funciona o Day Off" icon={<ShieldCheck className="size-5 text-tertiary" aria-hidden />}>

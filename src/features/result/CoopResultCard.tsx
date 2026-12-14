@@ -1,4 +1,5 @@
 import { PartyPopper } from 'lucide-react'
+import { CoopCelebration } from '@/components/coop/CoopCelebration'
 import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
 import { PageSection } from '@/components/layout/PageSection'
@@ -27,6 +28,7 @@ export function CoopResultCard({ result }: { result: ChallengeResult }) {
       }
     >
       <Card className="flex flex-col gap-4">
+        {reached && <CoopCelebration rewardTitle={reward?.title} lazy />}
         {/* Número grande primeiro, como na Home. */}
         <p className="tabular flex items-baseline gap-1.5 font-display font-extrabold">
           <span className="text-[36px] leading-none text-tertiary">{formatNumber(coop.totalPoints)}</span>
@@ -39,13 +41,12 @@ export function CoopResultCard({ result }: { result: ChallengeResult }) {
           reward={reward}
         />
 
-        {reward && (
+        {/* Meta batida: o prêmio já aparece na comemoração do topo. */}
+        {reward && !reached && (
           <div className="flex flex-col gap-0.5 border-t-2 border-stroke pt-3">
             <span className="font-display text-title-md tracking-tight text-on-surface">{reward.title}</span>
             <span className="text-body-sm text-on-surface-variant">
-              {reached
-                ? 'Vocês bateram a meta: esse prêmio é dos dois! 🎉'
-                : `Faltaram ${formatNumber(missing)} pts. Fica de motivação para o próximo!`}
+              {`Faltaram ${formatNumber(missing)} pts. Fica de motivação para o próximo!`}
             </span>
           </div>
         )}
