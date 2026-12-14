@@ -32,9 +32,19 @@ export function useActivateDayOff() {
   })
 }
 
+/**
+ * Cutucadas não mexem em placar, meta nem Feed: recarrega só a lista de
+ * cutucadas (evita refazer todas as consultas da Home).
+ */
+function useInvalidateNudges() {
+  const { challenge } = useChallenge()
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: queryKeys.nudges(challenge.id) })
+}
+
 export function useSendNudge() {
   const { challenge, me, partner } = useChallenge()
-  const invalidate = useInvalidateChallengeData()
+  const invalidate = useInvalidateNudges()
   return useMutation({
     mutationFn: () => {
       if (!partner) throw new Error('Sem parceiro no desafio')
@@ -45,6 +55,6 @@ export function useSendNudge() {
 }
 
 export function useMarkNudgeSeen() {
-  const invalidate = useInvalidateChallengeData()
+  const invalidate = useInvalidateNudges()
   return useMutation({ mutationFn: markNudgeSeen, onSuccess: invalidate })
 }

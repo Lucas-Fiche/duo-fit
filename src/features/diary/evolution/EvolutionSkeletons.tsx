@@ -64,7 +64,7 @@ export function StatsTilesSkeleton() {
   )
 }
 
-export function StatsGridSkeleton() {
+function StatsGridSkeleton() {
   return (
     <PageSection title="Estatísticas do Casal">
       <StatsTilesSkeleton />

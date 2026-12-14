@@ -4,7 +4,8 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { SegmentedControl } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { usePrefetchEvolution } from '@/hooks/useDiary'
-import { getChallengeTiming } from '@/lib/challengeTiming'
+import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { whenIdle } from '@/lib/idle'
 import type { FeedFilter } from '@/types/domain'
 import { EvolutionTabSkeleton } from './evolution/EvolutionSkeletons'
 import { parseFeedFilter } from './feed/feedFilterOptions'
@@ -16,16 +17,6 @@ import { FeedList } from './feed/FeedList'
 // para que ao tocar em "Evolução" ele já esteja pronto.
 const loadEvolutionTab = () => import('./evolution/EvolutionTab')
 const EvolutionTab = lazy(loadEvolutionTab)
-
-/** Roda a função quando o navegador estiver ocioso (Safari antigo: após 1s). */
-function whenIdle(task: () => void) {
-  if ('requestIdleCallback' in window) {
-    const id = window.requestIdleCallback(task)
-    return () => window.cancelIdleCallback(id)
-  }
-  const id = setTimeout(task, 1000)
-  return () => clearTimeout(id)
-}
 
 type Tab = 'feed' | 'evolucao'
 
@@ -40,7 +31,7 @@ export function DiaryPage() {
   const filter = parseFeedFilter(searchParams.get('filtro'))
   const { challenge } = useChallenge()
   const prefetchEvolution = usePrefetchEvolution()
-  const isOver = getChallengeTiming(challenge).today > challenge.end_date
+  const isOver = useChallengeTiming().today > challenge.end_date
 
   useEffect(() => whenIdle(() => void loadEvolutionTab()), [])
 

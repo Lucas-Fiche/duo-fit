@@ -5,7 +5,7 @@ import { Card, Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCoopProgress, useScoreboard } from '@/hooks/useChallengeData'
-import { getChallengeTiming } from '@/lib/challengeTiming'
+import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { getCoopPace } from '@/lib/coopPace'
 import { CoopPaceBadge } from './CoopPaceBadge'
 import { PageSection } from '@/components/layout/PageSection'
@@ -18,11 +18,14 @@ export function CoopGoalCard() {
   const { challenge } = useChallenge()
   const { data: coop, isLoading } = useCoopProgress()
   const { data: scores } = useScoreboard()
+  const { today } = useChallengeTiming()
   const reward = challenge.rewards.find((item) => item.kind === 'coop')
 
   const total = coop?.totalPoints ?? 0
-  const goal = coop?.goalPoints ?? challenge.coop_goal_pts
-  const reached = total >= goal
+  // A meta nunca é 0 (regra do banco): se a consulta vier vazia, usa a do desafio
+  // em vez de "comemorar" com 0 pontos.
+  const goal = coop?.goalPoints || challenge.coop_goal_pts
+  const reached = goal > 0 && total >= goal
   const percent = goal > 0 ? Math.floor((total / goal) * 100) : 0
   // Reta final: um selo discreto de "quase lá" antes da comemoração dos 100%.
   const almostThere = !reached && percent >= ALMOST_THERE_PERCENT
@@ -31,7 +34,7 @@ export function CoopGoalCard() {
     goal,
     startDate: challenge.start_date,
     endDate: challenge.end_date,
-    today: getChallengeTiming(challenge).today,
+    today,
   })
 
   return (

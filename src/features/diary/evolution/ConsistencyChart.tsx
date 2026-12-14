@@ -3,6 +3,7 @@ import { PageSection } from '@/components/layout/PageSection'
 import { Card } from '@/components/ui'
 import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { firstName } from '@/lib/names'
 import type { MemberWithProfile, WeeklyConsistency } from '@/types/domain'
 import { ChartTooltip, SeriesDot } from './ChartTooltip'
 import { DataTable } from './DataTable'
@@ -34,7 +35,7 @@ export function ConsistencyChart({ rows, currentWeek }: ConsistencyChartProps) {
     return entry
   })
 
-  const firstName = (member: MemberWithProfile) => member.profile.display_name.split(' ')[0]
+  const memberName = (member: MemberWithProfile) => firstName(member.profile.display_name)
 
   return (
     <PageSection
@@ -48,7 +49,7 @@ export function ConsistencyChart({ rows, currentWeek }: ConsistencyChartProps) {
               className="inline-flex items-center gap-1.5 font-display font-extrabold text-on-surface"
             >
               <SeriesDot color={SERIES_COLORS[member.color]} />
-              {firstName(member)}
+              {memberName(member)}
             </li>
           ))}
         </ul>
@@ -87,7 +88,7 @@ export function ConsistencyChart({ rows, currentWeek }: ConsistencyChartProps) {
                     <ChartTooltip title={String(item.payload?.label ?? '')}>
                       <span className="inline-flex items-center gap-1.5">
                         <SeriesDot color={SERIES_COLORS[member.color]} />
-                        {firstName(member)}: {days} {days === 1 ? 'dia' : 'dias'}
+                        {memberName(member)}: {days} {days === 1 ? 'dia' : 'dias'}
                       </span>
                     </ChartTooltip>
                   )
@@ -97,7 +98,7 @@ export function ConsistencyChart({ rows, currentWeek }: ConsistencyChartProps) {
                 <Bar
                   key={member.user_id}
                   dataKey={member.user_id}
-                  name={firstName(member)}
+                  name={memberName(member)}
                   fill={SERIES_COLORS[member.color]}
                   maxBarSize={24}
                   // Ponta arredondada (4px) só no topo; base reta no eixo.
@@ -111,7 +112,7 @@ export function ConsistencyChart({ rows, currentWeek }: ConsistencyChartProps) {
 
         <DataTable
           caption="Dias com treino por semana"
-          columns={['Semana', ...members.map(firstName)]}
+          columns={['Semana', ...members.map(memberName)]}
           rows={data.map((entry) => [String(entry.label), ...members.map((member) => Number(entry[member.user_id]))])}
         />
       </Card>

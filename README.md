@@ -219,6 +219,18 @@ funções SQL. Assim o front não consegue burlar, e os números são sempre cal
 Login → Lobby → Sala de espera → Abas do app. Quando um desafio termina, o Lobby abre antes a tela
 de resultado (`/resultado/:id`), uma vez por pessoa.
 
+**Desempenho:**
+- Login e Home vêm no pacote principal. As outras telas são baixadas sob demanda (`lazy` das rotas, em
+  `src/app/lazyPages.ts`). As abas e o Novo Check-in são pré-carregados quando o app fica ocioso. A
+  compressão de fotos e os gráficos (aba Evolução) também só carregam quando são usados.
+- Se o código de uma tela não puder ser baixado (sem rede ou versão nova publicada), aparece uma tela
+  amigável com "Recarregar o app" (`RouteErrorPage`) em vez do erro padrão do React Router.
+- O "hoje" do desafio é reativo (`useChallengeToday` / `useChallengeTiming`): se o app ficar aberto ou
+  em segundo plano durante a meia-noite, Home, Check-in e Diário passam para o novo dia sozinhos.
+- Para medir o tamanho do pacote localmente, rode o build com `VITE_SUPABASE_URL` e
+  `VITE_SUPABASE_PUBLISHABLE_KEY` definidos (valores falsos servem). Sem eles, o app para de propósito
+  na inicialização (`src/lib/supabase.ts`) e o build descarta quase todo o código, o que dá números irreais.
+
 **Direção visual** (limpeza do Apple Fitness + toque tátil do Duolingo):
 - Fundo `#F7F8FA`, títulos de seção direto no fundo (`PageSection`), cards com borda nítida e base
   mais grossa, sem sombra difusa. `<Card tone="...">` troca só a cor (branco, coral, turquesa, roxo

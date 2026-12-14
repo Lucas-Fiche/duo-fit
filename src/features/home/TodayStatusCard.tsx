@@ -2,7 +2,7 @@ import { CalendarClock } from 'lucide-react'
 import { Card, ErrorMessage, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
-import { getChallengeTiming } from '@/lib/challengeTiming'
+import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { formatDateBR, formatWeekdayShort } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
 import { PageSection } from '@/components/layout/PageSection'
@@ -13,7 +13,7 @@ import { TodayRow } from './TodayRow'
 /** Card "Status de Hoje": quem já treinou e o que falta. */
 export function TodayStatusCard() {
   const { challenge } = useChallenge()
-  const timing = getChallengeTiming(challenge)
+  const timing = useChallengeTiming()
   const today = useTodayStatus()
 
   function renderContent() {

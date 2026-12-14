@@ -13,9 +13,15 @@ export type ChallengeTiming = {
   dayNumber: number
 }
 
-/** Calcula em que ponto do desafio estamos (usado na Home e no Check-in). */
-export function getChallengeTiming(challenge: Pick<Challenge, 'start_date' | 'end_date' | 'timezone'>): ChallengeTiming {
-  const today = todayIn(challenge.timezone)
+/**
+ * Calcula em que ponto do desafio estamos (usado na Home e no Check-in).
+ * Nas telas, prefira o hook useChallengeTiming: ele passa um "hoje" que se
+ * atualiza sozinho quando o dia vira com o app aberto.
+ */
+export function getChallengeTiming(
+  challenge: Pick<Challenge, 'start_date' | 'end_date' | 'timezone'>,
+  today = todayIn(challenge.timezone),
+): ChallengeTiming {
   const daysUntilStart = Math.max(0, daysBetween(today, challenge.start_date))
   return {
     today,
@@ -37,8 +43,11 @@ export function getTimingLabel(timing: ChallengeTiming): string {
  * Semana atual do desafio (S1, S2…), igual à conta do banco na pesagem:
  * antes do início conta como S1.
  */
-export function getCurrentWeek(challenge: Pick<Challenge, 'start_date' | 'timezone'>): number {
-  const elapsed = daysBetween(challenge.start_date, todayIn(challenge.timezone))
+export function getCurrentWeek(
+  challenge: Pick<Challenge, 'start_date' | 'timezone'>,
+  today = todayIn(challenge.timezone),
+): number {
+  const elapsed = daysBetween(challenge.start_date, today)
   return Math.max(1, Math.floor(elapsed / 7) + 1)
 }
 

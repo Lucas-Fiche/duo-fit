@@ -9,7 +9,7 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { useActivateDayOff, useCreateCheckIn } from '@/hooks/useCheckInMutations'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
-import { getChallengeTiming } from '@/lib/challengeTiming'
+import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { formatDateBR } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { getErrorMessage } from '@/lib/errors'
@@ -34,7 +34,7 @@ export function NewCheckInPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { challenge, me, partner } = useChallenge()
-  const timing = getChallengeTiming(challenge)
+  const timing = useChallengeTiming()
   const today = useTodayStatus()
   const { data: scores } = useScoreboard()
   const createCheckIn = useCreateCheckIn()

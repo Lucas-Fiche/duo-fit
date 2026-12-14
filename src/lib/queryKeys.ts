@@ -19,8 +19,12 @@ export const queryKeys = {
   scoreboard: (challengeId: string) => ['challenge', challengeId, 'scoreboard'] as const,
   coopProgress: (challengeId: string) => ['challenge', challengeId, 'coop'] as const,
   todayCheckIns: (challengeId: string, date: string) => ['challenge', challengeId, 'today-check-ins', date] as const,
-  todayNudges: (challengeId: string, date: string) => ['challenge', challengeId, 'today-nudges', date] as const,
-  feed: (challengeId: string, filter: string) => ['challenge', challengeId, 'feed', filter] as const,
+  /** Prefixo de todas as cutucadas: elas só afetam o próprio aviso de cutucada. */
+  nudges: (challengeId: string) => ['challenge', challengeId, 'today-nudges'] as const,
+  todayNudges: (challengeId: string, date: string) => [...queryKeys.nudges(challengeId), date] as const,
+  /** Prefixo do Feed (todos os filtros): reações só mudam o Feed. */
+  feedAll: (challengeId: string) => ['challenge', challengeId, 'feed'] as const,
+  feed: (challengeId: string, filter: string) => [...queryKeys.feedAll(challengeId), filter] as const,
   weightLogs: (challengeId: string, userId: string) => ['challenge', challengeId, 'weight', userId] as const,
   challengeStats: (challengeId: string) => ['challenge', challengeId, 'stats'] as const,
   weeklyConsistency: (challengeId: string) => ['challenge', challengeId, 'consistency'] as const,

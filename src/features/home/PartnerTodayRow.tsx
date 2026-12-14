@@ -8,6 +8,7 @@ import type { PersonDayStatus } from '@/hooks/useTodayStatus'
 import { formatTime } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
+import { firstName } from '@/lib/names'
 import { TodayRow } from './TodayRow'
 import { rowPrimaryAction, rowSecondaryAction } from './todayRowActions'
 
@@ -23,7 +24,7 @@ export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
   const sendNudge = useSendNudge()
 
   if (!partner) return null
-  const name = partner.profile.display_name.split(' ')[0]
+  const name = firstName(partner.profile.display_name)
 
   if (status.firstWorkout) {
     return (

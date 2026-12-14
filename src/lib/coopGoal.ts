@@ -25,7 +25,7 @@ export const MAX_COOP_GOAL = 99_999
 type CatalogItem = { points: number; countsAsWorkout: boolean }
 
 /** Pontos de um dia ativo típico de UMA pessoa. */
-export function getActiveDayPoints(activities: CatalogItem[]): number {
+function getActiveDayPoints(activities: CatalogItem[]): number {
   const workouts = activities.filter((activity) => activity.countsAsWorkout).map((activity) => activity.points)
   const habits = activities.filter((activity) => !activity.countsAsWorkout)
   const bestWorkout = workouts.length > 0 ? Math.max(...workouts) : 0
@@ -33,7 +33,7 @@ export function getActiveDayPoints(activities: CatalogItem[]): number {
 }
 
 /** Número "limpo": de 10 em 10 a partir de 100; abaixo disso, de 5 em 5 (mínimo 5). */
-export function roundGoal(value: number): number {
+function roundGoal(value: number): number {
   const step = value >= 100 ? 10 : 5
   return Math.min(MAX_COOP_GOAL, Math.max(5, Math.round(value / step) * step))
 }

@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { todayIn } from '@/lib/dates'
 import { queryKeys } from '@/lib/queryKeys'
 import { supabase } from '@/lib/supabase'
 import { getCheckInsOfDay } from '@/services/checkins.service'
 import { getNudgesOfDay } from '@/services/nudges.service'
 import { getCoopProgress, getScoreboard } from '@/services/scoreboard.service'
+import { useChallengeToday } from './useChallengeToday'
 
 /** Placar X1 do desafio atual. */
 export function useScoreboard() {
@@ -29,7 +29,7 @@ export function useCoopProgress() {
 /** Check-ins de hoje (dos dois). */
 export function useTodayCheckIns() {
   const { challenge } = useChallenge()
-  const today = todayIn(challenge.timezone)
+  const today = useChallengeToday()
   return useQuery({
     queryKey: queryKeys.todayCheckIns(challenge.id, today),
     queryFn: () => getCheckInsOfDay(challenge.id, today),
@@ -39,7 +39,7 @@ export function useTodayCheckIns() {
 /** Cutucadas de hoje (enviadas e recebidas). */
 export function useTodayNudges() {
   const { challenge } = useChallenge()
-  const today = todayIn(challenge.timezone)
+  const today = useChallengeToday()
   return useQuery({
     queryKey: queryKeys.todayNudges(challenge.id, today),
     queryFn: () => getNudgesOfDay(challenge.id, today),
@@ -59,6 +59,7 @@ export function useChallengeRealtime() {
 
   useEffect(() => {
     const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
+    const refreshNudges = () => queryClient.invalidateQueries({ queryKey: queryKeys.nudges(challenge.id) })
     // O desafio mudou (ex.: o parceiro cancelou): recarrega e os guards levam ao Lobby.
     const refreshChallenge = () => queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(me.user_id) })
 
@@ -71,7 +72,7 @@ export function useChallengeRealtime() {
       )
       // reactions não tem challenge_id; a RLS já garante que só chegam eventos do meu desafio.
       .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, refresh)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${me.user_id}` }, refresh)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${me.user_id}` }, refreshNudges)
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'challenges', filter: `id=eq.${challenge.id}` },

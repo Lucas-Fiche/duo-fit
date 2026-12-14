@@ -1,4 +1,4 @@
-import { Outlet, ScrollRestoration } from 'react-router'
+import { Outlet, ScrollRestoration, useNavigation } from 'react-router'
 
 /**
  * Rota raiz, por fora de todas as outras. O ScrollRestoration (issue #4)
@@ -7,8 +7,19 @@ import { Outlet, ScrollRestoration } from 'react-router'
  * pessoa estava naquela tela.
  */
 export function RootLayout() {
+  // "loading" = a próxima tela ainda está sendo baixada (rede lenta).
+  const isNavigating = useNavigation().state === 'loading'
+
   return (
     <>
+      {isNavigating && (
+        // Barrinha no topo: só aparece se a espera passar de 150ms, para não piscar.
+        <div
+          role="progressbar"
+          aria-label="Carregando a tela"
+          className="nav-progress fixed inset-x-0 top-0 z-50 h-1 bg-primary"
+        />
+      )}
       <Outlet />
       <ScrollRestoration />
     </>

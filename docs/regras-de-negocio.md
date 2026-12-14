@@ -78,7 +78,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Fechar o check-in pela metade:** se já há atividade, foto ou texto, o app pergunta “Descartar check-in?” antes de sair.
 - O check-in tem legenda curta (até 280 caracteres, com contador “0/280” que avisa quando o limite é atingido) e, **só em atividades que contam como treino**, nível de esforço (1–5). Nos hábitos (Dieta, Água) o seletor não aparece, o esforço é gravado como `null` (o trigger garante, mesmo que o app mande um valor) e o card do Feed não mostra as bolinhas (`check_ins_shape`, migration `20261218000000_effort_only_workouts.sql`).
 - **Medidor de esforço:** rampa de 5 barras na cor de quem registra, marcada tocando numa barra ou arrastando o dedo na horizontal (setas do teclado também funcionam). Níveis: 1 Leve, 2 Moderado, 3 Puxado (padrão), 4 Intenso, 5 Máximo, cada um com uma frase curta de referência (`src/features/checkin/effortRamp.ts`).
-- A data do check-in é sempre **hoje, no fuso do desafio** (`America/Sao_Paulo`). Não existe registro retroativo.
+- A data do check-in é sempre **hoje, no fuso do desafio** (`America/Sao_Paulo`). Não existe registro retroativo. Se o app ficar aberto durante a meia-noite, as telas passam para o novo dia sozinhas (em até 1 minuto, ou na hora ao voltar para o app).
 - Check-in só é aceito com o desafio `active` e entre a data de início e a data final.
 - **Check-in publicado é definitivo:** não pode ser editado nem apagado (nesta versão).
 

@@ -3,6 +3,7 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { useToggleReaction } from '@/hooks/useDiary'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
+import { firstName } from '@/lib/names'
 import type { Reaction } from '@/types/domain'
 
 type ReactionBarProps = {
@@ -23,7 +24,7 @@ export function ReactionBar({ checkInId, reactions, isMine }: ReactionBarProps) 
 
   if (isMine) {
     if (reactions.length === 0) return null
-    const partnerName = partner?.profile.display_name.split(' ')[0] ?? 'Parceiro'
+    const partnerName = partner ? firstName(partner.profile.display_name) : 'Parceiro'
     return (
       <p className="font-display text-label-lg font-extrabold text-on-surface-variant">
         <span aria-hidden className="mr-1.5 text-[18px]">

@@ -2,7 +2,8 @@ import { CalendarDays } from 'lucide-react'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { getChallengeTiming, getTimingLabel } from '@/lib/challengeTiming'
+import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { getTimingLabel } from '@/lib/challengeTiming'
 import { CoopGoalCard } from './CoopGoalCard'
 import { LastDayBanner } from './LastDayBanner'
 import { NudgeBanner } from './NudgeBanner'
@@ -12,7 +13,7 @@ import { TodayStatusCard } from './TodayStatusCard'
 /** Home — Painel do desafio. */
 export function HomePage() {
   const { challenge } = useChallenge()
-  const timing = getChallengeTiming(challenge)
+  const timing = useChallengeTiming()
 
   return (
     <>

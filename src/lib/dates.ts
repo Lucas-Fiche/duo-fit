@@ -5,7 +5,7 @@
  * replicamos a mesma conta no navegador para exibir "Faltam 42 dias" etc.
  */
 
-export const DEFAULT_TIMEZONE = 'America/Sao_Paulo'
+const DEFAULT_TIMEZONE = 'America/Sao_Paulo'
 
 /** Data de hoje (YYYY-MM-DD) num fuso específico. */
 export function todayIn(timezone = DEFAULT_TIMEZONE): string {

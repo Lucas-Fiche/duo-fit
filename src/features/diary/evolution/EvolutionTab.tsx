@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useMyWeightLogs, useWeeklyConsistency } from '@/hooks/useDiary'
-import { getChallengeTiming, getCurrentWeek, getTotalWeeks } from '@/lib/challengeTiming'
+import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { getCurrentWeek, getTotalWeeks } from '@/lib/challengeTiming'
 import { getErrorMessage } from '@/lib/errors'
 import { ConsistencyChart } from './ConsistencyChart'
 import { ConsistencyChartSkeleton, WeightBannerSkeleton, WeightChartSkeleton } from './EvolutionSkeletons'
@@ -23,10 +24,10 @@ export default function EvolutionTab() {
   const weightLogs = useMyWeightLogs()
   const consistency = useWeeklyConsistency()
 
-  const timing = getChallengeTiming(challenge)
+  const timing = useChallengeTiming()
   const isOver = timing.today > challenge.end_date
   // Semana corrente, limitada ao fim do desafio (depois de terminar, mostra as últimas).
-  const currentWeek = Math.min(getCurrentWeek(challenge), getTotalWeeks(challenge))
+  const currentWeek = Math.min(getCurrentWeek(challenge, timing.today), getTotalWeeks(challenge))
   const currentLog = weightLogs.data?.find((log) => log.week_number === currentWeek) ?? null
   const showWeight = challenge.weekly_weight_enabled
 

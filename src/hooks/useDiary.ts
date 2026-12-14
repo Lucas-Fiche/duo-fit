@@ -40,7 +40,7 @@ export function useToggleReaction() {
         ? removeReaction({ checkInId, userId: me.user_id, emoji })
         : addReaction({ checkInId, userId: me.user_id, emoji }),
     // Recarrega só o Feed (placar e meta não mudam com reações).
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['challenge', challenge.id, 'feed'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.feedAll(challenge.id) }),
   })
 }
 
