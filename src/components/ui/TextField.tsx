@@ -3,8 +3,10 @@ import { cn } from '@/lib/cn'
 
 // text-input = 16px: abaixo disso o iPhone dá zoom ao focar o campo (issue #1).
 const fieldClass =
-  'w-full rounded-md bg-surface-container-low px-3 text-input text-on-surface placeholder:text-on-surface-variant/70 ' +
-  'border border-transparent outline-none transition duration-[120ms] focus:border-primary focus:bg-surface-container-lowest'
+  'w-full rounded-md bg-surface-container-low px-3.5 text-input text-on-surface placeholder:text-on-surface-variant/70 ' +
+  'border-2 border-stroke outline-none transition duration-[120ms] focus:border-coral focus:bg-surface-container-lowest ' +
+  // Variante (e não classe solta): assim a borda vermelha sempre vence a cinza.
+  'aria-[invalid=true]:border-error'
 
 type FieldWrapperProps = { label?: string; error?: string; hint?: string }
 
@@ -35,7 +37,7 @@ export function TextField({ label, error, hint, className, id, ...rest }: TextFi
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-label-lg text-on-surface">
+        <label htmlFor={inputId} className="font-display text-label-lg font-extrabold text-on-surface">
           {label}
         </label>
       )}
@@ -43,7 +45,7 @@ export function TextField({ label, error, hint, className, id, ...rest }: TextFi
         id={inputId}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? messageId : undefined}
-        className={cn(fieldClass, 'h-11', error && 'border-error', className)}
+        className={cn(fieldClass, 'h-12', className)}
         {...rest}
       />
       <FieldMessage id={messageId} error={error} hint={hint} />
@@ -60,7 +62,7 @@ export function TextArea({ label, error, hint, className, id, ...rest }: TextAre
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-label-lg text-on-surface">
+        <label htmlFor={inputId} className="font-display text-label-lg font-extrabold text-on-surface">
           {label}
         </label>
       )}
@@ -68,7 +70,7 @@ export function TextArea({ label, error, hint, className, id, ...rest }: TextAre
         id={inputId}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? messageId : undefined}
-        className={cn(fieldClass, 'min-h-24 resize-none py-2.5', error && 'border-error', className)}
+        className={cn(fieldClass, 'min-h-24 resize-none py-2.5', className)}
         {...rest}
       />
       <FieldMessage id={messageId} error={error} hint={hint} />

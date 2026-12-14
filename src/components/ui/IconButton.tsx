@@ -7,7 +7,7 @@ type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode
 }
 
-/** Botão redondo só com ícone (voltar, fechar, editar). */
+/** Botão tátil só com ícone (voltar, fechar, editar). */
 export function IconButton({ label, className, children, type = 'button', ...rest }: IconButtonProps) {
   return (
     <button
@@ -15,8 +15,8 @@ export function IconButton({ label, className, children, type = 'button', ...res
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex size-9 shrink-0 items-center justify-center rounded-full',
-        'bg-surface-container-low text-on-surface transition duration-[120ms] hover:bg-surface-container',
+        'press-3d inline-flex size-10 shrink-0 items-center justify-center rounded-md [--press-depth:2px]',
+        'border-2 border-stroke bg-surface-container-lowest text-on-surface',
         'disabled:opacity-40',
         className,
       )}

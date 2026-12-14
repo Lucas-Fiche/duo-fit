@@ -1,44 +1,45 @@
 import { Shield, Undo2 } from 'lucide-react'
-import { Badge } from '@/components/ui'
+import { Card } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { formatRelativeDateTime } from '@/lib/dates'
+import { firstName } from '@/lib/names'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
 
 type DayOffCardProps = { item: FeedItem; author: MemberWithProfile; isMine: boolean }
 
 /**
- * Card compacto do Day Off. Sem foto, sem esforço e
- * sem reações. Se a pessoa treinou depois no mesmo dia, o Day Off foi
- * estornado automaticamente e o card mostra isso.
+ * Card compacto do Day Off, em roxo (cor do cooperativo). Sem foto, sem
+ * esforço e sem reações. Se a pessoa treinou depois no mesmo dia, o Day Off
+ * foi estornado automaticamente e o card mostra isso.
  */
 export function DayOffCard({ item, author, isMine }: DayOffCardProps) {
   const { challenge } = useChallenge()
-  const name = isMine ? 'Você' : author.profile.display_name.split(' ')[0]
+  const name = isMine ? 'Você' : firstName(author.profile.display_name)
   const refunded = Boolean(item.refunded_at)
 
   return (
-    <article className="flex gap-3 rounded-lg border border-tertiary/20 bg-tertiary-container/60 p-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
-        <Shield className="size-4" aria-hidden />
+    <Card tone="cooperative" className="flex gap-3 p-3.5">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
+        <Shield className="size-5" aria-hidden />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <p className="text-label-lg text-on-surface">
-          {name} tirou Day{'\u00a0'}Off
-        </p>
-        <time dateTime={item.created_at} className="text-body-sm text-on-surface-variant">
-          {formatRelativeDateTime(item.created_at, challenge.timezone)}
-        </time>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="font-display text-title-md tracking-tight text-on-surface">
+            {name} tirou Day{' '}Off
+          </p>
+          <time dateTime={item.created_at} className="shrink-0 text-body-sm text-on-surface-variant">
+            {formatRelativeDateTime(item.created_at, challenge.timezone)}
+          </time>
+        </div>
         {refunded ? (
-          <Badge tone="neutral" className="self-start">
-            <Undo2 className="size-3" aria-hidden /> Estornado: treinou no mesmo dia
-          </Badge>
+          <span className="inline-flex items-center gap-1 font-display text-label-lg font-extrabold text-on-surface-variant">
+            <Undo2 className="size-4" aria-hidden /> Estornado: treinou no mesmo dia
+          </span>
         ) : (
-          <Badge tone="cooperative" className="self-start">
-            Streak protegido • 0 pts
-          </Badge>
+          <span className="font-display text-label-lg font-extrabold text-tertiary">Streak protegido • 0 pts</span>
         )}
         {item.day_off_reason && <p className="text-body-sm text-on-surface-variant">Motivo: {item.day_off_reason}</p>}
       </div>
-    </article>
+    </Card>
   )
 }

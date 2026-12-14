@@ -8,7 +8,7 @@ import { useCoopProgress, useScoreboard } from '@/hooks/useChallengeData'
 import { getChallengeTiming } from '@/lib/challengeTiming'
 import { getCoopPace } from '@/lib/coopPace'
 import { CoopPaceBadge } from './CoopPaceBadge'
-import { HomeSection } from './HomeSection'
+import { PageSection } from '@/components/layout/PageSection'
 
 /** Seção "Meta Cooperativa": soma dos dois + bônus de Treino Junto, rumo ao prêmio. */
 export function CoopGoalCard() {
@@ -30,7 +30,7 @@ export function CoopGoalCard() {
   })
 
   return (
-    <HomeSection
+    <PageSection
       title="Meta Cooperativa"
       aside={isLoading ? null : <span className="tabular font-display font-extrabold text-tertiary">{percent}%</span>}
     >
@@ -61,7 +61,7 @@ export function CoopGoalCard() {
 
         {reward &&
           (reached ? (
-            <p className="flex items-center gap-2 rounded-xl bg-tertiary-container px-3 py-2 font-display text-label-lg font-extrabold text-on-tertiary-container">
+            <p className="flex items-center gap-2 rounded-md bg-tertiary-container px-3 py-2 font-display text-label-lg font-extrabold text-on-tertiary-container">
               <PartyPopper className="size-4 shrink-0" aria-hidden />
               Meta batida! Prêmio liberado: {reward.title}
             </p>
@@ -71,6 +71,6 @@ export function CoopGoalCard() {
             </p>
           ))}
       </Card>
-    </HomeSection>
+    </PageSection>
   )
 }

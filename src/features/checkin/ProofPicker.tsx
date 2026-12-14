@@ -1,6 +1,7 @@
 import { Camera, ImagePlus, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Button, ErrorMessage, Spinner } from '@/components/ui'
+import { PageSection } from '@/components/layout/PageSection'
+import { Button, Card, ErrorMessage, Spinner } from '@/components/ui'
 import { PROOF_LABELS } from '@/constants/activities'
 import { compressImage } from '@/lib/image'
 import type { ProofType } from '@/types/domain'
@@ -36,9 +37,12 @@ export function ProofPicker({ proof, onChange, onCompressingChange }: Props) {
   const previewUrlRef = useRef<string | null>(null)
 
   // Ao sair da tela, libera a memória da última pré-visualização.
-  useEffect(() => () => {
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
-  }, [])
+  useEffect(
+    () => () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    },
+    [],
+  )
 
   /** Troca a foto atual, liberando a URL da anterior. */
   function replacePhoto(file: File | null) {
@@ -74,63 +78,62 @@ export function ProofPicker({ proof, onChange, onCompressingChange }: Props) {
   const ruleLabel = proof === 'none' ? 'Opcional' : PROOF_LABELS[proof]
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg bg-surface-container-lowest p-4 shadow-card" aria-labelledby="proof-title">
-      <div className="flex items-center justify-between">
-        <h2 id="proof-title" className="font-display text-title-md">
-          Comprovação
-        </h2>
-        <span className="text-label-sm text-on-surface-variant">Regra: {ruleLabel}</span>
-      </div>
+    <PageSection title="Comprovação" aside={`Regra: ${ruleLabel}`}>
+      <Card className="flex flex-col gap-3">
+        {/* Inputs invisíveis acionados pelos botões */}
+        <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={handleFile} />
+        <input ref={galleryInput} type="file" accept="image/*" hidden onChange={handleFile} />
 
-      {/* Inputs invisíveis acionados pelos botões */}
-      <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={handleFile} />
-      <input ref={galleryInput} type="file" accept="image/*" hidden onChange={handleFile} />
+        {isCompressing && (
+          <div className="flex h-40 items-center justify-center gap-2 rounded-md bg-surface-container-low text-body-sm text-on-surface-variant">
+            <Spinner className="size-4" /> Otimizando a foto…
+          </div>
+        )}
 
-      {isCompressing && (
-        <div className="flex h-40 items-center justify-center gap-2 rounded-md bg-surface-container-low text-body-sm text-on-surface-variant">
-          <Spinner className="size-4" /> Otimizando a foto…
-        </div>
-      )}
-
-      {!isCompressing && preview && (
-        <div className="relative overflow-hidden rounded-md">
-          <img src={preview.url} alt="Pré-visualização da foto" className="max-h-72 w-full object-cover" />
-          <span className="absolute bottom-2 left-2 rounded-full bg-inverse-surface/80 px-2 py-0.5 text-label-sm text-white">
-            {formatSize(preview.file.size)}
-          </span>
-          <button
-            type="button"
-            aria-label="Remover foto"
-            onClick={() => replacePhoto(null)}
-            className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full bg-inverse-surface/80 text-white"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-      )}
-
-      {!isCompressing && !preview && (
-        <div className="flex flex-col gap-2">
-          {proof !== 'none' && (
-            <Button variant="outline" fullWidth leftIcon={<Camera className="size-4" />} onClick={() => cameraInput.current?.click()}>
-              Tirar foto agora
-            </Button>
-          )}
-          {proof !== 'live_photo' && (
-            <Button
-              variant="tonal"
-              size="md"
-              fullWidth
-              leftIcon={<ImagePlus className="size-4" />}
-              onClick={() => galleryInput.current?.click()}
+        {!isCompressing && preview && (
+          <div className="relative overflow-hidden rounded-md">
+            <img src={preview.url} alt="Pré-visualização da foto" className="max-h-72 w-full object-cover" />
+            <span className="absolute bottom-2 left-2 rounded-full bg-inverse-surface/80 px-2 py-0.5 text-label-sm text-white">
+              {formatSize(preview.file.size)}
+            </span>
+            <button
+              type="button"
+              aria-label="Remover foto"
+              onClick={() => replacePhoto(null)}
+              className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full bg-inverse-surface/80 text-white"
             >
-              {proof === 'none' ? 'Adicionar foto (opcional)' : 'Anexar print'}
-            </Button>
-          )}
-        </div>
-      )}
+              <X className="size-4" />
+            </button>
+          </div>
+        )}
 
-      <ErrorMessage message={error} />
-    </section>
+        {!isCompressing && !preview && (
+          <div className="flex flex-col gap-2">
+            {proof !== 'none' && (
+              <Button
+                variant="outline"
+                fullWidth
+                leftIcon={<Camera className="size-4" />}
+                onClick={() => cameraInput.current?.click()}
+              >
+                Tirar foto agora
+              </Button>
+            )}
+            {proof !== 'live_photo' && (
+              <Button
+                variant="tonal"
+                fullWidth
+                leftIcon={<ImagePlus className="size-4" />}
+                onClick={() => galleryInput.current?.click()}
+              >
+                {proof === 'none' ? 'Adicionar foto (opcional)' : 'Anexar print'}
+              </Button>
+            )}
+          </div>
+        )}
+
+        <ErrorMessage message={error} />
+      </Card>
+    </PageSection>
   )
 }

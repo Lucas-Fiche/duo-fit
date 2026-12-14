@@ -1,4 +1,6 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { PageSection } from '@/components/layout/PageSection'
+import { Card } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { PartnerColor } from '@/types/domain'
@@ -64,66 +66,67 @@ export function EffortSelector({ value, onChange, color }: Props) {
   const knobLeft = (barBounds(value - 1).center / RAMP.width) * 100
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="effort-title">
-      <h2 id="effort-title" className="text-label-lg">
-        Nível de esforço
-      </h2>
-
-      <div
-        ref={trackRef}
-        role="slider"
-        tabIndex={0}
-        aria-labelledby="effort-title"
-        aria-valuemin={1}
-        aria-valuemax={max}
-        aria-valuenow={value}
-        aria-valuetext={`${value} de ${max}, ${current.label}`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onKeyDown={handleKeyDown}
-        className="relative cursor-pointer touch-pan-y pb-3 outline-none select-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        <svg viewBox={`0 0 ${RAMP.width} ${RAMP.height}`} className="block h-auto w-full" aria-hidden>
-          {EFFORT_LEVELS.map((_, index) => {
-            const lit = index < value
-            return (
-              <path
-                key={index}
-                d={barPath(index)}
-                className={cn('transition-[fill,fill-opacity] duration-[160ms]', lit ? FILL[color] : 'fill-surface-container-high')}
-                style={{ fillOpacity: lit ? LEVEL_OPACITY[index] : 1 }}
-              />
-            )
-          })}
-        </svg>
-
-        {/* Bolinha na base da barra escolhida; desliza quando o nível muda. */}
-        <span
-          aria-hidden
-          className={cn(
-            'pointer-events-none absolute bottom-0 size-7 -translate-x-1/2 rounded-full bg-white shadow-card ring-2',
-            'transition-[left] duration-[160ms] ease-enter motion-reduce:transition-none',
-            PARTNER_STYLES[color].ring,
-          )}
-          style={{ left: `${knobLeft}%` }}
-        />
-      </div>
-
-      <div className="flex items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2.5" aria-hidden>
-        <span
-          className={cn(
-            'inline-flex size-8 shrink-0 items-center justify-center rounded-full font-display text-title-md',
-            PARTNER_STYLES[color].softBg,
-            PARTNER_STYLES[color].text,
-          )}
+    <PageSection title="Nível de esforço" titleId="effort-title">
+      <Card className="flex flex-col gap-3">
+        <div
+          ref={trackRef}
+          role="slider"
+          tabIndex={0}
+          aria-labelledby="effort-title"
+          aria-valuemin={1}
+          aria-valuemax={max}
+          aria-valuenow={value}
+          aria-valuetext={`${value} de ${max}, ${current.label}`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onKeyDown={handleKeyDown}
+          className="relative cursor-pointer touch-pan-y pb-3 outline-none select-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-primary"
         >
-          {value}
-        </span>
-        <div className="flex min-w-0 flex-col">
-          <span className="font-display text-title-md text-on-surface">{current.label}</span>
-          <span className="text-body-sm text-on-surface-variant">{current.description}</span>
+          <svg viewBox={`0 0 ${RAMP.width} ${RAMP.height}`} className="block h-auto w-full" aria-hidden>
+            {EFFORT_LEVELS.map((_, index) => {
+              const lit = index < value
+              return (
+                <path
+                  key={index}
+                  d={barPath(index)}
+                  className={cn(
+                    'transition-[fill,fill-opacity] duration-[160ms]',
+                    lit ? FILL[color] : 'fill-surface-container-high',
+                  )}
+                  style={{ fillOpacity: lit ? LEVEL_OPACITY[index] : 1 }}
+                />
+              )
+            })}
+          </svg>
+
+          {/* Bolinha na base da barra escolhida; desliza quando o nível muda. */}
+          <span
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute bottom-0 size-7 -translate-x-1/2 rounded-full bg-white shadow-[0_2px_0_0_var(--color-stroke)] ring-[3px]',
+              'transition-[left] duration-[160ms] ease-enter motion-reduce:transition-none',
+              PARTNER_STYLES[color].ring,
+            )}
+            style={{ left: `${knobLeft}%` }}
+          />
         </div>
-      </div>
-    </section>
+
+        <div className="flex items-center gap-3 rounded-md border-2 border-stroke px-3 py-2.5" aria-hidden>
+          <span
+            className={cn(
+              'tabular inline-flex size-9 shrink-0 items-center justify-center rounded-full font-display text-title-md font-extrabold',
+              PARTNER_STYLES[color].softBg,
+              PARTNER_STYLES[color].text,
+            )}
+          >
+            {value}
+          </span>
+          <div className="flex min-w-0 flex-col">
+            <span className="font-display text-title-md text-on-surface">{current.label}</span>
+            <span className="text-body-sm text-on-surface-variant">{current.description}</span>
+          </div>
+        </div>
+      </Card>
+    </PageSection>
   )
 }

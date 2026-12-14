@@ -1,4 +1,5 @@
-import { Card, CardTitle, ErrorMessage, Skeleton, Toggle } from '@/components/ui'
+import { PageSection } from '@/components/layout/PageSection'
+import { Card, ErrorMessage, Skeleton, Toggle } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useMyProfile, useUpdateProfile } from '@/hooks/useProfile'
 import { getErrorMessage } from '@/lib/errors'
@@ -19,67 +20,68 @@ export function NotificationSettingsCard() {
   const change = (patch: ProfilePatch) => updateProfile.mutate(patch)
 
   return (
-    <Card aria-label="Notificações" className="flex flex-col gap-3">
-      <CardTitle>Notificações</CardTitle>
-      <PushDeviceSetting />
+    <PageSection title="Notificações">
+      <Card className="flex flex-col gap-4">
+        <PushDeviceSetting />
 
-      {!profile ? (
-        <Skeleton className="h-32" />
-      ) : (
-        <div className="flex flex-col divide-y divide-outline-variant">
-          <SettingRow
-            title="Novo check-in do parceiro"
-            description="Avisar quando seu parceiro publicar um treino"
-            control={
-              <Toggle
-                label="Novo check-in do parceiro"
-                checked={profile.notify_partner_checkin}
-                onChange={(value) => change({ notify_partner_checkin: value })}
-              />
-            }
-          />
-          <SettingRow
-            title="Reações nos meus treinos"
-            description="Avisar quando seu parceiro reagir a um check-in seu"
-            control={
-              <Toggle
-                label="Reações nos meus treinos"
-                checked={profile.notify_reactions}
-                onChange={(value) => change({ notify_reactions: value })}
-              />
-            }
-          />
-          <SettingRow
-            title="Permitir cutucadas do parceiro"
-            description="Desligado, seu parceiro não consegue te cutucar"
-            control={
-              <Toggle
-                label="Permitir cutucadas do parceiro"
-                checked={profile.allow_nudges}
-                onChange={(value) => change({ allow_nudges: value })}
-              />
-            }
-          />
-          {challenge.weekly_weight_enabled && (
+        {!profile ? (
+          <Skeleton className="h-32" />
+        ) : (
+          <div className="flex flex-col divide-y-2 divide-stroke">
             <SettingRow
-              title="Lembrete semanal de pesagem"
-              description="Lembrar de registrar o peso da semana"
+              title="Novo check-in do parceiro"
+              description="Avisar quando seu parceiro publicar um treino"
               control={
                 <Toggle
-                  label="Lembrete semanal de pesagem"
-                  checked={profile.weekly_weight_reminder}
-                  onChange={(value) => change({ weekly_weight_reminder: value })}
+                  label="Novo check-in do parceiro"
+                  checked={profile.notify_partner_checkin}
+                  onChange={(value) => change({ notify_partner_checkin: value })}
                 />
               }
             />
-          )}
-        </div>
-      )}
+            <SettingRow
+              title="Reações nos meus treinos"
+              description="Avisar quando seu parceiro reagir a um check-in seu"
+              control={
+                <Toggle
+                  label="Reações nos meus treinos"
+                  checked={profile.notify_reactions}
+                  onChange={(value) => change({ notify_reactions: value })}
+                />
+              }
+            />
+            <SettingRow
+              title="Permitir cutucadas do parceiro"
+              description="Desligado, seu parceiro não consegue te cutucar"
+              control={
+                <Toggle
+                  label="Permitir cutucadas do parceiro"
+                  checked={profile.allow_nudges}
+                  onChange={(value) => change({ allow_nudges: value })}
+                />
+              }
+            />
+            {challenge.weekly_weight_enabled && (
+              <SettingRow
+                title="Lembrete semanal de pesagem"
+                description="Lembrar de registrar o peso da semana"
+                control={
+                  <Toggle
+                    label="Lembrete semanal de pesagem"
+                    checked={profile.weekly_weight_reminder}
+                    onChange={(value) => change({ weekly_weight_reminder: value })}
+                  />
+                }
+              />
+            )}
+          </div>
+        )}
 
-      <ErrorMessage message={updateProfile.error ? getErrorMessage(updateProfile.error) : null} />
-      <p className="text-body-sm text-on-surface-variant">
+        <ErrorMessage message={updateProfile.error ? getErrorMessage(updateProfile.error) : null} />
+      </Card>
+      <p className="px-1 text-body-sm text-on-surface-variant">
         Estas escolhas valem para todos os seus aparelhos. Com o app aberto, tudo também atualiza ao vivo na tela.
       </p>
-    </Card>
+    </PageSection>
   )
 }

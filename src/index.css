@@ -43,6 +43,8 @@
   --color-tertiary-container: #eaddff;
   --color-on-tertiary-container: #380081;
   --color-tertiary-shade: #5520b5;
+  --color-tertiary-soft: #f6f1ff;
+  --color-tertiary-line: #dccbfb;
 
   /* Semânticas */
   --color-success: #15803d;
@@ -56,6 +58,7 @@
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
   --color-error-shade: #8c1212;
+  --color-error-line: #f4c4bf;
 
   /* Superfícies */
   --color-background: #f7f8fa;
@@ -120,7 +123,8 @@
   --text-mono-md--line-height: 18px;
   --text-mono-md--font-weight: 600;
 
-  /* Formas */
+  /* Formas: rounded-md (12px) em botões pequenos, chips e campos;
+     rounded-2xl (16px) em cards e botões grandes. */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -187,17 +191,6 @@
     transform: translateY(var(--press-depth, 4px));
     box-shadow: 0 0 0 0 var(--press-shade, var(--color-stroke));
   }
-}
-
-/*
- * Card tátil e limpo: branco, borda nítida de 2px e base de 4px (sem sombra
- * difusa). É o mesmo "chão" dos botões, só que parado.
- */
-@utility card-tactile {
-  background-color: var(--color-surface-container-lowest);
-  border: 2px solid var(--color-stroke);
-  border-bottom-width: 4px;
-  border-radius: var(--radius-2xl, 1rem);
 }
 
 /* Respeita o "home indicator" do iPhone na navegação inferior */

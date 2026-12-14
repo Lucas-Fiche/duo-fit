@@ -26,11 +26,11 @@ export function Sheet({ title, description, onClose, children }: SheetProps) {
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby={titleId}
-      className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-xl bg-surface-container-lowest p-0 backdrop:bg-on-surface/40"
+      className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-3xl border-2 border-b-0 border-stroke bg-surface-container-lowest p-0 backdrop:bg-on-surface/40"
     >
       <div className="flex flex-col gap-4 p-5 pb-safe">
         <div className="flex flex-col gap-1">
-          <h2 id={titleId} className="font-display text-headline-md text-on-surface">
+          <h2 id={titleId} className="font-display text-headline-md tracking-tight text-on-surface">
             {title}
           </h2>
           {description && <p className="text-body-sm text-on-surface-variant">{description}</p>}

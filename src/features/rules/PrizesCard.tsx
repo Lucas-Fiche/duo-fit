@@ -1,4 +1,4 @@
-import { Card, CardTitle } from '@/components/ui'
+import { PageSection } from '@/components/layout/PageSection'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { PrizeCard } from './PrizeCard'
@@ -10,19 +10,25 @@ export function PrizesCard() {
   const coop = challenge.rewards.find((reward) => reward.kind === 'coop')
 
   return (
-    <Card aria-label="Prêmios em jogo" className="flex flex-col gap-3">
-      <CardTitle>Prêmios em jogo</CardTitle>
+    <PageSection title="Prêmios em jogo">
       <div className="grid grid-cols-2 gap-3">
-        {x1 && <PrizeCard reward={x1} badge="Vencedor" tone="coral" description="Prêmio do Vencedor pago pelo 2º lugar. Empate nos pontos: vence o melhor streak." />}
+        {x1 && (
+          <PrizeCard
+            reward={x1}
+            label="Vencedor"
+            tone="coral"
+            description="Pago pelo 2º lugar. Empate nos pontos: vence o melhor streak."
+          />
+        )}
         {coop && (
           <PrizeCard
             reward={coop}
-            badge={`${formatNumber(challenge.coop_goal_pts)} pts`}
+            label={`Meta ${formatNumber(challenge.coop_goal_pts)} pts`}
             tone="cooperative"
             description="Prêmio Conjunto ao bater a meta do casal."
           />
         )}
       </div>
-    </Card>
+    </PageSection>
   )
 }

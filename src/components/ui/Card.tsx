@@ -1,9 +1,12 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
+import { cardClasses, type CardTone } from './cardStyles'
 
-/** Card branco tátil: borda nítida de 2px, base de 4px e cantos de 16px (sem sombra difusa). */
-export function Card({ className, ...rest }: HTMLAttributes<HTMLElement>) {
-  return <section className={cn('card-tactile p-4', className)} {...rest} />
+type CardProps = HTMLAttributes<HTMLElement> & { tone?: CardTone }
+
+/** Card tátil: borda nítida de 2px, base de 4px e cantos de 16px (sem sombra difusa). */
+export function Card({ tone, className, ...rest }: CardProps) {
+  return <section className={cardClasses({ tone, className: cn('p-4', className) })} {...rest} />
 }
 
 /** Título de card ("Placar Competitivo", "1. Básico"). */

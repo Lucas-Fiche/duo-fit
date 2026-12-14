@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/cn'
 
 type Props = {
   title: string
@@ -8,19 +9,25 @@ type Props = {
   icon?: ReactNode
   /** Nome acessível da seção (padrão: o título). */
   label?: string
+  /** id do título (para aria-labelledby de controles dentro da seção). */
+  titleId?: string
+  className?: string
   children: ReactNode
 }
 
 /**
- * Seção da Home no estilo Apple Fitness: o título fica direto no fundo da
+ * Seção de página no estilo Apple Fitness: o título fica direto no fundo da
  * página (sem caixa em volta) e só o conteúdo vai em card. Dá respiro e
  * evita a tela virar uma pilha de caixas.
  */
-export function HomeSection({ title, aside, icon, label, children }: Props) {
+export function PageSection({ title, aside, icon, label, titleId, className, children }: Props) {
   return (
-    <section aria-label={label ?? title} className="flex flex-col gap-2.5">
+    <section aria-label={label ?? title} className={cn('flex flex-col gap-2.5', className)}>
       <header className="flex items-end justify-between gap-3 px-1">
-        <h2 className="flex items-center gap-2 font-display text-headline-md tracking-tight text-on-surface">
+        <h2
+          id={titleId}
+          className="flex items-center gap-2 font-display text-headline-md tracking-tight text-on-surface"
+        >
           {icon}
           {title}
         </h2>

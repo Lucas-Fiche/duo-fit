@@ -55,7 +55,7 @@ export function DiaryPage() {
   return (
     <>
       <PageHeader title="Diário do Casal" />
-      <main className="flex flex-col gap-4 px-4">
+      <main className="flex flex-col gap-5 px-4 pt-1">
         <SegmentedControl
           ariaLabel="Seções do diário"
           value={tab}

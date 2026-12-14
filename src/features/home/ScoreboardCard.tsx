@@ -5,7 +5,7 @@ import { useScoreboard } from '@/hooks/useChallengeData'
 import { cn } from '@/lib/cn'
 import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
-import { HomeSection } from './HomeSection'
+import { PageSection } from '@/components/layout/PageSection'
 import { PartnerScoreTile } from './PartnerScoreTile'
 
 /** Seção "Placar Competitivo": um card por pessoa, lado a lado. */
@@ -30,7 +30,7 @@ export function ScoreboardCard() {
   }
 
   return (
-    <HomeSection title="Placar Competitivo" aside={renderLeader()}>
+    <PageSection title="Placar Competitivo" aside={renderLeader()}>
       {isLoading ? (
         <div className="grid grid-cols-2 gap-3">
           <Skeleton className="h-52 rounded-2xl" />
@@ -42,6 +42,6 @@ export function ScoreboardCard() {
           {partner && <PartnerScoreTile member={partner} score={partnerScore} isMe={false} />}
         </div>
       )}
-    </HomeSection>
+    </PageSection>
   )
 }

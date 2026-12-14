@@ -31,7 +31,7 @@ function TabLink({ to, label, icon: Icon }: Tab) {
           {/* Aba ativa: ícone num "chip" coral bem suave, sem disputar com o "+". */}
           <span
             className={cn(
-              'inline-flex h-7 w-11 items-center justify-center rounded-xl transition-colors duration-[120ms]',
+              'inline-flex h-7 w-11 items-center justify-center rounded-md transition-colors duration-[120ms]',
               isActive && 'bg-primary-soft',
             )}
           >

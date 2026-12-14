@@ -24,7 +24,11 @@ export function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>) {
   return (
-    <div role="tablist" aria-label={ariaLabel} className={cn('flex rounded-full bg-surface-container-low p-1', className)}>
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className={cn('flex gap-1 rounded-2xl border-2 border-stroke bg-surface-container-low p-1', className)}
+    >
       {options.map((option) => {
         const isActive = option.value === value
         return (
@@ -37,8 +41,11 @@ export function SegmentedControl<T extends string>({
             onPointerDown={option.onIntent}
             onFocus={option.onIntent}
             className={cn(
-              'h-9 flex-1 rounded-full text-label-lg transition duration-[120ms]',
-              isActive ? 'bg-surface-container-lowest text-on-surface shadow-card' : 'text-on-surface-variant',
+              'h-9 flex-1 rounded-md font-display text-label-lg font-extrabold transition-colors duration-[120ms]',
+              // Aba ativa = "tecla" branca com base cinza, como os botões.
+              isActive
+                ? 'bg-surface-container-lowest text-on-surface shadow-[0_2px_0_0_var(--color-stroke)] ring-2 ring-stroke'
+                : 'text-on-surface-variant hover:text-on-surface',
             )}
           >
             {option.label}

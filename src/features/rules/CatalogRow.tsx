@@ -1,22 +1,28 @@
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/cn'
 
 type CatalogRowProps = {
   icon: ReactNode
+  /** Fundo e cor do círculo do ícone. */
+  iconClass: string
   name: string
   details: string
   points: string
+  pointsClass: string
 }
 
-/** Linha do Catálogo de Pontos: ícone, nome, regras e pontos à direita. */
-export function CatalogRow({ icon, name, details, points }: CatalogRowProps) {
+/** Linha do Catálogo de Pontos: ícone, nome, regras e pontos em destaque à direita. */
+export function CatalogRow({ icon, iconClass, name, details, points, pointsClass }: CatalogRowProps) {
   return (
     <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container-low">{icon}</span>
+      <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', iconClass)}>{icon}</span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-label-lg text-on-surface">{name}</span>
+        <span className="truncate font-display text-title-md tracking-tight text-on-surface">{name}</span>
         <span className="text-body-sm text-on-surface-variant">{details}</span>
       </div>
-      <span className="font-display text-label-lg whitespace-nowrap text-on-surface">{points}</span>
+      <span className={cn('tabular font-display text-title-md font-extrabold whitespace-nowrap', pointsClass)}>
+        {points}
+      </span>
     </li>
   )
 }

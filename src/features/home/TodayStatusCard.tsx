@@ -5,7 +5,7 @@ import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { getChallengeTiming } from '@/lib/challengeTiming'
 import { formatDateBR, formatWeekdayShort } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
-import { HomeSection } from './HomeSection'
+import { PageSection } from '@/components/layout/PageSection'
 import { MyTodayRow } from './MyTodayRow'
 import { PartnerTodayRow } from './PartnerTodayRow'
 import { TodayRow } from './TodayRow'
@@ -45,9 +45,9 @@ export function TodayStatusCard() {
   }
 
   return (
-    <HomeSection title="Status de Hoje" aside={formatWeekdayShort(timing.today)}>
+    <PageSection title="Status de Hoje" aside={formatWeekdayShort(timing.today)}>
       {/* Linhas separadas por um fio (lista estilo Apple), sem caixas dentro da caixa. */}
       <Card className="flex flex-col divide-y-2 divide-stroke py-3">{renderContent()}</Card>
-    </HomeSection>
+    </PageSection>
   )
 }

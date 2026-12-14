@@ -25,8 +25,8 @@ export function ReactionBar({ checkInId, reactions, isMine }: ReactionBarProps) 
     if (reactions.length === 0) return null
     const partnerName = partner?.profile.display_name.split(' ')[0] ?? 'Parceiro'
     return (
-      <p className="text-label-sm text-on-surface-variant">
-        <span aria-hidden className="mr-1 text-body-md">
+      <p className="font-display text-label-lg font-extrabold text-on-surface-variant">
+        <span aria-hidden className="mr-1.5 text-[18px]">
           {reactions.map((reaction) => reaction.emoji).join(' ')}
         </span>
         {partnerName} reagiu
@@ -43,8 +43,8 @@ export function ReactionBar({ checkInId, reactions, isMine }: ReactionBarProps) 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-label-sm text-on-surface-variant">Reagir ao treino</span>
-        <div className="flex gap-1.5">
+        <span className="font-display text-label-lg font-extrabold text-on-surface-variant">Reagir</span>
+        <div className="flex gap-2 pb-[3px]">
           {REACTION_EMOJIS.map((emoji) => {
             const active = myEmojis.has(emoji)
             return (
@@ -56,8 +56,11 @@ export function ReactionBar({ checkInId, reactions, isMine }: ReactionBarProps) 
                 disabled={toggle.isPending}
                 onClick={() => handleToggle(emoji)}
                 className={cn(
-                  'flex size-10 items-center justify-center rounded-full text-[18px] transition duration-[120ms] active:scale-95',
-                  active ? 'bg-primary-soft ring-2 ring-primary' : 'bg-surface-container-low hover:bg-surface-container',
+                  // Teclinha tátil; marcada = borda e base coral.
+                  'press-3d flex size-11 items-center justify-center rounded-md border-2 text-[20px] [--press-depth:3px]',
+                  active
+                    ? 'border-coral bg-primary-soft [--press-shade:var(--color-coral)]'
+                    : 'border-stroke bg-surface-container-lowest',
                 )}
               >
                 {emoji}

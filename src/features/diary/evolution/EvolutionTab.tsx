@@ -31,7 +31,7 @@ export default function EvolutionTab() {
   const showWeight = challenge.weekly_weight_enabled
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-7">
       {showWeight && (
         <>
           {weightLogs.isLoading ? (

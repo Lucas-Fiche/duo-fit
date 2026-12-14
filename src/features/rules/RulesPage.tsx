@@ -12,7 +12,7 @@ export function RulesPage() {
   return (
     <>
       <PageHeader eyebrow={challenge.name} title="Regras & Inventário" />
-      <main className="flex flex-col gap-4 px-4">
+      <main className="flex flex-col gap-7 px-4 pt-1">
         <PrizesCard />
         <ImmunityCardsCard />
         <PointsCatalogCard />

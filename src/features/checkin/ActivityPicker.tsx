@@ -11,51 +11,74 @@ type Props = {
   onSelect: (activity: Activity) => void
 }
 
-/** Lista "Escolha a atividade". Atividades já feitas hoje ficam bloqueadas. */
+type RowState = 'idle' | 'selected' | 'done'
+
+/** Classes de cada estado da opção (um mapa só, para as cores não brigarem entre si). */
+const ROW: Record<RowState, { row: string; icon: string; points: string }> = {
+  idle: {
+    row: 'border-stroke bg-surface-container-lowest text-on-surface',
+    icon: 'bg-primary-soft text-primary',
+    points: 'text-on-surface',
+  },
+  selected: {
+    row: 'border-coral bg-primary-soft text-on-surface',
+    icon: 'bg-coral text-white',
+    points: 'text-primary',
+  },
+  done: {
+    row: 'border-stroke bg-surface-container-low text-on-surface-variant',
+    icon: 'bg-surface-container-high text-on-surface-variant',
+    points: 'text-on-surface-variant',
+  },
+}
+
+/** Lista "Escolha a atividade": opções táteis. Atividades já feitas hoje ficam bloqueadas. */
 export function ActivityPicker({ activities, selectedId, doneIds, disabled, onSelect }: Props) {
   const allDone = activities.every((activity) => doneIds.has(activity.id))
 
   return (
-    <section aria-labelledby="activity-picker-title" className="flex flex-col gap-2">
-      <h2 id="activity-picker-title" className="text-label-lg">
+    <section aria-labelledby="activity-picker-title" className="flex flex-col gap-2.5">
+      <h2 id="activity-picker-title" className="px-1 font-display text-headline-md tracking-tight text-on-surface">
         Escolha a atividade
       </h2>
 
-      <ul className="flex flex-col gap-2" role="radiogroup">
+      <ul className="flex flex-col gap-2.5" role="radiogroup">
         {activities.map((activity) => {
           const Icon = getActivityIcon(activity.icon)
-          const isDone = doneIds.has(activity.id)
-          const isSelected = activity.id === selectedId
+          const state: RowState = doneIds.has(activity.id) ? 'done' : activity.id === selectedId ? 'selected' : 'idle'
+          const styles = ROW[state]
 
           return (
             <li key={activity.id}>
               <button
                 type="button"
                 role="radio"
-                aria-checked={isSelected}
-                disabled={disabled || isDone}
+                aria-checked={state === 'selected'}
+                disabled={disabled || state === 'done'}
                 onClick={() => onSelect(activity)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-md border px-3 py-3 text-left transition duration-[120ms]',
-                  isSelected
-                    ? 'border-primary bg-primary-soft text-primary'
-                    : 'border-outline-variant bg-surface-container-lowest text-on-surface',
-                  isDone && 'border-transparent bg-surface-container-low text-on-surface-variant',
-                  'disabled:cursor-not-allowed',
+                  'flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-3.5 py-3 text-left',
+                  'transition-[background-color,border-color,transform] duration-[120ms] active:scale-[0.99]',
+                  'disabled:cursor-not-allowed disabled:active:scale-100',
+                  styles.row,
                 )}
               >
-                <Icon className={cn('size-5 shrink-0', isDone ? 'text-on-surface-variant' : 'text-primary')} aria-hidden />
-                <span className="flex flex-1 flex-col">
-                  <span className={cn('text-label-lg', isSelected && 'font-bold')}>{activity.name}</span>
-                  {isDone && <span className="text-body-sm">{formatPoints(activity.points)}</span>}
+                <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', styles.icon)}>
+                  <Icon className="size-5" aria-hidden />
                 </span>
-                {isDone ? (
-                  <span className="inline-flex items-center gap-1 text-label-sm text-success">
-                    <CircleCheck className="size-3.5" aria-hidden /> Concluído hoje
-                  </span>
-                ) : (
-                  <span className="tabular font-mono text-mono-md">{formatPoints(activity.points)}</span>
-                )}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-display text-title-md tracking-tight">{activity.name}</span>
+                  {state === 'done' && (
+                    <span className="inline-flex items-center gap-1 text-body-sm font-medium text-success">
+                      <CircleCheck className="size-3.5" aria-hidden /> Concluído hoje
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={cn('tabular font-display text-title-md font-extrabold whitespace-nowrap', styles.points)}
+                >
+                  {formatPoints(activity.points)}
+                </span>
               </button>
             </li>
           )
@@ -63,7 +86,9 @@ export function ActivityPicker({ activities, selectedId, doneIds, disabled, onSe
       </ul>
 
       {allDone && (
-        <p className="text-center text-body-sm text-on-surface-variant">Você já registrou todas as atividades de hoje 🎉</p>
+        <p className="px-1 text-center text-body-sm text-on-surface-variant">
+          Você já registrou todas as atividades de hoje 🎉
+        </p>
       )}
     </section>
   )

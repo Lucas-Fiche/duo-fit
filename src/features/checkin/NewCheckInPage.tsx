@@ -2,6 +2,7 @@ import { CalendarClock, Info, Send, Shield, X } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
+import { PageSection } from '@/components/layout/PageSection'
 import { Button, Card, ErrorMessage, IconButton, Sheet, TextArea } from '@/components/ui'
 import { formatPoints } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -109,17 +110,17 @@ export function NewCheckInPage() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-28">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-outline-variant bg-surface-container-lowest px-4 pt-4 pb-3">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-stroke bg-surface px-4 pt-4 pb-3">
         <div className="flex flex-col gap-0.5">
-          <span className="text-label-sm text-on-surface-variant">Registro diário</span>
-          <h1 className="text-headline-md">Novo Check-in</h1>
+          <span className="font-display text-label-lg font-extrabold text-on-surface-variant">Registro diário</span>
+          <h1 className="font-display text-headline-lg font-black tracking-tight text-on-surface">Novo Check-in</h1>
         </div>
         <IconButton label="Fechar" onClick={close}>
           <X className="size-5" />
         </IconButton>
       </header>
 
-      <main className="flex flex-col gap-4 px-4 pt-4">
+      <main className="flex flex-col gap-7 px-4 pt-5">
         {!timing.hasStarted ? (
           <Card className="flex flex-col items-center gap-2 py-8 text-center">
             <CalendarClock className="size-8 text-primary" aria-hidden />
@@ -136,21 +137,27 @@ export function NewCheckInPage() {
         ) : (
           <>
             {today.me.dayOff && (
-              <div className="flex items-start gap-2 rounded-md bg-tertiary-container p-3 text-body-sm text-on-tertiary-container">
-                <Info className="mt-px size-4 shrink-0" aria-hidden />
+              <div className="flex items-start gap-2 rounded-2xl border-2 border-tertiary-line bg-tertiary-soft p-3 text-body-sm text-on-tertiary-container">
+                <Info className="mt-px size-4 shrink-0 text-tertiary" aria-hidden />
                 Você está de Day Off hoje. Se registrar um treino, o Day Off volta para o seu saldo.
               </div>
             )}
 
-            <ActivityPicker
-              activities={challenge.activities}
-              selectedId={activity?.id ?? null}
-              doneIds={today.doneActivityIds}
-              disabled={today.isLoading || isCompressing}
-              onSelect={selectActivity}
-            />
-
-            <DayOffButton cardsLeft={cardsLeft} blockedReason={dayOffBlockedReason} onClick={() => setMode('day_off')} />
+            {/* Atividades + Day Off ficam juntos: são as opções do dia. */}
+            <div className="flex flex-col gap-2.5">
+              <ActivityPicker
+                activities={challenge.activities}
+                selectedId={activity?.id ?? null}
+                doneIds={today.doneActivityIds}
+                disabled={today.isLoading || isCompressing}
+                onSelect={selectActivity}
+              />
+              <DayOffButton
+                cardsLeft={cardsLeft}
+                blockedReason={dayOffBlockedReason}
+                onClick={() => setMode('day_off')}
+              />
+            </div>
 
             {activity?.counts_as_workout && (
               <TogetherToggle
@@ -169,27 +176,27 @@ export function NewCheckInPage() {
                   onChange={setPhoto}
                   onCompressingChange={setIsCompressing}
                 />
-                <Card className="flex flex-col gap-4">
-                  {activity.counts_as_workout && (
-                    <EffortSelector value={effort} onChange={setEffort} color={me.color} />
-                  )}
-                  <TextArea
-                    label="Legenda para o diário"
-                    placeholder={
-                      activity.counts_as_workout
-                        ? 'Como foi o treino de hoje? Conta para o seu parceiro…'
-                        : 'Quer contar algo para o seu parceiro?'
-                    }
-                    maxLength={CAPTION_MAX}
-                    value={caption}
-                    onChange={(e) => setCaption(e.target.value)}
-                    hint={
-                      caption.length >= CAPTION_MAX
-                        ? `${caption.length}/${CAPTION_MAX} · Limite de caracteres atingido`
-                        : `${caption.length}/${CAPTION_MAX}`
-                    }
-                  />
-                </Card>
+                {activity.counts_as_workout && <EffortSelector value={effort} onChange={setEffort} color={me.color} />}
+                <PageSection title="Legenda" aside="Opcional">
+                  <Card>
+                    <TextArea
+                      aria-label="Legenda para o diário"
+                      placeholder={
+                        activity.counts_as_workout
+                          ? 'Como foi o treino de hoje? Conta para o seu parceiro…'
+                          : 'Quer contar algo para o seu parceiro?'
+                      }
+                      maxLength={CAPTION_MAX}
+                      value={caption}
+                      onChange={(e) => setCaption(e.target.value)}
+                      hint={
+                        caption.length >= CAPTION_MAX
+                          ? `${caption.length}/${CAPTION_MAX} · Limite de caracteres atingido`
+                          : `${caption.length}/${CAPTION_MAX}`
+                      }
+                    />
+                  </Card>
+                </PageSection>
               </>
             )}
           </>

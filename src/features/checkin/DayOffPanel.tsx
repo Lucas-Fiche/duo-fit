@@ -1,5 +1,8 @@
 import { ChevronDown, CircleCheck, Dumbbell, Flame, RefreshCw, Shield, ShieldCheck, Sparkles } from 'lucide-react'
-import { Card, TextArea } from '@/components/ui'
+import type { ReactNode } from 'react'
+import { PageSection } from '@/components/layout/PageSection'
+import { Card, cardClasses, TextArea } from '@/components/ui'
+import { cn } from '@/lib/cn'
 
 type Props = {
   cardsLeft: number
@@ -9,69 +12,81 @@ type Props = {
   onCancel: () => void
 }
 
+/** Item da lista "Como funciona": ícone num círculo colorido + texto. */
+function HowItem({ icon, iconClass, children }: { icon: ReactNode; iconClass: string; children: string }) {
+  return (
+    <li className="flex items-center gap-3">
+      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', iconClass)}>{icon}</span>
+      <span className="text-body-md text-on-surface">{children}</span>
+    </li>
+  )
+}
+
 /** Modo Day Off (print 3b). */
 export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Props) {
   return (
-    <div className="flex flex-col gap-4">
-      {/* Catálogo recolhido: toque para voltar */}
-      <button
-        type="button"
-        onClick={onCancel}
-        className="flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container-low px-3 py-2.5 text-body-sm text-on-surface-variant"
-      >
-        <Dumbbell className="size-4" aria-hidden />
-        <span className="flex-1 text-left">Catálogo de atividades (desabilitado)</span>
-        <ChevronDown className="size-4" aria-hidden />
-      </button>
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-2.5">
+        {/* Catálogo recolhido: toque para voltar */}
+        <button
+          type="button"
+          onClick={onCancel}
+          className={cardClasses({
+            className: 'flex items-center gap-2 px-3.5 py-3 text-left text-body-md text-on-surface-variant',
+          })}
+        >
+          <Dumbbell className="size-5" aria-hidden />
+          <span className="flex-1">Catálogo de atividades (desabilitado)</span>
+          <ChevronDown className="size-5" aria-hidden />
+        </button>
 
-      {/* Day Off selecionado (toque para desmarcar) */}
-      <button
-        type="button"
-        aria-pressed="true"
-        onClick={onCancel}
-        className="flex items-center gap-3 rounded-lg border-2 border-tertiary bg-tertiary-container p-4 text-left"
-      >
-        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
-          <Shield className="size-5" aria-hidden />
-        </span>
-        <span className="flex flex-1 flex-col">
-          <span className="font-display text-title-md text-on-tertiary-container">Usar Day Off</span>
-          <span className="text-label-sm text-tertiary">
-            Restam {cardsLeft} {cardsLeft === 1 ? 'Day Off disponível' : 'Days Off disponíveis'}
+        {/* Day Off selecionado (toque para desmarcar) */}
+        <button
+          type="button"
+          aria-pressed="true"
+          onClick={onCancel}
+          className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-tertiary bg-tertiary-soft p-4 text-left"
+        >
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
+            <Shield className="size-5" aria-hidden />
           </span>
-        </span>
-        <CircleCheck className="size-6 shrink-0 text-tertiary" aria-hidden />
-      </button>
+          <span className="flex flex-1 flex-col">
+            <span className="font-display text-title-md tracking-tight text-on-tertiary-container">Usar Day Off</span>
+            <span className="font-display text-label-lg font-extrabold text-tertiary">
+              {`Restam ${cardsLeft} ${cardsLeft === 1 ? 'Day Off disponível' : 'Days Off disponíveis'}`}
+            </span>
+          </span>
+          <CircleCheck className="size-6 shrink-0 text-tertiary" aria-hidden />
+        </button>
+      </div>
 
-      <Card className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 font-display text-title-md">
-          <ShieldCheck className="size-5 text-tertiary" aria-hidden /> Como funciona o Day Off
-        </h2>
-        <ul className="flex flex-col gap-2 text-body-sm">
-          <li className="flex items-start gap-2">
-            <Flame className="mt-px size-4 shrink-0 text-coral-accent" aria-hidden />
-            Protege sua sequência (streak) de hoje
-          </li>
-          <li className="flex items-start gap-2">
-            <Sparkles className="mt-px size-4 shrink-0 text-tertiary" aria-hidden />
-            Vale 0 pontos e não precisa de foto
-          </li>
-          <li className="flex items-start gap-2">
-            <RefreshCw className="mt-px size-4 shrink-0 text-success" aria-hidden />
-            Se você acabar treinando hoje, o Day Off é estornado automaticamente
-          </li>
-        </ul>
-      </Card>
+      <PageSection title="Como funciona o Day Off" icon={<ShieldCheck className="size-5 text-tertiary" aria-hidden />}>
+        <Card>
+          <ul className="flex flex-col gap-3">
+            <HowItem icon={<Flame className="size-4" aria-hidden />} iconClass="bg-primary-soft text-coral-accent">
+              Protege sua sequência (streak) de hoje
+            </HowItem>
+            <HowItem icon={<Sparkles className="size-4" aria-hidden />} iconClass="bg-tertiary-container text-tertiary">
+              Vale 0 pontos e não precisa de foto
+            </HowItem>
+            <HowItem icon={<RefreshCw className="size-4" aria-hidden />} iconClass="bg-success-container text-success">
+              Se você acabar treinando hoje, o Day Off é estornado automaticamente
+            </HowItem>
+          </ul>
+        </Card>
+      </PageSection>
 
-      <Card>
-        <TextArea
-          label="Motivo do Day Off (opcional)"
-          placeholder="Ex: Descanso muscular, viagem, imprevisto…"
-          maxLength={200}
-          value={reason}
-          onChange={(e) => onReasonChange(e.target.value)}
-        />
-      </Card>
+      <PageSection title="Motivo" aside="Opcional">
+        <Card>
+          <TextArea
+            aria-label="Motivo do Day Off (opcional)"
+            placeholder="Ex: Descanso muscular, viagem, imprevisto…"
+            maxLength={200}
+            value={reason}
+            onChange={(e) => onReasonChange(e.target.value)}
+          />
+        </Card>
+      </PageSection>
     </div>
   )
 }

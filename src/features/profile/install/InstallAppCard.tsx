@@ -19,7 +19,9 @@ export function InstallAppCard() {
   if (state === 'just-installed') {
     return (
       <Card className="flex items-center gap-3">
-        <CircleCheck className="size-6 shrink-0 text-success" aria-hidden />
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-container text-success">
+          <CircleCheck className="size-5" aria-hidden />
+        </span>
         <p className="text-body-md text-on-surface">
           <strong>DuoFit instalado!</strong> Abra pelo ícone na tela inicial.
         </p>
@@ -28,13 +30,13 @@ export function InstallAppCard() {
   }
 
   return (
-    <Card className="flex flex-col gap-3 border border-primary/15 bg-primary-soft">
+    <Card tone="coral" className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-coral text-white">
           <Smartphone className="size-5" aria-hidden />
         </span>
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-title-md text-on-surface">Instalar App (PWA)</h2>
+          <h2 className="font-display text-title-md tracking-tight text-on-surface">Instalar App (PWA)</h2>
           <p className="text-body-sm text-on-surface-variant">
             Instale na tela inicial para abrir o DuoFit como um app, em tela cheia e com acesso rápido.
           </p>
@@ -50,7 +52,7 @@ export function InstallAppCard() {
       {state === 'ios' && <IosInstallSteps />}
 
       {state === 'unsupported' && (
-        <p className="rounded-md bg-surface-container-lowest p-3 text-body-sm text-on-surface">
+        <p className="rounded-md border-2 border-coral-line bg-surface-container-lowest p-3 text-body-sm text-on-surface">
           Abra o menu do navegador e procure “Instalar app” ou “Adicionar à tela inicial”.
         </p>
       )}

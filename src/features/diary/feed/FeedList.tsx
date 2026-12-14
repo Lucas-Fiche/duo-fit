@@ -1,5 +1,5 @@
 import { ImageOff } from 'lucide-react'
-import { Button, ErrorMessage } from '@/components/ui'
+import { Button, Card, ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useFeed } from '@/hooks/useDiary'
 import { getErrorMessage } from '@/lib/errors'
@@ -30,10 +30,12 @@ export function FeedList({ filter }: { filter: FeedFilter }) {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-lg bg-surface-container-lowest px-6 py-10 text-center shadow-card">
-        <ImageOff className="size-8 text-on-surface-variant" aria-hidden />
+      <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+        <span className="flex size-14 items-center justify-center rounded-full bg-surface-container-low">
+          <ImageOff className="size-7 text-on-surface-variant" aria-hidden />
+        </span>
         <p className="text-body-md text-on-surface-variant">{EMPTY_MESSAGES[filter]}</p>
-      </div>
+      </Card>
     )
   }
 
@@ -51,7 +53,7 @@ export function FeedList({ filter }: { filter: FeedFilter }) {
       })}
 
       {feed.hasNextPage && (
-        <Button variant="tonal" fullWidth isLoading={feed.isFetchingNextPage} onClick={() => feed.fetchNextPage()}>
+        <Button variant="outline" fullWidth isLoading={feed.isFetchingNextPage} onClick={() => feed.fetchNextPage()}>
           Carregar mais
         </Button>
       )}

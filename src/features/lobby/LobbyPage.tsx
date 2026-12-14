@@ -134,10 +134,10 @@ export function LobbyPage() {
                 autoComplete="off"
                 aria-invalid={codeError !== null}
                 aria-describedby="invite-code-help"
-                className={cn('font-mono tracking-widest uppercase', codeError && 'border-error')}
+                className="font-mono tracking-widest uppercase"
               />
             </div>
-            <Button type="submit" variant="secondary" disabled={!isValidInviteCode(normalized)} className="h-11">
+            <Button type="submit" variant="secondary" disabled={!isValidInviteCode(normalized)} className="h-12">
               Entrar
             </Button>
           </div>

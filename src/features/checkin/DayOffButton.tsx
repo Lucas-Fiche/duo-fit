@@ -1,5 +1,4 @@
 import { Shield } from 'lucide-react'
-import { Badge } from '@/components/ui'
 
 type Props = {
   cardsLeft: number | undefined
@@ -8,21 +7,27 @@ type Props = {
   onClick: () => void
 }
 
-/** Botão "Usar Day Off" no modo atividade (print 3). */
+/** Botão "Usar Day Off" no modo atividade (print 3): opção tátil em roxo. */
 export function DayOffButton({ cardsLeft, blockedReason, onClick }: Props) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={Boolean(blockedReason)}
-      className="flex w-full items-center gap-2 rounded-md border border-dashed border-tertiary/60 bg-surface-container-lowest px-3 py-3 text-left text-tertiary transition hover:bg-tertiary-container/40 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 border-tertiary-line bg-tertiary-soft px-3.5 py-3 text-left transition-transform duration-[120ms] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
     >
-      <Shield className="size-5 shrink-0" aria-hidden />
-      <span className="flex flex-1 flex-col">
-        <span className="text-label-lg">Usar Day Off</span>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
+        <Shield className="size-5" aria-hidden />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-display text-title-md tracking-tight text-tertiary">Usar Day Off</span>
         {blockedReason && <span className="text-body-sm text-on-surface-variant">{blockedReason}</span>}
       </span>
-      {cardsLeft !== undefined && <Badge tone="cooperative">Restam {cardsLeft}</Badge>}
+      {cardsLeft !== undefined && (
+        <span className="font-display text-label-lg font-extrabold whitespace-nowrap text-tertiary">
+          {`Restam ${cardsLeft}`}
+        </span>
+      )}
     </button>
   )
 }

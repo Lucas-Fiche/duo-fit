@@ -13,7 +13,7 @@ export function IosInstallSteps() {
 
   if (browser === 'in-app') {
     return (
-      <p className="rounded-md bg-surface-container-lowest p-3 text-body-sm text-on-surface">
+      <p className="rounded-md border-2 border-coral-line bg-surface-container-lowest p-3 text-body-sm text-on-surface">
         Abra esta página no <strong>Safari</strong> para instalar: toque no menu <strong>•••</strong> e escolha “Abrir no
         navegador”.
       </p>

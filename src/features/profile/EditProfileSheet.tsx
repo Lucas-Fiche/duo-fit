@@ -47,11 +47,11 @@ export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetPr
         <label className="flex cursor-pointer flex-col items-center gap-2 self-center">
           <span className="relative">
             <Avatar name={trimmed || profile.display_name} src={previewUrl ?? profile.avatar_url} color={color} size="xl" />
-            <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full bg-primary text-on-primary ring-2 ring-surface-container-lowest">
+            <span className="absolute right-0 bottom-0 flex size-9 items-center justify-center rounded-full border-4 border-white bg-coral text-white">
               <Camera className="size-4" aria-hidden />
             </span>
           </span>
-          <span className="text-label-sm text-primary">Trocar foto</span>
+          <span className="font-display text-label-lg font-extrabold text-primary">Trocar foto</span>
           <input type="file" accept="image/*" className="sr-only" onChange={handleFile} />
         </label>
 

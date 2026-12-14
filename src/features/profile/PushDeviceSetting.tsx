@@ -16,7 +16,7 @@ const BLOCKED_MESSAGES: Partial<Record<PushStatus, string>> = {
 }
 
 function Box({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-3 rounded-md border border-outline-variant p-3">{children}</div>
+  return <div className="flex flex-col gap-3 rounded-md border-2 border-stroke bg-surface-container-low p-3">{children}</div>
 }
 
 /**
@@ -27,7 +27,7 @@ export function PushDeviceSetting() {
   const { status, isLoading, enable, disable, test } = usePushNotifications()
   const error = enable.error ?? disable.error ?? test.error
 
-  if (isLoading) return <Skeleton className="h-24" />
+  if (isLoading) return <Skeleton className="h-24 rounded-md" />
 
   const blocked = BLOCKED_MESSAGES[status]
   if (blocked) {
@@ -44,7 +44,7 @@ export function PushDeviceSetting() {
   if (status === 'enabled') {
     return (
       <Box>
-        <p className="flex items-center gap-2 text-label-lg text-on-surface">
+        <p className="flex items-center gap-2 font-display text-title-md tracking-tight text-on-surface">
           <CircleCheck className="size-4 text-success" aria-hidden />
           Notificações ativadas neste aparelho
         </p>
@@ -53,7 +53,7 @@ export function PushDeviceSetting() {
         )}
         <div className="flex gap-2">
           <Button
-            variant="tonal"
+            variant="outline"
             size="md"
             className="flex-1"
             leftIcon={<Send className="size-4" />}
@@ -62,7 +62,7 @@ export function PushDeviceSetting() {
           >
             Enviar teste
           </Button>
-          <Button variant="ghost" size="md" isLoading={disable.isPending} onClick={() => disable.mutate()}>
+          <Button variant="tonal" size="md" isLoading={disable.isPending} onClick={() => disable.mutate()}>
             Desativar
           </Button>
         </div>

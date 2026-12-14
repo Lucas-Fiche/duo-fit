@@ -18,7 +18,7 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader title="Perfil & Ajustes" />
-      <main className="flex flex-col gap-4 px-4">
+      <main className="flex flex-col gap-7 px-4 pt-1">
         <ProfileHeaderCard onEdit={openEditor} />
         <InstallAppCard />
         <NotificationSettingsCard />

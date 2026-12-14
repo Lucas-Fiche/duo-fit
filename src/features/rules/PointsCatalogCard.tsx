@@ -1,5 +1,6 @@
 import { Users } from 'lucide-react'
-import { ActivityIcon, Card, CardTitle } from '@/components/ui'
+import { PageSection } from '@/components/layout/PageSection'
+import { ActivityIcon, Card } from '@/components/ui'
 import { formatNumber, formatPoints, PROOF_LABELS } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import type { Activity } from '@/types/domain'
@@ -19,31 +20,36 @@ export function PointsCatalogCard() {
   const bonus = challenge.together_bonus_pts
 
   return (
-    <Card aria-label="Catálogo de Pontos" className="flex flex-col gap-3">
-      <CardTitle>Catálogo de Pontos</CardTitle>
-      <ul className="flex flex-col divide-y divide-outline-variant">
-        {activities.map((activity) => (
-          <CatalogRow
-            key={activity.id}
-            icon={<ActivityIcon icon={activity.icon} className="size-5 text-primary" />}
-            name={activity.name}
-            details={describeActivity(activity)}
-            points={formatPoints(Number(activity.points))}
-          />
-        ))}
-        {bonus > 0 && (
-          <CatalogRow
-            icon={<Users className="size-5 text-tertiary" aria-hidden />}
-            name="Bônus Treino Junto"
-            details="1x por dia para o casal • Marque no check-in de treino"
-            points={`+${formatNumber(bonus)} pts coop`}
-          />
-        )}
-      </ul>
-      <p className="text-body-sm text-on-surface-variant">
+    <PageSection title="Catálogo de Pontos">
+      <Card>
+        <ul className="flex flex-col divide-y-2 divide-stroke">
+          {activities.map((activity) => (
+            <CatalogRow
+              key={activity.id}
+              icon={<ActivityIcon icon={activity.icon} className="size-5" />}
+              iconClass="bg-primary-soft text-primary"
+              name={activity.name}
+              details={describeActivity(activity)}
+              points={formatPoints(Number(activity.points))}
+              pointsClass="text-primary"
+            />
+          ))}
+          {bonus > 0 && (
+            <CatalogRow
+              icon={<Users className="size-5" aria-hidden />}
+              iconClass="bg-tertiary-container text-tertiary"
+              name="Bônus Treino Junto"
+              details="1x por dia para o casal • Marque no check-in de treino"
+              points={`+${formatNumber(bonus)} pts`}
+              pointsClass="text-tertiary"
+            />
+          )}
+        </ul>
+      </Card>
+      <p className="px-1 text-body-sm text-on-surface-variant">
         Os pontos das atividades valem para o placar competitivo e para a meta do casal.
         {bonus > 0 && ' O bônus de Treino Junto vale só para a meta do casal.'}
       </p>
-    </Card>
+    </PageSection>
   )
 }

@@ -10,14 +10,15 @@ function CheckInCardSkeleton() {
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-3 w-20" />
         </div>
-        <Skeleton className="h-6 w-24 rounded-full" />
+        <Skeleton className="h-9 w-10 rounded-lg" />
       </div>
-      <Skeleton className="aspect-[4/3] w-full" />
+      <Skeleton className="aspect-[4/3] w-full rounded-md" />
       <Skeleton className="h-4 w-40" />
-      <div className="flex gap-2 border-t border-outline-variant pt-3">
-        <Skeleton className="h-8 w-14 rounded-full" />
-        <Skeleton className="h-8 w-14 rounded-full" />
-        <Skeleton className="h-8 w-14 rounded-full" />
+      <div className="flex justify-end gap-2 border-t-2 border-stroke pt-3">
+        <Skeleton className="size-11 rounded-md" />
+        <Skeleton className="size-11 rounded-md" />
+        <Skeleton className="size-11 rounded-md" />
+        <Skeleton className="size-11 rounded-md" />
       </div>
     </Card>
   )

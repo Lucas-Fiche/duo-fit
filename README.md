@@ -220,8 +220,10 @@ Login → Lobby → Sala de espera → Abas do app. Quando um desafio termina, o
 de resultado (`/resultado/:id`), uma vez por pessoa.
 
 **Direção visual** (limpeza do Apple Fitness + toque tátil do Duolingo):
-- Fundo `#F7F8FA`, títulos de seção direto no fundo, cards brancos com borda nítida e base mais
-  grossa (`card-tactile`), sem sombra difusa.
+- Fundo `#F7F8FA`, títulos de seção direto no fundo (`PageSection`), cards com borda nítida e base
+  mais grossa, sem sombra difusa. `<Card tone="...">` troca só a cor (branco, coral, turquesa, roxo
+  ou perigo); `cardClasses()` dá o mesmo visual a botões e links.
+- Cantos: `rounded-md` (12px) em botões pequenos, chips e campos; `rounded-2xl` (16px) em cards.
 - Botões em `buttonClasses()` (`src/components/ui/buttonStyles.ts`). O efeito "afundar" vem da
   utilidade `press-3d`: a base é uma sombra sólida que some ao pressionar, sem mexer no layout.
 - Coral `#F26444` para preenchimentos; `#C94629` para texto/links coral (contraste AA).
@@ -230,7 +232,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 ## Status
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
-- [x] Redesign visual (fase 1): design system base + Home
+- [x] Redesign visual: design system base, Home, Diário, Regras, Perfil e Novo Check-in
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
 - [x] Novo Check-in + Day Off

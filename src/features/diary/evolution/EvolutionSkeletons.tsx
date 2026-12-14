@@ -1,7 +1,8 @@
-import { Card, CardTitle, Skeleton } from '@/components/ui'
+import { PageSection } from '@/components/layout/PageSection'
+import { Card, Skeleton } from '@/components/ui'
 
-// Esqueletos da aba Evolução. Cada um tem a mesma altura do card de verdade
-// (título real, gráfico de h-44 e o "Ver em tabela"), para a tela não pular
+// Esqueletos da aba Evolução. Cada um tem a mesma altura da seção de verdade
+// (título real no fundo, gráfico de h-44 e o "Ver em tabela"), para a tela não pular
 // quando os dados chegam. Ficam fora do EvolutionTab porque o Diário usa o
 // esqueleto completo enquanto baixa a biblioteca de gráficos.
 
@@ -14,38 +15,41 @@ const GHOST_BARS = [
 ]
 
 export function WeightBannerSkeleton() {
-  return <Skeleton className="h-16 rounded-lg" />
+  return <Skeleton className="h-[88px] rounded-2xl" />
 }
 
 export function WeightChartSkeleton() {
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <CardTitle>Evolução do Peso</CardTitle>
-        <Skeleton className="h-[30px] w-32" />
-      </div>
-      <Skeleton className="h-44" />
-      <Skeleton className="h-4 w-24" />
-    </Card>
+    <PageSection title="Evolução do Peso">
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-start justify-between">
+          <Skeleton className="h-10 w-32" />
+          <Skeleton className="size-10 rounded-md" />
+        </div>
+        <Skeleton className="h-44" />
+        <Skeleton className="h-4 w-24" />
+      </Card>
+    </PageSection>
   )
 }
 
 export function ConsistencyChartSkeleton() {
   return (
-    <Card className="flex flex-col gap-3">
-      <CardTitle>Consistência Semanal</CardTitle>
-      {/* Barras fantasmas no lugar do gráfico, apoiadas na base. */}
-      <div className="flex h-44 items-end justify-around gap-4 px-4">
-        {GHOST_BARS.map((pair, week) => (
-          <div key={week} className="flex h-full flex-1 items-end justify-center gap-0.5">
-            {pair.map((height, person) => (
-              <Skeleton key={person} className="w-5 max-w-[24px] rounded-t-[4px]" style={{ height: `${height}%` }} />
-            ))}
-          </div>
-        ))}
-      </div>
-      <Skeleton className="h-4 w-24" />
-    </Card>
+    <PageSection title="Consistência Semanal">
+      <Card className="flex flex-col gap-3">
+        {/* Barras fantasmas no lugar do gráfico, apoiadas na base. */}
+        <div className="flex h-44 items-end justify-around gap-4 px-4">
+          {GHOST_BARS.map((pair, week) => (
+            <div key={week} className="flex h-full flex-1 items-end justify-center gap-0.5">
+              {pair.map((height, person) => (
+                <Skeleton key={person} className="w-5 max-w-[24px] rounded-t-[4px]" style={{ height: `${height}%` }} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <Skeleton className="h-4 w-24" />
+      </Card>
+    </PageSection>
   )
 }
 
@@ -54,7 +58,7 @@ export function StatsTilesSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3">
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-28" />
+        <Skeleton key={i} className="h-[126px] rounded-2xl" />
       ))}
     </div>
   )
@@ -62,10 +66,9 @@ export function StatsTilesSkeleton() {
 
 export function StatsGridSkeleton() {
   return (
-    <Card className="flex flex-col gap-3">
-      <CardTitle>Estatísticas do Casal</CardTitle>
+    <PageSection title="Estatísticas do Casal">
       <StatsTilesSkeleton />
-    </Card>
+    </PageSection>
   )
 }
 
@@ -77,7 +80,7 @@ type EvolutionTabSkeletonProps = {
 /** Aba inteira enquanto a biblioteca de gráficos baixa. */
 export function EvolutionTabSkeleton({ showWeight, showBanner }: EvolutionTabSkeletonProps) {
   return (
-    <div role="status" className="flex flex-col gap-4">
+    <div role="status" className="flex flex-col gap-7">
       <span className="sr-only">Carregando a evolução…</span>
       {showWeight && showBanner && <WeightBannerSkeleton />}
       {showWeight && <WeightChartSkeleton />}
