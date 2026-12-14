@@ -21,12 +21,12 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
 - **Recompensa personalizada:** o ícone é **exatamente 1 emoji**. Ao tocar no ícone abre uma grade com 30 emojis de recompensa; para outro emoji, há um campo que só aceita 1 emoji (sem letras, números ou espaços; símbolos de texto como © e ™ não valem). Sem escolha, fica 🎁.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
-- Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`). A confirmação é uma janela do app (“Sim, cancelar desafio” / “Voltar”), e não o `confirm` do navegador, que alguns navegadores e apps instalados bloqueiam sem avisar. Ao cancelar, a pessoa volta ao Lobby com o aviso “Desafio cancelado. O código de convite não funciona mais.”.
+- Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`). A confirmação é uma janela do app, com o mascote pensativo e os botões “Não, continuar firme” (em destaque) e “Sim, cancelar”, e não o `confirm` do navegador, que alguns navegadores e apps instalados bloqueiam sem avisar. Ao cancelar, a pessoa volta ao Lobby com o aviso “Desafio cancelado. O código de convite não funciona mais.”.
 - A sala de espera tem **Sair da conta** no topo. O desafio continua aguardando o parceiro, e ao entrar de novo a pessoa volta para a sala.
 - **Resumo no fim do Setup:** início, duração, meta do casal, Prêmio do Vencedor e prêmio da meta, logo acima do botão de criar. A meta do resumo é o mesmo número enviado ao banco (ela muda sozinha quando o catálogo ou a duração mudam, então o card lá em cima podia mostrar um valor antigo). A meta personalizada é sempre um número inteiro.
 - Os erros do Setup aparecem ao tocar em criar e somem assim que o problema é corrigido. Nome e data de início mostram o erro embaixo do próprio campo; os demais (meta, prêmios, catálogo) ficam acima do botão. A tela rola até o primeiro problema e, se for um campo, já deixa o cursor nele.
 - **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
-  - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão final só libera com o texto certo, e o banco confere o texto de novo.
+  - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão “Sim, cancelar” só libera com o texto certo, e o banco confere o texto de novo. A ação em destaque da janela é “Não, continuar firme”.
   - O desafio vira `cancelled`, com `cancelled_by` e `cancelled_at`. Não há vencedor, prêmio nem tela de resultado; não dá para desfazer. Check-ins e fotos ficam guardados, mas não aparecem mais em lugar nenhum.
   - Os dois voltam ao Lobby e podem criar ou entrar em outro desafio na hora. O parceiro recebe um push (“❌ Fulano cancelou o desafio”) e, com o app aberto, é levado ao Lobby na hora.
   - Check-in em desafio cancelado é recusado com “Este desafio foi cancelado”.
@@ -156,10 +156,13 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 - **Cadastro:** senha com **pelo menos 8 caracteres**, com aviso em português antes de enviar. Configure o mesmo mínimo no Supabase Auth para o servidor também garantir (README).
 - **Esqueci minha senha** (Login → Entrar): a pessoa informa o e-mail e recebe um link (`resetPasswordForEmail`). Por segurança, a mensagem é a mesma exista ou não uma conta com o e-mail.
 - O link abre `/redefinir-senha`, onde a pessoa digita a senha nova duas vezes (mínimo 8). Link vencido ou já usado mostra “Este link expirou ou já foi usado”, com o caminho para pedir outro.
+- **Alterar senha** (Perfil → Editar perfil, seção recolhida com botão próprio): pede a **senha atual**, a nova (mínimo 8) e a confirmação. O Supabase aceita trocar sem a senha atual, então o app confere antes, entrando de novo com ela; senha errada mostra “A senha atual está incorreta.”. Isso protege de quem pegar o celular desbloqueado.
+- **Conta só do Google** (sem senha): a seção vira **Criar uma senha** (só nova + confirmação), para entrar também com e-mail e senha. Ao criar, o app marca `has_password` nos metadados da conta, e da próxima vez pede a senha atual.
+- Se o Supabase exigir login recente para trocar a senha (“Secure password change”), o app pede para sair e entrar de novo.
 
 ## Perfil & Ajustes
 
-- **Editar perfil:** nome de exibição (2 a 40 letras) e foto. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
+- **Editar perfil:** nome de exibição (2 a 40 letras), foto e, numa seção à parte, a senha (veja Conta e senha). A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
 - **Notificações:** os interruptores valem para a conta (todos os aparelhos). “Permitir cutucadas” também bloqueia a cutucada no banco. O lembrete de pesagem só aparece se o desafio tiver pesagem semanal. Veja a seção Notificações push.
 - **Instalar App:** o card se adapta ao aparelho (`src/lib/pwaInstall.ts` guarda o evento de instalação do navegador desde a abertura do app, antes de a pessoa chegar ao Perfil):
   - **Chrome (Android/computador):** botão “Instalar DuoFit agora”, que abre o diálogo do navegador. Se a pessoa recusar, o navegador não deixa abrir de novo na hora: o card passa a mostrar a instrução pelo menu.

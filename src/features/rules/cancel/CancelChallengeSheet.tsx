@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Mascot } from '@/components/brand/Mascot'
 import { Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCancelActiveChallenge } from '@/hooks/useChallenges'
@@ -23,11 +24,15 @@ export function CancelChallengeSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet
-      title="Cancelar desafio?"
-      description={`"${challenge.name}" termina agora para vocês dois, sem vencedor e sem prêmios. Não dá para desfazer.`}
+      hero={<Mascot pose="cancel" className="w-36" />}
+      title="Tem certeza que deseja cancelar o desafio?"
+      description="Vocês perderão o progresso atual, mas podem começar um novo quando quiserem!"
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <p className="rounded-md border-2 border-error-line bg-error-container px-3 py-2.5 text-center text-body-sm text-on-error-container">
+          {`"${challenge.name}" termina agora para os dois, sem vencedor e sem prêmios. Não dá para desfazer.`}
+        </p>
         <TextField
           label={`Para confirmar, digite “${CANCEL_PHRASE}”`}
           value={typed}
@@ -40,12 +45,13 @@ export function CancelChallengeSheet({ onClose }: { onClose: () => void }) {
           enterKeyHint="done"
         />
         <ErrorMessage message={cancel.error ? getErrorMessage(cancel.error) : null} />
+        {/* Ficar é a ação em destaque; cancelar só libera depois da frase digitada. */}
         <div className="flex flex-col gap-2">
-          <Button type="submit" variant="danger" fullWidth disabled={!confirmed} isLoading={cancel.isPending}>
-            Cancelar desafio definitivamente
+          <Button type="button" fullWidth disabled={cancel.isPending} onClick={onClose}>
+            Não, continuar firme
           </Button>
-          <Button type="button" variant="tonal" fullWidth disabled={cancel.isPending} onClick={onClose}>
-            Voltar
+          <Button type="submit" variant="danger-outline" fullWidth disabled={!confirmed} isLoading={cancel.isPending}>
+            Sim, cancelar
           </Button>
         </div>
       </form>

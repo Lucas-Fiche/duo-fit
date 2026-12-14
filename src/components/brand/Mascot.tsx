@@ -1,5 +1,8 @@
+import cancelUrl from '@/assets/mascots/cancel.webp'
 import dayOffUrl from '@/assets/mascots/day-off.webp'
+import editProfileUrl from '@/assets/mascots/edit-profile.webp'
 import goalReachedUrl from '@/assets/mascots/goal-reached.webp'
+import historyUrl from '@/assets/mascots/history.webp'
 import nudgeUrl from '@/assets/mascots/nudge.webp'
 import trainingUrl from '@/assets/mascots/training.webp'
 import waitingUrl from '@/assets/mascots/waiting.webp'
@@ -22,6 +25,12 @@ const POSES = {
   'goal-reached': { src: goalReachedUrl, width: 400, height: 332 },
   /** A dupla de "toca aqui", com halteres e coração roxo. */
   training: { src: trainingUrl, width: 400, height: 322 },
+  /** A dupla pensativa no banco, com a mala de treino e o coração partido ("Tem certeza?"). */
+  cancel: { src: cancelUrl, width: 400, height: 361 },
+  /** Coral se arrumando no espelho + turquesa com fita métrica, lápis e card de perfil. */
+  'edit-profile': { src: editProfileUrl, width: 400, height: 316 },
+  /** A dupla folheando o álbum de memórias, com troféu e medalhas ao fundo. */
+  history: { src: historyUrl, width: 400, height: 354 },
 } as const
 
 export type MascotPose = keyof typeof POSES

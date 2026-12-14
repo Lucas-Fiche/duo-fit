@@ -1,7 +1,8 @@
-import { ArrowLeft, History } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router'
+import { ArrowLeft } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { Mascot } from '@/components/brand/Mascot'
 import { BottomNav } from '@/components/layout/BottomNav'
-import { Card, ErrorMessage, IconButton, Skeleton } from '@/components/ui'
+import { buttonClasses, ErrorMessage, IconButton, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { useChallengeHistory } from '@/hooks/useChallengeHistory'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
@@ -18,6 +19,8 @@ export function HistoryPage() {
   const { data: current } = useCurrentChallenge()
   const showNav = current?.status === 'active'
 
+  const isEmpty = !isLoading && !error && challenges?.length === 0
+
   return (
     <>
       <main
@@ -26,31 +29,50 @@ export function HistoryPage() {
           showNav ? 'pb-nav-clearance' : 'pb-10',
         )}
       >
-        <header className="flex flex-col items-start gap-4">
-          {/* Aberta direto pelo link (sem página anterior)? Volta para o início. */}
-          <IconButton label="Voltar" onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}>
-            <ArrowLeft className="size-5" />
-          </IconButton>
-          <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-on-surface">
+        {/* Aberta direto pelo link (sem página anterior)? Volta para o início. */}
+        <IconButton
+          label="Voltar"
+          className="self-start"
+          onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}
+        >
+          <ArrowLeft className="size-5" />
+        </IconButton>
+
+        {/* Cabeçalho com a dupla folheando o álbum. Vazio, ele mesmo vira o aviso. */}
+        <header className="flex flex-col items-center gap-2 text-center">
+          <Mascot pose="history" className="w-44" />
+          <span className="font-display text-label-sm font-extrabold tracking-wide text-primary uppercase">
             Histórico de desafios
+          </span>
+          <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-on-surface">
+            Nossas memórias
           </h1>
+          {challenges && challenges.length > 0 && (
+            <p className="text-body-md text-on-surface-variant">Olha só tudo o que vocês já conquistaram juntos! 🏆</p>
+          )}
+          {isEmpty && (
+            <>
+              <p className="text-body-md text-balance text-on-surface-variant">
+                Seu histórico está pronto para ser preenchido! Conclua seu primeiro desafio para guardar suas conquistas
+                aqui.
+              </p>
+              {/* Vindo do Lobby não há desafio atual: o convite é para criar o primeiro. */}
+              <Link
+                to={current ? '/' : '/desafio/novo'}
+                className={buttonClasses({ fullWidth: true, className: 'mt-3' })}
+              >
+                {current ? 'Ver desafio atual' : 'Criar meu primeiro desafio'}
+              </Link>
+            </>
+          )}
         </header>
 
         {isLoading ? (
           <Skeleton className="h-72 rounded-2xl" />
         ) : error ? (
           <ErrorMessage message={getErrorMessage(error)} />
-        ) : challenges?.length ? (
-          challenges.map((challenge) => <PastChallengeCard key={challenge.id} challenge={challenge} />)
         ) : (
-          <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-surface-container-low">
-              <History className="size-7 text-on-surface-variant" aria-hidden />
-            </span>
-            <p className="text-body-md text-on-surface-variant">
-              Nenhum desafio encerrado ainda. Quando um desafio terminar, o resultado final fica guardado aqui.
-            </p>
-          </Card>
+          challenges?.map((challenge) => <PastChallengeCard key={challenge.id} challenge={challenge} />)
         )}
       </main>
       {showNav && <BottomNav />}

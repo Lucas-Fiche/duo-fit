@@ -23,7 +23,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary: 'press-3d bg-teal-accent text-white [--press-shade:var(--color-teal-shade)] hover:brightness-110',
   // Só texto (links de ação discretos)
   ghost: 'text-primary hover:bg-primary-soft active:scale-[0.98]',
-  // Vermelho: ações destrutivas ("Cancelar desafio definitivamente")
+  // Vermelho: ações destrutivas ("Descartar" check-in)
   danger: 'press-3d bg-error text-on-error [--press-shade:var(--color-error-shade)] hover:brightness-110',
   // Branco com texto vermelho: abre a confirmação de uma ação destrutiva
   'danger-outline':

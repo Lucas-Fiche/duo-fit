@@ -1,13 +1,15 @@
 import { Camera } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Mascot } from '@/components/brand/Mascot'
 import { Avatar, Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
 import { useEditProfile } from '@/hooks/useProfile'
 import { getErrorMessage } from '@/lib/errors'
 import type { PartnerColor, Profile } from '@/types/domain'
+import { ChangePasswordSection } from './ChangePasswordSection'
 
 type EditProfileSheetProps = { profile: Profile; color: PartnerColor; onClose: () => void }
 
-/** Folha "Editar perfil": nome de exibição e foto. */
+/** Folha "Editar perfil": nome de exibição, foto e (em seção à parte) a senha. */
 export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetProps) {
   const [name, setName] = useState(profile.display_name)
   const [file, setFile] = useState<File | null>(null)
@@ -19,9 +21,12 @@ export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetPr
   const nameError = trimmed.length < 2 ? 'Use pelo menos 2 letras' : trimmed.length > 40 ? 'Máximo de 40 letras' : null
 
   // Libera a URL da prévia ao fechar a folha.
-  useEffect(() => () => {
-    if (previewRef.current) URL.revokeObjectURL(previewRef.current)
-  }, [])
+  useEffect(
+    () => () => {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current)
+    },
+    [],
+  )
 
   function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0]
@@ -42,11 +47,21 @@ export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetPr
   }
 
   return (
-    <Sheet title="Editar perfil" description="Seu nome e sua foto aparecem para o seu parceiro." onClose={onClose}>
+    <Sheet
+      hero={<Mascot pose="edit-profile" className="w-36" />}
+      title="Editar Perfil"
+      description="Deixe seu perfil com a sua cara!"
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <label className="flex cursor-pointer flex-col items-center gap-2 self-center">
           <span className="relative">
-            <Avatar name={trimmed || profile.display_name} src={previewUrl ?? profile.avatar_url} color={color} size="xl" />
+            <Avatar
+              name={trimmed || profile.display_name}
+              src={previewUrl ?? profile.avatar_url}
+              color={color}
+              size="xl"
+            />
             <span className="absolute right-0 bottom-0 flex size-9 items-center justify-center rounded-full border-4 border-white bg-coral text-white">
               <Camera className="size-4" aria-hidden />
             </span>
@@ -75,6 +90,9 @@ export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetPr
           </Button>
         </div>
       </form>
+
+      {/* Fora do form acima: a senha tem o próprio formulário e botão. */}
+      <ChangePasswordSection />
     </Sheet>
   )
 }

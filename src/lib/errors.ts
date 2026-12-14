@@ -25,6 +25,7 @@ const AUTH_MESSAGES: Record<string, string> = {
   email_not_confirmed: 'Confirme seu e-mail pelo link que enviamos antes de entrar.',
   weak_password: 'Senha fraca: use pelo menos 8 caracteres.',
   same_password: 'A nova senha precisa ser diferente da atual.',
+  reauthentication_needed: 'Por segurança, saia da conta e entre de novo antes de trocar a senha.',
   over_email_send_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
   over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
   validation_failed: 'Confira os dados informados.',

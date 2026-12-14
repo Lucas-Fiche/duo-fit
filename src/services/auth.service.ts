@@ -1,3 +1,5 @@
+import type { User } from '@supabase/supabase-js'
+import { AppError } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import { unregisterDeviceOnSignOut } from './push.service'
 
@@ -45,6 +47,37 @@ export async function sendPasswordReset(email: string) {
 /** Grava a senha nova da conta logada (usada depois do link de recuperação). */
 export async function updatePassword(password: string) {
   const { error } = await supabase.auth.updateUser({ password })
+  if (error) throw error
+}
+
+/**
+ * A conta já tem senha? Sim se foi criada com e-mail e senha, ou se a
+ * pessoa (que entrou pelo Google) criou uma senha depois, pelo app.
+ */
+export function hasPasswordLogin(user: User): boolean {
+  const providers = (user.app_metadata.providers as string[] | undefined) ?? [user.app_metadata.provider]
+  return providers.includes('email') || user.user_metadata.has_password === true
+}
+
+type ChangePasswordInput = {
+  email: string
+  /** null = conta só do Google, que ainda não tem senha para conferir. */
+  currentPassword: string | null
+  newPassword: string
+}
+
+/**
+ * Troca (ou cria) a senha da conta logada. O Supabase aceita trocar sem a
+ * senha atual, então conferimos antes, entrando de novo com ela: protege de
+ * quem pegar o celular desbloqueado.
+ */
+export async function changePassword({ email, currentPassword, newPassword }: ChangePasswordInput) {
+  if (currentPassword !== null) {
+    const { error } = await supabase.auth.signInWithPassword({ email, password: currentPassword })
+    if (error) throw error.code === 'invalid_credentials' ? new AppError('A senha atual está incorreta.') : error
+  }
+  // has_password marca as contas do Google que criaram senha (para pedir a atual da próxima vez).
+  const { error } = await supabase.auth.updateUser({ password: newPassword, data: { has_password: true } })
   if (error) throw error
 }
 
