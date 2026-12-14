@@ -1,0 +1,115 @@
+import { CircleCheck, KeyRound } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { Logo } from '@/components/brand/Logo'
+import { Button, Card, ErrorMessage, FullScreenLoader, TextField } from '@/components/ui'
+import { useAuth } from '@/contexts/AuthContext'
+import { getErrorMessage } from '@/lib/errors'
+import { MIN_PASSWORD_LENGTH, updatePassword } from '@/services/auth.service'
+
+/**
+ * O Supabase devolve o erro na URL quando o link expirou ou já foi usado.
+ * Lido uma vez, quando o app carrega: logo depois o supabase-js processa a
+ * URL e apaga esse trecho.
+ */
+const LINK_ERROR_ON_LOAD = /(^|[?&#])error(_code)?=/.test(`${window.location.search}${window.location.hash}`)
+
+/**
+ * /redefinir-senha — destino do link de "Esqueci minha senha". O link abre
+ * o app com uma sessão de recuperação; aqui a pessoa grava a senha nova.
+ */
+export function ResetPasswordPage() {
+  const { session, isLoading } = useAuth()
+  const navigate = useNavigate()
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [done, setDone] = useState(false)
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`)
+      return
+    }
+    if (password !== confirmation) {
+      setError('As duas senhas não são iguais.')
+      return
+    }
+    setError(null)
+    setIsSubmitting(true)
+    try {
+      await updatePassword(password)
+      setDone(true)
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  if (isLoading) return <FullScreenLoader />
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
+      <div className="flex justify-center">
+        <Logo />
+      </div>
+
+      <Card className="flex flex-col gap-4 p-5">
+        {!session ? (
+          <div className="flex flex-col items-center gap-2 py-2 text-center">
+            <KeyRound className="size-10 text-on-surface-variant" aria-hidden />
+            <h1 className="font-display text-title-md">
+              {LINK_ERROR_ON_LOAD ? 'Este link expirou ou já foi usado' : 'Link de redefinição inválido'}
+            </h1>
+            <p className="text-body-sm text-on-surface-variant">
+              Peça um novo link em “Esqueci minha senha” e abra-o neste mesmo aparelho.
+            </p>
+            <Link to="/login" className="text-label-lg text-primary hover:underline">
+              Ir para o login
+            </Link>
+          </div>
+        ) : done ? (
+          <div className="flex flex-col items-center gap-2 py-2 text-center">
+            <CircleCheck className="size-10 text-success" aria-hidden />
+            <h1 className="font-display text-title-md">Senha alterada!</h1>
+            <p className="text-body-sm text-on-surface-variant">Use a senha nova da próxima vez que entrar.</p>
+            <Button fullWidth onClick={() => navigate('/', { replace: true })}>
+              Continuar
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h1 className="font-display text-title-md">Crie uma senha nova</h1>
+              <p className="text-body-sm text-on-surface-variant">Para a conta {session.user.email}.</p>
+            </div>
+            <TextField
+              label="Nova senha"
+              type="password"
+              autoComplete="new-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              hint={`Use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`}
+            />
+            <TextField
+              label="Confirme a nova senha"
+              type="password"
+              autoComplete="new-password"
+              required
+              value={confirmation}
+              onChange={(e) => setConfirmation(e.target.value)}
+            />
+            <ErrorMessage message={error} />
+            <Button type="submit" fullWidth isLoading={isSubmitting}>
+              Salvar nova senha
+            </Button>
+          </form>
+        )}
+      </Card>
+    </main>
+  )
+}

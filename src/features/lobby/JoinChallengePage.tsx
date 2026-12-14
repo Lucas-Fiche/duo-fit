@@ -1,15 +1,24 @@
-import { ArrowLeft, CalendarDays, Hourglass, UserRound } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { ArrowLeft, CalendarDays, Hourglass, TicketX, UserRound } from 'lucide-react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { LogoMark } from '@/components/brand/Logo'
 import { Button, Card, ErrorMessage, Spinner } from '@/components/ui'
-import { useInvitePreview, useJoinChallenge } from '@/hooks/useChallenges'
+import { useCurrentChallenge, useInvitePreview, useInviteStatus, useJoinChallenge } from '@/hooks/useChallenges'
 import { formatDateBR } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
+import { normalizeInviteCode } from '@/services/challenges.service'
+import { INVITE_UNAVAILABLE } from './inviteMessages'
 
-/** /convite/:code — mostra de quem é o convite e confirma a entrada. */
+/**
+ * /convite/:code — mostra de quem é o convite e confirma a entrada.
+ * Fica fora do ChallengeGate: quem já está num desafio também vê por que
+ * não pode entrar, em vez de ser levado embora sem explicação.
+ */
 export function JoinChallengePage() {
-  const { code = '' } = useParams()
+  const { code: rawCode = '' } = useParams()
+  const code = normalizeInviteCode(rawCode)
   const navigate = useNavigate()
+  const current = useCurrentChallenge()
+  const status = useInviteStatus(code)
   const preview = useInvitePreview(code)
   const join = useJoinChallenge()
 
@@ -20,61 +29,85 @@ export function JoinChallengePage() {
     })
   }
 
+  // Abriu o próprio convite (ou o do desafio em que já está): vai para ele.
+  if (current.data && current.data.invite_code === code) return <Navigate to="/" replace />
+
+  const isLoading = current.isLoading || status.isLoading || preview.isLoading
+  const error = status.error ?? preview.error
+  // Código vazio (ex.: o link só tinha símbolos) nem chega a ser consultado.
+  const unavailable = !code
+    ? INVITE_UNAVAILABLE.invalid
+    : status.data && status.data !== 'open'
+      ? INVITE_UNAVAILABLE[status.data]
+      : null
+  const details = status.data === 'open' ? preview.data : null
+
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-6 pb-10">
-      <Link to="/lobby" className="inline-flex items-center gap-1 text-label-lg text-on-surface-variant">
+      <Link to="/" className="inline-flex items-center gap-1 text-label-lg text-on-surface-variant">
         <ArrowLeft className="size-4" aria-hidden /> Voltar
       </Link>
 
-      {preview.isLoading && (
+      {isLoading && (
         <div className="flex justify-center py-16">
           <Spinner className="size-8 text-primary" />
         </div>
       )}
 
-      {preview.error && <ErrorMessage message={getErrorMessage(preview.error)} />}
+      {!isLoading && error && <ErrorMessage message={getErrorMessage(error)} />}
 
-      {preview.data === null && (
-        <Card className="flex flex-col items-center gap-2 py-8 text-center">
-          <p className="font-display text-title-md">Código inválido</p>
-          <p className="text-body-sm text-on-surface-variant">
-            Não encontramos nenhum desafio com o código <span className="font-mono">{code}</span>. Confira com seu parceiro.
-          </p>
+      {!isLoading && unavailable && (
+        <Card className="flex flex-col items-center gap-3 py-8 text-center">
+          <TicketX className="size-10 text-on-surface-variant" aria-hidden />
+          <h1 className="font-display text-title-md">{unavailable.title}</h1>
+          <p className="text-body-sm text-on-surface-variant">{unavailable.body}</p>
+          <p className="font-mono text-label-sm text-on-surface-variant">{`Código: #${code || '—'}`}</p>
+          <Button variant="tonal" onClick={() => navigate('/')}>
+            {current.data ? 'Voltar ao meu desafio' : 'Ir para o início'}
+          </Button>
         </Card>
       )}
 
-      {preview.data && (
+      {!isLoading && details && (
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
           <LogoMark className="size-16" />
           <div className="flex flex-col gap-1">
             <span className="text-label-sm text-on-surface-variant">Convite para o desafio</span>
-            <h1 className="text-headline-lg">{preview.data.challengeName}</h1>
+            <h1 className="text-headline-lg">{details.challengeName}</h1>
           </div>
 
           <ul className="flex w-full flex-col gap-2 rounded-md bg-surface-container-low p-3 text-left text-body-md">
             <li className="flex items-center gap-2">
               <UserRound className="size-4 text-teal-accent" aria-hidden />
-              Criado por <strong>{preview.data.creatorName}</strong>
+              <span>
+                Criado por <strong>{details.creatorName}</strong>
+              </span>
             </li>
             <li className="flex items-center gap-2">
               <CalendarDays className="size-4 text-teal-accent" aria-hidden />
-              Começa em {formatDateBR(preview.data.startDate)}
+              {`Começa em ${formatDateBR(details.startDate)}`}
             </li>
             <li className="flex items-center gap-2">
               <Hourglass className="size-4 text-teal-accent" aria-hidden />
-              {preview.data.durationDays} dias de desafio
+              {`${details.durationDays} dias de desafio`}
             </li>
           </ul>
 
-          {preview.data.isOpen ? (
+          {current.data ? (
+            // Já está em outro desafio: o banco recusaria, então explica antes.
+            <>
+              <ErrorMessage message="Você já participa de um desafio em andamento. Termine ou cancele o atual para entrar neste." />
+              <Button variant="tonal" fullWidth onClick={() => navigate('/')}>
+                Voltar ao meu desafio
+              </Button>
+            </>
+          ) : (
             <>
               <ErrorMessage message={join.error ? getErrorMessage(join.error) : null} />
               <Button variant="secondary" fullWidth isLoading={join.isPending} onClick={handleJoin}>
                 Entrar no desafio
               </Button>
             </>
-          ) : (
-            <ErrorMessage message="Este desafio já está completo ou foi cancelado." />
           )}
         </Card>
       )}

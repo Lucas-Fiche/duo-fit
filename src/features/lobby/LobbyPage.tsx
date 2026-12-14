@@ -1,16 +1,20 @@
-import { ArrowRight, History, LogOut, Ticket, Trophy } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { ArrowRight, CircleCheck, History, LogOut, Ticket, Trophy, X } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Button, Card, FullScreenLoader, TextField } from '@/components/ui'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { useMyProfile } from '@/hooks/useProfile'
-import { normalizeInviteCode } from '@/services/challenges.service'
+import { clearLobbyNotice, readLobbyNotice } from '@/lib/lobbyNotice'
+import { INVITE_CODE_LENGTH, normalizeInviteCode } from '@/services/challenges.service'
 import { signOut } from '@/services/auth.service'
 
 /** Primeira tela após o login, para quem ainda não está em um desafio. */
 export function LobbyPage() {
   const navigate = useNavigate()
+  // Aviso deixado por um cancelamento: aparece uma vez e some do storage.
+  const [notice, setNotice] = useState(readLobbyNotice)
+  useEffect(() => clearLobbyNotice(), [])
   const { data: profile } = useMyProfile()
   const [code, setCode] = useState('')
   const unseenResult = useUnseenResult()
@@ -39,6 +43,24 @@ export function LobbyPage() {
           Sair
         </button>
       </header>
+
+      {notice && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-md bg-success-container px-3 py-2.5 text-body-sm text-on-success-container"
+        >
+          <CircleCheck className="mt-px size-4 shrink-0" aria-hidden />
+          <span className="flex-1">{notice}</span>
+          <button
+            type="button"
+            aria-label="Fechar aviso"
+            onClick={() => setNotice(null)}
+            className="-m-1 p-1"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1 pt-2">
         <span className="text-label-sm text-on-surface-variant">Olá, {profile?.display_name ?? 'atleta'} 👋</span>
@@ -80,8 +102,8 @@ export function LobbyPage() {
               aria-label="Código de convite"
               placeholder="Ex.: FIT24K"
               value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              maxLength={7}
+              // Só letras e números: espaço ou "/" quebravam a rota do convite.
+              onChange={(e) => setCode(normalizeInviteCode(e.target.value).slice(0, INVITE_CODE_LENGTH))}
               autoCapitalize="characters"
               autoComplete="off"
               className="font-mono tracking-widest uppercase"

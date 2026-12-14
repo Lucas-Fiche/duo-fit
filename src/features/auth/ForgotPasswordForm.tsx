@@ -1,0 +1,77 @@
+import { MailCheck } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { Button, ErrorMessage, TextField } from '@/components/ui'
+import { getErrorMessage } from '@/lib/errors'
+import { sendPasswordReset } from '@/services/auth.service'
+
+type Props = {
+  initialEmail: string
+  onBack: () => void
+}
+
+/** "Esqueci minha senha": pede o e-mail e manda o link de redefinição. */
+export function ForgotPasswordForm({ initialEmail, onBack }: Props) {
+  const [email, setEmail] = useState(initialEmail)
+  const [error, setError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [sentTo, setSentTo] = useState<string | null>(null)
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setIsSubmitting(true)
+    try {
+      await sendPasswordReset(email.trim())
+      setSentTo(email.trim())
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <div className="flex flex-col items-center gap-2 py-4 text-center">
+        <MailCheck className="size-10 text-success" aria-hidden />
+        <p className="font-display text-title-md">Confira seu e-mail</p>
+        <p className="text-body-md text-on-surface-variant">
+          Se existir uma conta com <strong className="text-on-surface">{sentTo}</strong>, você vai receber um link para
+          criar uma senha nova. Abra o link neste mesmo aparelho.
+        </p>
+        <Button variant="ghost" onClick={onBack}>
+          Voltar para o login
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <p className="font-display text-title-md">Esqueceu a senha?</p>
+        <p className="text-body-sm text-on-surface-variant">
+          Informe o e-mail da sua conta e enviaremos um link para você criar uma senha nova.
+        </p>
+      </div>
+      <TextField
+        label="E-mail"
+        type="email"
+        placeholder="voce@email.com"
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <ErrorMessage message={error} />
+      <div className="flex flex-col gap-2">
+        <Button type="submit" fullWidth isLoading={isSubmitting}>
+          Enviar link
+        </Button>
+        <Button type="button" variant="ghost" fullWidth disabled={isSubmitting} onClick={onBack}>
+          Voltar para o login
+        </Button>
+      </div>
+    </form>
+  )
+}

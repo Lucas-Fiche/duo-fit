@@ -506,6 +506,10 @@ export type Database = {
           is_open: boolean
         }[]
       }
+      get_invite_status: {
+        Args: { p_code: string }
+        Returns: string
+      }
       join_challenge: {
         Args: { p_code: string }
         Returns: string

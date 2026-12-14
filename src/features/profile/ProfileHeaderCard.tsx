@@ -7,7 +7,7 @@ import { useMyProfile } from '@/hooks/useProfile'
 import { cn } from '@/lib/cn'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 
-/** Topo do Perfil: foto, nome, e-mail, com quem está no desafio e código. */
+/** Topo do Perfil: foto, nome, e-mail e com quem está no desafio (ou o código, se ainda falta o parceiro). */
 export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
   const user = useRequiredUser()
   const { challenge, me, partner } = useChallenge()
@@ -36,7 +36,7 @@ export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
       </button>
 
       <div className="flex flex-col gap-0.5">
-        <h1 className="font-display text-headline-md text-on-surface">{profile.display_name}</h1>
+        <h2 className="font-display text-headline-md text-on-surface">{profile.display_name}</h2>
         <span className="text-body-sm text-on-surface-variant">{user.email}</span>
       </div>
 
@@ -44,10 +44,13 @@ export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
         {partner && (
           <Badge tone={partner.color}>
             <span className={cn('size-2 rounded-full', PARTNER_STYLES[partner.color].solid)} aria-hidden />
-            Em desafio com {partner.profile.display_name.split(' ')[0]}
+            {/* Texto num nó só: dentro do flex, o espaço antes do nome sumia ("comAna"). */}
+            <span>{`Em desafio com ${partner.profile.display_name.split(' ')[0]}`}</span>
           </Badge>
         )}
-        <button
+        {/* Com a dupla completa o convite já foi usado: o código não serve mais para nada. */}
+        {!partner && (
+          <button
           type="button"
           onClick={copyCode}
           className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2 py-1 text-label-sm text-on-surface-variant hover:bg-surface-container"
@@ -55,7 +58,8 @@ export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
         >
           Código: #{challenge.invite_code}
           {copied ? <Check className="size-3.5 text-success" aria-hidden /> : <Link2 className="size-3.5" aria-hidden />}
-        </button>
+          </button>
+        )}
       </div>
     </Card>
   )

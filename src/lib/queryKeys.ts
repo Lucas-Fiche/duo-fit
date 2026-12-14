@@ -13,6 +13,7 @@ export const queryKeys = {
   challengeResult: (challengeId: string) => ['challenge-result', challengeId] as const,
   unseenResult: (userId: string) => ['unseen-result', userId] as const,
   invitePreview: (code: string) => ['invite-preview', code] as const,
+  inviteStatus: (code: string) => ['invite-status', code] as const,
 
   challengeData: (challengeId: string) => ['challenge', challengeId] as const,
   scoreboard: (challengeId: string) => ['challenge', challengeId, 'scoreboard'] as const,

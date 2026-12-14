@@ -8,11 +8,22 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Cada desafio tem **exatamente 2 pessoas**. Quem cria é **Coral**; quem entra pelo convite é **Turquesa** (`UNIQUE (challenge_id, color)`).
 - Cada pessoa participa de **um desafio por vez** (aguardando parceiro ou em andamento) (`has_ongoing_challenge`).
 - Fluxo: Login → Lobby → *Criar Novo Desafio* (Setup) → Sala de espera com código/link → parceiro entra → desafio fica `active`.
-- O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`).
+- O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`). No Lobby, o campo aceita só letras e números (espaços, “#”, “-” e “/” somem enquanto a pessoa digita); colar o link inteiro também funciona, pois fica só o código.
+- **Entrar pelo convite** (`join_challenge`, migration `20261221000000_security_hardening.sql`): o desafio precisa estar aguardando parceiro, ter só 1 membro e não ter passado da data final. A linha do desafio é travada, então dois convidados ao mesmo tempo não entram os dois. Um trigger em `challenge_members` também recusa um 3º membro, venha de onde vier.
+- **Convite que não vale mais:** o link mostra o motivo em vez de “Você recebeu um convite”, logado ou não (`get_invite_status`, liberado sem login e sem nenhum dado pessoal):
+  - completo → “Este convite já foi utilizado” (o desafio já está completo);
+  - cancelado → “Este desafio foi cancelado”;
+  - passou da data final → “Este desafio já terminou”;
+  - código que não existe → “Código inválido”.
+- Quem já está num desafio e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um desafio em andamento”, sem o botão de entrar. Abrir o próprio convite leva ao desafio.
+- Com a dupla completa, o código de convite some do Perfil (só aparece enquanto falta o parceiro, na sala de espera).
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
 - **Recompensa personalizada:** o ícone é **exatamente 1 emoji**. Ao tocar no ícone abre uma grade com 30 emojis de recompensa; para outro emoji, há um campo que só aceita 1 emoji (sem letras, números ou espaços; símbolos de texto como © e ™ não valem). Sem escolha, fica 🎁.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
-- Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`).
+- Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`). A confirmação é uma janela do app (“Sim, cancelar desafio” / “Voltar”), e não o `confirm` do navegador, que alguns navegadores e apps instalados bloqueiam sem avisar. Ao cancelar, a pessoa volta ao Lobby com o aviso “Desafio cancelado. O código de convite não funciona mais.”.
+- A sala de espera tem **Sair da conta** no topo. O desafio continua aguardando o parceiro, e ao entrar de novo a pessoa volta para a sala.
+- **Resumo no fim do Setup:** início, duração, meta do casal, Prêmio do Vencedor e prêmio da meta, logo acima do botão de criar. A meta do resumo é o mesmo número enviado ao banco (ela muda sozinha quando o catálogo ou a duração mudam, então o card lá em cima podia mostrar um valor antigo). A meta personalizada é sempre um número inteiro.
+- Os erros do Setup (ex.: “Dê um nome ao desafio.”) aparecem ao tocar em criar e somem assim que o problema é corrigido.
 - **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
   - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão final só libera com o texto certo, e o banco confere o texto de novo.
   - O desafio vira `cancelled`, com `cancelled_by` e `cancelled_at`. Não há vencedor, prêmio nem tela de resultado; não dá para desfazer. Check-ins e fotos ficam guardados, mas não aparecem mais em lugar nenhum.
@@ -53,6 +64,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 ## Catálogo e check-in
 
 - Catálogo configurável no Setup: nome, ícone, pontos, comprovação e “conta como treino”.
+- **Pontos por atividade:** de **0,5 a 100**, de 0,5 em 0,5. O mínimo é 0,5 (e não 1) porque o catálogo padrão traz a Meta de Água com 0,5 pt. Valor vazio, zero, negativo, acima de 100 ou quebrado (ex.: 1,3) mostra a explicação embaixo do campo e trava o Salvar; o banco garante a mesma regra (`activities_points_range`). O bônus de Treino Junto vai até 100 (`challenges_together_bonus_range`).
 - **Limite diário:** cada atividade 1x por dia por pessoa (índice único `check_ins_one_activity_per_day`).
 - **Comprovação:**
   - `live_photo` (“Foto na hora”): input com `capture` para abrir a câmera direto.
@@ -60,7 +72,9 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - `none`: sem foto.
   - Atividades com comprovação exigem foto (trigger `check_ins_before_insert`).
 - Fotos são **comprimidas no navegador** (JPEG, até ~250 KB, máx. 1200 px; fotos enviadas antes desta mudança continuam com até 1600 px) antes do upload, num Web Worker servido pelo próprio app (`src/lib/image.ts`).
-- O check-in tem legenda curta (até 280 caracteres) e, **só em atividades que contam como treino**, nível de esforço (1–5). Nos hábitos (Dieta, Água) o seletor não aparece, o esforço é gravado como `null` (o trigger garante, mesmo que o app mande um valor) e o card do Feed não mostra as bolinhas (`check_ins_shape`, migration `20261218000000_effort_only_workouts.sql`).
+- Fotos de check-in e de perfil são sempre redesenhadas e salvas de novo como JPEG, o que **apaga os dados EXIF** (localização GPS, modelo do aparelho). Os buckets aceitam só JPEG, PNG e WebP, até 3 MB no check-in e 1 MB no avatar, e o upload do check-in confere a extensão do arquivo (migration `20261221000000_security_hardening.sql`).
+- **Fechar o check-in pela metade:** se já há atividade, foto ou texto, o app pergunta “Descartar check-in?” antes de sair.
+- O check-in tem legenda curta (até 280 caracteres, com contador “0/280” que avisa quando o limite é atingido) e, **só em atividades que contam como treino**, nível de esforço (1–5). Nos hábitos (Dieta, Água) o seletor não aparece, o esforço é gravado como `null` (o trigger garante, mesmo que o app mande um valor) e o card do Feed não mostra as bolinhas (`check_ins_shape`, migration `20261218000000_effort_only_workouts.sql`).
 - **Medidor de esforço:** rampa de 5 barras na cor de quem registra, marcada tocando numa barra ou arrastando o dedo na horizontal (setas do teclado também funcionam). Níveis: 1 Leve, 2 Moderado, 3 Puxado (padrão), 4 Intenso, 5 Máximo, cada um com uma frase curta de referência (`src/features/checkin/effortRamp.ts`).
 - A data do check-in é sempre **hoje, no fuso do desafio** (`America/Sao_Paulo`). Não existe registro retroativo.
 - Check-in só é aceito com o desafio `active` e entre a data de início e a data final.
@@ -125,6 +139,12 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
 
+## Conta e senha
+
+- **Cadastro:** senha com **pelo menos 8 caracteres**, com aviso em português antes de enviar. Configure o mesmo mínimo no Supabase Auth para o servidor também garantir (README).
+- **Esqueci minha senha** (Login → Entrar): a pessoa informa o e-mail e recebe um link (`resetPasswordForEmail`). Por segurança, a mensagem é a mesma exista ou não uma conta com o e-mail.
+- O link abre `/redefinir-senha`, onde a pessoa digita a senha nova duas vezes (mínimo 8). Link vencido ou já usado mostra “Este link expirou ou já foi usado”, com o caminho para pedir outro.
+
 ## Perfil & Ajustes
 
 - **Editar perfil:** nome de exibição (2 a 40 letras) e foto. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
@@ -134,7 +154,8 @@ Dieta e Água somam pontos, mas não fazem nada disso.
   - **iPhone/iPad:** passo a passo em 3 etapas (Compartilhar → “Adicionar à Tela de Início” → “Adicionar”). No Chrome/Firefox do iPhone o ícone fica “na barra do navegador”; no navegador de dentro do Instagram/Facebook, o card pede para abrir no Safari.
   - **Outros navegadores:** “Abra o menu do navegador e procure ‘Instalar app’…”.
   - **Já instalado:** aberto pelo ícone, o card não aparece; logo depois de instalar pela aba do navegador, ele confirma “DuoFit instalado!”.
-- **Histórico de desafios** (`/historico`, também no Lobby): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Desafios cancelados (na sala de espera ou em andamento) não aparecem.
+- O topo mostra “Em desafio com Ana”. A tela tem um único título principal (“Perfil & Ajustes”); o nome da pessoa é um subtítulo.
+- **Histórico de desafios** (`/historico`, também no Lobby; vindo do Perfil, a navegação inferior continua na tela): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Desafios cancelados (na sala de espera ou em andamento) não aparecem.
 
 ## Notificações push
 

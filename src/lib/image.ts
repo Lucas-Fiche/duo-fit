@@ -20,6 +20,10 @@ export async function compressImage(
     maxWidthOrHeight,
     fileType: 'image/jpeg',
     initialQuality: 0.8,
+    // A foto é sempre redesenhada num canvas e salva de novo como JPEG, o que
+    // descarta os metadados EXIF (localização GPS, modelo do aparelho...).
+    // Deixamos explícito para ninguém ligar isso por engano.
+    preserveExif: false,
     // Comprime num Web Worker para não travar a tela. Por padrão a biblioteca
     // baixaria o script do worker de uma CDN; aqui ele vem do próprio app
     // (funciona offline e não faz requisição a terceiros).

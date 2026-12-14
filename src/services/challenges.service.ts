@@ -72,10 +72,18 @@ export async function createChallenge(input: CreateChallengeInput): Promise<Chal
   return data
 }
 
-/** Normaliza o que o usuário digitou: "#abc123 " → "ABC123". */
+/**
+ * Normaliza o que o usuário digitou ou colou: "#abc 123" → "ABC123".
+ * Se colar o link inteiro, usa só o trecho depois da última "/". Fica só com
+ * letras e números, então "/" ou espaços nunca chegam à rota /convite/:code.
+ */
 export function normalizeInviteCode(code: string): string {
-  return code.replace('#', '').trim().toUpperCase()
+  const lastSegment = code.trim().split('/').filter(Boolean).pop() ?? ''
+  return lastSegment.toUpperCase().replace(/[^A-Z0-9]/g, '')
 }
+
+/** Tamanho dos códigos gerados pelo banco (generate_invite_code). */
+export const INVITE_CODE_LENGTH = 6
 
 export type InvitePreview = {
   challengeName: string
@@ -98,6 +106,18 @@ export async function getInvitePreview(code: string): Promise<InvitePreview | nu
     durationDays: row.duration_days,
     isOpen: row.is_open,
   }
+}
+
+/**
+ * Situação do convite. Funciona sem login (tela de login aberta por um link
+ * de convite) e não revela nada além disso.
+ */
+export type InviteStatus = 'open' | 'full' | 'cancelled' | 'ended' | 'invalid'
+
+export async function getInviteStatus(code: string): Promise<InviteStatus> {
+  const { data, error } = await supabase.rpc('get_invite_status', { p_code: normalizeInviteCode(code) })
+  if (error) throw error
+  return data as InviteStatus
 }
 
 /** Entra no desafio pelo código. Retorna o id do desafio. */

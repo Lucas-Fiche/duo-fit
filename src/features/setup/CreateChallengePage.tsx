@@ -8,6 +8,7 @@ import { getErrorMessage } from '@/lib/errors'
 import { ActivityCatalogSection } from './ActivityCatalogSection'
 import { BasicsSection } from './BasicsSection'
 import { CoupleRulesSection } from './CoupleRulesSection'
+import { DraftSummary } from './DraftSummary'
 import { RewardsSection } from './RewardsSection'
 import { getDraftCoopGoal, useChallengeDraft, validateDraft } from './useChallengeDraft'
 
@@ -35,12 +36,16 @@ export function CreateChallengePage() {
   const { draft, patch, selectReward, addCustomReward, saveActivity, removeActivity } = useChallengeDraft()
   const createChallenge = useCreateChallenge()
   const progress = useScrollProgress()
-  const [validationErrors, setValidationErrors] = useState<string[]>([])
+  // Depois da 1ª tentativa, os erros são recalculados a cada mudança: some
+  // sozinho o que já foi corrigido (ex.: "Dê um nome ao desafio").
+  const [showErrors, setShowErrors] = useState(false)
+  const validationErrors = showErrors ? validateDraft(draft) : []
+  // Calculada uma vez por render: o Resumo mostra e o envio usa o mesmo número.
+  const coopGoal = getDraftCoopGoal(draft)
 
   function handleCreate() {
-    const errors = validateDraft(draft)
-    setValidationErrors(errors)
-    if (errors.length > 0) return
+    setShowErrors(true)
+    if (validateDraft(draft).length > 0) return
 
     const findReward = (id: string | null) => draft.rewardOptions.find((reward) => reward.id === id)!
     createChallenge.mutate(
@@ -48,7 +53,7 @@ export function CreateChallengePage() {
         name: draft.name,
         startDate: draft.startDate,
         durationDays: draft.durationDays,
-        coopGoalPts: getDraftCoopGoal(draft),
+        coopGoalPts: coopGoal,
         togetherBonusPts: draft.togetherBonusPts,
         immunityCards: draft.immunityCards,
         weeklyWeight: draft.weeklyWeight,
@@ -78,6 +83,7 @@ export function CreateChallengePage() {
         <RewardsSection draft={draft} onChange={patch} onSelectReward={selectReward} onAddReward={addCustomReward} />
         <ActivityCatalogSection activities={draft.activities} onSave={saveActivity} onRemove={removeActivity} />
         <CoupleRulesSection draft={draft} onChange={patch} />
+        <DraftSummary draft={draft} coopGoal={coopGoal} />
 
         {validationErrors.map((message) => (
           <ErrorMessage key={message} message={message} />

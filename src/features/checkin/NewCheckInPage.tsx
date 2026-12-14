@@ -2,7 +2,7 @@ import { CalendarClock, Info, Send, Shield, X } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
-import { Button, Card, ErrorMessage, IconButton, TextArea } from '@/components/ui'
+import { Button, Card, ErrorMessage, IconButton, Sheet, TextArea } from '@/components/ui'
 import { formatPoints } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useActivateDayOff, useCreateCheckIn } from '@/hooks/useCheckInMutations'
@@ -24,6 +24,9 @@ import { getPartnerTogetherLock } from './togetherRules'
 import { TogetherToggle } from './TogetherToggle'
 
 type Mode = 'activity' | 'day_off'
+
+/** Mesmo limite do banco (check_ins.caption). */
+const CAPTION_MAX = 280
 
 /** Novo Check-in (prints 3 e 3b). */
 export function NewCheckInPage() {
@@ -49,8 +52,13 @@ export function NewCheckInPage() {
   const cardsLeft = scores?.find((score) => score.userId === me.user_id)?.cardsLeft
   const dayOffBlockedReason = getDayOffBlockedReason(today.me, cardsLeft)
 
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false)
+
   // Fecha o modal: volta para a tela anterior, ou para a Home se abriu direto pelo link.
-  const close = () => (location.key === 'default' ? navigate('/') : navigate(-1))
+  const leave = () => (location.key === 'default' ? navigate('/') : navigate(-1))
+  // Já escolheu algo? Pergunta antes de jogar fora (atividade, foto ou texto).
+  const hasDraft = activity !== null || photo !== null || caption.trim() !== '' || dayOffReason.trim() !== ''
+  const close = () => (hasDraft ? setConfirmingDiscard(true) : leave())
   const finish = (flash: string) => navigate('/', { replace: true, state: { flash } satisfies FlashState })
 
   function selectActivity(next: Activity) {
@@ -172,10 +180,14 @@ export function NewCheckInPage() {
                         ? 'Como foi o treino de hoje? Conta para o seu parceiro…'
                         : 'Quer contar algo para o seu parceiro?'
                     }
-                    maxLength={280}
+                    maxLength={CAPTION_MAX}
                     value={caption}
                     onChange={(e) => setCaption(e.target.value)}
-                    hint={`${caption.length}/280`}
+                    hint={
+                      caption.length >= CAPTION_MAX
+                        ? `${caption.length}/${CAPTION_MAX} · Limite de caracteres atingido`
+                        : `${caption.length}/${CAPTION_MAX}`
+                    }
                   />
                 </Card>
               </>
@@ -211,6 +223,23 @@ export function NewCheckInPage() {
             </Button>
           )}
         </BottomActionBar>
+      )}
+
+      {confirmingDiscard && (
+        <Sheet
+          title="Descartar check-in?"
+          description="O que você preencheu (atividade, foto e texto) não será salvo."
+          onClose={() => setConfirmingDiscard(false)}
+        >
+          <div className="flex flex-col gap-2">
+            <Button variant="danger" fullWidth onClick={leave}>
+              Descartar
+            </Button>
+            <Button variant="tonal" fullWidth onClick={() => setConfirmingDiscard(false)}>
+              Continuar editando
+            </Button>
+          </div>
+        </Sheet>
       )}
     </div>
   )

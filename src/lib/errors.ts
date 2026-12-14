@@ -8,13 +8,23 @@ const UNIQUE_MESSAGES: Record<string, string> = {
   reactions_pkey: 'Você já reagiu com esse emoji.',
 }
 
+/** Violações de CHECK que o front já evita, mas que podem vir de dados antigos. */
+const CHECK_MESSAGES: Record<string, string> = {
+  activities_points_range: 'Cada atividade deve valer de 0,5 a 100 pontos.',
+  activities_points_check: 'Cada atividade deve valer de 0,5 a 100 pontos.',
+  check_ins_caption_check: 'A legenda pode ter no máximo 280 caracteres.',
+  challenges_coop_goal_pts_check: 'A meta do casal precisa ser maior que zero.',
+  challenges_together_bonus_range: 'O bônus de Treino Junto pode ser de no máximo 100 pontos.',
+}
+
 /** Códigos de erro do Supabase Auth → PT-BR. */
 const AUTH_MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha incorretos.',
   user_already_exists: 'Este e-mail já está cadastrado. Tente entrar.',
   email_exists: 'Este e-mail já está cadastrado. Tente entrar.',
   email_not_confirmed: 'Confirme seu e-mail pelo link que enviamos antes de entrar.',
-  weak_password: 'Senha fraca: use pelo menos 6 caracteres.',
+  weak_password: 'Senha fraca: use pelo menos 8 caracteres.',
+  same_password: 'A nova senha precisa ser diferente da atual.',
   over_email_send_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
   over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
   validation_failed: 'Confira os dados informados.',
@@ -47,6 +57,10 @@ export function getErrorMessage(error: unknown): string {
     if (error.code === '23505') {
       const constraint = Object.keys(UNIQUE_MESSAGES).find((name) => error.message.includes(name))
       return constraint ? UNIQUE_MESSAGES[constraint] : 'Esse registro já existe.'
+    }
+    if (error.code === '23514') {
+      const constraint = Object.keys(CHECK_MESSAGES).find((name) => error.message.includes(name))
+      return constraint ? CHECK_MESSAGES[constraint] : 'Algum valor está fora do permitido. Confira os dados.'
     }
     if (error.code === '42501') return 'Você não tem permissão para fazer isso.'
   }

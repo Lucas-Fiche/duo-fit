@@ -39,6 +39,8 @@ diário de treinos com fotos, Days Off e evolução de peso.
    6. `20261218000000_effort_only_workouts.sql` (nível de esforço só em treinos; issue #3)
    7. `20261219000000_day_off_messages.sql` (mensagens de erro com o nome Day Off)
    8. `20261220000000_cancel_challenge_and_reaction_push.sql` (cancelar desafio em andamento e push de reações)
+   9. `20261221000000_security_hardening.sql` (convite limitado a 2 pessoas, status do convite, CHECKs de pontos,
+      RLS das reações e limites do Storage)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
@@ -52,13 +54,16 @@ diário de treinos com fotos, Days Off e evolução de peso.
      ```
 3. **Authentication → URL Configuration:**
    - *Site URL:* `http://localhost:5173` (troque pela URL de produção depois).
-   - *Redirect URLs:* adicione `http://localhost:5173/**` (e a URL de produção com `/**`).
+   - *Redirect URLs:* adicione `http://localhost:5173/**` (e a URL de produção com `/**`). O `/**` cobre também
+     o link de “Esqueci minha senha”, que abre `/redefinir-senha`.
 4. **Login com Google (opcional):**
    - No Google Cloud Console, crie um *OAuth Client ID* do tipo “Web application”.
    - Em *Authorized redirect URIs*, use a URL de callback mostrada em
      **Supabase → Authentication → Sign In / Providers → Google**.
    - Cole o Client ID e o Client Secret nesse mesmo provedor do Supabase e ative-o.
-5. **Confirmação de e-mail:** por padrão o Supabase exige confirmar o e-mail no cadastro.
+5. **Senha mínima:** em *Authentication → Sign In / Providers → Email*, defina *Minimum password length* como **8**
+   (o app já pede 8 no cadastro; assim o servidor também garante).
+6. **Confirmação de e-mail:** por padrão o Supabase exige confirmar o e-mail no cadastro.
    Para testar mais rápido, desative em *Authentication → Sign In / Providers → Email → Confirm email*.
 
 ### 2. Configurar e iniciar o app

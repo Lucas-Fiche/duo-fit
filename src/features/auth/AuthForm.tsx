@@ -2,7 +2,8 @@ import { MailCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, TextField } from '@/components/ui'
 import { getErrorMessage } from '@/lib/errors'
-import { signInWithEmail, signUpWithEmail } from '@/services/auth.service'
+import { MIN_PASSWORD_LENGTH, signInWithEmail, signUpWithEmail } from '@/services/auth.service'
+import { ForgotPasswordForm } from './ForgotPasswordForm'
 
 export type AuthMode = 'signin' | 'signup'
 
@@ -20,11 +21,17 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [confirmationSentTo, setConfirmationSentTo] = useState<string | null>(null)
+  const [forgotPassword, setForgotPassword] = useState(false)
 
   const isSignUp = mode === 'signup'
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    // Mensagem nossa em PT-BR (a validação nativa do navegador pode vir em inglês).
+    if (isSignUp && password.length < MIN_PASSWORD_LENGTH) {
+      setError(`A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`)
+      return
+    }
     setError(null)
     setIsSubmitting(true)
     try {
@@ -40,6 +47,10 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  if (forgotPassword) {
+    return <ForgotPasswordForm initialEmail={email} onBack={() => setForgotPassword(false)} />
   }
 
   if (confirmationSentTo) {
@@ -80,13 +91,22 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
       <TextField
         label="Senha"
         type="password"
-        placeholder={isSignUp ? 'Mínimo de 6 caracteres' : 'Sua senha'}
+        placeholder={isSignUp ? `Mínimo de ${MIN_PASSWORD_LENGTH} caracteres` : 'Sua senha'}
         autoComplete={isSignUp ? 'new-password' : 'current-password'}
         required
-        minLength={6}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
+        hint={isSignUp ? `Use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` : undefined}
       />
+      {!isSignUp && (
+        <button
+          type="button"
+          onClick={() => setForgotPassword(true)}
+          className="-mt-2 self-end text-label-lg text-primary hover:underline"
+        >
+          Esqueci minha senha
+        </button>
+      )}
 
       <ErrorMessage message={error ?? externalError} />
 

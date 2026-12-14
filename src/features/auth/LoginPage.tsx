@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useLocation } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Card, SegmentedControl } from '@/components/ui'
+import { INVITE_UNAVAILABLE } from '@/features/lobby/inviteMessages'
+import { useInviteStatus } from '@/hooks/useChallenges'
 import { AuthForm, type AuthMode } from './AuthForm'
 import { GoogleButton } from './GoogleButton'
 
@@ -10,6 +12,10 @@ export function LoginPage() {
   // Se veio de um link de convite, volta para ele depois do login.
   const from = (location.state as { from?: string } | null)?.from ?? '/'
   const cameFromInvite = from.startsWith('/convite/')
+  // Antes de dizer "você recebeu um convite", confere se ele ainda vale.
+  const inviteStatus = useInviteStatus(cameFromInvite ? from.slice('/convite/'.length) : '')
+  const unavailable =
+    inviteStatus.data && inviteStatus.data !== 'open' ? INVITE_UNAVAILABLE[inviteStatus.data] : null
 
   const [mode, setMode] = useState<AuthMode>(cameFromInvite ? 'signup' : 'signin')
   const [googleError, setGoogleError] = useState<string | null>(null)
@@ -18,11 +24,18 @@ export function LoginPage() {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
       <div className="flex flex-col items-center gap-3 text-center">
         <Logo />
-        <p className="text-body-md text-on-surface-variant">
-          {cameFromInvite
-            ? 'Você recebeu um convite! Entre ou crie sua conta para aceitar.'
-            : 'Desafio fitness a dois: placar competitivo, meta do casal e muito treino.'}
-        </p>
+        {unavailable ? (
+          <div role="status" className="flex flex-col gap-1 rounded-md bg-surface-container-low px-4 py-3">
+            <p className="font-display text-title-md text-on-surface">{unavailable.title}</p>
+            <p className="text-body-sm text-on-surface-variant">{unavailable.body}</p>
+          </div>
+        ) : (
+          <p className="text-body-md text-on-surface-variant">
+            {cameFromInvite && !inviteStatus.isLoading
+              ? 'Você recebeu um convite! Entre ou crie sua conta para aceitar.'
+              : 'Desafio fitness a dois: placar competitivo, meta do casal e muito treino.'}
+          </p>
+        )}
       </div>
 
       <Card className="flex flex-col gap-5 p-5">

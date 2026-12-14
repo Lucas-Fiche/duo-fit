@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect } from 'react'
 import { useRequiredUser } from '@/contexts/AuthContext'
+import { setLobbyNotice } from '@/lib/lobbyNotice'
 import { queryKeys } from '@/lib/queryKeys'
 import { supabase } from '@/lib/supabase'
 import {
@@ -9,6 +10,7 @@ import {
   createChallenge,
   getCurrentChallenge,
   getInvitePreview,
+  getInviteStatus,
   joinChallenge,
   normalizeInviteCode,
 } from '@/services/challenges.service'
@@ -43,15 +45,32 @@ export function useJoinChallenge() {
   return useMutation({ mutationFn: joinChallenge, onSuccess: invalidate })
 }
 
-export function useCancelChallenge() {
-  const invalidate = useInvalidateCurrentChallenge()
-  return useMutation({ mutationFn: cancelChallenge, onSuccess: invalidate })
+/**
+ * Depois de cancelar: deixa o aviso para o Lobby e zera o desafio atual no
+ * cache, e os guards levam ao Lobby. Fica no nível do hook (e não no
+ * `mutate`) porque a tela que pediu o cancelamento desmonta nesse momento.
+ */
+function useLeaveCancelledChallenge(notice: string) {
+  const user = useRequiredUser()
+  const queryClient = useQueryClient()
+  return useCallback(() => {
+    const key = queryKeys.currentChallenge(user.id)
+    setLobbyNotice(notice)
+    queryClient.setQueryData(key, null)
+    void queryClient.invalidateQueries({ queryKey: key })
+  }, [notice, queryClient, user.id])
 }
 
-/** Cancela o desafio ativo; os guards levam os dois para o Lobby. */
+/** Cancela o desafio que ainda aguarda o parceiro (sala de espera). */
+export function useCancelChallenge() {
+  const leave = useLeaveCancelledChallenge('Desafio cancelado. O código de convite não funciona mais.')
+  return useMutation({ mutationFn: cancelChallenge, onSuccess: leave })
+}
+
+/** Cancela o desafio ativo; o parceiro é levado ao Lobby pelo Realtime. */
 export function useCancelActiveChallenge() {
-  const invalidate = useInvalidateCurrentChallenge()
-  return useMutation({ mutationFn: cancelActiveChallenge, onSuccess: invalidate })
+  const leave = useLeaveCancelledChallenge('Desafio cancelado. Quando quiserem, é só criar outro.')
+  return useMutation({ mutationFn: cancelActiveChallenge, onSuccess: leave })
 }
 
 export function useInvitePreview(code: string) {
@@ -59,6 +78,16 @@ export function useInvitePreview(code: string) {
   return useQuery({
     queryKey: queryKeys.invitePreview(normalized),
     queryFn: () => getInvitePreview(normalized),
+    enabled: normalized.length > 0,
+  })
+}
+
+/** Situação do convite (aberto, completo...). Não exige login. */
+export function useInviteStatus(code: string) {
+  const normalized = normalizeInviteCode(code)
+  return useQuery({
+    queryKey: queryKeys.inviteStatus(normalized),
+    queryFn: () => getInviteStatus(normalized),
     enabled: normalized.length > 0,
   })
 }

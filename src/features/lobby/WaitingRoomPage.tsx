@@ -1,18 +1,20 @@
-import { Check, Copy, Share2 } from 'lucide-react'
+import { Check, Copy, LogOut, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Avatar, Button, Card, CardTitle, ErrorMessage } from '@/components/ui'
+import { Avatar, Button, Card, CardTitle } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useCancelChallenge, useCurrentChallenge, useWaitForPartner } from '@/hooks/useChallenges'
+import { useCurrentChallenge, useWaitForPartner } from '@/hooks/useChallenges'
+import { formatNumber } from '@/constants/activities'
 import { formatDateBR } from '@/lib/dates'
-import { getErrorMessage } from '@/lib/errors'
+import { signOut } from '@/services/auth.service'
 import { buildInviteLink } from '@/services/challenges.service'
+import { CancelWaitingSheet } from './CancelWaitingSheet'
 
 /** Tela de quem criou o desafio enquanto o parceiro não entra. */
 export function WaitingRoomPage() {
   const { challenge, me } = useChallenge()
-  const cancel = useCancelChallenge()
   const [copied, setCopied] = useState(false)
+  const [confirmingCancel, setConfirmingCancel] = useState(false)
 
   // Atualização ao vivo (Realtime) + consulta a cada 15s como plano B.
   useWaitForPartner(challenge.id)
@@ -42,15 +44,23 @@ export function WaitingRoomPage() {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  function handleCancel() {
-    if (window.confirm('Cancelar este desafio? O código de convite deixará de funcionar.')) {
-      cancel.mutate(challenge.id)
-    }
-  }
-
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-10">
-      <PageHeader eyebrow="Sala de espera" title={challenge.name} />
+      <PageHeader
+        eyebrow="Sala de espera"
+        title={challenge.name}
+        action={
+          // Discreto: o desafio continua aguardando mesmo depois de sair.
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="inline-flex items-center gap-1 text-label-sm text-on-surface-variant hover:text-primary"
+          >
+            <LogOut className="size-4" aria-hidden />
+            Sair da conta
+          </button>
+        }
+      />
 
       <main className="flex flex-col gap-4 px-4">
         {/* Status da dupla */}
@@ -111,7 +121,7 @@ export function WaitingRoomPage() {
               </dd>
             </div>
             <div className="rounded-md bg-tertiary-container p-3">
-              <dt className="text-on-surface-variant">Meta {challenge.coop_goal_pts} pts</dt>
+              <dt className="text-on-surface-variant">Meta {formatNumber(challenge.coop_goal_pts)} pts</dt>
               <dd className="font-display text-title-md">
                 {coopReward?.emoji} {coopReward?.title}
               </dd>
@@ -119,11 +129,18 @@ export function WaitingRoomPage() {
           </dl>
         </Card>
 
-        <ErrorMessage message={cancel.error ? getErrorMessage(cancel.error) : null} />
-        <Button variant="ghost" isLoading={cancel.isPending} onClick={handleCancel}>
+        <Button variant="ghost" onClick={() => setConfirmingCancel(true)}>
           Cancelar desafio
         </Button>
       </main>
+
+      {confirmingCancel && (
+        <CancelWaitingSheet
+          challengeId={challenge.id}
+          challengeName={challenge.name}
+          onClose={() => setConfirmingCancel(false)}
+        />
+      )}
     </div>
   )
 }

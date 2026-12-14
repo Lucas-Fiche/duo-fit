@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Chip, TextField, Toggle } from '@/components/ui'
 import { ACTIVITY_ICONS, PROOF_LABELS } from '@/constants/activities'
+import { getActivityPointsError, MAX_ACTIVITY_POINTS, MIN_ACTIVITY_POINTS } from '@/lib/activityPoints'
 import { cn } from '@/lib/cn'
 import type { ActivityDraft, ProofType } from '@/types/domain'
 
@@ -24,7 +25,18 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
   const [activity, setActivity] = useState(initial)
   const update = (patch: Partial<ActivityDraft>) => setActivity((current) => ({ ...current, ...patch }))
 
-  const isValid = activity.name.trim().length > 0 && activity.points > 0
+  // Texto do campo separado do número: assim "0", "-3" ou vazio continuam
+  // visíveis enquanto a pessoa digita, com a explicação embaixo.
+  const [pointsText, setPointsText] = useState(String(initial.points))
+  const pointsError =
+    pointsText.trim() === '' ? 'Informe quantos pontos a atividade vale.' : getActivityPointsError(activity.points)
+
+  const isValid = activity.name.trim().length > 0 && pointsError === null
+
+  function changePoints(value: string) {
+    setPointsText(value)
+    update({ points: Number(value.replace(',', '.')) })
+  }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -46,14 +58,23 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
           label="Pontos"
           type="number"
           inputMode="decimal"
-          min={0.5}
-          max={99}
+          min={MIN_ACTIVITY_POINTS}
+          max={MAX_ACTIVITY_POINTS}
           step={0.5}
-          value={activity.points || ''}
-          onChange={(e) => update({ points: Number(e.target.value) })}
-          className="tabular font-mono"
+          value={pointsText}
+          onChange={(e) => changePoints(e.target.value)}
+          aria-invalid={pointsError !== null}
+          aria-describedby="activity-points-help"
+          className={cn('tabular font-mono', pointsError && 'border-error')}
         />
       </div>
+      {/* Fora da coluna estreita do campo, para a explicação caber numa linha. */}
+      <p
+        id="activity-points-help"
+        className={cn('-mt-2 text-body-sm', pointsError ? 'text-error' : 'text-on-surface-variant')}
+      >
+        {pointsError ?? `De ${MIN_ACTIVITY_POINTS.toLocaleString('pt-BR')} a ${MAX_ACTIVITY_POINTS} pontos.`}
+      </p>
 
       <div className="flex flex-col gap-1.5">
         <span className="text-label-lg">Ícone</span>

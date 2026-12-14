@@ -23,11 +23,9 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
   }
 
   function openCustom() {
-    // Começa do valor que estava valendo, para o casal só ajustar.
-    onChange({
-      coopGoalMode: 'custom',
-      customCoopGoalPts: draft.customCoopGoalPts || getDraftCoopGoal(draft),
-    })
+    // Começa do valor que está valendo agora (o da intensidade marcada),
+    // e não de um valor personalizado antigo, para o casal só ajustar.
+    onChange({ coopGoalMode: 'custom', customCoopGoalPts: getDraftCoopGoal(draft) })
   }
 
   return (
@@ -85,9 +83,11 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
                 inputMode="numeric"
                 min={1}
                 max={MAX_COOP_GOAL}
+                step={1}
                 autoFocus
                 value={draft.customCoopGoalPts || ''}
-                onChange={(e) => onChange({ customCoopGoalPts: Number(e.target.value) })}
+                // Inteiro: o banco guarda 1 casa decimal e arredondaria (299,95 → 300).
+                onChange={(e) => onChange({ customCoopGoalPts: Math.round(Number(e.target.value)) || 0 })}
                 className="tabular h-10 w-24 rounded-full bg-surface-container-lowest text-center font-display text-input text-tertiary outline-none focus:ring-2 focus:ring-tertiary"
               />
               <span className="text-body-sm text-on-surface-variant">pts</span>
