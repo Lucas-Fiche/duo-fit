@@ -199,7 +199,7 @@ supabase/functions/    Edge Function send-push (entrega das notificações)
 src/
 ├─ app/                Rotas (router.tsx), guards e providers
 ├─ lib/                Cliente Supabase, tipos do banco, datas, erros, compressão de imagem
-├─ constants/          Recompensas e atividades padrão, emojis de reação
+├─ constants/          Recompensas, atividades padrão e ícones, Catálogo de Modalidades, emojis de reação
 ├─ types/              Tipos de domínio
 ├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio atual, eu × parceiro)
 ├─ services/           Funções que conversam com o Supabase (uma por domínio)
@@ -254,6 +254,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - [x] Alterar senha no Editar perfil (confere a senha atual; contas do Google podem criar uma)
 - [x] Redesign visual: todas as telas (design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio, Sala de espera, Login/Cadastro, Entrar no desafio, Lobby e 404)
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
+- [x] Catálogo de Modalidades no Criar Desafio (28 modalidades em 5 categorias, busca, até 12 atividades por desafio)
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
 - [x] Novo Check-in + Day Off
 - [x] Diário: Feed com reações e Evolução

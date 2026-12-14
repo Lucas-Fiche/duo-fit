@@ -1,8 +1,9 @@
 import { useReducer } from 'react'
-import { DEFAULT_ACTIVITIES } from '@/constants/activities'
+import { DEFAULT_ACTIVITIES, MAX_ACTIVITIES } from '@/constants/activities'
 import { PRESET_REWARDS } from '@/constants/rewards'
 import { DEFAULT_GOAL_INTENSITY, MAX_COOP_GOAL, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
 import { todayIn } from '@/lib/dates'
+import { normalizeText } from '@/lib/text'
 import type { ActivityDraft, RewardKind, RewardOption } from '@/types/domain'
 
 /** Tudo que o casal preenche na tela "Criar Novo Desafio". */
@@ -32,6 +33,8 @@ type Action =
   | { type: 'addCustomReward'; kind: RewardKind; reward: RewardOption }
   | { type: 'saveActivity'; activity: ActivityDraft }
   | { type: 'removeActivity'; activityId: string }
+  /** "Concluir" do catálogo: entra o que foi marcado e sai o que foi desmarcado. */
+  | { type: 'applyCatalog'; add: ActivityDraft[]; removeIds: string[] }
 
 const REWARD_FIELD: Record<RewardKind, 'x1RewardId' | 'coopRewardId'> = {
   x1: 'x1RewardId',
@@ -66,6 +69,12 @@ function reducer(state: ChallengeDraft, action: Action): ChallengeDraft {
 
     case 'removeActivity':
       return { ...state, activities: state.activities.filter((activity) => activity.id !== action.activityId) }
+
+    case 'applyCatalog': {
+      const kept = state.activities.filter((activity) => !action.removeIds.includes(activity.id))
+      // Rede de segurança: o catálogo já respeita o limite, mas nunca passamos dele.
+      return { ...state, activities: [...kept, ...action.add].slice(0, MAX_ACTIVITIES) }
+    }
   }
 }
 
@@ -116,8 +125,10 @@ export function validateDraft(draft: ChallengeDraft): DraftError[] {
   if (!draft.x1RewardId) other('Escolha o prêmio do vencedor.')
   if (!draft.coopRewardId) other('Escolha o prêmio conjunto.')
   if (draft.activities.length === 0) other('Adicione ao menos uma atividade ao catálogo.')
+  if (draft.activities.length > MAX_ACTIVITIES) other(`O desafio pode ter no máximo ${MAX_ACTIVITIES} atividades.`)
 
-  const names = draft.activities.map((activity) => activity.name.trim().toLowerCase())
+  // Sem acentos e maiúsculas: "Natação" e "natacao" contam como repetidas.
+  const names = draft.activities.map((activity) => normalizeText(activity.name))
   if (new Set(names).size !== names.length) other('Há atividades com o mesmo nome no catálogo.')
   return errors
 }
@@ -141,5 +152,6 @@ export function useChallengeDraft() {
     addCustomReward: (kind: RewardKind, reward: RewardOption) => dispatch({ type: 'addCustomReward', kind, reward }),
     saveActivity: (activity: ActivityDraft) => dispatch({ type: 'saveActivity', activity }),
     removeActivity: (activityId: string) => dispatch({ type: 'removeActivity', activityId }),
+    applyCatalog: (add: ActivityDraft[], removeIds: string[]) => dispatch({ type: 'applyCatalog', add, removeIds }),
   }
 }

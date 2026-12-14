@@ -54,7 +54,8 @@ function revealFirstError(field: DraftField) {
 
 export function CreateChallengePage() {
   const navigate = useNavigate()
-  const { draft, patch, selectReward, addCustomReward, saveActivity, removeActivity } = useChallengeDraft()
+  const { draft, patch, selectReward, addCustomReward, saveActivity, removeActivity, applyCatalog } =
+    useChallengeDraft()
   const createChallenge = useCreateChallenge()
   const progress = useScrollProgress()
   // Depois da 1ª tentativa, os erros são recalculados a cada mudança: some
@@ -110,7 +111,12 @@ export function CreateChallengePage() {
       <main className="flex flex-col gap-7 px-4 pt-5">
         <BasicsSection draft={draft} onChange={patch} errors={validationErrors} />
         <RewardsSection draft={draft} onChange={patch} onSelectReward={selectReward} onAddReward={addCustomReward} />
-        <ActivityCatalogSection activities={draft.activities} onSave={saveActivity} onRemove={removeActivity} />
+        <ActivityCatalogSection
+          activities={draft.activities}
+          onSave={saveActivity}
+          onRemove={removeActivity}
+          onApplyCatalog={applyCatalog}
+        />
         <CoupleRulesSection draft={draft} onChange={patch} />
         <DraftSummary draft={draft} coopGoal={coopGoal} />
 

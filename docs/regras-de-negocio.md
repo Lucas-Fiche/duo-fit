@@ -66,6 +66,16 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 ## Catálogo e check-in
 
 - Catálogo configurável no Setup: nome, ícone, pontos, comprovação e “conta como treino”.
+- O Setup abre com 4 atividades: Musculação e Cardio (treinos, 2 pts, foto na hora), Dieta 100% (1 pt) e Meta de Água (0,5 pt), os dois hábitos com foto ou print.
+- **Limite de 12 atividades por desafio** (`MAX_ACTIVITIES`), para a tela de Novo Check-in não ficar longa demais. Ao chegar a 12, “Criar atividade personalizada” trava e o catálogo só deixa marcar outra modalidade depois de desmarcar uma. O Setup também recusa criar o desafio com mais de 12. O limite é do app; o banco não limita a quantidade.
+- **Atividades repetidas:** comparadas sem acentos e sem diferença de maiúsculas (“Natação” = “natacao”); o Setup não deixa criar o desafio com nomes repetidos.
+- **Catálogo de Modalidades** (“+ Explorar catálogo de modalidades”, dados em `src/constants/activityCatalog.ts`):
+  - 5 categorias: Força & Academia, Cardio & Rua, Esportes e Corpo & Mente (treinos) e Hábitos.
+  - **Treinos:** 2 pts, Foto na hora, contam como treino (com esforço 1–5). **Hábitos:** 1 pt, Foto/Print, não contam como treino (sem esforço). Pontos, ícone e comprovação podem ser editados depois, no Setup.
+  - **Busca** pelo nome da modalidade ou da categoria, sem diferença de acentos e maiúsculas (“esporte” mostra todos os Esportes). Sem resultado, dá para criar o texto buscado como atividade personalizada.
+  - O que já está no desafio aparece marcado (“no desafio”). As atividades padrão contam como os itens equivalentes: Dieta 100% = “Dieta / Alimentação Limpa”, Meta de Água = “Hidratação (Água)”.
+  - Um toque marca ou desmarca. Ao concluir, as modalidades marcadas entram no desafio e as desmarcadas que estavam nele saem.
+  - Cada hábito adicionado aumenta a meta cooperativa sugerida, porque a sugestão supõe que o casal faz todos os hábitos todo dia (dos treinos conta só o de maior valor).
 - **Pontos por atividade:** de **0,5 a 100**, de 0,5 em 0,5. O mínimo é 0,5 (e não 1) porque o catálogo padrão traz a Meta de Água com 0,5 pt. Valor vazio, zero, negativo, acima de 100 ou quebrado (ex.: 1,3) mostra a explicação embaixo do campo e trava o Salvar; o banco garante a mesma regra (`activities_points_range`). O bônus de Treino Junto vai até 100 (`challenges_together_bonus_range`).
 - **Limite diário:** cada atividade 1x por dia por pessoa (índice único `check_ins_one_activity_per_day`).
 - **Comprovação:**
@@ -84,14 +94,14 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
 ## “Conta como treino”
 
-Só atividades marcadas como treino (padrão: Musculação e Cardio):
+Só atividades marcadas como treino (padrão: Musculação, Cardio e todas as modalidades de treino do catálogo):
 - pedem o **nível de esforço**;
 - mantêm o **streak**;
 - **estornam** o Day Off do dia;
 - permitem o toggle **Treinamos juntos hoje?**;
 - contam para “Ana já treinou hoje” e para a Consistência Semanal.
 
-Dieta e Água somam pontos, mas não fazem nada disso.
+Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação) somam pontos, mas não fazem nada disso.
 
 ## Sem VAR — reações
 

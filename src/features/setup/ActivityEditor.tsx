@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Chip, TextField, Toggle } from '@/components/ui'
-import { ACTIVITY_ICONS, PROOF_LABELS } from '@/constants/activities'
+import { ACTIVITY_ICON_LIST, PROOF_LABELS } from '@/constants/activities'
 import { getActivityPointsError, MAX_ACTIVITY_POINTS, MIN_ACTIVITY_POINTS } from '@/lib/activityPoints'
 import { cn } from '@/lib/cn'
 import type { ActivityDraft, ProofType } from '@/types/domain'
@@ -81,16 +81,17 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
 
       <div className="flex flex-col gap-1.5">
         <span className="font-display text-label-lg font-extrabold text-on-surface">Ícone</span>
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(ACTIVITY_ICONS).map(([key, Icon]) => (
+        {/* Grade de 8 colunas: os 32 ícones cabem em 4 linhas sem esticar o formulário. */}
+        <div className="grid grid-cols-8 gap-1.5">
+          {ACTIVITY_ICON_LIST.map(({ key, label, Icon }) => (
             <button
               key={key}
               type="button"
-              aria-label={`Ícone ${key}`}
+              aria-label={`Ícone: ${label}`}
               aria-pressed={activity.icon === key}
               onClick={() => update({ icon: key })}
               className={cn(
-                'inline-flex size-10 items-center justify-center rounded-md border-2 transition duration-[120ms]',
+                'inline-flex aspect-square w-full items-center justify-center rounded-md border-2 transition duration-[120ms]',
                 activity.icon === key
                   ? 'border-coral bg-coral text-white'
                   : 'border-stroke bg-surface-container-lowest text-on-surface-variant',

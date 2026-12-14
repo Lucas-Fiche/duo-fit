@@ -1,23 +1,26 @@
 import { Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { IconButton } from '@/components/ui'
-import { formatPoints, getActivityIcon, PROOF_LABELS } from '@/constants/activities'
+import { formatPoints, getActivityIcon, MAX_ACTIVITIES, PROOF_LABELS } from '@/constants/activities'
 import type { ActivityDraft } from '@/types/domain'
 import { ActivityEditor } from './ActivityEditor'
+import { ActivityCatalogSheet } from './catalog/ActivityCatalogSheet'
 import { SetupSection } from './SetupSection'
 
 type Props = {
   activities: ActivityDraft[]
   onSave: (activity: ActivityDraft) => void
   onRemove: (activityId: string) => void
+  /** Concluir do Catálogo de Modalidades. */
+  onApplyCatalog: (add: ActivityDraft[], removeIds: string[]) => void
 }
 
 const NEW_ACTIVITY_ID = 'new'
 
-function emptyActivity(): ActivityDraft {
+function emptyActivity(name = ''): ActivityDraft {
   return {
     id: crypto.randomUUID(),
-    name: '',
+    name,
     icon: 'heart-pulse',
     points: 1,
     proof: 'live_photo',
@@ -25,24 +28,33 @@ function emptyActivity(): ActivityDraft {
   }
 }
 
-export function ActivityCatalogSection({ activities, onSave, onRemove }: Props) {
+export function ActivityCatalogSection({ activities, onSave, onRemove, onApplyCatalog }: Props) {
   // Qual atividade está aberta para edição ('new' = criando uma nova).
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [newActivity, setNewActivity] = useState<ActivityDraft>(emptyActivity)
+  const [newActivity, setNewActivity] = useState<ActivityDraft>(() => emptyActivity())
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const isFull = activities.length >= MAX_ACTIVITIES
 
   function handleSave(activity: ActivityDraft) {
     onSave(activity)
     setEditingId(null)
   }
 
-  function startNew() {
-    setNewActivity(emptyActivity())
+  /** Abre o formulário de atividade personalizada (já com um nome, se veio da busca do catálogo). */
+  function startNew(name = '') {
+    setNewActivity(emptyActivity(name))
     setEditingId(NEW_ACTIVITY_ID)
+    setCatalogOpen(false)
   }
 
   return (
     <SetupSection step={3} title="Catálogo de Pontos">
-      <p className="-mt-2 text-body-sm text-on-surface-variant">Cada atividade vale 1x por dia por pessoa.</p>
+      <p className="-mt-2 text-body-sm text-on-surface-variant">
+        Cada atividade vale 1x por dia por pessoa.{' '}
+        <span className="tabular font-display font-extrabold text-on-surface">
+          {activities.length}/{MAX_ACTIVITIES}
+        </span>
+      </p>
 
       <ul className="flex flex-col gap-2.5">
         {activities.map((activity) => {
@@ -93,13 +105,39 @@ export function ActivityCatalogSection({ activities, onSave, onRemove }: Props) 
       {editingId === NEW_ACTIVITY_ID ? (
         <ActivityEditor initial={newActivity} onSave={handleSave} onCancel={() => setEditingId(null)} />
       ) : (
-        <button
-          type="button"
-          onClick={startNew}
-          className="flex h-12 items-center justify-center gap-1 rounded-md border-2 border-dashed border-stroke font-display text-label-lg font-extrabold text-primary"
-        >
-          <Plus className="size-4" aria-hidden /> Adicionar atividade
-        </button>
+        <div className="flex flex-col gap-2.5">
+          {/* Mesmo visual do botão "outline", mas com altura mínima (não fixa): em
+              telas estreitas o texto pode quebrar em 2 linhas sem vazar. */}
+          <button
+            type="button"
+            onClick={() => setCatalogOpen(true)}
+            className="press-3d flex min-h-12 w-full items-center justify-center gap-1.5 rounded-md border-2 border-stroke bg-surface-container-lowest px-4 py-2 font-display text-[15px] leading-tight font-extrabold text-primary [--press-depth:2px] hover:bg-primary-soft"
+          >
+            <Plus className="size-4 shrink-0" aria-hidden /> Explorar catálogo de modalidades
+          </button>
+          <button
+            type="button"
+            onClick={() => startNew()}
+            disabled={isFull}
+            className="flex h-12 items-center justify-center gap-1 rounded-md border-2 border-dashed border-stroke font-display text-label-lg font-extrabold text-primary disabled:text-on-surface-variant disabled:opacity-60"
+          >
+            <Plus className="size-4" aria-hidden /> Criar atividade personalizada
+          </button>
+          {isFull && (
+            <p className="text-center text-body-sm text-on-surface-variant">
+              Limite de {MAX_ACTIVITIES} atividades atingido. Remova uma para criar outra.
+            </p>
+          )}
+        </div>
+      )}
+
+      {catalogOpen && (
+        <ActivityCatalogSheet
+          activities={activities}
+          onConfirm={onApplyCatalog}
+          onCreateCustom={startNew}
+          onClose={() => setCatalogOpen(false)}
+        />
       )}
     </SetupSection>
   )
