@@ -1,3 +1,4 @@
+import { cardClasses } from '@/components/ui'
 import type { X1Outcome } from '@/lib/challengeResult'
 import { firstName } from '@/lib/names'
 import type { ChallengeResult } from '@/services/result.service'
@@ -20,12 +21,15 @@ export function X1PrizeBox({ result, outcome, userId }: X1PrizeBoxProps) {
   else message = `Você paga para ${nameOf(outcome.winner.userId)}. Promessa é dívida 😅`
 
   return (
-    <div className="flex w-full items-center gap-3 rounded-md bg-primary-soft p-3 text-left">
-      <span aria-hidden className="text-[32px] leading-none">
+    <div className={cardClasses({ tone: 'coral', className: 'flex w-full items-center gap-3 p-3.5 text-left' })}>
+      <span aria-hidden className="text-[36px] leading-none">
         {reward.emoji}
       </span>
       <div className="flex min-w-0 flex-col">
-        <span className="text-title-md text-on-surface">{reward.title}</span>
+        <span className="font-display text-label-sm font-extrabold tracking-wide text-primary uppercase">
+          Prêmio do X1
+        </span>
+        <span className="font-display text-title-md tracking-tight text-on-surface">{reward.title}</span>
         <span className="text-body-sm text-on-surface-variant">{message}</span>
       </div>
     </div>

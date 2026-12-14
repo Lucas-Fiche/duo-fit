@@ -31,7 +31,7 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-0.5">
-        <h3 className="text-label-lg">Meta de pontos do casal</h3>
+        <h3 className="font-display text-title-md tracking-tight text-on-surface">Meta de pontos do casal</h3>
         <p className="text-body-sm text-on-surface-variant">
           Calculada pela duração e pelo Catálogo de Pontos. Muda sozinha se vocês editarem essas partes.
         </p>
@@ -48,22 +48,21 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
               aria-checked={selected}
               onClick={() => selectIntensity(intensity.id)}
               className={cn(
-                'flex items-center gap-3 rounded-md border-2 px-3 py-2.5 text-left transition duration-[120ms]',
-                selected
-                  ? 'border-tertiary bg-tertiary-container text-on-tertiary-container'
-                  : 'border-transparent bg-surface-container-low hover:bg-surface-container',
+                'flex items-center gap-3 rounded-md border-2 border-b-4 px-3 py-2.5 text-left',
+                'transition-[background-color,border-color,transform] duration-[120ms] active:scale-[0.99]',
+                selected ? 'border-tertiary bg-tertiary-soft' : 'border-stroke bg-surface-container-lowest',
               )}
             >
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-1.5 text-label-lg">
+                <span className="flex items-center gap-1.5 font-display text-title-md tracking-tight text-on-surface">
                   {intensity.label}
                   {selected && <CircleCheck className="size-4 text-tertiary" aria-hidden />}
                 </span>
                 <span className="text-body-sm text-on-surface-variant">{intensity.subtitle}</span>
               </div>
-              <span className="tabular shrink-0 font-display text-headline-md text-tertiary">
+              <span className="tabular shrink-0 font-display text-headline-md font-extrabold text-tertiary">
                 {formatNumber(suggestCoopGoal(draft.activities, draft.durationDays, intensity.id))}
-                <span className="ml-1 text-label-sm text-on-surface-variant">pts</span>
+                <span className="ml-1 text-label-sm font-extrabold text-on-surface-variant">pts</span>
               </span>
             </button>
           )
@@ -72,8 +71,8 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
 
       {isCustom ? (
         <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-3 rounded-md border-2 border-tertiary bg-tertiary-container px-3 py-2">
-            <label htmlFor="coop-goal" className="text-label-lg text-on-tertiary-container">
+          <div className="flex items-center justify-between gap-3 rounded-md border-2 border-b-4 border-tertiary bg-tertiary-soft px-3 py-2">
+            <label htmlFor="coop-goal" className="font-display text-title-md tracking-tight text-on-tertiary-container">
               Valor personalizado
             </label>
             <div className="flex items-center gap-2">
@@ -88,7 +87,7 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
                 value={draft.customCoopGoalPts || ''}
                 // Inteiro: o banco guarda 1 casa decimal e arredondaria (299,95 → 300).
                 onChange={(e) => onChange({ customCoopGoalPts: Math.round(Number(e.target.value)) || 0 })}
-                className="tabular h-10 w-24 rounded-full bg-surface-container-lowest text-center font-display text-input text-tertiary outline-none focus:ring-2 focus:ring-tertiary"
+                className="tabular h-11 w-24 rounded-md border-2 border-tertiary-line bg-surface-container-lowest text-center font-display text-input font-extrabold text-tertiary outline-none focus:border-tertiary"
               />
               <span className="text-body-sm text-on-surface-variant">pts</span>
             </div>
@@ -101,7 +100,7 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
         <button
           type="button"
           onClick={openCustom}
-          className="inline-flex items-center gap-1.5 self-start text-label-lg text-tertiary hover:underline"
+          className="inline-flex items-center gap-1.5 self-start font-display text-label-lg font-extrabold text-tertiary hover:underline"
         >
           <Pencil className="size-3.5" aria-hidden />
           Personalizar valor manualmente

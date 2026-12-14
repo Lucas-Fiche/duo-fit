@@ -27,7 +27,7 @@ function RewardGrid({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         {options.map((reward) => (
           <RewardCard
             key={reward.id}
@@ -45,9 +45,9 @@ function RewardGrid({
 
 export function RewardsSection({ draft, onChange, onSelectReward, onAddReward }: Props) {
   return (
-    <SetupSection title="2. Recompensas">
+    <SetupSection step={2} title="Recompensas">
       <div className="flex flex-col gap-2">
-        <h3 className="text-label-lg">Prêmio do Vencedor</h3>
+        <h3 className="font-display text-title-md tracking-tight text-on-surface">Prêmio do Vencedor</h3>
         <p className="-mt-1 text-body-sm text-on-surface-variant">Pago por quem ficar em 2º lugar no placar.</p>
         <RewardGrid
           kind="x1"
@@ -58,12 +58,12 @@ export function RewardsSection({ draft, onChange, onSelectReward, onAddReward }:
         />
       </div>
 
-      <hr className="border-outline-variant" />
+      <hr className="border-t-2 border-stroke" />
 
       <CoopGoalSelector draft={draft} onChange={onChange} />
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-label-lg">Prêmio Conjunto (Cooperativo)</h3>
+        <h3 className="font-display text-title-md tracking-tight text-on-surface">Prêmio Conjunto (Cooperativo)</h3>
         <p className="-mt-1 text-body-sm text-on-surface-variant">Liberado quando a soma dos dois bater a meta.</p>
         <RewardGrid
           kind="coop"

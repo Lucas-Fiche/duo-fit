@@ -9,10 +9,10 @@ type Props = {
 
 export function CoupleRulesSection({ draft, onChange }: Props) {
   return (
-    <SetupSection title="4. Regras do Casal">
+    <SetupSection step={4} title="Regras do Casal">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
-          <span className="text-body-md">Days Off por pessoa</span>
+          <span className="font-display text-title-md tracking-tight text-on-surface">Days Off por pessoa</span>
           <span className="text-body-sm text-on-surface-variant">Day Off que protege o streak.</span>
         </div>
         <Stepper
@@ -26,7 +26,7 @@ export function CoupleRulesSection({ draft, onChange }: Props) {
 
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
-          <span className="text-body-md">Bônus de Treino Junto (pts)</span>
+          <span className="font-display text-title-md tracking-tight text-on-surface">Bônus de Treino Junto (pts)</span>
           <span className="text-body-sm text-on-surface-variant">Soma na meta do casal, 1x por dia.</span>
         </div>
         <Stepper
@@ -39,10 +39,10 @@ export function CoupleRulesSection({ draft, onChange }: Props) {
         />
       </div>
 
-      <hr className="border-outline-variant" />
+      <hr className="border-t-2 border-stroke" />
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-body-md">Ativar lembrete semanal de peso</span>
+        <span className="font-display text-title-md tracking-tight text-on-surface">Ativar lembrete semanal de peso</span>
         <Toggle
           label="Ativar lembrete semanal de peso"
           checked={draft.weeklyWeight}

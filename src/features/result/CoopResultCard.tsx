@@ -1,7 +1,8 @@
 import { PartyPopper } from 'lucide-react'
 import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
-import { Badge, Card, CardTitle } from '@/components/ui'
+import { PageSection } from '@/components/layout/PageSection'
+import { Card } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import type { ChallengeResult } from '@/services/result.service'
 
@@ -13,40 +14,42 @@ export function CoopResultCard({ result }: { result: ChallengeResult }) {
   const missing = coop.goalPoints - coop.totalPoints
 
   return (
-    <Card aria-label="Meta do casal" className="flex flex-col gap-3">
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex flex-col gap-1">
-          <CardTitle>Meta do casal</CardTitle>
-          {reached ? (
-            <Badge tone="cooperative" className="self-start">
-              <PartyPopper className="size-3" aria-hidden /> Meta batida
-            </Badge>
-          ) : (
-            <Badge className="self-start">Meta não batida</Badge>
-          )}
-        </div>
-        <p className="tabular shrink-0 text-right font-display font-bold text-on-surface-variant">
-          <span className="text-headline-md text-tertiary">{formatNumber(coop.totalPoints)}</span>
-          <span className="text-label-lg"> / {formatNumber(coop.goalPoints)} pts</span>
-        </p>
-      </header>
-
-      <CoopProgressBar
-        segments={buildCoopSegments(result.members, result.scores, coop.bonusPoints)}
-        goal={coop.goalPoints}
-        reward={reward}
-      />
-
-      {reward && (
-        <div className="flex flex-col rounded-md bg-tertiary-container/50 p-3">
-          <span className="text-title-md text-on-surface">{reward.title}</span>
-          <span className="text-body-sm text-on-surface-variant">
-            {reached
-              ? 'Vocês bateram a meta: esse prêmio é dos dois! 🎉'
-              : `Faltaram ${formatNumber(missing)} pts. Fica de motivação para o próximo!`}
+    <PageSection
+      title="Meta do casal"
+      aside={
+        reached ? (
+          <span className="inline-flex items-center gap-1 font-display font-extrabold text-tertiary">
+            <PartyPopper className="size-4" aria-hidden /> Meta batida
           </span>
-        </div>
-      )}
-    </Card>
+        ) : (
+          <span className="font-display font-extrabold">Meta não batida</span>
+        )
+      }
+    >
+      <Card className="flex flex-col gap-4">
+        {/* Número grande primeiro, como na Home. */}
+        <p className="tabular flex items-baseline gap-1.5 font-display font-extrabold">
+          <span className="text-[36px] leading-none text-tertiary">{formatNumber(coop.totalPoints)}</span>
+          <span className="text-headline-md text-on-surface-variant">/ {formatNumber(coop.goalPoints)} pts</span>
+        </p>
+
+        <CoopProgressBar
+          segments={buildCoopSegments(result.members, result.scores, coop.bonusPoints)}
+          goal={coop.goalPoints}
+          reward={reward}
+        />
+
+        {reward && (
+          <div className="flex flex-col gap-0.5 border-t-2 border-stroke pt-3">
+            <span className="font-display text-title-md tracking-tight text-on-surface">{reward.title}</span>
+            <span className="text-body-sm text-on-surface-variant">
+              {reached
+                ? 'Vocês bateram a meta: esse prêmio é dos dois! 🎉'
+                : `Faltaram ${formatNumber(missing)} pts. Fica de motivação para o próximo!`}
+            </span>
+          </div>
+        )}
+      </Card>
+    </PageSection>
   )
 }

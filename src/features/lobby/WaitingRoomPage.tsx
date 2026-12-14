@@ -2,10 +2,12 @@ import { Check, Copy, LogOut, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Avatar, Button, Card, CardTitle } from '@/components/ui'
+import { PageSection } from '@/components/layout/PageSection'
+import { Avatar, Button, Card, cardClasses } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCurrentChallenge, useWaitForPartner } from '@/hooks/useChallenges'
 import { formatNumber } from '@/constants/activities'
+import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
 import { signOut } from '@/services/auth.service'
 import { buildInviteLink } from '@/services/challenges.service'
@@ -55,7 +57,7 @@ export function WaitingRoomPage() {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="inline-flex items-center gap-1 text-label-sm text-on-surface-variant hover:text-primary"
+            className="inline-flex items-center gap-1 font-display text-label-lg font-extrabold text-on-surface-variant hover:text-primary"
           >
             <LogOut className="size-4" aria-hidden />
             Sair da conta
@@ -63,19 +65,19 @@ export function WaitingRoomPage() {
         }
       />
 
-      <main className="flex flex-col gap-4 px-4">
+      <main className="flex flex-col gap-7 px-4 pt-1">
         {/* Aviso de redirecionamento (ex.: tentou criar outro desafio). */}
         <FlashMessage />
         {/* Status da dupla */}
         <Card className="flex flex-col items-center gap-4 py-6 text-center">
           <div className="flex items-center">
             <Avatar name={me.profile.display_name} src={me.profile.avatar_url} color={me.color} size="lg" />
-            <span className="-ml-2 inline-flex size-14 items-center justify-center rounded-full border-2 border-dashed border-teal-accent bg-secondary-soft font-display text-title-md text-secondary">
+            <span className="-ml-2 inline-flex size-14 items-center justify-center rounded-full border-2 border-dashed border-teal-accent bg-secondary-soft font-display text-headline-md font-extrabold text-secondary">
               ?
             </span>
           </div>
           <div className="flex flex-col gap-1">
-            <p className="flex items-center justify-center gap-2 font-display text-title-md">
+            <p className="flex items-center justify-center gap-2 font-display text-headline-md tracking-tight text-on-surface">
               <span className="relative flex size-2.5">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-teal-accent opacity-75" />
                 <span className="relative inline-flex size-2.5 rounded-full bg-teal-accent" />
@@ -89,48 +91,41 @@ export function WaitingRoomPage() {
         </Card>
 
         {/* Código de convite */}
-        <Card className="flex flex-col gap-4">
-          <CardTitle>Código de convite</CardTitle>
-          <button
-            type="button"
-            onClick={() => void copyToClipboard(challenge.invite_code)}
-            className="flex items-center justify-center gap-3 rounded-md border border-dashed border-primary bg-primary-soft py-4"
-            aria-label="Copiar código de convite"
-          >
-            <span className="font-mono text-display-md tracking-[0.2em] text-primary">#{challenge.invite_code}</span>
-            {copied ? <Check className="size-5 text-success" /> : <Copy className="size-5 text-primary" />}
-          </button>
-          <Button fullWidth onClick={() => void handleShare()} leftIcon={<Share2 className="size-4" />}>
-            {copied ? 'Copiado!' : 'Compartilhar convite'}
-          </Button>
-        </Card>
+        <PageSection title="Código de convite" aside="Toque para copiar">
+          <Card className="flex flex-col gap-4">
+            {/* Borda tracejada: lembra um "ingresso" para entregar ao parceiro. */}
+            <button
+              type="button"
+              onClick={() => void copyToClipboard(challenge.invite_code)}
+              className="flex items-center justify-center gap-3 rounded-md border-2 border-dashed border-coral bg-primary-soft py-4 transition-transform duration-[120ms] active:scale-[0.98]"
+              aria-label="Copiar código de convite"
+            >
+              <span className="font-mono text-display-md tracking-[0.2em] text-primary">#{challenge.invite_code}</span>
+              {copied ? <Check className="size-5 text-success" /> : <Copy className="size-5 text-primary" />}
+            </button>
+            <Button fullWidth onClick={() => void handleShare()} leftIcon={<Share2 className="size-4" />}>
+              {copied ? 'Copiado!' : 'Compartilhar convite'}
+            </Button>
+          </Card>
+        </PageSection>
 
         {/* Resumo */}
-        <Card className="flex flex-col gap-3">
-          <CardTitle>Resumo do desafio</CardTitle>
-          <dl className="grid grid-cols-2 gap-3 text-body-sm">
-            <div className="rounded-md bg-surface-container-low p-3">
-              <dt className="text-on-surface-variant">Início</dt>
-              <dd className="font-display text-title-md">{formatDateBR(challenge.start_date)}</dd>
-            </div>
-            <div className="rounded-md bg-surface-container-low p-3">
-              <dt className="text-on-surface-variant">Duração</dt>
-              <dd className="font-display text-title-md">{challenge.duration_days} dias</dd>
-            </div>
-            <div className="rounded-md bg-primary-soft p-3">
-              <dt className="text-on-surface-variant">Prêmio do Vencedor</dt>
-              <dd className="font-display text-title-md">
-                {x1Reward?.emoji} {x1Reward?.title}
-              </dd>
-            </div>
-            <div className="rounded-md bg-tertiary-container p-3">
-              <dt className="text-on-surface-variant">Meta {formatNumber(challenge.coop_goal_pts)} pts</dt>
-              <dd className="font-display text-title-md">
-                {coopReward?.emoji} {coopReward?.title}
-              </dd>
-            </div>
+        <PageSection title="Resumo do desafio">
+          <dl className="grid grid-cols-2 gap-3">
+            <SummaryTile label="Início" value={formatDateBR(challenge.start_date)} />
+            <SummaryTile label="Duração" value={`${challenge.duration_days} dias`} />
+            <SummaryTile
+              tone="coral"
+              label="Prêmio do Vencedor"
+              value={x1Reward ? `${x1Reward.emoji} ${x1Reward.title}` : '—'}
+            />
+            <SummaryTile
+              tone="cooperative"
+              label={`Meta ${formatNumber(challenge.coop_goal_pts)} pts`}
+              value={coopReward ? `${coopReward.emoji} ${coopReward.title}` : '—'}
+            />
           </dl>
-        </Card>
+        </PageSection>
 
         <Button variant="ghost" onClick={() => setConfirmingCancel(true)}>
           Cancelar desafio
@@ -144,6 +139,28 @@ export function WaitingRoomPage() {
           onClose={() => setConfirmingCancel(false)}
         />
       )}
+    </div>
+  )
+}
+
+const TILE_LABEL = { default: 'text-on-surface-variant', coral: 'text-primary', cooperative: 'text-tertiary' }
+
+/** Quadro do resumo: rótulo pequeno colorido e valor em destaque. */
+function SummaryTile({
+  label,
+  value,
+  tone = 'default',
+}: {
+  label: string
+  value: string
+  tone?: 'default' | 'coral' | 'cooperative'
+}) {
+  return (
+    <div className={cardClasses({ tone, className: 'flex flex-col gap-1 p-3.5' })}>
+      <dt className={cn('font-display text-label-sm font-extrabold tracking-wide uppercase', TILE_LABEL[tone])}>
+        {label}
+      </dt>
+      <dd className="font-display text-title-md tracking-tight text-on-surface">{value}</dd>
     </div>
   )
 }

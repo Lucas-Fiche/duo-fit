@@ -30,7 +30,7 @@ export function BasicsSection({ draft, onChange, errors }: Props) {
   }
 
   return (
-    <SetupSection title="1. Básico">
+    <SetupSection step={1} title="Básico">
       <TextField
         id="challenge-name"
         label="Nome do Desafio"
@@ -51,7 +51,7 @@ export function BasicsSection({ draft, onChange, errors }: Props) {
         error={fieldError(errors, 'startDate')}
       />
       <div className="flex flex-col gap-1.5">
-        <span className="text-label-lg">Duração</span>
+        <span className="font-display text-label-lg font-extrabold text-on-surface">Duração</span>
         <div className="grid grid-cols-3 gap-2">
           {DURATIONS.map((days) => (
             <Chip key={days} selected={draft.durationDays === days} onClick={() => onChange({ durationDays: days })}>

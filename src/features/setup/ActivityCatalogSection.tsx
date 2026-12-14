@@ -15,7 +15,14 @@ type Props = {
 const NEW_ACTIVITY_ID = 'new'
 
 function emptyActivity(): ActivityDraft {
-  return { id: crypto.randomUUID(), name: '', icon: 'heart-pulse', points: 1, proof: 'live_photo', countsAsWorkout: true }
+  return {
+    id: crypto.randomUUID(),
+    name: '',
+    icon: 'heart-pulse',
+    points: 1,
+    proof: 'live_photo',
+    countsAsWorkout: true,
+  }
 }
 
 export function ActivityCatalogSection({ activities, onSave, onRemove }: Props) {
@@ -34,10 +41,10 @@ export function ActivityCatalogSection({ activities, onSave, onRemove }: Props) 
   }
 
   return (
-    <SetupSection title="3. Catálogo de Pontos">
+    <SetupSection step={3} title="Catálogo de Pontos">
       <p className="-mt-2 text-body-sm text-on-surface-variant">Cada atividade vale 1x por dia por pessoa.</p>
 
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2.5">
         {activities.map((activity) => {
           if (editingId === activity.id) {
             return (
@@ -57,16 +64,25 @@ export function ActivityCatalogSection({ activities, onSave, onRemove }: Props) 
 
           const Icon = getActivityIcon(activity.icon)
           return (
-            <li key={activity.id} className="flex items-center gap-3 rounded-md bg-surface-container-low px-3 py-2.5">
-              <Icon className="size-5 shrink-0 text-primary" aria-hidden />
-              <span className="min-w-0 flex-1 text-body-md">
-                <span className="font-semibold">{activity.name}</span>
-                <span className="text-on-surface-variant">
-                  {' '}
-                  • {formatPoints(activity.points)} • {PROOF_LABELS[activity.proof]}
+            <li
+              key={activity.id}
+              className="flex items-center gap-3 rounded-md border-2 border-stroke bg-surface-container-lowest px-3 py-2.5"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <Icon className="size-[18px]" aria-hidden />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-display text-title-md tracking-tight text-on-surface">
+                  {activity.name}
+                </span>
+                <span className="text-body-sm text-on-surface-variant">
+                  <strong className="tabular font-display font-extrabold text-primary">
+                    {formatPoints(activity.points)}
+                  </strong>
+                  {` • ${PROOF_LABELS[activity.proof]}`}
                 </span>
               </span>
-              <IconButton label={`Editar ${activity.name}`} onClick={() => setEditingId(activity.id)} className="bg-transparent">
+              <IconButton label={`Editar ${activity.name}`} onClick={() => setEditingId(activity.id)}>
                 <Pencil className="size-4" />
               </IconButton>
             </li>
@@ -80,7 +96,7 @@ export function ActivityCatalogSection({ activities, onSave, onRemove }: Props) 
         <button
           type="button"
           onClick={startNew}
-          className="flex h-11 items-center justify-center gap-1 rounded-md border border-dashed border-outline text-label-lg text-primary"
+          className="flex h-12 items-center justify-center gap-1 rounded-md border-2 border-dashed border-stroke font-display text-label-lg font-extrabold text-primary"
         >
           <Plus className="size-4" aria-hidden /> Adicionar atividade
         </button>

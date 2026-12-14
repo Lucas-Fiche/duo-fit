@@ -35,11 +35,11 @@ export function DraftSummary({ draft, coopGoal }: Props) {
 
   return (
     <SetupSection title="Resumo">
-      <dl className="flex flex-col gap-2 text-body-sm">
+      <dl className="flex flex-col divide-y-2 divide-stroke text-body-md">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-3">
+          <div key={row.label} className="flex items-baseline justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
             <dt className="text-on-surface-variant">{row.label}</dt>
-            <dd className="text-right font-display text-label-lg text-on-surface">{row.value}</dd>
+            <dd className="text-right font-display font-extrabold text-on-surface">{row.value}</dd>
           </div>
         ))}
       </dl>

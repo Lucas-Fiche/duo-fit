@@ -13,11 +13,12 @@ type StepperProps = {
 
 /** Contador "−  3  +" (Days Off por pessoa, bônus de treino junto). */
 export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, valueClassName }: StepperProps) {
+  // Teclinhas táteis "−" e "+" (mesmo efeito de afundar dos botões).
   const buttonClass =
-    'inline-flex size-8 items-center justify-center rounded-full bg-surface-container-low text-on-surface disabled:opacity-40'
+    'press-3d inline-flex size-9 items-center justify-center rounded-md border-2 border-stroke bg-surface-container-lowest text-on-surface [--press-depth:2px] disabled:opacity-40'
 
   return (
-    <div className="flex items-center gap-2" role="group" aria-label={label}>
+    <div className="flex items-center gap-2 pb-0.5" role="group" aria-label={label}>
       <button
         type="button"
         className={buttonClass}
@@ -27,7 +28,7 @@ export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, v
       >
         <Minus className="size-4" />
       </button>
-      <span className={cn('tabular w-6 text-center font-mono text-mono-md', valueClassName)} aria-live="polite">
+      <span className={cn('tabular w-7 text-center font-display text-title-md font-extrabold', valueClassName)} aria-live="polite">
         {value}
       </span>
       <button

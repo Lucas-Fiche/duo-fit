@@ -9,7 +9,7 @@ type ProgressBarProps = {
 }
 
 const FILL = {
-  coral: 'bg-primary',
+  coral: 'bg-coral',
   teal: 'bg-teal-accent',
   cooperative: 'bg-tertiary',
 }

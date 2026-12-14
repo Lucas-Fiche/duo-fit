@@ -41,7 +41,7 @@ export function EmojiPicker({ value, onPick, onType, onInvalidChange }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-md bg-surface-container-low p-2">
+    <div className="flex flex-col gap-3 rounded-md border-2 border-stroke bg-surface-container-low p-2">
       <div role="group" aria-label="Emojis de recompensa" className="grid grid-cols-6 gap-1">
         {REWARD_EMOJIS.map((emoji) => (
           <button
@@ -52,7 +52,7 @@ export function EmojiPicker({ value, onPick, onType, onInvalidChange }: Props) {
             onClick={() => pick(emoji)}
             className={cn(
               'flex aspect-square items-center justify-center rounded-md text-headline-md transition duration-[120ms] active:scale-90',
-              value === emoji && !typed ? 'bg-surface-container-lowest ring-2 ring-primary' : 'hover:bg-surface-container',
+              value === emoji && !typed ? 'bg-surface-container-lowest ring-2 ring-coral' : 'hover:bg-surface-container',
             )}
           >
             {emoji}

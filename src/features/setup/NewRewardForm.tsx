@@ -55,7 +55,7 @@ export function NewRewardForm({ kind, onAdd }: Props) {
         type="button"
         onClick={() => setIsOpen(true)}
         className={cn(
-          'flex h-11 w-full items-center justify-center gap-1 rounded-md border border-dashed border-outline text-label-lg',
+          'flex h-12 w-full items-center justify-center gap-1 rounded-md border-2 border-dashed border-stroke font-display text-label-lg font-extrabold',
           accent,
         )}
       >
@@ -65,7 +65,7 @@ export function NewRewardForm({ kind, onAdd }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-md border border-dashed border-outline p-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-md border-2 border-dashed border-stroke p-3">
       <div className="grid grid-cols-[4.5rem_1fr] gap-2">
         <button
           type="button"
@@ -73,8 +73,8 @@ export function NewRewardForm({ kind, onAdd }: Props) {
           aria-expanded={pickerOpen}
           onClick={togglePicker}
           className={cn(
-            'flex h-11 items-center justify-center gap-0.5 rounded-md border bg-surface-container-lowest',
-            pickerOpen ? 'border-primary' : 'border-outline-variant',
+            'flex h-12 items-center justify-center gap-0.5 rounded-md border-2 bg-surface-container-lowest',
+            pickerOpen ? 'border-coral' : 'border-stroke',
           )}
         >
           <span className="text-headline-md leading-none">{emoji}</span>

@@ -1,7 +1,7 @@
 import { ArrowLeft, History } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import { BottomNav } from '@/components/layout/BottomNav'
-import { ErrorMessage, IconButton, Skeleton } from '@/components/ui'
+import { Card, ErrorMessage, IconButton, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { useChallengeHistory } from '@/hooks/useChallengeHistory'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
@@ -22,31 +22,35 @@ export function HistoryPage() {
     <>
       <main
         className={cn(
-          'mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4',
+          'mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-4',
           showNav ? 'pb-nav-clearance' : 'pb-10',
         )}
       >
-        <header className="flex items-center gap-2">
+        <header className="flex flex-col items-start gap-4">
           {/* Aberta direto pelo link (sem página anterior)? Volta para o início. */}
           <IconButton label="Voltar" onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}>
             <ArrowLeft className="size-5" />
           </IconButton>
-          <h1 className="text-headline-md text-on-surface">Histórico de desafios</h1>
+          <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-on-surface">
+            Histórico de desafios
+          </h1>
         </header>
 
         {isLoading ? (
-          <Skeleton className="h-56" />
+          <Skeleton className="h-72 rounded-2xl" />
         ) : error ? (
           <ErrorMessage message={getErrorMessage(error)} />
         ) : challenges?.length ? (
           challenges.map((challenge) => <PastChallengeCard key={challenge.id} challenge={challenge} />)
         ) : (
-          <div className="flex flex-col items-center gap-3 rounded-lg bg-surface-container-lowest px-6 py-10 text-center shadow-card">
-            <History className="size-8 text-on-surface-variant" aria-hidden />
+          <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-surface-container-low">
+              <History className="size-7 text-on-surface-variant" aria-hidden />
+            </span>
             <p className="text-body-md text-on-surface-variant">
               Nenhum desafio encerrado ainda. Quando um desafio terminar, o resultado final fica guardado aqui.
             </p>
-          </div>
+          </Card>
         )}
       </main>
       {showNav && <BottomNav />}

@@ -1,12 +1,12 @@
 import { ChevronRight, PartyPopper, Trophy } from 'lucide-react'
 import { Link } from 'react-router'
-import { Avatar, Badge, Card, CardTitle } from '@/components/ui'
+import { Avatar, buttonClasses, Card, cardClasses } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { getX1Outcome } from '@/lib/challengeResult'
+import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
-import { cn } from '@/lib/cn'
 import type { PastChallenge } from '@/services/history.service'
 
 /** Resultado final de um desafio encerrado: placar X1, vencedor e meta do casal. */
@@ -18,37 +18,61 @@ export function PastChallengeCard({ challenge }: { challenge: PastChallenge }) {
   // Mesma regra da tela de resultado: pontos e, no empate, melhor streak.
   const outcome = getX1Outcome(challenge.scores)
   const winnerId = outcome.kind === 'win' ? outcome.winner.userId : null
-  const winnerName = firstName(challenge.members.find((member) => member.user_id === winnerId)?.profile.display_name ?? '')
+  const winnerName = firstName(
+    challenge.members.find((member) => member.user_id === winnerId)?.profile.display_name ?? '',
+  )
   const coopReached = challenge.coop.totalPoints >= challenge.coop.goalPoints
 
   return (
-    <Card className="flex flex-col gap-3">
-      <header className="flex flex-col gap-1">
-        <CardTitle>{challenge.name}</CardTitle>
+    <Card className="flex flex-col gap-4">
+      <header className="flex flex-col gap-0.5">
+        <h2 className="font-display text-headline-md tracking-tight text-on-surface">{challenge.name}</h2>
         <span className="text-body-sm text-on-surface-variant">
-          {formatDateBR(challenge.start_date)} a {formatDateBR(challenge.end_date)} • {challenge.duration_days} dias
+          {`${formatDateBR(challenge.start_date)} a ${formatDateBR(challenge.end_date)} • ${challenge.duration_days} dias`}
         </span>
       </header>
 
-      <ul className="flex flex-col gap-2">
+      {/* Mini placar: um quadro por pessoa, na cor dela (como o placar da Home). */}
+      <ul className="grid grid-cols-2 gap-2.5">
         {challenge.members.map((member) => {
           const winner = member.user_id === winnerId
           return (
-            <li key={member.user_id} className="flex items-center gap-3 rounded-md bg-surface-container-low px-3 py-2">
-              <Avatar name={member.profile.display_name} src={member.profile.avatar_url} color={member.color} size="sm" />
-              <span className="flex-1 truncate text-label-lg text-on-surface">
-                {firstName(member.profile.display_name)}
+            <li
+              key={member.user_id}
+              className={cardClasses({ tone: member.color, className: 'flex flex-col items-center gap-1 px-2 py-3' })}
+            >
+              <Avatar
+                name={member.profile.display_name}
+                src={member.profile.avatar_url}
+                color={member.color}
+                size="sm"
+              />
+              <span className="inline-flex max-w-full items-center gap-1 font-display text-label-lg font-extrabold text-on-surface">
+                <span className="truncate">{firstName(member.profile.display_name)}</span>
+                {winner && <Trophy className="size-4 shrink-0 text-warning" aria-label="Vencedor" />}
               </span>
-              {winner && <Trophy className="size-4 text-warning" aria-label="Vencedor" />}
-              <span className={cn('tabular font-display text-title-md', PARTNER_STYLES[member.color].text)}>
-                {formatNumber(pointsOf(member.user_id))} pts
+              <span
+                className={cn(
+                  'tabular font-display text-[28px] leading-[30px] font-extrabold',
+                  PARTNER_STYLES[member.color].text,
+                )}
+              >
+                {formatNumber(pointsOf(member.user_id))}
+              </span>
+              <span
+                className={cn(
+                  'font-display text-label-sm font-extrabold tracking-wide uppercase opacity-80',
+                  PARTNER_STYLES[member.color].text,
+                )}
+              >
+                pts
               </span>
             </li>
           )
         })}
       </ul>
 
-      <div className="flex flex-col gap-1.5 text-body-sm text-on-surface-variant">
+      <div className="flex flex-col gap-2 text-body-sm text-on-surface-variant">
         {x1Reward && (
           <p>
             {outcome.kind === 'tie'
@@ -57,17 +81,18 @@ export function PastChallengeCard({ challenge }: { challenge: PastChallenge }) {
           </p>
         )}
         {coopReward && (
-          <p className="flex flex-wrap items-center gap-2">
+          <p className="flex flex-col gap-0.5 border-t-2 border-stroke pt-2">
             {coopReached ? (
-              <Badge tone="cooperative">
-                <PartyPopper className="size-3" aria-hidden /> Meta batida
-              </Badge>
+              <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-tertiary">
+                <PartyPopper className="size-4" aria-hidden /> Meta do casal batida
+              </span>
             ) : (
-              <Badge>Meta não batida</Badge>
+              <span className="font-display text-label-lg font-extrabold text-on-surface-variant">
+                Meta do casal não batida
+              </span>
             )}
-            <span>
-              {formatNumber(challenge.coop.totalPoints)} / {formatNumber(challenge.coop.goalPoints)} pts •{' '}
-              {coopReward.emoji} {coopReward.title}
+            <span className="tabular">
+              {`${formatNumber(challenge.coop.totalPoints)} / ${formatNumber(challenge.coop.goalPoints)} pts • ${coopReward.emoji} ${coopReward.title}`}
             </span>
           </p>
         )}
@@ -76,7 +101,7 @@ export function PastChallengeCard({ challenge }: { challenge: PastChallenge }) {
       <Link
         to={`/resultado/${challenge.id}`}
         state={{ fromHistory: true }}
-        className="inline-flex items-center gap-0.5 self-end text-label-lg text-primary hover:underline"
+        className={buttonClasses({ variant: 'outline', size: 'md', fullWidth: true })}
       >
         Ver resultado completo
         <ChevronRight className="size-4" aria-hidden />

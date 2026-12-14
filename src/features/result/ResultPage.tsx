@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { ErrorMessage, IconButton, Skeleton } from '@/components/ui'
+import { buttonClasses, ErrorMessage, IconButton, Skeleton } from '@/components/ui'
 import { useRequiredUser } from '@/contexts/AuthContext'
 import { useChallengeResult } from '@/hooks/useChallengeResult'
 import { getErrorMessage } from '@/lib/errors'
@@ -25,7 +25,7 @@ export function ResultPage() {
   const cameFromHistory = (location.state as { fromHistory?: boolean } | null)?.fromHistory === true
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4 pb-10">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-7 px-4 pt-4 pb-10">
       {cameFromHistory && (
         <IconButton label="Voltar" onClick={() => navigate(-1)} className="self-start">
           <ArrowLeft className="size-5" />
@@ -34,14 +34,14 @@ export function ResultPage() {
 
       {isLoading ? (
         <>
-          <Skeleton className="mt-8 h-24" />
-          <Skeleton className="h-80" />
-          <Skeleton className="h-40" />
+          <Skeleton className="mt-8 h-24 rounded-2xl" />
+          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-40 rounded-2xl" />
         </>
       ) : error || !result ? (
         <div className="flex flex-col gap-3 pt-10">
           <ErrorMessage message={getErrorMessage(error)} />
-          <button type="button" onClick={() => navigate('/')} className="text-label-lg text-primary">
+          <button type="button" onClick={() => navigate('/')} className={buttonClasses({ variant: 'outline' })}>
             Ir para o início
           </button>
         </div>

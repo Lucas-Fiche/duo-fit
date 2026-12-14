@@ -44,7 +44,10 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-md border border-outline-variant bg-surface-container-lowest p-3">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-4 rounded-md border-2 border-coral bg-surface-container-lowest p-3"
+    >
       <div className="grid grid-cols-[1fr_6rem] gap-2">
         <TextField
           label="Atividade"
@@ -65,7 +68,7 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
           onChange={(e) => changePoints(e.target.value)}
           aria-invalid={pointsError !== null}
           aria-describedby="activity-points-help"
-          className={cn('tabular font-mono', pointsError && 'border-error')}
+          className="tabular font-mono"
         />
       </div>
       {/* Fora da coluna estreita do campo, para a explicação caber numa linha. */}
@@ -77,7 +80,7 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
       </p>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-label-lg">Ícone</span>
+        <span className="font-display text-label-lg font-extrabold text-on-surface">Ícone</span>
         <div className="flex flex-wrap gap-2">
           {Object.entries(ACTIVITY_ICONS).map(([key, Icon]) => (
             <button
@@ -87,8 +90,10 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
               aria-pressed={activity.icon === key}
               onClick={() => update({ icon: key })}
               className={cn(
-                'inline-flex size-10 items-center justify-center rounded-md transition duration-[120ms]',
-                activity.icon === key ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant',
+                'inline-flex size-10 items-center justify-center rounded-md border-2 transition duration-[120ms]',
+                activity.icon === key
+                  ? 'border-coral bg-coral text-white'
+                  : 'border-stroke bg-surface-container-lowest text-on-surface-variant',
               )}
             >
               <Icon className="size-5" aria-hidden />
@@ -98,7 +103,7 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-label-lg">Comprovação</span>
+        <span className="font-display text-label-lg font-extrabold text-on-surface">Comprovação</span>
         <div className="flex flex-wrap gap-2">
           {PROOF_OPTIONS.map((proof) => (
             <Chip key={proof} selected={activity.proof === proof} onClick={() => update({ proof })}>
@@ -111,8 +116,10 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
 
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
-          <span className="text-label-lg">Conta como treino</span>
-          <span className="text-body-sm text-on-surface-variant">Mantém o streak e devolve o Day Off usado no dia.</span>
+          <span className="font-display text-label-lg font-extrabold text-on-surface">Conta como treino</span>
+          <span className="text-body-sm text-on-surface-variant">
+            Mantém o streak e devolve o Day Off usado no dia.
+          </span>
         </div>
         <Toggle
           label="Conta como treino"
@@ -123,7 +130,7 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
 
       <div className="flex items-center gap-2">
         {onRemove && (
-          <Button variant="ghost" size="md" onClick={onRemove} className="text-error hover:bg-error-container">
+          <Button variant="danger-outline" size="md" onClick={onRemove}>
             Remover
           </Button>
         )}

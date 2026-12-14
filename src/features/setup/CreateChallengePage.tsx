@@ -92,18 +92,22 @@ export function CreateChallengePage() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-28">
-      <header className="sticky top-0 z-10 flex flex-col gap-3 bg-background px-4 pt-4 pb-3">
+      <header className="sticky top-0 z-10 flex flex-col gap-3 border-b-2 border-stroke bg-surface px-4 pt-4 pb-3">
         <div className="flex items-center gap-3">
           <IconButton label="Voltar" onClick={() => navigate('/lobby')}>
             <ArrowLeft className="size-5" />
           </IconButton>
-          <h1 className="flex-1 text-headline-md">Criar Novo Desafio</h1>
-          <span className="text-label-sm text-on-surface-variant">Configuração</span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="font-display text-label-lg font-extrabold text-on-surface-variant">Configuração</span>
+            <h1 className="font-display text-headline-lg font-black tracking-tight text-on-surface">
+              Criar Novo Desafio
+            </h1>
+          </div>
         </div>
-        <ProgressBar value={progress} max={100} tone="coral" label="Progresso da configuração" className="h-1.5" />
+        <ProgressBar value={progress} max={100} tone="coral" label="Progresso da configuração" className="h-2.5" />
       </header>
 
-      <main className="flex flex-col gap-4 px-4 pt-1">
+      <main className="flex flex-col gap-7 px-4 pt-5">
         <BasicsSection draft={draft} onChange={patch} errors={validationErrors} />
         <RewardsSection draft={draft} onChange={patch} onSelectReward={selectReward} onAddReward={addCustomReward} />
         <ActivityCatalogSection activities={draft.activities} onSave={saveActivity} onRemove={removeActivity} />
