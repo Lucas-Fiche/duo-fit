@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens do DuoFit (docs/stitch/duofit_design_system.md).
+ * Design tokens do DuoFit. Direção de arte: Apple Fitness (respiro, números
+ * grandes) + Duolingo (botões táteis, bordas nítidas, tipografia amigável).
  * Tailwind v4: cada variável --color-*, --font-*, --text-* etc. vira utilitário
  * (ex.: --color-primary → bg-primary, text-primary, ring-primary).
  *
@@ -10,27 +11,38 @@
  *   gutter-lg=4 (16px) · section=5 (20px) · gutter-xl=6 (24px)
  */
 @theme {
-  /* Parceiro Coral (quem cria o desafio) */
-  --color-primary: #b52603;
+  /* Parceiro Coral (quem cria o desafio)
+     coral        → preenchimento de botões, FAB e barras (#F26444)
+     coral-shade  → a "base" 3D dos botões coral
+     primary      → texto, links e ícones em coral: mais escuro para ter
+                    contraste AA sobre o branco (o #F26444 só passa em
+                    textos grandes/negritos, como nos botões) */
+  --color-coral: #f26444;
+  --color-coral-shade: #c94629;
+  --color-coral-line: #fad3c8;
+  --color-primary: #c94629;
   --color-on-primary: #ffffff;
-  --color-primary-container: #ff5a36;
-  --color-on-primary-container: #5a0c00;
-  --color-primary-soft: #ffede9;
-  --color-coral-accent: #ff5a36;
+  --color-primary-container: #f26444;
+  --color-on-primary-container: #5a1405;
+  --color-primary-soft: #fff3ef;
+  --color-coral-accent: #f26444;
 
   /* Parceiro Turquesa (quem entra pelo convite) */
   --color-secondary: #006a61;
   --color-on-secondary: #ffffff;
   --color-secondary-container: #86f2e4;
   --color-on-secondary-container: #004d46;
-  --color-secondary-soft: #e6faf7;
+  --color-secondary-soft: #ebf8f6;
   --color-teal-accent: #0d9488;
+  --color-teal-shade: #0a6f66;
+  --color-teal-line: #bfe7e1;
 
   /* Cooperativo / bônus / imunidade (Roxo) */
   --color-tertiary: #732ee4;
   --color-on-tertiary: #ffffff;
   --color-tertiary-container: #eaddff;
   --color-on-tertiary-container: #380081;
+  --color-tertiary-shade: #5520b5;
 
   /* Semânticas */
   --color-success: #15803d;
@@ -43,10 +55,11 @@
   --color-on-error: #ffffff;
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
+  --color-error-shade: #8c1212;
 
   /* Superfícies */
-  --color-background: #f8f9fa;
-  --color-surface: #f8f9fa;
+  --color-background: #f7f8fa;
+  --color-surface: #f7f8fa;
   --color-surface-container-lowest: #ffffff;
   --color-surface-container-low: #f3f4f5;
   --color-surface-container: #edeeef;
@@ -58,10 +71,14 @@
   --color-outline: #757778;
   --color-outline-variant: #e1e3e4;
   --color-inverse-surface: #2e3132;
+  /* Bordas nítidas dos cards e botões claros (equivale a slate-200) */
+  --color-stroke: #e2e8f0;
 
   /* Tipografia */
-  --font-display: 'Wix Madefor Display', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Radio Canada Big', ui-sans-serif, system-ui, sans-serif;
+  /* Nunito (700/800/900): títulos, números, badges e botões.
+     DM Sans (400/500/700): textos de apoio e descrições. */
+  --font-display: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Red Hat Mono', ui-monospace, monospace;
 
   --text-display-lg: 36px;
@@ -75,14 +92,14 @@
   --text-headline-lg: 24px;
   --text-headline-lg--line-height: 30px;
   --text-headline-lg--letter-spacing: -0.25px;
-  --text-headline-lg--font-weight: 700;
+  --text-headline-lg--font-weight: 800;
   --text-headline-md: 20px;
   --text-headline-md--line-height: 26px;
   --text-headline-md--letter-spacing: -0.2px;
-  --text-headline-md--font-weight: 700;
+  --text-headline-md--font-weight: 800;
   --text-title-md: 16px;
   --text-title-md--line-height: 22px;
-  --text-title-md--font-weight: 700;
+  --text-title-md--font-weight: 800;
   --text-body-md: 14px;
   --text-body-md--line-height: 20px;
   --text-body-sm: 12px;
@@ -90,11 +107,11 @@
   --text-label-lg: 14px;
   --text-label-lg--line-height: 18px;
   --text-label-lg--letter-spacing: 0.1px;
-  --text-label-lg--font-weight: 600;
+  --text-label-lg--font-weight: 700;
   --text-label-sm: 11px;
   --text-label-sm--line-height: 14px;
   --text-label-sm--letter-spacing: 0.2px;
-  --text-label-sm--font-weight: 600;
+  --text-label-sm--font-weight: 700;
   /* Campos de formulário: 16px é o mínimo para o iPhone NÃO dar zoom
      automático ao tocar no campo (issue #1). Não use menos que isso. */
   --text-input: 16px;
@@ -111,7 +128,7 @@
 
   /* Elevação */
   --shadow-card: 0 2px 10px rgba(25, 28, 29, 0.05);
-  --shadow-fab: 0 6px 16px rgba(181, 38, 3, 0.28);
+  --shadow-fab: 0 6px 16px rgba(201, 70, 41, 0.28);
 
   /* Movimento */
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
@@ -142,10 +159,45 @@
     font-size: var(--text-input);
   }
 
-  /* Números de placar e pontos alinhados */
+  /* Números de placar, streak e metas: algarismos de mesma largura e
+     letras mais juntas, para o número "pesar" como no Apple Fitness. */
   .tabular {
     font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
   }
+}
+
+/*
+ * Efeito tátil dos botões (Duolingo): uma "base" mais escura embaixo do
+ * botão, que some quando ele é pressionado (o botão afunda até ela).
+ * Usamos box-shadow e não border-bottom porque a sombra não ocupa espaço
+ * no layout: ao apertar, nada abaixo do botão pula 4px.
+ *   --press-shade → cor da base (padrão: a borda clara dos cards)
+ *   --press-depth → altura da base (4px nos botões cheios, 2px nos que já
+ *                   têm borda de 2px, somando os mesmos 4px visuais)
+ */
+@utility press-3d {
+  box-shadow: 0 var(--press-depth, 4px) 0 0 var(--press-shade, var(--color-stroke));
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    filter 120ms ease-out;
+
+  &:active:not(:disabled) {
+    transform: translateY(var(--press-depth, 4px));
+    box-shadow: 0 0 0 0 var(--press-shade, var(--color-stroke));
+  }
+}
+
+/*
+ * Card tátil e limpo: branco, borda nítida de 2px e base de 4px (sem sombra
+ * difusa). É o mesmo "chão" dos botões, só que parado.
+ */
+@utility card-tactile {
+  background-color: var(--color-surface-container-lowest);
+  border: 2px solid var(--color-stroke);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-2xl, 1rem);
 }
 
 /* Respeita o "home indicator" do iPhone na navegação inferior */

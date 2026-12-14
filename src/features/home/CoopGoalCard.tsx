@@ -1,15 +1,16 @@
-import { PartyPopper, Trophy } from 'lucide-react'
+import { PartyPopper } from 'lucide-react'
 import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
-import { Card, CardTitle, Skeleton } from '@/components/ui'
+import { Card, Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCoopProgress, useScoreboard } from '@/hooks/useChallengeData'
 import { getChallengeTiming } from '@/lib/challengeTiming'
 import { getCoopPace } from '@/lib/coopPace'
 import { CoopPaceBadge } from './CoopPaceBadge'
+import { HomeSection } from './HomeSection'
 
-/** Card "Meta Cooperativa": soma dos dois + bônus de Treino Junto, rumo ao prêmio. */
+/** Seção "Meta Cooperativa": soma dos dois + bônus de Treino Junto, rumo ao prêmio. */
 export function CoopGoalCard() {
   const { challenge } = useChallenge()
   const { data: coop, isLoading } = useCoopProgress()
@@ -29,53 +30,47 @@ export function CoopGoalCard() {
   })
 
   return (
-    <Card aria-label="Meta Cooperativa" className="flex flex-col gap-3">
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <Trophy className="size-5 shrink-0 text-tertiary" aria-hidden />
-            <CardTitle>Meta Cooperativa</CardTitle>
-          </div>
-          {isLoading ? (
-            <Skeleton className="h-4 w-32" />
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-body-sm text-on-surface-variant">{percent}% concluído</span>
+    <HomeSection
+      title="Meta Cooperativa"
+      aside={isLoading ? null : <span className="tabular font-display font-extrabold text-tertiary">{percent}%</span>}
+    >
+      <Card className="flex flex-col gap-4">
+        {isLoading ? (
+          <>
+            <Skeleton className="h-10 w-40" />
+            <Skeleton className="h-14" />
+          </>
+        ) : (
+          <>
+            {/* Número grande primeiro (Apple Fitness); o ritmo logo abaixo. */}
+            <div className="flex flex-col gap-1">
+              <p className="tabular flex items-baseline gap-1.5 font-display font-extrabold">
+                <span className="text-[36px] leading-none text-tertiary">{formatNumber(total)}</span>
+                <span className="text-headline-md text-on-surface-variant">/ {formatNumber(goal)} pts</span>
+              </p>
               {pace && <CoopPaceBadge pace={pace} />}
             </div>
-          )}
-        </div>
-        {isLoading ? (
-          <Skeleton className="h-6 w-24" />
-        ) : (
-          <p className="tabular shrink-0 text-right font-display font-bold text-on-surface-variant">
-            <span className="text-headline-md text-tertiary">{formatNumber(total)}</span>
-            <span className="text-label-lg"> / {formatNumber(goal)} pts</span>
-          </p>
+
+            <CoopProgressBar
+              segments={buildCoopSegments(challenge.members, scores, coop?.bonusPoints ?? 0)}
+              goal={goal}
+              reward={reward}
+            />
+          </>
         )}
-      </header>
 
-      {isLoading ? (
-        <Skeleton className="h-14" />
-      ) : (
-        <CoopProgressBar
-          segments={buildCoopSegments(challenge.members, scores, coop?.bonusPoints ?? 0)}
-          goal={goal}
-          reward={reward}
-        />
-      )}
-
-      {reward &&
-        (reached ? (
-          <p className="flex items-center gap-2 rounded-md bg-tertiary-container px-3 py-2 text-body-sm font-semibold text-on-tertiary-container">
-            <PartyPopper className="size-4 shrink-0" aria-hidden />
-            Meta batida! Prêmio liberado: {reward.title}
-          </p>
-        ) : (
-          <p className="text-body-sm text-on-surface-variant">
-            Prêmio na chegada: <strong className="text-on-surface">{reward.title}</strong>
-          </p>
-        ))}
-    </Card>
+        {reward &&
+          (reached ? (
+            <p className="flex items-center gap-2 rounded-xl bg-tertiary-container px-3 py-2 font-display text-label-lg font-extrabold text-on-tertiary-container">
+              <PartyPopper className="size-4 shrink-0" aria-hidden />
+              Meta batida! Prêmio liberado: {reward.title}
+            </p>
+          ) : (
+            <p className="border-t-2 border-stroke pt-3 text-body-md text-on-surface-variant">
+              Prêmio na chegada: <strong className="font-display font-extrabold text-on-surface">{reward.title}</strong>
+            </p>
+          ))}
+      </Card>
+    </HomeSection>
   )
 }

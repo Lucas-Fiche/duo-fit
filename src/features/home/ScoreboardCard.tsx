@@ -1,10 +1,14 @@
-import { Badge, Card, CardTitle, Skeleton } from '@/components/ui'
+import { Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useScoreboard } from '@/hooks/useChallengeData'
+import { cn } from '@/lib/cn'
+import { firstName } from '@/lib/names'
+import { PARTNER_STYLES } from '@/lib/partnerStyles'
+import { HomeSection } from './HomeSection'
 import { PartnerScoreTile } from './PartnerScoreTile'
 
-/** Card "Placar Competitivo". */
+/** Seção "Placar Competitivo": um card por pessoa, lado a lado. */
 export function ScoreboardCard() {
   const { me, partner } = useChallenge()
   const { data: scores, isLoading } = useScoreboard()
@@ -12,30 +16,25 @@ export function ScoreboardCard() {
   const myScore = scores?.find((score) => score.userId === me.user_id)
   const partnerScore = partner ? scores?.find((score) => score.userId === partner.user_id) : undefined
 
-  // Selo de quem está na frente ("Lucas +4 pts") na cor de quem lidera.
-  function renderLeaderBadge() {
+  // Quem está na frente, em texto simples na cor de quem lidera (sem pílula).
+  function renderLeader() {
     if (!myScore || !partnerScore || !partner) return null
     const diff = myScore.points - partnerScore.points
-    if (diff === 0) return <Badge>Empate</Badge>
+    if (diff === 0) return <span>Empate</span>
     const leader = diff > 0 ? me : partner
     return (
-      <Badge tone={leader.color}>
-        {leader.profile.display_name.split(' ')[0]} +{formatNumber(Math.abs(diff))} pts
-      </Badge>
+      <span className={cn('font-display font-extrabold', PARTNER_STYLES[leader.color].text)}>
+        {firstName(leader.profile.display_name)} <span className="tabular">+{formatNumber(Math.abs(diff))}</span>
+      </span>
     )
   }
 
   return (
-    <Card aria-label="Placar Competitivo" className="flex flex-col gap-3">
-      <header className="flex items-center justify-between gap-2">
-        <CardTitle>Placar Competitivo</CardTitle>
-        {renderLeaderBadge()}
-      </header>
-
+    <HomeSection title="Placar Competitivo" aside={renderLeader()}>
       {isLoading ? (
         <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-44" />
-          <Skeleton className="h-44" />
+          <Skeleton className="h-52 rounded-2xl" />
+          <Skeleton className="h-52 rounded-2xl" />
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3">
@@ -43,6 +42,6 @@ export function ScoreboardCard() {
           {partner && <PartnerScoreTile member={partner} score={partnerScore} isMe={false} />}
         </div>
       )}
-    </Card>
+    </HomeSection>
   )
 }

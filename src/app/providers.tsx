@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LucideProvider } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { AuthProvider } from '@/contexts/AuthContext'
 
@@ -15,10 +16,15 @@ const queryClient = new QueryClient({
   },
 })
 
+/** Traço dos ícones do app inteiro: 2.5 deixa o lucide mais "cheio", no estilo dos botões táteis. */
+const ICON_STROKE_WIDTH = 2.5
+
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
+        <AuthProvider>{children}</AuthProvider>
+      </LucideProvider>
     </QueryClientProvider>
   )
 }

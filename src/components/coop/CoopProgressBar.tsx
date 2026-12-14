@@ -19,6 +19,8 @@ type Props = {
 const CHECKPOINTS = [25, 50, 75]
 /** Largura mínima de uma fatia com pontos, para 1–2% não sumirem. */
 const MIN_SEGMENT_PX = 6
+/** Abaixo disso o brilho ficaria só um ponto; melhor não mostrar. */
+const GLOSS_MIN_PERCENT = 8
 
 /**
  * Barra da meta do casal dividida por quem somou os pontos (parceiro A,
@@ -33,6 +35,8 @@ export function CoopProgressBar({ segments, goal, reward }: Props) {
   // Passou da meta? As fatias viram proporções do total (barra cheia, sem estourar).
   const base = Math.max(goal, total)
   const visible = segments.filter((segment) => segment.points > 0)
+  // Quanto da trilha está preenchido (0–100), para o brilho acompanhar.
+  const filledPercent = Math.min(100, (total / base) * 100) || 0
 
   return (
     <div className="flex flex-col gap-2">
@@ -45,7 +49,7 @@ export function CoopProgressBar({ segments, goal, reward }: Props) {
             aria-valuemax={goal}
             aria-valuenow={Math.min(total, goal)}
             aria-valuetext={`${formatNumber(total)} de ${formatNumber(goal)} pontos (${Math.floor(percent)}%)`}
-            className="h-3 overflow-hidden rounded-full bg-surface-container-high"
+            className="relative h-4 overflow-hidden rounded-full bg-surface-container-high"
           >
             <div className="flex h-full">
               {visible.map((segment, index) => (
@@ -62,6 +66,16 @@ export function CoopProgressBar({ segments, goal, reward }: Props) {
                 />
               ))}
             </div>
+            {/* Brilho do Duolingo: um fio claro na parte de cima da parte
+                preenchida, que dá volume sem poluir. Só aparece com fatias
+                largas o bastante para ele caber. */}
+            {filledPercent >= GLOSS_MIN_PERCENT && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-[3px] left-2 h-1 rounded-full bg-white/35"
+                style={{ width: `calc(${filledPercent}% - 16px)` }}
+              />
+            )}
           </div>
 
           {/* Marcos de 25/50/75% logo abaixo da trilha: acendem (roxo) quando
@@ -86,7 +100,7 @@ export function CoopProgressBar({ segments, goal, reward }: Props) {
             className={cn(
               'relative inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[20px] leading-none transition',
               reached
-                ? 'bg-tertiary-container shadow-card ring-2 ring-tertiary'
+                ? 'bg-tertiary-container ring-2 ring-tertiary'
                 : 'border-2 border-dashed border-tertiary/40 bg-surface-container-lowest',
             )}
           >
@@ -105,7 +119,7 @@ export function CoopProgressBar({ segments, goal, reward }: Props) {
           <li key={segment.key} className="inline-flex items-center gap-1.5 text-label-sm text-on-surface-variant">
             <span aria-hidden className={cn('size-2 rounded-full', segment.color)} />
             {segment.label}
-            <span className="tabular font-display font-bold text-on-surface">{formatNumber(segment.points)} pts</span>
+            <span className="tabular font-display font-extrabold text-on-surface">{formatNumber(segment.points)} pts</span>
           </li>
         ))}
       </ul>

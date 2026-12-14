@@ -12,7 +12,7 @@ diário de treinos com fotos, Days Off e evolução de peso.
 | Camada | Tecnologia |
 | --- | --- |
 | Front-end | React 19 + Vite + TypeScript |
-| Estilo | Tailwind CSS v4 (tokens do design system em `src/index.css`) |
+| Estilo | Tailwind CSS v4 (tokens do design system em `src/index.css`); fontes Nunito (títulos, números, botões) e DM Sans (texto) |
 | Rotas | React Router |
 | Dados/cache | TanStack Query |
 | Back-end | Supabase (Postgres, Auth, Storage, Realtime) |
@@ -219,9 +219,18 @@ funções SQL. Assim o front não consegue burlar, e os números são sempre cal
 Login → Lobby → Sala de espera → Abas do app. Quando um desafio termina, o Lobby abre antes a tela
 de resultado (`/resultado/:id`), uma vez por pessoa.
 
+**Direção visual** (limpeza do Apple Fitness + toque tátil do Duolingo):
+- Fundo `#F7F8FA`, títulos de seção direto no fundo, cards brancos com borda nítida e base mais
+  grossa (`card-tactile`), sem sombra difusa.
+- Botões em `buttonClasses()` (`src/components/ui/buttonStyles.ts`). O efeito "afundar" vem da
+  utilidade `press-3d`: a base é uma sombra sólida que some ao pressionar, sem mexer no layout.
+- Coral `#F26444` para preenchimentos; `#C94629` para texto/links coral (contraste AA).
+- Ícones lucide com traço 2.5 (via `LucideProvider`); emojis só em reações e prêmios.
+
 ## Status
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
+- [x] Redesign visual (fase 1): design system base + Home
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
 - [x] Novo Check-in + Day Off

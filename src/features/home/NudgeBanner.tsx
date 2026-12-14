@@ -1,5 +1,6 @@
-import { X } from 'lucide-react'
+import { Hand, X } from 'lucide-react'
 import { Link } from 'react-router'
+import { buttonClasses } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useTodayNudges } from '@/hooks/useChallengeData'
 import { useMarkNudgeSeen } from '@/hooks/useCheckInMutations'
@@ -14,21 +15,23 @@ export function NudgeBanner() {
   if (!received || !partner) return null
 
   return (
-    <div role="status" className="flex items-center gap-3 rounded-lg bg-primary-soft p-3 text-on-primary-container">
-      <span className="text-headline-md" aria-hidden>
-        👉
+    <div role="status" className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-coral-line bg-primary-soft p-3">
+      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-coral text-white">
+        <Hand className="size-5" aria-hidden />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="font-display text-title-md">{partner.profile.display_name.split(' ')[0]} te cutucou!</span>
-        <Link to="/check-in" className="text-label-lg text-primary underline-offset-2 hover:underline">
-          Bora treinar? Fazer check-in
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+        <span className="font-display text-title-md tracking-tight text-on-primary-container">
+          {partner.profile.display_name.split(' ')[0]} te cutucou! Bora treinar?
+        </span>
+        <Link to="/check-in" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+          Fazer check-in
         </Link>
       </div>
       <button
         type="button"
         aria-label="Dispensar aviso"
         onClick={() => markSeen.mutate(received.id)}
-        className="inline-flex size-8 items-center justify-center rounded-full text-primary hover:bg-primary/10"
+        className="inline-flex size-8 shrink-0 items-center justify-center self-start rounded-full text-primary hover:bg-primary/10"
       >
         <X className="size-4" />
       </button>

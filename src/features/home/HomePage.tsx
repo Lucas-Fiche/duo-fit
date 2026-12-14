@@ -9,7 +9,7 @@ import { NudgeBanner } from './NudgeBanner'
 import { ScoreboardCard } from './ScoreboardCard'
 import { TodayStatusCard } from './TodayStatusCard'
 
-/** Home — Painel do desafio (print 1). */
+/** Home — Painel do desafio. */
 export function HomePage() {
   const { challenge } = useChallenge()
   const timing = getChallengeTiming(challenge)
@@ -20,13 +20,14 @@ export function HomePage() {
         eyebrow="Painel do casal"
         title={challenge.name}
         action={
-          <span className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1 text-label-sm shadow-card">
-            <CalendarDays className="size-3.5 text-primary" aria-hidden />
+          // Texto simples (sem pílula): a tela já tem cor de sobra no placar.
+          <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-on-surface-variant">
+            <CalendarDays className="size-4 text-primary" aria-hidden />
             {getTimingLabel(timing)}
           </span>
         }
       />
-      <main className="flex flex-col gap-4 px-4">
+      <main className="flex flex-col gap-7 px-4 pt-1">
         <FlashMessage />
         <LastDayBanner />
         <NudgeBanner />

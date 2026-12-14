@@ -20,13 +20,26 @@ function TabLink({ to, label, icon: Icon }: Tab) {
       end={to === '/'}
       className={({ isActive }) =>
         cn(
-          'flex flex-1 flex-col items-center justify-center gap-1 text-label-sm transition-colors duration-[120ms]',
-          isActive ? 'text-primary' : 'text-on-surface-variant',
+          'group flex flex-1 flex-col items-center justify-center gap-0.5 font-display text-[11px] font-extrabold',
+          'transition-colors duration-[120ms] active:scale-95',
+          isActive ? 'text-primary' : 'text-on-surface-variant/80 hover:text-on-surface',
         )
       }
     >
-      <Icon className="size-5" aria-hidden />
-      {label}
+      {({ isActive }) => (
+        <>
+          {/* Aba ativa: ícone num "chip" coral bem suave, sem disputar com o "+". */}
+          <span
+            className={cn(
+              'inline-flex h-7 w-11 items-center justify-center rounded-xl transition-colors duration-[120ms]',
+              isActive && 'bg-primary-soft',
+            )}
+          >
+            <Icon className="size-[22px]" aria-hidden />
+          </span>
+          {label}
+        </>
+      )}
     </NavLink>
   )
 }
@@ -36,7 +49,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="pb-nav-safe fixed inset-x-0 bottom-0 z-20 border-t border-outline-variant bg-surface-container-lowest"
+      className="pb-nav-safe fixed inset-x-0 bottom-0 z-20 border-t-2 border-stroke bg-surface-container-lowest"
     >
       <div className="mx-auto flex h-(--nav-height) max-w-md items-stretch px-2">
         {LEFT_TABS.map((tab) => (
@@ -49,9 +62,17 @@ export function BottomNav() {
           <Link
             to="/check-in"
             aria-label="Novo check-in"
-            className="-mt-(--fab-rise) inline-flex size-16 items-center justify-center rounded-full border-4 border-surface-container-lowest bg-primary text-on-primary shadow-fab transition active:scale-95"
+            className={cn(
+              '-mt-(--fab-rise) inline-flex size-16 items-center justify-center rounded-full',
+              'border-4 border-surface-container-lowest bg-coral text-white',
+              // Volume tátil por dentro do círculo (base mais escura embaixo) e um
+              // contorno de 2px na cor da borda da barra, que "recorta" a linha do topo.
+              'shadow-[inset_0_-4px_0_0_var(--color-coral-shade),0_0_0_2px_var(--color-stroke)]',
+              'transition duration-[120ms] ease-out hover:brightness-105 active:scale-95',
+              'active:shadow-[inset_0_-1px_0_0_var(--color-coral-shade),0_0_0_2px_var(--color-stroke)]',
+            )}
           >
-            <Plus className="size-8" strokeWidth={2.5} aria-hidden />
+            <Plus className="size-8" strokeWidth={3} aria-hidden />
           </Link>
         </div>
 

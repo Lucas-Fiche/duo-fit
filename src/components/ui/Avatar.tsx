@@ -36,7 +36,7 @@ export function Avatar({ name, src, color, size = 'md', className }: AvatarProps
   return (
     <span
       aria-label={name}
-      className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-display', SIZES[size], fallbackColors, ring, className)}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-display font-extrabold', SIZES[size], fallbackColors, ring, className)}
     >
       {initials}
     </span>

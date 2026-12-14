@@ -1,12 +1,12 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
 
-/** Card branco padrão: cantos de 16px e sombra suave. */
+/** Card branco tátil: borda nítida de 2px, base de 4px e cantos de 16px (sem sombra difusa). */
 export function Card({ className, ...rest }: HTMLAttributes<HTMLElement>) {
-  return <section className={cn('rounded-lg bg-surface-container-lowest p-4 shadow-card', className)} {...rest} />
+  return <section className={cn('card-tactile p-4', className)} {...rest} />
 }
 
 /** Título de card ("Placar Competitivo", "1. Básico"). */
 export function CardTitle({ className, ...rest }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={cn('font-display text-title-md text-on-surface', className)} {...rest} />
+  return <h2 className={cn('font-display text-title-md tracking-tight text-on-surface', className)} {...rest} />
 }
