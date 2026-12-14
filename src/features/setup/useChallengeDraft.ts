@@ -96,21 +96,35 @@ export function getDraftCoopGoal(draft: ChallengeDraft): number {
   return suggestCoopGoal(draft.activities, draft.durationDays, draft.coopGoalMode)
 }
 
-/** Lista de problemas que impedem criar o desafio (vazia = pode criar). */
-export function validateDraft(draft: ChallengeDraft): string[] {
-  const errors: string[] = []
-  if (!draft.name.trim()) errors.push('Dê um nome ao desafio.')
-  if (!draft.startDate || draft.startDate < todayIn()) errors.push('A data de início não pode estar no passado.')
+/** Campos com erro mostrado logo embaixo deles; os demais vão para o rodapé. */
+export type DraftField = 'name' | 'startDate' | 'other'
+
+export type DraftError = { field: DraftField; message: string }
+
+/** Problemas que impedem criar o desafio, na ordem da tela (vazia = pode criar). */
+export function validateDraft(draft: ChallengeDraft): DraftError[] {
+  const errors: DraftError[] = []
+  const other = (message: string) => errors.push({ field: 'other', message })
+
+  if (!draft.name.trim()) errors.push({ field: 'name', message: 'Dê um nome ao desafio.' })
+  if (!draft.startDate || draft.startDate < todayIn()) {
+    errors.push({ field: 'startDate', message: 'A data de início não pode estar no passado.' })
+  }
   const goal = getDraftCoopGoal(draft)
-  if (!(goal > 0)) errors.push('Defina a meta de pontos do casal.')
-  else if (goal > MAX_COOP_GOAL) errors.push(`A meta do casal pode ter no máximo ${MAX_COOP_GOAL} pts.`)
-  if (!draft.x1RewardId) errors.push('Escolha o prêmio do vencedor.')
-  if (!draft.coopRewardId) errors.push('Escolha o prêmio conjunto.')
-  if (draft.activities.length === 0) errors.push('Adicione ao menos uma atividade ao catálogo.')
+  if (!(goal > 0)) other('Defina a meta de pontos do casal.')
+  else if (goal > MAX_COOP_GOAL) other(`A meta do casal pode ter no máximo ${MAX_COOP_GOAL} pts.`)
+  if (!draft.x1RewardId) other('Escolha o prêmio do vencedor.')
+  if (!draft.coopRewardId) other('Escolha o prêmio conjunto.')
+  if (draft.activities.length === 0) other('Adicione ao menos uma atividade ao catálogo.')
 
   const names = draft.activities.map((activity) => activity.name.trim().toLowerCase())
-  if (new Set(names).size !== names.length) errors.push('Há atividades com o mesmo nome no catálogo.')
+  if (new Set(names).size !== names.length) other('Há atividades com o mesmo nome no catálogo.')
   return errors
+}
+
+/** Mensagem de erro de um campo, se houver. */
+export function fieldError(errors: DraftError[], field: DraftField): string | undefined {
+  return errors.find((error) => error.field === field)?.message
 }
 
 /**

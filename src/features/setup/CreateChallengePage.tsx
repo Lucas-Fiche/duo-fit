@@ -10,7 +10,7 @@ import { BasicsSection } from './BasicsSection'
 import { CoupleRulesSection } from './CoupleRulesSection'
 import { DraftSummary } from './DraftSummary'
 import { RewardsSection } from './RewardsSection'
-import { getDraftCoopGoal, useChallengeDraft, validateDraft } from './useChallengeDraft'
+import { getDraftCoopGoal, useChallengeDraft, validateDraft, type DraftField } from './useChallengeDraft'
 
 /** Quanto da página já foi rolado (0–100), para a barrinha do topo. */
 function useScrollProgress() {
@@ -31,6 +31,27 @@ function useScrollProgress() {
   return progress
 }
 
+/** Onde cada erro aparece na tela (o campo, ou o bloco de erros do rodapé). */
+const ERROR_TARGET: Record<DraftField, string> = {
+  name: 'challenge-name',
+  startDate: 'challenge-start-date',
+  other: 'setup-errors',
+}
+
+/**
+ * Leva a pessoa até o primeiro problema: rola até ele e, se for um campo,
+ * já deixa o cursor lá. Espera o próximo quadro porque o bloco de erros do
+ * rodapé só aparece depois desta renderização.
+ */
+function revealFirstError(field: DraftField) {
+  requestAnimationFrame(() => {
+    const element = document.getElementById(ERROR_TARGET[field])
+    if (!element) return
+    element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (field !== 'other') element.focus({ preventScroll: true })
+  })
+}
+
 export function CreateChallengePage() {
   const navigate = useNavigate()
   const { draft, patch, selectReward, addCustomReward, saveActivity, removeActivity } = useChallengeDraft()
@@ -45,7 +66,11 @@ export function CreateChallengePage() {
 
   function handleCreate() {
     setShowErrors(true)
-    if (validateDraft(draft).length > 0) return
+    const errors = validateDraft(draft)
+    if (errors.length > 0) {
+      revealFirstError(errors[0].field)
+      return
+    }
 
     const findReward = (id: string | null) => draft.rewardOptions.find((reward) => reward.id === id)!
     createChallenge.mutate(
@@ -79,15 +104,22 @@ export function CreateChallengePage() {
       </header>
 
       <main className="flex flex-col gap-4 px-4 pt-1">
-        <BasicsSection draft={draft} onChange={patch} />
+        <BasicsSection draft={draft} onChange={patch} errors={validationErrors} />
         <RewardsSection draft={draft} onChange={patch} onSelectReward={selectReward} onAddReward={addCustomReward} />
         <ActivityCatalogSection activities={draft.activities} onSave={saveActivity} onRemove={removeActivity} />
         <CoupleRulesSection draft={draft} onChange={patch} />
         <DraftSummary draft={draft} coopGoal={coopGoal} />
 
-        {validationErrors.map((message) => (
-          <ErrorMessage key={message} message={message} />
-        ))}
+        {/* Só os erros sem campo próprio; nome e data aparecem embaixo do campo. */}
+        {validationErrors.some((error) => error.field === 'other') && (
+          <div id="setup-errors" className="flex flex-col gap-2">
+            {validationErrors
+              .filter((error) => error.field === 'other')
+              .map((error) => (
+                <ErrorMessage key={error.message} message={error.message} />
+              ))}
+          </div>
+        )}
         <ErrorMessage message={createChallenge.error ? getErrorMessage(createChallenge.error) : null} />
       </main>
 

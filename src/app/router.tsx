@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
@@ -14,6 +14,7 @@ import { ResultPage } from '@/features/result/ResultPage'
 import { RulesPage } from '@/features/rules/RulesPage'
 import { CreateChallengePage } from '@/features/setup/CreateChallengePage'
 import { ChallengeGate, PublicOnly, RequireAuth } from './guards'
+import { NotFoundPage } from './NotFoundPage'
 import { RootLayout } from './RootLayout'
 
 /**
@@ -26,10 +27,11 @@ import { RootLayout } from './RootLayout'
  *   RequireAuth
  *   ├─ /historico               → em qualquer fase (desafios encerrados)
  *   ├─ /resultado/:challengeId  → tela de fim de um desafio encerrado
- *   ├─ /convite/:code           → em qualquer fase (explica se não dá para entrar)
+ *   ├─ /convite/*               → em qualquer fase (explica se não dá para entrar)
  *   ├─ ChallengeGate "none"     → /lobby, /desafio/novo
  *   ├─ ChallengeGate "waiting"  → /sala-de-espera
  *   └─ ChallengeGate "active"   → abas (/, /diario, /regras, /perfil) e /check-in
+ *   *                           → "Página não encontrada" (logado ou não)
  */
 export const router = createBrowserRouter([
   {
@@ -47,7 +49,8 @@ export const router = createBrowserRouter([
           { path: '/historico', element: <HistoryPage /> },
           { path: '/resultado/:challengeId', element: <ResultPage /> },
           // Fora do ChallengeGate: a própria tela explica se não dá para entrar.
-          { path: '/convite/:code', element: <JoinChallengePage /> },
+          // O "*" aceita até código com "/" no meio, para mostrar "Código inválido".
+          { path: '/convite/*', element: <JoinChallengePage /> },
           {
             element: <ChallengeGate phase="none" />,
             children: [
@@ -76,7 +79,8 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      { path: '*', element: <Navigate to="/" replace /> },
+      // Endereço que não existe: explica em vez de redirecionar em silêncio.
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])

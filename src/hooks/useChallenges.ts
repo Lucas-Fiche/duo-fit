@@ -11,6 +11,7 @@ import {
   getCurrentChallenge,
   getInvitePreview,
   getInviteStatus,
+  isValidInviteCode,
   joinChallenge,
   normalizeInviteCode,
 } from '@/services/challenges.service'
@@ -78,7 +79,8 @@ export function useInvitePreview(code: string) {
   return useQuery({
     queryKey: queryKeys.invitePreview(normalized),
     queryFn: () => getInvitePreview(normalized),
-    enabled: normalized.length > 0,
+    // Código fora do formato nem é consultado: a tela já sabe que é inválido.
+    enabled: isValidInviteCode(normalized),
   })
 }
 
@@ -88,7 +90,7 @@ export function useInviteStatus(code: string) {
   return useQuery({
     queryKey: queryKeys.inviteStatus(normalized),
     queryFn: () => getInviteStatus(normalized),
-    enabled: normalized.length > 0,
+    enabled: isValidInviteCode(normalized),
   })
 }
 

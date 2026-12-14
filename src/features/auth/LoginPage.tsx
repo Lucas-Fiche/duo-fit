@@ -4,8 +4,18 @@ import { Logo } from '@/components/brand/Logo'
 import { Card, SegmentedControl } from '@/components/ui'
 import { INVITE_UNAVAILABLE } from '@/features/lobby/inviteMessages'
 import { useInviteStatus } from '@/hooks/useChallenges'
+import { isValidInviteCode } from '@/services/challenges.service'
 import { AuthForm, type AuthMode } from './AuthForm'
 import { GoogleButton } from './GoogleButton'
+
+/** O caminho guardado vem codificado (ex.: "%21" no lugar de "!"). */
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
 
 export function LoginPage() {
   const location = useLocation()
@@ -13,9 +23,15 @@ export function LoginPage() {
   const from = (location.state as { from?: string } | null)?.from ?? '/'
   const cameFromInvite = from.startsWith('/convite/')
   // Antes de dizer "você recebeu um convite", confere se ele ainda vale.
-  const inviteStatus = useInviteStatus(cameFromInvite ? from.slice('/convite/'.length) : '')
-  const unavailable =
-    inviteStatus.data && inviteStatus.data !== 'open' ? INVITE_UNAVAILABLE[inviteStatus.data] : null
+  const inviteCode = cameFromInvite ? safeDecode(from.slice('/convite/'.length)) : ''
+  const inviteStatus = useInviteStatus(inviteCode)
+  const unavailable = !cameFromInvite
+    ? null
+    : !isValidInviteCode(inviteCode)
+      ? INVITE_UNAVAILABLE.badFormat
+      : inviteStatus.data && inviteStatus.data !== 'open'
+        ? INVITE_UNAVAILABLE[inviteStatus.data]
+        : null
 
   const [mode, setMode] = useState<AuthMode>(cameFromInvite ? 'signup' : 'signin')
   const [googleError, setGoogleError] = useState<string | null>(null)

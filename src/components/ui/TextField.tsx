@@ -8,12 +8,30 @@ const fieldClass =
 
 type FieldWrapperProps = { label?: string; error?: string; hint?: string }
 
+/** Erro (ou dica) embaixo do campo, ligado a ele pelo aria-describedby. */
+function FieldMessage({ id, error, hint }: { id: string; error?: string; hint?: string }) {
+  if (error) {
+    return (
+      <span id={id} className="text-body-sm text-error">
+        {error}
+      </span>
+    )
+  }
+  if (!hint) return null
+  return (
+    <span id={id} className="text-body-sm text-on-surface-variant">
+      {hint}
+    </span>
+  )
+}
+
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & FieldWrapperProps
 
 /** Campo de texto com rótulo e mensagem de erro. */
 export function TextField({ label, error, hint, className, id, ...rest }: TextFieldProps) {
   const autoId = useId()
   const inputId = id ?? autoId
+  const messageId = `${inputId}-message`
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
@@ -24,14 +42,11 @@ export function TextField({ label, error, hint, className, id, ...rest }: TextFi
       <input
         id={inputId}
         aria-invalid={Boolean(error)}
+        aria-describedby={error || hint ? messageId : undefined}
         className={cn(fieldClass, 'h-11', error && 'border-error', className)}
         {...rest}
       />
-      {error ? (
-        <span className="text-body-sm text-error">{error}</span>
-      ) : (
-        hint && <span className="text-body-sm text-on-surface-variant">{hint}</span>
-      )}
+      <FieldMessage id={messageId} error={error} hint={hint} />
     </div>
   )
 }
@@ -41,6 +56,7 @@ type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & FieldWrapperP
 export function TextArea({ label, error, hint, className, id, ...rest }: TextAreaProps) {
   const autoId = useId()
   const inputId = id ?? autoId
+  const messageId = `${inputId}-message`
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
@@ -51,14 +67,11 @@ export function TextArea({ label, error, hint, className, id, ...rest }: TextAre
       <textarea
         id={inputId}
         aria-invalid={Boolean(error)}
+        aria-describedby={error || hint ? messageId : undefined}
         className={cn(fieldClass, 'min-h-24 resize-none py-2.5', error && 'border-error', className)}
         {...rest}
       />
-      {error ? (
-        <span className="text-body-sm text-error">{error}</span>
-      ) : (
-        hint && <span className="text-body-sm text-on-surface-variant">{hint}</span>
-      )}
+      <FieldMessage id={messageId} error={error} hint={hint} />
     </div>
   )
 }

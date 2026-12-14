@@ -2,11 +2,18 @@ import { ArrowRight, CircleCheck, History, LogOut, Ticket, Trophy, X } from 'luc
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
+import { FlashMessage } from '@/components/layout/FlashMessage'
 import { Button, Card, FullScreenLoader, TextField } from '@/components/ui'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { useMyProfile } from '@/hooks/useProfile'
+import { cn } from '@/lib/cn'
 import { clearLobbyNotice, readLobbyNotice } from '@/lib/lobbyNotice'
-import { INVITE_CODE_LENGTH, normalizeInviteCode } from '@/services/challenges.service'
+import {
+  extractCodeFromInviteLink,
+  INVITE_CODE_LENGTH,
+  isValidInviteCode,
+  normalizeInviteCode,
+} from '@/services/challenges.service'
 import { signOut } from '@/services/auth.service'
 
 /** Primeira tela após o login, para quem ainda não está em um desafio. */
@@ -17,12 +24,28 @@ export function LobbyPage() {
   useEffect(() => clearLobbyNotice(), [])
   const { data: profile } = useMyProfile()
   const [code, setCode] = useState('')
+  const [codeFromLink, setCodeFromLink] = useState(false)
   const unseenResult = useUnseenResult()
+
+  // Colou o link inteiro? Fica só o código. O resto fica como foi digitado:
+  // um caractere inválido vira aviso embaixo do campo, nunca some calado.
+  function changeCode(value: string) {
+    const linkCode = extractCodeFromInviteLink(value)
+    setCodeFromLink(linkCode !== null)
+    setCode(linkCode ?? value.toUpperCase())
+  }
+
+  const normalized = normalizeInviteCode(code)
+  const codeError = /[^A-Z0-9]/.test(normalized)
+    ? 'O código tem só letras e números (ex.: FIT24K).'
+    : normalized.length > INVITE_CODE_LENGTH
+      ? `O código tem ${INVITE_CODE_LENGTH} caracteres.`
+      : null
+  const codeHelp = codeError ?? (codeFromLink ? 'Usamos o código que estava no link.' : null)
 
   function handleJoin(event: FormEvent) {
     event.preventDefault()
-    const normalized = normalizeInviteCode(code)
-    if (normalized) navigate(`/convite/${normalized}`)
+    if (isValidInviteCode(normalized)) navigate(`/convite/${normalized}`)
   }
 
   // Desafio acabou e a pessoa ainda não viu o resultado? Mostra antes do Lobby.
@@ -43,6 +66,9 @@ export function LobbyPage() {
           Sair
         </button>
       </header>
+
+      {/* Aviso de redirecionamento (ex.: abriu uma tela de desafio sem estar em um). */}
+      <FlashMessage />
 
       {notice && (
         <div
@@ -96,22 +122,33 @@ export function LobbyPage() {
             <p className="text-body-sm text-on-surface-variant">Seu parceiro já criou? Digite o código que você recebeu.</p>
           </div>
         </div>
-        <form onSubmit={handleJoin} className="flex items-end gap-2">
-          <div className="flex-1">
-            <TextField
-              aria-label="Código de convite"
-              placeholder="Ex.: FIT24K"
-              value={code}
-              // Só letras e números: espaço ou "/" quebravam a rota do convite.
-              onChange={(e) => setCode(normalizeInviteCode(e.target.value).slice(0, INVITE_CODE_LENGTH))}
-              autoCapitalize="characters"
-              autoComplete="off"
-              className="font-mono tracking-widest uppercase"
-            />
+        <form onSubmit={handleJoin} className="flex flex-col gap-1.5">
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <TextField
+                aria-label="Código de convite"
+                placeholder="Ex.: FIT24K"
+                value={code}
+                onChange={(e) => changeCode(e.target.value)}
+                autoCapitalize="characters"
+                autoComplete="off"
+                aria-invalid={codeError !== null}
+                aria-describedby="invite-code-help"
+                className={cn('font-mono tracking-widest uppercase', codeError && 'border-error')}
+              />
+            </div>
+            <Button type="submit" variant="secondary" disabled={!isValidInviteCode(normalized)} className="h-11">
+              Entrar
+            </Button>
           </div>
-          <Button type="submit" variant="secondary" disabled={!normalizeInviteCode(code)} className="h-11">
-            Entrar
-          </Button>
+          {/* Fora da linha do campo, para o botão continuar alinhado a ele. */}
+          <p
+            id="invite-code-help"
+            aria-live="polite"
+            className={cn('text-body-sm', codeError ? 'text-error' : 'text-on-surface-variant')}
+          >
+            {codeHelp}
+          </p>
         </form>
       </Card>
 

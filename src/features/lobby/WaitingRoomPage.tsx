@@ -1,5 +1,6 @@
 import { Check, Copy, LogOut, Share2 } from 'lucide-react'
 import { useState } from 'react'
+import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Avatar, Button, Card, CardTitle } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -63,6 +64,8 @@ export function WaitingRoomPage() {
       />
 
       <main className="flex flex-col gap-4 px-4">
+        {/* Aviso de redirecionamento (ex.: tentou criar outro desafio). */}
+        <FlashMessage />
         {/* Status da dupla */}
         <Card className="flex flex-col items-center gap-4 py-6 text-center">
           <div className="flex items-center">

@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
+import type { FlashState } from '@/components/layout/FlashMessage'
 import { ErrorMessage, FullScreenLoader } from '@/components/ui'
 import { ChallengeProvider } from '@/contexts/ChallengeContext'
 import { useAuth, useRequiredUser } from '@/contexts/AuthContext'
@@ -36,6 +38,30 @@ const HOME_BY_PHASE: Record<ChallengePhase, string> = {
 }
 
 /**
+ * Por que a pessoa foi levada para outra tela, conforme a fase real
+ * (chave de fora) e a fase da rota que ela tentou abrir (chave de dentro).
+ */
+const REDIRECT_NOTICES: Record<ChallengePhase, Partial<Record<ChallengePhase, string>>> = {
+  active: {
+    none: 'Você já está num desafio em andamento. Para criar ou entrar em outro, cancele o atual em Regras.',
+    waiting: 'Seu parceiro já entrou: o desafio está em andamento.',
+  },
+  waiting: {
+    none: 'Seu desafio ainda aguarda o parceiro. Para criar outro, cancele este primeiro.',
+    active: 'Seu desafio ainda aguarda o parceiro. As abas liberam quando ele entrar.',
+  },
+  none: {
+    waiting: 'Você não está em nenhum desafio agora. Crie um ou entre com um código.',
+    active: 'Você não está em nenhum desafio agora. Crie um ou entre com um código.',
+  },
+}
+
+function phaseOf(challenge: { status: string } | null | undefined): ChallengePhase {
+  if (!challenge) return 'none'
+  return challenge.status === 'waiting' ? 'waiting' : 'active'
+}
+
+/**
  * Decide para onde o usuário pode ir de acordo com o desafio atual:
  *   sem desafio        → Lobby / Criar desafio / Convite
  *   aguardando parceiro → Sala de espera
@@ -44,7 +70,18 @@ const HOME_BY_PHASE: Record<ChallengePhase, string> = {
  */
 export function ChallengeGate({ phase }: { phase: ChallengePhase }) {
   const user = useRequiredUser()
+  const location = useLocation()
   const { data: challenge, isLoading, error } = useCurrentChallenge()
+  const currentPhase: ChallengePhase | null = isLoading || error ? null : phaseOf(challenge)
+
+  // Guarda em qual endereço a fase já bateu. Se ela muda com a pessoa
+  // parada na tela (criou, cancelou, o parceiro entrou), o redirecionamento
+  // é a consequência esperada e não precisa de aviso. Só explicamos quando
+  // a pessoa ABRIU uma rota da fase errada (link antigo, URL digitada).
+  // (Ajuste de estado durante a renderização, padrão indicado pela doc do
+  // React para guardar algo da renderização anterior.)
+  const [matchedAt, setMatchedAt] = useState<string | null>(null)
+  if (currentPhase === phase && matchedAt !== location.key) setMatchedAt(location.key)
 
   if (isLoading) return <FullScreenLoader />
   if (error) {
@@ -55,8 +92,19 @@ export function ChallengeGate({ phase }: { phase: ChallengePhase }) {
     )
   }
 
-  const currentPhase: ChallengePhase = !challenge ? 'none' : challenge.status === 'waiting' ? 'waiting' : 'active'
-  if (currentPhase !== phase) return <Navigate to={HOME_BY_PHASE[currentPhase]} replace />
+  if (currentPhase === null) return null // não acontece: tratado acima
+  if (currentPhase !== phase) {
+    // "/" é a entrada normal do app (ícone, login): redireciona sem aviso.
+    const opened = matchedAt !== location.key && location.pathname !== '/'
+    const notice = opened ? REDIRECT_NOTICES[currentPhase][phase] : undefined
+    return (
+      <Navigate
+        to={HOME_BY_PHASE[currentPhase]}
+        replace
+        state={notice ? ({ flash: notice, tone: 'info' } satisfies FlashState) : undefined}
+      />
+    )
+  }
 
   if (!challenge) return <Outlet />
   return (

@@ -8,13 +8,14 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Cada desafio tem **exatamente 2 pessoas**. Quem cria é **Coral**; quem entra pelo convite é **Turquesa** (`UNIQUE (challenge_id, color)`).
 - Cada pessoa participa de **um desafio por vez** (aguardando parceiro ou em andamento) (`has_ongoing_challenge`).
 - Fluxo: Login → Lobby → *Criar Novo Desafio* (Setup) → Sala de espera com código/link → parceiro entra → desafio fica `active`.
-- O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`). No Lobby, o campo aceita só letras e números (espaços, “#”, “-” e “/” somem enquanto a pessoa digita); colar o link inteiro também funciona, pois fica só o código.
+- O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`). No Lobby, o campo mostra o que foi digitado e avisa embaixo quando há símbolo, espaço ou barra (“O código tem só letras e números”) ou mais de 6 caracteres; o botão Entrar só libera com um código válido. Um “#” no começo é aceito. Colar o link inteiro também funciona: o app usa o código do link e avisa.
 - **Entrar pelo convite** (`join_challenge`, migration `20261221000000_security_hardening.sql`): o desafio precisa estar aguardando parceiro, ter só 1 membro e não ter passado da data final. A linha do desafio é travada, então dois convidados ao mesmo tempo não entram os dois. Um trigger em `challenge_members` também recusa um 3º membro, venha de onde vier.
 - **Convite que não vale mais:** o link mostra o motivo em vez de “Você recebeu um convite”, logado ou não (`get_invite_status`, liberado sem login e sem nenhum dado pessoal):
   - completo → “Este convite já foi utilizado” (o desafio já está completo);
   - cancelado → “Este desafio foi cancelado”;
   - passou da data final → “Este desafio já terminou”;
-  - código que não existe → “Código inválido”.
+  - código que não existe → “Código inválido”;
+  - código fora do formato, até com “/” no meio (ex.: `/convite/AB!C/DEF`) → “Código inválido”, mostrando o texto como veio no link, sem consultar o banco.
 - Quem já está num desafio e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um desafio em andamento”, sem o botão de entrar. Abrir o próprio convite leva ao desafio.
 - Com a dupla completa, o código de convite some do Perfil (só aparece enquanto falta o parceiro, na sala de espera).
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
@@ -23,7 +24,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`). A confirmação é uma janela do app (“Sim, cancelar desafio” / “Voltar”), e não o `confirm` do navegador, que alguns navegadores e apps instalados bloqueiam sem avisar. Ao cancelar, a pessoa volta ao Lobby com o aviso “Desafio cancelado. O código de convite não funciona mais.”.
 - A sala de espera tem **Sair da conta** no topo. O desafio continua aguardando o parceiro, e ao entrar de novo a pessoa volta para a sala.
 - **Resumo no fim do Setup:** início, duração, meta do casal, Prêmio do Vencedor e prêmio da meta, logo acima do botão de criar. A meta do resumo é o mesmo número enviado ao banco (ela muda sozinha quando o catálogo ou a duração mudam, então o card lá em cima podia mostrar um valor antigo). A meta personalizada é sempre um número inteiro.
-- Os erros do Setup (ex.: “Dê um nome ao desafio.”) aparecem ao tocar em criar e somem assim que o problema é corrigido.
+- Os erros do Setup aparecem ao tocar em criar e somem assim que o problema é corrigido. Nome e data de início mostram o erro embaixo do próprio campo; os demais (meta, prêmios, catálogo) ficam acima do botão. A tela rola até o primeiro problema e, se for um campo, já deixa o cursor nele.
 - **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
   - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão final só libera com o texto certo, e o banco confere o texto de novo.
   - O desafio vira `cancelled`, com `cancelled_by` e `cancelled_at`. Não há vencedor, prêmio nem tela de resultado; não dá para desfazer. Check-ins e fotos ficam guardados, mas não aparecem mais em lugar nenhum.
@@ -138,6 +139,16 @@ Dieta e Água somam pontos, mas não fazem nada disso.
 - Se já treinou: **Ver treino e reagir 👏**.
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
+
+## Navegação e avisos
+
+- **Rota que não existe:** “Página não encontrada”, mostrando o endereço e com o botão “Ir para o início” (logado ou não).
+- **Tela da fase errada:** quem abre uma tela que não combina com o momento (ex.: `/desafio/novo` já tendo um desafio ativo) é levado à tela certa com um aviso explicando o motivo:
+  - desafio ativo → Home: “Você já está num desafio em andamento. Para criar ou entrar em outro, cancele o atual em Regras.”;
+  - aguardando parceiro → Sala de espera: “Seu desafio ainda aguarda o parceiro…”;
+  - sem desafio → Lobby: “Você não está em nenhum desafio agora…”.
+- Não há aviso quando a mudança acontece com a pessoa na tela (criou, cancelou, o parceiro entrou) nem ao abrir o app pelo início (`/`).
+- Os avisos de uma vez só (como “Check-in publicado!”) não voltam ao recarregar a página.
 
 ## Conta e senha
 

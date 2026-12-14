@@ -5,7 +5,7 @@ import { Button, Card, ErrorMessage, Spinner } from '@/components/ui'
 import { useCurrentChallenge, useInvitePreview, useInviteStatus, useJoinChallenge } from '@/hooks/useChallenges'
 import { formatDateBR } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
-import { normalizeInviteCode } from '@/services/challenges.service'
+import { isValidInviteCode, normalizeInviteCode } from '@/services/challenges.service'
 import { INVITE_UNAVAILABLE } from './inviteMessages'
 
 /**
@@ -14,8 +14,11 @@ import { INVITE_UNAVAILABLE } from './inviteMessages'
  * não pode entrar, em vez de ser levado embora sem explicação.
  */
 export function JoinChallengePage() {
-  const { code: rawCode = '' } = useParams()
+  // Rota "/convite/*": pega tudo depois de /convite/, até com "/" no meio
+  // (ex.: /convite/AB!C/DEF), para explicar o erro em vez de redirecionar.
+  const rawCode = useParams()['*'] ?? ''
   const code = normalizeInviteCode(rawCode)
+  const isValidFormat = isValidInviteCode(code)
   const navigate = useNavigate()
   const current = useCurrentChallenge()
   const status = useInviteStatus(code)
@@ -32,11 +35,11 @@ export function JoinChallengePage() {
   // Abriu o próprio convite (ou o do desafio em que já está): vai para ele.
   if (current.data && current.data.invite_code === code) return <Navigate to="/" replace />
 
+  // Código fora do formato não é consultado (isLoading fica false).
   const isLoading = current.isLoading || status.isLoading || preview.isLoading
   const error = status.error ?? preview.error
-  // Código vazio (ex.: o link só tinha símbolos) nem chega a ser consultado.
-  const unavailable = !code
-    ? INVITE_UNAVAILABLE.invalid
+  const unavailable = !isValidFormat
+    ? INVITE_UNAVAILABLE.badFormat
     : status.data && status.data !== 'open'
       ? INVITE_UNAVAILABLE[status.data]
       : null
@@ -61,7 +64,7 @@ export function JoinChallengePage() {
           <TicketX className="size-10 text-on-surface-variant" aria-hidden />
           <h1 className="font-display text-title-md">{unavailable.title}</h1>
           <p className="text-body-sm text-on-surface-variant">{unavailable.body}</p>
-          <p className="font-mono text-label-sm text-on-surface-variant">{`Código: #${code || '—'}`}</p>
+          <p className="font-mono text-label-sm text-on-surface-variant">{`Código: ${rawCode || '(vazio)'}`}</p>
           <Button variant="tonal" onClick={() => navigate('/')}>
             {current.data ? 'Voltar ao meu desafio' : 'Ir para o início'}
           </Button>
