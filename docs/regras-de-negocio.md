@@ -51,7 +51,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Os cartões se recalculam ao mudar a duração ou o catálogo. **Personalizar valor manualmente** grava o número digitado, que não muda mais sozinho; tocar numa intensidade volta para o cálculo automático. O banco guarda só a meta final (`coop_goal_pts`).
 
 **Card na Home:**
-- Pontos do casal e meta, percentual concluído e **ritmo**: compara os pontos com o esperado para os dias que já terminaram (hoje ainda não conta). Em dia → “No ritmo”; atrás → “Precisam de ~X pts/dia”, contando de hoje até o último dia.
+- Pontos do casal e meta, percentual concluído e **ritmo**: compara os pontos com o esperado para os dias que já terminaram (hoje ainda não conta). Em dia → “No ritmo”; atrás → “~X pts/dia” (pontos por dia que o casal precisa somar), contando de hoje até o último dia.
 - **Barra em 3 fatias:** pontos de cada parceiro (na cor dele) e bônus de Treino Junto (roxo), com legenda de nome e valor. Fatia com pontos tem largura mínima visível; passando de 100%, as fatias viram proporções do total e a barra fica cheia.
 - **Marcos** em 25%, 50% e 75% (pontos abaixo da barra, acendem quando ultrapassados) e o **prêmio na linha de chegada**, que ganha destaque quando a meta é batida. A mesma barra aparece na tela de resultado.
 - **Reta final e meta batida:** de 80% até antes de 100%, aparece o selo “Quase lá! 🏆” ao lado do percentual. Com 100% ou mais, o topo do card mostra a dupla de mascotes comemorando, “Vocês conseguiram! Meta cooperativa batida! 🏆” e o prêmio do casal (“Hora de aproveitar: …”). A tela de resultado repete essa comemoração quando a meta foi batida.

@@ -19,5 +19,5 @@ export function buildCoopSegments(
     points: scores?.find((score) => score.userId === member.user_id)?.points ?? 0,
     color: MEMBER_COLOR[member.color],
   }))
-  return [...memberSegments, { key: 'bonus', label: 'Bônus Juntos', points: bonusPoints, color: 'bg-tertiary' }]
+  return [...memberSegments, { key: 'bonus', label: 'Bônus Juntos', shortLabel: 'Bônus', points: bonusPoints, color: 'bg-tertiary' }]
 }

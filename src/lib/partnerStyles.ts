@@ -7,7 +7,7 @@ import type { PartnerColor } from '@/types/domain'
  */
 export const PARTNER_STYLES: Record<
   PartnerColor,
-  { text: string; softBg: string; ring: string; solid: string; accentText: string; tile: string }
+  { text: string; softBg: string; ring: string; solid: string; accentText: string }
 > = {
   coral: {
     text: 'text-primary',
@@ -15,8 +15,6 @@ export const PARTNER_STYLES: Record<
     ring: 'ring-coral-accent',
     solid: 'bg-coral text-white',
     accentText: 'text-coral-accent',
-    // Fundo pastel bem suave + borda nítida na mesma cor (placar da Home)
-    tile: 'bg-primary-soft border-coral-line',
   },
   teal: {
     text: 'text-secondary',
@@ -24,6 +22,5 @@ export const PARTNER_STYLES: Record<
     ring: 'ring-teal-accent',
     solid: 'bg-teal-accent text-white',
     accentText: 'text-teal-accent',
-    tile: 'bg-secondary-soft border-teal-line',
   },
 }

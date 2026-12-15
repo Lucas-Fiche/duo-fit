@@ -5,6 +5,8 @@ import { cn } from '@/lib/cn'
 export type CoopSegment = {
   key: string
   label: string
+  /** Nome curto para a legenda enxuta da Home (ex.: "Bônus" em vez de "Bônus Juntos"). */
+  shortLabel?: string
   points: number
   /** Classe de fundo da fatia e da bolinha da legenda (ex.: 'bg-coral-accent'). */
   color: string
@@ -14,6 +16,11 @@ type Props = {
   segments: CoopSegment[]
   goal: number
   reward?: { emoji: string; title: string }
+  /**
+   * Versão enxuta (Home): sem os marcos de 25/50/75% e com a legenda menor.
+   * O prêmio fica no rodapé do card, então não passe `reward` junto.
+   */
+  compact?: boolean
 }
 
 const CHECKPOINTS = [25, 50, 75]
@@ -28,7 +35,7 @@ const GLOSS_MIN_PERCENT = 8
  * prêmio na linha de chegada. A legenda abaixo dá nome e valor a cada
  * fatia, então a cor nunca é a única pista.
  */
-export function CoopProgressBar({ segments, goal, reward }: Props) {
+export function CoopProgressBar({ segments, goal, reward, compact }: Props) {
   const total = segments.reduce((sum, segment) => sum + segment.points, 0)
   const reached = goal > 0 && total >= goal
   const percent = goal > 0 ? Math.min(100, (total / goal) * 100) : 0
@@ -80,18 +87,20 @@ export function CoopProgressBar({ segments, goal, reward }: Props) {
 
           {/* Marcos de 25/50/75% logo abaixo da trilha: acendem (roxo) quando
               ultrapassados. Ficam fora da barra para não parecerem fatias. */}
-          <div aria-hidden className="relative h-1.5">
-            {CHECKPOINTS.map((mark) => (
-              <span
-                key={mark}
-                className={cn(
-                  'absolute top-0 size-1.5 -translate-x-1/2 rounded-full transition-colors duration-[240ms]',
-                  percent >= mark ? 'bg-tertiary' : 'bg-on-surface-variant/25',
-                )}
-                style={{ left: `${mark}%` }}
-              />
-            ))}
-          </div>
+          {!compact && (
+            <div aria-hidden className="relative h-1.5">
+              {CHECKPOINTS.map((mark) => (
+                <span
+                  key={mark}
+                  className={cn(
+                    'absolute top-0 size-1.5 -translate-x-1/2 rounded-full transition-colors duration-[240ms]',
+                    percent >= mark ? 'bg-tertiary' : 'bg-on-surface-variant/25',
+                  )}
+                  style={{ left: `${mark}%` }}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {reward && (
@@ -114,12 +123,26 @@ export function CoopProgressBar({ segments, goal, reward }: Props) {
         )}
       </div>
 
-      <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Pontos por origem">
+      <ul className={cn('flex flex-wrap gap-y-1', compact ? 'gap-x-2.5' : 'gap-x-3')} aria-label="Pontos por origem">
         {segments.map((segment) => (
-          <li key={segment.key} className="inline-flex items-center gap-1.5 text-label-sm text-on-surface-variant">
-            <span aria-hidden className={cn('size-2 rounded-full', segment.color)} />
-            {segment.label}
-            <span className="tabular font-display font-extrabold text-on-surface">{formatNumber(segment.points)} pts</span>
+          <li
+            key={segment.key}
+            className={cn(
+              'inline-flex items-center gap-1.5 text-on-surface-variant',
+              compact ? 'text-xs' : 'text-label-sm',
+            )}
+          >
+            {/* A bolinha liga o nome à cor da fatia (a cor nunca é a única pista). */}
+            <span aria-hidden className={cn('rounded-full', compact ? 'size-1.5' : 'size-2', segment.color)} />
+            {compact ? (segment.shortLabel ?? segment.label) : segment.label}
+            <span
+              className={cn(
+                'tabular font-display font-extrabold',
+                compact ? 'text-on-surface-variant' : 'text-on-surface',
+              )}
+            >
+              {formatNumber(segment.points)} pts
+            </span>
           </li>
         ))}
       </ul>

@@ -7,6 +7,8 @@ type AvatarProps = {
   src?: string | null
   color?: PartnerColor
   size?: 'sm' | 'md' | 'lg' | 'xl'
+  /** Anel de 3px (em vez de 2px): destaque do placar da Home. */
+  thickRing?: boolean
   className?: string
 }
 
@@ -18,7 +20,7 @@ const SIZES = {
 }
 
 /** Foto do usuário com anel na cor do parceiro; sem foto, mostra as iniciais. */
-export function Avatar({ name, src, color, size = 'md', className }: AvatarProps) {
+export function Avatar({ name, src, color, size = 'md', thickRing, className }: AvatarProps) {
   const initials = name
     .split(' ')
     .filter(Boolean)
@@ -26,7 +28,13 @@ export function Avatar({ name, src, color, size = 'md', className }: AvatarProps
     .map((part) => part[0]?.toUpperCase())
     .join('')
 
-  const ring = color ? cn('ring-2 ring-offset-2 ring-offset-surface-container-lowest', PARTNER_STYLES[color].ring) : ''
+  const ring = color
+    ? cn(
+        thickRing ? 'ring-[3px]' : 'ring-2',
+        'ring-offset-2 ring-offset-surface-container-lowest',
+        PARTNER_STYLES[color].ring,
+      )
+    : ''
   const fallbackColors = color ? PARTNER_STYLES[color].solid : 'bg-surface-container-high text-on-surface'
 
   if (src) {

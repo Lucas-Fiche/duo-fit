@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui'
+import { cardClasses, Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useScoreboard } from '@/hooks/useChallengeData'
@@ -8,7 +8,7 @@ import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import { PageSection } from '@/components/layout/PageSection'
 import { PartnerScoreTile } from './PartnerScoreTile'
 
-/** Seção "Placar Competitivo": um card por pessoa, lado a lado. */
+/** Seção "Placar Competitivo": um card branco com os dois lado a lado e o "VS" no meio. */
 export function ScoreboardCard() {
   const { me, partner } = useChallenge()
   const { data: scores, isLoading } = useScoreboard()
@@ -32,13 +32,18 @@ export function ScoreboardCard() {
   return (
     <PageSection title="Placar Competitivo" aside={renderLeader()}>
       {isLoading ? (
-        <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-52 rounded-2xl" />
-          <Skeleton className="h-52 rounded-2xl" />
-        </div>
+        <Skeleton className="h-60 rounded-2xl" />
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        // Grade simétrica: colunas iguais nas pontas e o "VS" com a largura dele no meio.
+        <div className={cardClasses({ className: 'grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 p-5' })}>
           <PartnerScoreTile member={me} score={myScore} isMe />
+          <div aria-hidden className="relative flex w-9 items-center justify-center">
+            {/* Linha vertical bem sutil atrás do selo */}
+            <span className="absolute inset-y-2 left-1/2 w-px -translate-x-1/2 bg-surface-container" />
+            <span className="relative flex size-9 items-center justify-center rounded-full bg-surface-container-low font-display text-xs font-extrabold text-outline">
+              VS
+            </span>
+          </div>
           {partner && <PartnerScoreTile member={partner} score={partnerScore} isMe={false} />}
         </div>
       )}

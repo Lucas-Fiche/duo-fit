@@ -32,11 +32,11 @@ export function getChallengeTiming(
   }
 }
 
-/** Texto do selo do topo da Home. */
+/** Texto da pílula de tempo abaixo do título da Home ("39 dias restantes"). */
 export function getTimingLabel(timing: ChallengeTiming): string {
   if (!timing.hasStarted) return timing.daysUntilStart === 1 ? 'Começa amanhã' : `Começa em ${timing.daysUntilStart} dias`
   if (timing.daysLeft === 0) return 'Último dia!'
-  return timing.daysLeft === 1 ? 'Falta 1 dia' : `Faltam ${timing.daysLeft} dias`
+  return timing.daysLeft === 1 ? '1 dia restante' : `${timing.daysLeft} dias restantes`
 }
 
 /**

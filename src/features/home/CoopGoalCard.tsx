@@ -1,7 +1,8 @@
+import { Check } from 'lucide-react'
 import { CoopCelebration } from '@/components/coop/CoopCelebration'
 import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
-import { Card, Skeleton } from '@/components/ui'
+import { cardClasses, Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCoopProgress, useScoreboard } from '@/hooks/useChallengeData'
@@ -53,39 +54,57 @@ export function CoopGoalCard() {
         )
       }
     >
-      <Card className="flex flex-col gap-4">
+      {/* cardClasses (e não <Card>): o <Card> já põe p-4, e aqui o respiro é p-5 como no placar. */}
+      <div className={cardClasses({ className: 'flex flex-col gap-3 p-5' })}>
         {!isLoading && reached && <CoopCelebration rewardTitle={reward?.title} lazy />}
         {isLoading ? (
           <>
-            <Skeleton className="h-10 w-40" />
-            <Skeleton className="h-14" />
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-4" />
+            <Skeleton className="h-3 w-48" />
           </>
         ) : (
           <>
-            {/* Número grande primeiro (Apple Fitness); o ritmo logo abaixo. */}
-            <div className="flex flex-col gap-1">
-              <p className="tabular flex items-baseline gap-1.5 font-display font-extrabold">
-                <span className="text-[36px] leading-none text-tertiary">{formatNumber(total)}</span>
-                <span className="text-headline-md text-on-surface-variant">/ {formatNumber(goal)} pts</span>
+            {/* Linha de cima: pontos à esquerda, ritmo à direita (mesma altura). */}
+            <div className="flex items-center justify-between gap-3">
+              <p className="tabular flex min-w-0 items-baseline gap-1.5 font-display font-extrabold">
+                <span className="text-[32px] leading-none font-black tracking-tight text-tertiary">
+                  {formatNumber(total)}
+                </span>
+                <span className="truncate text-title-md text-on-surface-variant">/ {formatNumber(goal)} pts</span>
               </p>
-              {pace && <CoopPaceBadge pace={pace} />}
+              <div className="shrink-0">
+                {reached ? (
+                  <span className="inline-flex items-center gap-1 font-display text-label-lg font-extrabold text-tertiary">
+                    <Check className="size-4" aria-hidden /> Meta batida
+                  </span>
+                ) : (
+                  pace && <CoopPaceBadge pace={pace} />
+                )}
+              </div>
             </div>
 
+            {/* Barra na largura toda; o prêmio vai para o rodapé (não na ponta da barra). */}
             <CoopProgressBar
               segments={buildCoopSegments(challenge.members, scores, coop?.bonusPoints ?? 0)}
               goal={goal}
-              reward={reward}
+              compact
             />
           </>
         )}
 
-        {/* Meta batida: o prêmio já aparece na comemoração do topo. */}
+        {/* Rodapé do prêmio. Com a meta batida, a comemoração do topo já mostra
+            o prêmio, então o rodapé sai (o prêmio nunca aparece duas vezes). */}
         {reward && !reached && (
-          <p className="border-t-2 border-stroke pt-3 text-body-md text-on-surface-variant">
-            Prêmio na chegada: <strong className="font-display font-extrabold text-on-surface">{reward.title}</strong>
-          </p>
+          <div className="mt-1 flex items-center justify-between gap-3 border-t-2 border-surface-container-low pt-3">
+            <span className="shrink-0 text-body-sm text-on-surface-variant">Prêmio da meta</span>
+            <span className="flex min-w-0 items-center gap-1.5 font-display text-title-md tracking-tight text-on-surface">
+              <span aria-hidden>{reward.emoji}</span>
+              <span className="truncate">{reward.title}</span>
+            </span>
+          </div>
         )}
-      </Card>
+      </div>
     </PageSection>
   )
 }

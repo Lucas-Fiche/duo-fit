@@ -2,7 +2,7 @@
  * Utilitários de data.
  *
  * O banco grava datas "locais" (YYYY-MM-DD) no fuso do desafio. Aqui
- * replicamos a mesma conta no navegador para exibir "Faltam 42 dias" etc.
+ * replicamos a mesma conta no navegador para exibir "42 dias restantes" etc.
  */
 
 const DEFAULT_TIMEZONE = 'America/Sao_Paulo'

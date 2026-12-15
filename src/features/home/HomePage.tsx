@@ -18,13 +18,13 @@ export function HomePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Painel do casal"
         title={challenge.name}
-        action={
-          // Texto simples (sem pílula): a tela já tem cor de sobra no placar.
-          <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-on-surface-variant">
+        subtitle={
+          // Pílula discreta logo abaixo do título: com nome longo (2 linhas),
+          // o tempo não fica solto no meio da direita.
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-stroke bg-surface-container-lowest px-2.5 py-1 font-display text-label-lg font-extrabold text-on-surface-variant">
             <CalendarDays className="size-4 text-primary" aria-hidden />
-            {getTimingLabel(timing)}
+            <span className="tabular">{getTimingLabel(timing)}</span>
           </span>
         }
       />
