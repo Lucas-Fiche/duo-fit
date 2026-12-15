@@ -10,7 +10,7 @@ import { WaterGoalSection } from './WaterGoalSection'
 
 type EditProfileSheetProps = { profile: Profile; color: PartnerColor; onClose: () => void }
 
-/** Folha "Editar perfil": nome, foto e, em seções à parte, a Meta de Hidratação e a senha. */
+/** Modal "Editar perfil": nome e foto e, em seções à parte, a Meta de Hidratação e a senha. */
 export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetProps) {
   const [name, setName] = useState(profile.display_name)
   const [file, setFile] = useState<File | null>(null)
@@ -53,6 +53,7 @@ export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetPr
       title="Editar Perfil"
       description="Deixe seu perfil com a sua cara!"
       onClose={onClose}
+      variant="center"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <label className="flex cursor-pointer flex-col items-center gap-2 self-center">
@@ -82,14 +83,10 @@ export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetPr
 
         <ErrorMessage message={editProfile.error ? getErrorMessage(editProfile.error) : null} />
 
-        <div className="flex gap-3">
-          <Button variant="tonal" className="flex-1" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" className="flex-1" isLoading={editProfile.isPending} disabled={Boolean(nameError)}>
-            Salvar
-          </Button>
-        </div>
+        {/* Logo abaixo do nome e sem "Cancelar": o "X" do modal já fecha. */}
+        <Button type="submit" fullWidth isLoading={editProfile.isPending} disabled={Boolean(nameError)}>
+          Salvar alterações
+        </Button>
       </form>
 
       {/* Fora do form acima: a meta vem da pesagem e a senha tem o próprio formulário. */}

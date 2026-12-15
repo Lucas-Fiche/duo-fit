@@ -46,6 +46,7 @@ export function ActivityCatalogSheet({ activities, onConfirm, onCreateCustom, on
       description="Toque para marcar quantas quiser. Pontos e comprovação dá para ajustar depois."
       onClose={onClose}
       fullHeight
+      variant="center"
       footer={
         <div className="flex flex-col gap-2">
           <p

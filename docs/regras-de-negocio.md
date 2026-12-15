@@ -101,7 +101,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - **Desafio sem pesagem semanal:** meta fixa de **2,0 L** para os dois.
   - A meta acompanha o peso: nova pesagem (ou correção na mesma semana) muda a meta dali em diante. Check-ins já publicados não mudam.
   - O peso continua privado (RLS de `weight_logs`). A conta fica numa função interna do banco (`water_goal_ml`) que o app não pode chamar, para ninguém deduzir a faixa de peso do parceiro; o app faz a mesma conta só com as próprias pesagens (`src/constants/water.ts`).
-- **Perfil → Editar Perfil → “Meta de Hidratação 💧”:** mostra o mesmo banner da Evolução (“Pesagem semanal · Check-in de peso liberado!” ou, já pesado, “Peso da semana N · Editar”), que leva para Diário → Evolução com a pesagem aberta (`/diario?aba=evolucao&peso=1`), e a linha “Sua meta de água: X,X L por dia” dizendo de onde ela vem. Sem pesagem no desafio, só a meta padrão.
+- **Perfil → Editar Perfil → “Meta de Hidratação”:** um bloco só, que muda conforme o caso. Pesagem da semana feita: “💧 Meta diária: X,X L” (pela pesagem da semana N) + link discreto “Editar peso”. Falta a pesagem da semana: aviso “Registre seu peso da semana N. Sua meta de água é calculada automaticamente…” (com a meta atual) + botão “Registrar peso”. Os dois levam para Diário → Evolução com a pesagem aberta (`/diario?aba=evolucao&peso=1`). Desafio sem pesagem semanal: “💧 Meta diária: 2,0 L (meta padrão)”. Desafio encerrado: só a meta. O bloco só aparece se o desafio tem a atividade de água.
 - **Escala de garrafinhas no check-in:** cada garrafa vale **500 ml**; são (meta ÷ 500) garrafas + **2 garrafas bônus tracejadas**, para registrar o que passou da meta. Com mais de 6 garrafas, a escala quebra em 2 fileiras.
   - **Toque** numa garrafa enche até ela; tocar na última cheia esvazia só ela. **Arrastar** o dedo enche/esvazia em sequência, inclusive passando de uma fileira para a outra. O arraste não rola a página (`touch-action: none` só na fileira de garrafas); fora dela a tela rola normal. Teclado: Tab + Enter/Espaço.
   - Resumo no topo: “2,5 L / 2,5 L · 100%” e barra de progresso.
@@ -222,14 +222,14 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 
 ## Perfil & Ajustes
 
-- **Editar perfil:** nome de exibição (2 a 40 letras), foto, Meta de Hidratação (banner da pesagem semanal + meta calculada, veja Meta de Água) e, numa seção à parte, a senha (veja Conta e senha). Abre também pelo link `/perfil?editar=1`. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
+- **Editar perfil:** modal centralizado com “X” para fechar; nome de exibição (2 a 40 letras) e foto, salvos pelo botão “Salvar alterações” logo abaixo do nome; Meta de Hidratação (veja Meta de Água) e, numa seção à parte, a senha (veja Conta e senha). Abre também pelo link `/perfil?editar=1`. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
 - **Notificações:** os interruptores valem para a conta (todos os aparelhos). “Permitir cutucadas” também bloqueia a cutucada no banco. O lembrete de pesagem só aparece se o desafio tiver pesagem semanal. Veja a seção Notificações push.
 - **Instalar App:** o card se adapta ao aparelho (`src/lib/pwaInstall.ts` guarda o evento de instalação do navegador desde a abertura do app, antes de a pessoa chegar ao Perfil):
   - **Chrome (Android/computador):** botão “Instalar DuoFit agora”, que abre o diálogo do navegador. Se a pessoa recusar, o navegador não deixa abrir de novo na hora: o card passa a mostrar a instrução pelo menu.
   - **iPhone/iPad:** passo a passo em 3 etapas (Compartilhar → “Adicionar à Tela de Início” → “Adicionar”). No Chrome/Firefox do iPhone o ícone fica “na barra do navegador”; no navegador de dentro do Instagram/Facebook, o card pede para abrir no Safari.
   - **Outros navegadores:** “Abra o menu do navegador e procure ‘Instalar app’…”.
   - **Já instalado:** aberto pelo ícone, o card não aparece; logo depois de instalar pela aba do navegador, ele confirma “DuoFit instalado!”.
-- O topo mostra “Em desafio com Ana”. A tela tem um único título principal (“Perfil & Ajustes”); o nome da pessoa é um subtítulo.
+- O topo é um card branco com foto, nome e e-mail; a cor da pessoa aparece só no anel da foto e no botão de editar. O código do convite só aparece enquanto falta o parceiro. A tela tem um único título principal (“Perfil & Ajustes”); o nome da pessoa é um subtítulo.
 - **Histórico de desafios** (`/historico`, também no Lobby; vindo do Perfil, a navegação inferior continua na tela): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Desafios cancelados (na sala de espera ou em andamento) não aparecem.
 
 ## Notificações push
@@ -263,3 +263,9 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
   chegam pelo Supabase Realtime e recarregam placar, meta e Status de Hoje automaticamente.
   Reações do parceiro recarregam só o Feed. Ao voltar ao app depois de 30 s em segundo plano, os dados
   do desafio recarregam (a conexão ao vivo pode ter caído).
+
+## Modais
+
+- **Com campo de texto** (Peso da semana, Editar perfil, Cancelar desafio, Catálogo de modalidades): modal centralizado, preso à área visível da tela (`visualViewport`). Com o teclado do celular aberto, ele encolhe e fica acima do teclado; o mascote do topo some para sobrar espaço. Fecha pelo “X” ou Esc (sem botão “Cancelar” solto).
+- **Sem campo de texto** (conquistas, descartar check-in, cancelar na sala de espera): folha que sobe de baixo.
+- Todos usam o mesmo fundo escuro com leve desfoque e travam a rolagem da página de trás.

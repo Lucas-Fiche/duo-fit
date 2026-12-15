@@ -28,6 +28,7 @@ export function CancelChallengeSheet({ onClose }: { onClose: () => void }) {
       title="Tem certeza que deseja cancelar o desafio?"
       description="Vocês perderão o progresso atual, mas podem começar um novo quando quiserem!"
       onClose={onClose}
+      variant="center"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <p className="rounded-md border-2 border-error-line bg-error-container px-3 py-2.5 text-center text-body-sm text-on-error-container">

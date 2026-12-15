@@ -17,7 +17,7 @@ function parseWeight(raw: string): number | null {
   return Number.isFinite(value) && value >= 20 && value <= 400 ? Math.round(value * 10) / 10 : null
 }
 
-/** Folha para registrar o peso da semana. */
+/** Modal para registrar o peso da semana (centralizado: tem campo de texto). */
 export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogProps) {
   const [value, setValue] = useState(existingLog ? String(existingLog.weight_kg).replace('.', ',') : '')
   const [touched, setTouched] = useState(false)
@@ -36,6 +36,7 @@ export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogP
       title={`Peso da semana ${weekNumber}`}
       description="Só você vê o seu peso. Seu parceiro não tem acesso."
       onClose={onClose}
+      variant="center"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <TextField
@@ -49,14 +50,10 @@ export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogP
           autoFocus
         />
         <ErrorMessage message={saveWeight.error ? getErrorMessage(saveWeight.error) : null} />
-        <div className="flex gap-3">
-          <Button variant="tonal" className="flex-1" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="cooperative" className="flex-1" isLoading={saveWeight.isPending}>
-            Salvar
-          </Button>
-        </div>
+        {/* Sem "Cancelar": o "X" do modal já fecha. */}
+        <Button type="submit" variant="cooperative" fullWidth isLoading={saveWeight.isPending}>
+          Salvar peso
+        </Button>
       </form>
     </Sheet>
   )
