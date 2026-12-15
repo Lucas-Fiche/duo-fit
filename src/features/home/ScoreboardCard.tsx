@@ -1,3 +1,4 @@
+import vsBadgeUrl from '@/assets/brand/vs-badge.webp'
 import { cardClasses, Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -37,12 +38,20 @@ export function ScoreboardCard() {
         // Grade simétrica: colunas iguais nas pontas e o "VS" com a largura dele no meio.
         <div className={cardClasses({ className: 'grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 p-5' })}>
           <PartnerScoreTile member={me} score={myScore} isMe />
-          <div aria-hidden className="relative flex w-9 items-center justify-center">
+          <div aria-hidden className="relative flex w-14 items-center justify-center">
             {/* Linha vertical bem sutil atrás do selo */}
             <span className="absolute inset-y-2 left-1/2 w-px -translate-x-1/2 bg-surface-container" />
-            <span className="relative flex size-9 items-center justify-center rounded-full bg-surface-container-low font-display text-xs font-extrabold text-outline">
-              VS
-            </span>
+            {/* Selo "VS" das capivaras: WebP de 168px (3x os 56px da tela, nítido no
+                iPhone) com ~9 KB. Decorativo: os nomes já dizem quem disputa. */}
+            <img
+              src={vsBadgeUrl}
+              alt=""
+              width={56}
+              height={56}
+              decoding="async"
+              draggable={false}
+              className="relative size-14 select-none"
+            />
           </div>
           {partner && <PartnerScoreTile member={partner} score={partnerScore} isMe={false} />}
         </div>

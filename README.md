@@ -246,6 +246,8 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   Editar perfil e Histórico. As imagens ficam em
   `src/assets/mascots` como WebP de 400px (~25 KB cada), cortadas sem a borda transparente. Não
   coloque PNGs grandes em `public/`: o PWA guarda todo `.png` de lá no cache offline.
+- Selo "VS" das capivaras no placar da Home (`src/assets/brand/vs-badge.webp`): círculo recortado com
+  fundo transparente, 168px (3x os 56px exibidos), ~9 KB.
 
 ## Status
 
