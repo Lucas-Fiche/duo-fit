@@ -10,6 +10,8 @@ import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { getCoopPace } from '@/lib/coopPace'
 import { CoopPaceBadge } from './CoopPaceBadge'
 import { PageSection } from '@/components/layout/PageSection'
+import { ShareButton } from '@/features/share/ShareButton'
+import { coopShareContent } from '@/features/share/shareContent'
 
 /** A partir daqui (em %) aparece o selo "Quase lá!". */
 const ALMOST_THERE_PERCENT = 80
@@ -91,6 +93,16 @@ export function CoopGoalCard() {
               compact
             />
           </>
+        )}
+
+        {/* Meta batida: o marco do casal vira um card para os Stories. */}
+        {!isLoading && reached && (
+          <ShareButton
+            label="Compartilhar marco 📤"
+            content={coopShareContent(reward?.title)}
+            totalLine={`Juntos: ${formatNumber(total)} / ${formatNumber(goal)} pts`}
+            shareText="Batemos a meta cooperativa no DuoFit! 🏆"
+          />
         )}
 
         {/* Rodapé do prêmio. Com a meta batida, a comemoração do topo já mostra

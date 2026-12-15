@@ -4,6 +4,9 @@ import { Mascot } from '@/components/brand/Mascot'
 import { Button, Sheet } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { cn } from '@/lib/cn'
+import { firstName } from '@/lib/names'
+import { ShareButton } from '@/features/share/ShareButton'
+import { achievementShareContent, achievementShareText } from '@/features/share/shareContent'
 import { AchievementMedal } from './AchievementMedal'
 import { MEDAL_TONES } from './medalStyles'
 import { useAchievementCelebration } from './useAchievementCelebration'
@@ -20,6 +23,7 @@ export function AchievementCelebration() {
 
 function CelebrationQueue() {
   const { current, remaining, dismiss } = useAchievementCelebration()
+  const { me } = useChallenge()
   const navigate = useNavigate()
   if (!current) return null
 
@@ -44,13 +48,21 @@ function CelebrationQueue() {
       }
       onClose={dismiss}
       footer={
-        <div className="flex gap-2">
-          <Button variant="outline" className="flex-1" onClick={openBook}>
-            Ver no Livro
-          </Button>
-          <Button className="flex-1" onClick={dismiss}>
-            {remaining > 0 ? `Próxima (${remaining})` : 'Uhuu!'}
-          </Button>
+        <div className="flex flex-col gap-2">
+          <ShareButton
+            label="Compartilhar conquista 📤"
+            content={achievementShareContent(definition, firstName(me.profile.display_name))}
+            shareText={achievementShareText(definition)}
+            prepareOnMount
+          />
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={openBook}>
+              Ver no Livro
+            </Button>
+            <Button className="flex-1" onClick={dismiss}>
+              {remaining > 0 ? `Próxima (${remaining})` : 'Uhuu!'}
+            </Button>
+          </div>
         </div>
       }
     >

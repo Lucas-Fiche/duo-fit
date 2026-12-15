@@ -2,7 +2,11 @@ import { CheckCircle2, Quote } from 'lucide-react'
 import { Confetti } from '@/components/brand/Confetti'
 import { Button, Sheet } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
+import { useChallenge } from '@/contexts/ChallengeContext'
 import { cn } from '@/lib/cn'
+import { firstName } from '@/lib/names'
+import { ShareButton } from '@/features/share/ShareButton'
+import { achievementShareContent, achievementShareText } from '@/features/share/shareContent'
 import type { AchievementItem, AchievementStatus } from '@/lib/achievements'
 import { AchievementMedal } from './AchievementMedal'
 import { MEDAL_TONES } from './medalStyles'
@@ -28,6 +32,7 @@ export function AchievementDetailSheet({ item, partnerName, timezone, onClose }:
   const tone = MEDAL_TONES[definition.tone]
   const isCouple = definition.scope === 'couple'
   const unlocked = Boolean(mine.unlockedAt)
+  const { me } = useChallenge()
 
   return (
     <Sheet
@@ -46,9 +51,20 @@ export function AchievementDetailSheet({ item, partnerName, timezone, onClose }:
       }
       onClose={onClose}
       footer={
-        <Button variant="outline" fullWidth onClick={onClose}>
-          Fechar
-        </Button>
+        <div className="flex flex-col gap-2">
+          {/* Só a medalha desbloqueada (do casal ou minha) vira card para compartilhar. */}
+          {unlocked && (
+            <ShareButton
+              label="Compartilhar conquista 📤"
+              content={achievementShareContent(definition, firstName(me.profile.display_name))}
+              shareText={achievementShareText(definition)}
+              prepareOnMount
+            />
+          )}
+          <Button variant="outline" fullWidth onClick={onClose}>
+            Fechar
+          </Button>
+        </div>
       }
     >
       <p className={cn('flex gap-2 rounded-2xl border-2 p-4 text-body-md text-on-surface', tone.soft)}>

@@ -264,6 +264,13 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
   Reações do parceiro recarregam só o Feed. Ao voltar ao app depois de 30 s em segundo plano, os dados
   do desafio recarregam (a conexão ao vivo pode ter caído).
 
+## Card para compartilhar (Stories)
+
+- **Onde:** “Compartilhar conquista 📤” na comemoração de conquista nova e no detalhe de uma medalha **desbloqueada** (do casal ou minha; bloqueada não tem o botão); “Compartilhar marco 📤” no card da Meta Cooperativa da Home quando ela chega a 100%.
+- **A imagem:** PNG 1080×1920 (9:16) desenhado num canvas, com fundo coral → roxo → turquesa, a faixa (“Conquista do casal”, “Conquista de {nome}” ou “Meta cooperativa batida”), o nome do desafio, a medalha (versão em 480 px) ou a dupla com o troféu, o título, a frase da conquista (ou o prêmio do casal), o placar dos dois (eu primeiro) e a marca DuoFit no pé. Texto e marca ficam fora das bordas que o Instagram cobre.
+- **Compartilhar:** no celular abre a folha do sistema com o arquivo (Web Share com arquivos) e um texto curto (“Desbloqueamos “Cutucada Eficaz” no DuoFit! 🏆”). Onde não há compartilhar com arquivo (computador), baixa o PNG e o botão mostra “Imagem salva!”. Fechar a folha sem escolher nada não é erro.
+- Nos modais a imagem é gerada assim que eles abrem (o compartilhar do celular só abre logo depois do toque); na Home ela começa no toque. O código do desenho e as medalhas em alta só baixam nessa hora: não entram no carregamento do app nem no cache offline.
+
 ## Modais
 
 - **Com campo de texto** (Peso da semana, Editar perfil, Cancelar desafio, Catálogo de modalidades): modal centralizado, preso à área visível da tela (`visualViewport`). Com o teclado do celular aberto, ele encolhe e fica acima do teclado; o mascote do topo some para sobrar espaço. Fecha pelo “X” ou Esc (sem botão “Cancelar” solto).

@@ -294,6 +294,9 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   cache de 1 ano (`immutable`, nomes com hash) e o Diário pré-carrega as imagens (`preload` + `decode()`)
   com o navegador ocioso. As cores coral, turquesa, roxo e ouro (`--color-gold*`) ficam no fundo do
   detalhe e nas barras.
+- Card para compartilhar (`src/features/share`): canvas 1080×1920 num módulo carregado sob demanda. As
+  medalhas em 480px para ele ficam em `src/assets/achievements/share/` (~30 KB cada) e ficam fora do
+  cache offline (`globIgnores` no `vite.config.ts`): só baixam quando alguém compartilha.
 - Meta de Água: azul próprio (`--color-water*`), diferente do turquesa do parceiro, para não confundir
   no gráfico do casal. As garrafinhas são SVG (`src/features/checkin/water/WaterBottle.tsx`), sem imagem.
 
@@ -314,3 +317,5 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - [x] Perfil & Ajustes + Histórico de desafios
 - [x] Notificações push (check-in do parceiro, cutucada, lembrete de pesagem e fim do desafio)
 - [x] Tela de fim do desafio (vencedor, prêmios, retrospectiva e compartilhar) + aviso de último dia
+- [x] Card 9:16 para os Stories (conquistas e meta cooperativa batida)
+- [x] Modais com campo de texto centralizados e presos à área visível (teclado do celular)
