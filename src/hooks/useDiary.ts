@@ -1,4 +1,13 @@
-import { type InfiniteData, queryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type InfiniteData,
+  infiniteQueryOptions,
+  type QueryClient,
+  queryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type { ReactionEmoji } from '@/constants/reactions'
 import { DEFAULT_WATER_GOAL_ML, waterGoalFromWeight } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -8,7 +17,7 @@ import { addReaction, removeReaction } from '@/services/reactions.service'
 import { getChallengeStats, getWeeklyConsistency } from '@/services/stats.service'
 import { getWaterLogs } from '@/services/water.service'
 import { getMyWeightLogs, saveWeeklyWeight } from '@/services/weight.service'
-import type { FeedFilter, FeedItem } from '@/types/domain'
+import type { ChallengeDetails, FeedFilter, FeedItem } from '@/types/domain'
 
 /** Formato do cache do Feed (páginas do useInfiniteQuery). */
 type FeedData = InfiniteData<FeedItem[], number>
@@ -17,22 +26,24 @@ type FeedData = InfiniteData<FeedItem[], number>
  * Feed com "carregar mais": cada página traz FEED_PAGE_SIZE itens.
  * Se a última página veio cheia, provavelmente há mais.
  */
-export function useFeed(filter: FeedFilter) {
-  const { challenge, me, partner } = useChallenge()
-  return useInfiniteQuery({
-    queryKey: queryKeys.feed(challenge.id, filter),
-    queryFn: ({ pageParam }) =>
-      getFeedPage({
-        challengeId: challenge.id,
-        filter,
-        myUserId: me.user_id,
-        partnerUserId: partner?.user_id ?? null,
-        offset: pageParam,
-      }),
+export function feedQuery(
+  params: { challengeId: string; myUserId: string; partnerUserId: string | null },
+  filter: FeedFilter,
+) {
+  return infiniteQueryOptions({
+    queryKey: queryKeys.feed(params.challengeId, filter),
+    queryFn: ({ pageParam }) => getFeedPage({ ...params, filter, offset: pageParam }),
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) =>
+    getNextPageParam: (lastPage: FeedItem[], allPages: FeedItem[][]) =>
       lastPage.length === FEED_PAGE_SIZE ? allPages.length * FEED_PAGE_SIZE : undefined,
   })
+}
+
+export function useFeed(filter: FeedFilter) {
+  const { challenge, me, partner } = useChallenge()
+  return useInfiniteQuery(
+    feedQuery({ challengeId: challenge.id, myUserId: me.user_id, partnerUserId: partner?.user_id ?? null }, filter),
+  )
 }
 
 /** Liga/desliga uma reação minha num check-in do parceiro. */
@@ -50,25 +61,32 @@ export function useToggleReaction() {
       const feedKey = queryKeys.feedAll(challenge.id)
       await queryClient.cancelQueries({ queryKey: feedKey })
       const previous = queryClient.getQueriesData<FeedData>({ queryKey: feedKey })
-      queryClient.setQueriesData<FeedData>({ queryKey: feedKey }, (data) =>
-        data && {
-          ...data,
-          pages: data.pages.map((page) =>
-            page.map((item) =>
-              item.id !== checkInId
-                ? item
-                : {
-                    ...item,
-                    reactions: active
-                      ? item.reactions.filter((r) => !(r.user_id === me.user_id && r.emoji === emoji))
-                      : [
-                          ...item.reactions,
-                          { check_in_id: checkInId, user_id: me.user_id, emoji, created_at: new Date().toISOString() },
-                        ],
-                  },
+      queryClient.setQueriesData<FeedData>(
+        { queryKey: feedKey },
+        (data) =>
+          data && {
+            ...data,
+            pages: data.pages.map((page) =>
+              page.map((item) =>
+                item.id !== checkInId
+                  ? item
+                  : {
+                      ...item,
+                      reactions: active
+                        ? item.reactions.filter((r) => !(r.user_id === me.user_id && r.emoji === emoji))
+                        : [
+                            ...item.reactions,
+                            {
+                              check_in_id: checkInId,
+                              user_id: me.user_id,
+                              emoji,
+                              created_at: new Date().toISOString(),
+                            },
+                          ],
+                    },
+              ),
             ),
-          ),
-        },
+          },
       )
       return { previous }
     },
@@ -151,19 +169,21 @@ export function useWeeklyConsistency() {
 }
 
 /**
- * Devolve uma função que já começa a buscar os dados da aba Evolução.
- * É chamada quando o dedo encosta na aba, antes do toque terminar.
- * Dados ainda "frescos" no cache (5 min) não são buscados de novo.
+ * Começa a buscar os dados da aba Evolução. Dados ainda "frescos" no cache
+ * (5 min) não são buscados de novo.
  */
+export function prefetchEvolutionData(queryClient: QueryClient, challenge: ChallengeDetails, myUserId: string) {
+  if (challenge.weekly_weight_enabled) void queryClient.prefetchQuery(weightLogsQuery(challenge.id, myUserId))
+  void queryClient.prefetchQuery(weeklyConsistencyQuery(challenge.id))
+  void queryClient.prefetchQuery(challengeStatsQuery(challenge.id))
+  if (challenge.activities.some((activity) => activity.is_water)) {
+    void queryClient.prefetchQuery(waterLogsQuery(challenge.id))
+  }
+}
+
+/** Devolve uma função que busca os dados da Evolução (chamada quando o dedo encosta na aba). */
 export function usePrefetchEvolution() {
   const { challenge, me } = useChallenge()
   const queryClient = useQueryClient()
-  return () => {
-    if (challenge.weekly_weight_enabled) void queryClient.prefetchQuery(weightLogsQuery(challenge.id, me.user_id))
-    void queryClient.prefetchQuery(weeklyConsistencyQuery(challenge.id))
-    void queryClient.prefetchQuery(challengeStatsQuery(challenge.id))
-    if (challenge.activities.some((activity) => activity.is_water)) {
-      void queryClient.prefetchQuery(waterLogsQuery(challenge.id))
-    }
-  }
+  return () => prefetchEvolutionData(queryClient, challenge, me.user_id)
 }

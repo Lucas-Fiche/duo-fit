@@ -13,3 +13,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** Identificador do build (data da publicação): troca o cache guardado a cada nova versão. */
+declare const __BUILD_ID__: string

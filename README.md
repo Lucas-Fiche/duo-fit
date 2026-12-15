@@ -239,6 +239,19 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Login e Home vêm no pacote principal. As outras telas são baixadas sob demanda (`lazy` das rotas, em
   `src/app/lazyPages.ts`). As abas e o Novo Check-in são pré-carregados quando o app fica ocioso. A
   compressão de fotos e os gráficos (aba Evolução) também só carregam quando são usados.
+- **Cache local (abre na hora):** os dados das consultas ficam salvos no `localStorage`
+  (`src/lib/queryPersistence.ts`, chave `duofit:cache`, validade de 24 h, descartado a cada versão
+  publicada). Do 2º acesso em diante, Home, Diário, Evolução e Perfil aparecem na hora com o último dado
+  salvo e tudo recarrega em segundo plano logo após abrir. Só entram consultas que deram certo; a prévia
+  de convite fica de fora. Sair da conta apaga esse cache (`AuthContext`).
+- **Pré-carga das abas:** com a Home aberta e o navegador ocioso, `usePrefetchTabData` baixa o código
+  das abas (inclusive os gráficos) e já busca os dados do Feed, do Perfil e da Evolução. O Perfil também
+  aparece na hora com o nome e a foto que já vieram com o desafio.
+- **Abas do Diário montadas:** Feed e Evolução continuam montados ao trocar de aba (a escondida fica
+  `inert`, invisível e sem altura). A Evolução é montada com o navegador ocioso e os gráficos entram
+  logo após o 1º quadro, com esqueletos do mesmo tamanho no lugar (sem pulo de layout).
+- **Mascotes dos modais:** os mascotes de Cancelar desafio e Editar perfil são pré-carregados quando a
+  tela abre, para o modal já aparecer com a imagem.
 - **Fotos do Supabase (Feed e perfil):** o service worker guarda cada foto depois da 1ª vez (cache
   `duofit-fotos`, "cache primeiro", até 200 fotos por 30 dias). A chave ignora o `?token=` dos links
   assinados, que muda a cada abertura do app; sem isso, toda foto era baixada de novo. As `<img>` dessas

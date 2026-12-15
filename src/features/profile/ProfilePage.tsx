@@ -1,7 +1,11 @@
+import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
+import { MASCOT_IMAGES } from '@/components/brand/mascotImages'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useMyProfile } from '@/hooks/useProfile'
+import { whenIdle } from '@/lib/idle'
+import { preloadImages } from '@/lib/preloadImages'
 import { AccountLinksCard } from './AccountLinksCard'
 import { EditProfileSheet } from './EditProfileSheet'
 import { InstallAppCard } from './install/InstallAppCard'
@@ -19,6 +23,8 @@ export function ProfilePage() {
     setSearchParams(open ? { editar: '1' } : {}, { replace: true })
   }
   const openEditor = () => setEditing(true)
+  // O mascote do Editar Perfil já fica pronto: ao abrir, ele aparece junto com o resto.
+  useEffect(() => whenIdle(() => preloadImages([MASCOT_IMAGES['edit-profile'].src])), [])
 
   return (
     <>

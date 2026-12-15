@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router'
-import { ErrorMessage } from '@/components/ui'
+import { startTransition, useEffect, useState } from 'react'
+import { ErrorMessage, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useHasWaterActivity, useMyWeightLogs, useWeeklyConsistency } from '@/hooks/useDiary'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
@@ -13,6 +14,20 @@ import { useHiddenWeight } from './useHiddenWeight'
 import { WeightBanner } from './WeightBanner'
 import { WeightChart } from './WeightChart'
 import { WeightDialog } from './WeightDialog'
+
+/**
+ * Os gráficos são a parte mais cara de desenhar: entram logo depois do 1º
+ * quadro (e com prioridade baixa). Assim a aba responde ao toque na hora,
+ * com os cards e os esqueletos, e os gráficos chegam em seguida.
+ */
+function useAfterFirstPaint() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => startTransition(() => setReady(true)))
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  return ready
+}
 
 /**
  * Aba "Evolução" do Diário. Carregada sob demanda (React.lazy) porque
@@ -45,6 +60,7 @@ export default function EvolutionTab() {
   const currentLog = weightLogs.data?.find((log) => log.week_number === currentWeek) ?? null
   const showWeight = challenge.weekly_weight_enabled
   const showWater = useHasWaterActivity()
+  const chartsReady = useAfterFirstPaint()
 
   return (
     <div className="flex flex-col gap-7">
@@ -67,7 +83,16 @@ export default function EvolutionTab() {
                   onOpen={() => setDialogOpen(true)}
                 />
               )}
-              <WeightChart logs={weightLogs.data ?? []} color={me.color} hideValues={hideValues} onToggleHide={toggleHide} />
+              {chartsReady ? (
+                <WeightChart
+                  logs={weightLogs.data ?? []}
+                  color={me.color}
+                  hideValues={hideValues}
+                  onToggleHide={toggleHide}
+                />
+              ) : (
+                <WeightChartSkeleton />
+              )}
             </>
           )}
           {/* Só abre com as pesagens carregadas: a folha usa o peso da semana como valor inicial. */}
@@ -77,7 +102,7 @@ export default function EvolutionTab() {
         </>
       )}
 
-      {consistency.isLoading ? (
+      {consistency.isLoading || !chartsReady ? (
         <ConsistencyChartSkeleton />
       ) : consistency.error ? (
         <ErrorMessage message={getErrorMessage(consistency.error)} />
@@ -85,7 +110,7 @@ export default function EvolutionTab() {
         <ConsistencyChart rows={consistency.data ?? []} currentWeek={timing.hasStarted ? currentWeek : 1} />
       )}
 
-      {showWater && <HydrationCard />}
+      {showWater && (chartsReady ? <HydrationCard /> : <Skeleton className="h-96 rounded-2xl" />)}
 
       <StatsGrid />
     </div>

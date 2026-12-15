@@ -1,6 +1,7 @@
 import type { Session, User } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { clearPersistedCache } from '@/lib/queryPersistence'
 import { supabase } from '@/lib/supabase'
 
 type AuthContextValue = {
@@ -30,8 +31,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
       setIsLoading(false)
-      // Ao sair, limpa todo o cache para não vazar dados para outra conta.
-      if (event === 'SIGNED_OUT') queryClient.clear()
+      // Ao sair, limpa todo o cache (na memória e o guardado no aparelho)
+      // para não vazar dados para outra conta.
+      if (event === 'SIGNED_OUT') {
+        queryClient.clear()
+        clearPersistedCache()
+      }
     })
 
     return () => data.subscription.unsubscribe()

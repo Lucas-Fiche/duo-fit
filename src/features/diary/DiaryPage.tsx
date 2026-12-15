@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, startTransition, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
+import { loadEvolutionTab } from '@/app/lazyPages'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SegmentedControl } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -7,6 +8,7 @@ import { AchievementsBookSheet } from '@/features/achievements/AchievementsBookS
 import { AchievementsFab } from '@/features/achievements/AchievementsFab'
 import { usePrefetchEvolution } from '@/hooks/useDiary'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { cn } from '@/lib/cn'
 import { whenIdle } from '@/lib/idle'
 import type { FeedFilter } from '@/types/domain'
 import { EvolutionTabSkeleton } from './evolution/EvolutionSkeletons'
@@ -15,9 +17,7 @@ import { FeedFilters } from './feed/FeedFilters'
 import { FeedList } from './feed/FeedList'
 
 // A aba Evolução usa a lib de gráficos, que é pesada: ela fica num arquivo
-// separado. Começamos a baixá-lo em segundo plano assim que o Diário abre,
-// para que ao tocar em "Evolução" ele já esteja pronto.
-const loadEvolutionTab = () => import('./evolution/EvolutionTab')
+// separado, baixado em segundo plano (usePrefetchTabData, na moldura das abas).
 const EvolutionTab = lazy(loadEvolutionTab)
 
 type Tab = 'feed' | 'evolucao'
@@ -36,8 +36,14 @@ export function DiaryPage() {
   const { challenge } = useChallenge()
   const prefetchEvolution = usePrefetchEvolution()
   const isOver = useChallengeTiming().today > challenge.end_date
-
-  useEffect(() => whenIdle(() => void loadEvolutionTab()), [])
+  // Abas já abertas nesta visita ao Diário (a atual entra na hora).
+  // (Ajuste de estado durante a renderização, padrão indicado pela doc do React.)
+  const [visited, setVisited] = useState<Record<Tab, boolean>>({ feed: false, evolucao: false, [tab]: true })
+  if (!visited[tab]) setVisited({ ...visited, [tab]: true })
+  // Com o Feed na tela e o celular ocioso, a Evolução já é montada escondida
+  // (os gráficos são a parte mais cara de desenhar). Em transição: o React
+  // faz o trabalho em pedacinhos e para se a pessoa rolar ou tocar em algo.
+  useEffect(() => whenIdle(() => startTransition(() => setVisited((v) => ({ ...v, evolucao: true })))), [])
 
   function changeTab(next: Tab) {
     setSearchParams(next === 'feed' ? {} : { aba: next }, { replace: true })
@@ -74,22 +80,45 @@ export function DiaryPage() {
           ]}
         />
 
-        {tab === 'feed' ? (
-          <>
-            <FeedFilters value={filter} onChange={changeFilter} />
-            <FeedList filter={filter} />
-          </>
-        ) : (
-          <Suspense
-            fallback={<EvolutionTabSkeleton showWeight={challenge.weekly_weight_enabled} showBanner={!isOver} />}
-          >
-            <EvolutionTab />
-          </Suspense>
-        )}
+        {/* As duas abas ficam montadas depois da 1ª visita: voltar a uma
+            delas não refaz a lista nem redesenha os gráficos. */}
+        <div className="relative">
+          {visited.feed && (
+            <TabPane active={tab === 'feed'}>
+              <FeedFilters value={filter} onChange={changeFilter} />
+              <FeedList filter={filter} />
+            </TabPane>
+          )}
+          {visited.evolucao && (
+            <TabPane active={tab === 'evolucao'}>
+              <Suspense
+                fallback={<EvolutionTabSkeleton showWeight={challenge.weekly_weight_enabled} showBanner={!isOver} />}
+              >
+                <EvolutionTab />
+              </Suspense>
+            </TabPane>
+          )}
+        </div>
       </main>
 
       <AchievementsFab onOpen={() => setBookOpen(true)} />
       {bookOpen && <AchievementsBookSheet onClose={() => setBookOpen(false)} />}
     </>
+  )
+}
+
+/**
+ * Conteúdo de uma aba. A escondida sai da tela e do leitor de tela (inert),
+ * mas mantém a largura: os gráficos não precisam se redesenhar ao voltar.
+ */
+function TabPane({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <div
+      inert={!active}
+      aria-hidden={!active}
+      className={cn('flex flex-col gap-5', !active && 'invisible absolute inset-x-0 top-0 h-0 overflow-hidden')}
+    >
+      {children}
+    </div>
   )
 }

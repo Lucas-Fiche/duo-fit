@@ -16,6 +16,8 @@ export const loadCreateChallengePage = () => import('@/features/setup/CreateChal
 export const loadWaitingRoomPage = () => import('@/features/lobby/WaitingRoomPage')
 export const loadResetPasswordPage = () => import('@/features/auth/ResetPasswordPage')
 export const loadNotFoundPage = () => import('./NotFoundPage')
+/** Aba Evolução do Diário (traz a biblioteca de gráficos, a parte mais pesada). */
+export const loadEvolutionTab = () => import('@/features/diary/evolution/EvolutionTab')
 
 /**
  * Pré-carrega as abas e o Novo Check-in em segundo plano (chamado pela

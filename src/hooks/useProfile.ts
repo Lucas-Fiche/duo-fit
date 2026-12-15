@@ -1,18 +1,31 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRequiredUser } from '@/contexts/AuthContext'
 import { compressImage } from '@/lib/image'
 import { queryKeys } from '@/lib/queryKeys'
 import { getProfile, updateProfile, type ProfilePatch } from '@/services/profiles.service'
 import { removeAvatarByUrl, uploadAvatar } from '@/services/storage.service'
-import type { Profile } from '@/types/domain'
+import type { ChallengeDetails, Profile } from '@/types/domain'
+
+/** Opções da consulta do meu perfil (usadas também no pré-carregamento das abas). */
+export function myProfileQuery(queryClient: QueryClient, userId: string) {
+  return queryOptions({
+    queryKey: queryKeys.profile(userId),
+    queryFn: () => getProfile(userId),
+    // O desafio atual já traz o meu perfil completo: o Perfil abre na hora
+    // com ele e confere no banco em segundo plano, se estiver velho.
+    initialData: () =>
+      queryClient
+        .getQueryData<ChallengeDetails | null>(queryKeys.currentChallenge(userId))
+        ?.members.find((member) => member.user_id === userId)?.profile,
+    initialDataUpdatedAt: () => queryClient.getQueryState(queryKeys.currentChallenge(userId))?.dataUpdatedAt,
+  })
+}
 
 /** Perfil do usuário logado (nome, avatar, preferências). */
 export function useMyProfile() {
   const user = useRequiredUser()
-  return useQuery({
-    queryKey: queryKeys.profile(user.id),
-    queryFn: () => getProfile(user.id),
-  })
+  const queryClient = useQueryClient()
+  return useQuery(myProfileQuery(queryClient, user.id))
 }
 
 /**

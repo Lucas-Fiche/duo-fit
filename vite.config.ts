@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
   return {
     define: {
       'import.meta.env.VITE_VAPID_PUBLIC_KEY': JSON.stringify(vapidPublicKey),
+      // Muda a cada build: o cache de dados guardado no aparelho é descartado quando sai uma versão nova.
+      __BUILD_ID__: JSON.stringify(Date.now().toString(36)),
     },
     plugins: [
       react(),

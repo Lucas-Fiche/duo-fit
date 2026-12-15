@@ -1,7 +1,10 @@
 import { TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { MASCOT_IMAGES } from '@/components/brand/mascotImages'
 import { PageSection } from '@/components/layout/PageSection'
 import { Button, Card } from '@/components/ui'
+import { whenIdle } from '@/lib/idle'
+import { preloadImages } from '@/lib/preloadImages'
 import { CancelChallengeSheet } from './CancelChallengeSheet'
 
 /**
@@ -10,6 +13,8 @@ import { CancelChallengeSheet } from './CancelChallengeSheet'
  */
 export function CancelChallengeCard() {
   const [open, setOpen] = useState(false)
+  // O mascote do modal já fica pronto: ao abrir, ele aparece junto com o resto.
+  useEffect(() => whenIdle(() => preloadImages([MASCOT_IMAGES.cancel.src])), [])
 
   return (
     <PageSection title="Cancelar desafio" icon={<TriangleAlert className="size-5 text-error" aria-hidden />}>

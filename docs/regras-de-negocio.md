@@ -264,6 +264,10 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
   chegam pelo Supabase Realtime e recarregam placar, meta e Status de Hoje automaticamente.
   Reações do parceiro recarregam só o Feed. Ao voltar ao app depois de 30 s em segundo plano, os dados
   do desafio recarregam (a conexão ao vivo pode ter caído).
+- **Último dado salvo no aparelho:** o app guarda no navegador os últimos dados carregados (por até 24 h)
+  e os mostra na hora ao reabrir, já recarregando do banco em segundo plano. O que mudou aparece em
+  seguida. Ao sair da conta esses dados são apagados, então outra pessoa no mesmo aparelho nunca vê
+  dados da conta anterior. Uma versão nova do app descarta o que estava salvo.
 
 ## Card para compartilhar (Stories)
 
