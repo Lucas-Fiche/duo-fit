@@ -1,5 +1,6 @@
 import type { User } from '@supabase/supabase-js'
 import { AppError } from '@/lib/errors'
+import { clearPhotoCache } from '@/lib/photoCache'
 import { supabase } from '@/lib/supabase'
 import { unregisterDeviceOnSignOut } from './push.service'
 
@@ -95,4 +96,6 @@ export async function signOut() {
   await unregisterDeviceOnSignOut()
   const { error } = await supabase.auth.signOut()
   if (error) throw error
+  // As fotos do casal guardadas no aparelho também saem junto com a conta.
+  await clearPhotoCache().catch(() => {})
 }

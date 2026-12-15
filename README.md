@@ -225,6 +225,17 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Login e Home vêm no pacote principal. As outras telas são baixadas sob demanda (`lazy` das rotas, em
   `src/app/lazyPages.ts`). As abas e o Novo Check-in são pré-carregados quando o app fica ocioso. A
   compressão de fotos e os gráficos (aba Evolução) também só carregam quando são usados.
+- **Fotos do Supabase (Feed e perfil):** o service worker guarda cada foto depois da 1ª vez (cache
+  `duofit-fotos`, "cache primeiro", até 200 fotos por 30 dias). A chave ignora o `?token=` dos links
+  assinados, que muda a cada abertura do app; sem isso, toda foto era baixada de novo. As `<img>` dessas
+  fotos usam `crossOrigin="anonymous"` (respostas com CORS, sem o custo de cota das respostas opacas).
+  Sair da conta apaga esse cache (`src/lib/photoCache.ts`). Num teste com 4G lento simulado, reabrir o
+  Diário passou de ~3 s (fotos baixadas de novo) para ~0,6 s (nenhum download).
+- **Tamanho dos envios:** fotos de check-in com até 1080px (~200 KB) e de perfil com 256px (~20–60 KB,
+  com cache de 1 ano no Storage, já que cada envio tem nome único).
+- **Imagens fixas:** ao abrir as abas, o selo VS e os mascotes da Home e do Diário já começam a baixar
+  em paralelo com os dados (`preloadTabImages`), para aparecerem junto com os cards. O Avatar mostra as
+  iniciais coloridas enquanto a foto carrega.
 - Se o código de uma tela não puder ser baixado (sem rede ou versão nova publicada), aparece uma tela
   amigável com "Recarregar o app" (`RouteErrorPage`) em vez do erro padrão do React Router.
 - O "hoje" do desafio é reativo (`useChallengeToday` / `useChallengeTiming`): se o app ficar aberto ou

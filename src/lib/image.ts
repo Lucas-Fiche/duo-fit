@@ -4,8 +4,8 @@ import compressionLibUrl from 'browser-image-compression/dist/browser-image-comp
 /**
  * Comprime a foto no navegador antes do upload.
  * Fotos de celular (3–8 MB) viram ~200 KB, economizando dados móveis e
- * espaço no Storage. 1200px já é mais que a largura do Feed numa tela de
- * celular (~1080px reais), então não se perde nitidez e o Feed carrega mais
+ * espaço no Storage. 1080px é a largura real do card do Feed num celular
+ * de tela 3x (~360pt × 3), então não se perde nitidez e o Feed carrega mais
  * rápido. Usamos JPEG porque alguns iPhones antigos não conseguem gerar WebP
  * no navegador.
  * A biblioteca (~50 KB) só é baixada na primeira foto escolhida, para não
@@ -16,7 +16,7 @@ type CompressOptions = { maxSizeMB?: number; maxWidthOrHeight?: number }
 
 export async function compressImage(
   file: File,
-  { maxSizeMB = 0.25, maxWidthOrHeight = 1200 }: CompressOptions = {},
+  { maxSizeMB = 0.2, maxWidthOrHeight = 1080 }: CompressOptions = {},
 ): Promise<File> {
   const { default: imageCompression } = await import('browser-image-compression')
   return imageCompression(file, {

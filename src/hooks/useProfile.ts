@@ -54,7 +54,7 @@ export function useEditProfile() {
     mutationFn: async ({ displayName, avatarFile, previousAvatarUrl }: EditProfileInput) => {
       const patch: ProfilePatch = { display_name: displayName }
       if (avatarFile) {
-        const compressed = await compressImage(avatarFile, { maxSizeMB: 0.15, maxWidthOrHeight: 512 })
+        const compressed = await compressImage(avatarFile, { maxSizeMB: 0.06, maxWidthOrHeight: 256 })
         patch.avatar_url = await uploadAvatar(user.id, compressed)
       }
       await updateProfile(user.id, patch)

@@ -3,6 +3,7 @@
  * Service worker do DuoFit.
  *
  * - Guarda os arquivos do app em cache (abre rápido e funciona com rede ruim).
+ * - Guarda as fotos do Feed e de perfil depois da 1ª vez (abrem na hora).
  * - Recebe as notificações push e mostra no celular.
  * - Ao tocar na notificação, abre (ou foca) o app na tela certa.
  *
@@ -12,6 +13,10 @@
 import { clientsClaim } from 'workbox-core'
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
+import { CacheableResponsePlugin } from 'workbox-cacheable-response'
+import { ExpirationPlugin } from 'workbox-expiration'
+import { CacheFirst } from 'workbox-strategies'
+import { isStoragePhotoUrl, PHOTO_CACHE_NAME, photoCacheKey } from './lib/photoCache'
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -20,6 +25,26 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 // SPA: qualquer rota abre o index.html (o React Router resolve o resto).
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')))
+
+// --- Fotos (Feed e perfil) ----------------------------------------------
+// Cada foto tem nome único e nunca muda (uma foto nova = arquivo novo), então
+// dá para usar "cache primeiro": depois da 1ª vez, abre do aparelho, sem rede.
+// - A chave ignora o ?token= do link assinado (ver photoCacheKey).
+// - Só guarda respostas 200 com CORS (o <img> usa crossOrigin="anonymous");
+//   respostas "opacas" (sem CORS) ocupariam vários MB cada na cota do Chrome.
+// - Até 200 fotos por 30 dias; as mais antigas saem sozinhas.
+// - O app apaga esse cache ao sair da conta (clearPhotoCache).
+registerRoute(
+  ({ request, url }) => request.destination === 'image' && isStoragePhotoUrl(url),
+  new CacheFirst({
+    cacheName: PHOTO_CACHE_NAME,
+    plugins: [
+      { cacheKeyWillBeUsed: async ({ request }) => photoCacheKey(request.url) },
+      new CacheableResponsePlugin({ statuses: [200] }),
+      new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true }),
+    ],
+  }),
+)
 
 // Atualização automática: a versão nova assume assim que é instalada.
 self.skipWaiting()

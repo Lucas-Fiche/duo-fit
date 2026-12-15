@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { cn } from '@/lib/cn'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
+import { isStoragePhotoSrc } from '@/lib/photoCache'
 import type { PartnerColor } from '@/types/domain'
 
 type AvatarProps = {
@@ -19,15 +21,21 @@ const SIZES = {
   xl: 'size-28 text-display-md',
 }
 
-/** Foto do usuário com anel na cor do parceiro; sem foto, mostra as iniciais. */
-export function Avatar({ name, src, color, size = 'md', thickRing, className }: AvatarProps) {
-  const initials = name
+function getInitials(name: string) {
+  return name
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join('')
+}
 
+/**
+ * Foto do usuário com anel na cor do parceiro. Enquanto a foto carrega (ou
+ * se ela falhar, ou não existir), aparecem as iniciais na cor da pessoa:
+ * nunca fica um círculo vazio. A foto entra por cima com um fade curto.
+ */
+export function Avatar({ name, src, color, size = 'md', thickRing, className }: AvatarProps) {
   const ring = color
     ? cn(
         thickRing ? 'ring-[3px]' : 'ring-2',
@@ -37,16 +45,50 @@ export function Avatar({ name, src, color, size = 'md', thickRing, className }: 
     : ''
   const fallbackColors = color ? PARTNER_STYLES[color].solid : 'bg-surface-container-high text-on-surface'
 
-  if (src) {
-    return <img src={src} alt={`Foto de ${name}`} className={cn('shrink-0 rounded-full object-cover', SIZES[size], ring, className)} />
-  }
-
   return (
     <span
-      aria-label={name}
-      className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-display font-extrabold', SIZES[size], fallbackColors, ring, className)}
+      role={src ? 'img' : undefined}
+      aria-label={src ? `Foto de ${name}` : name}
+      className={cn(
+        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-display font-extrabold',
+        SIZES[size],
+        fallbackColors,
+        ring,
+        className,
+      )}
     >
-      {initials}
+      <span aria-hidden>{getInitials(name)}</span>
+      {/* key: trocar de foto recomeça o fade (e o estado de carregamento). */}
+      {src && <AvatarPhoto key={src} src={src} />}
     </span>
+  )
+}
+
+type Status = 'loading' | 'loaded' | 'error'
+
+function AvatarPhoto({ src }: { src: string }) {
+  const [status, setStatus] = useState<Status>('loading')
+
+  // Foto que já estava no cache pode terminar antes de o React ligar o onLoad.
+  function checkCached(img: HTMLImageElement | null) {
+    if (img?.complete && img.naturalWidth > 0) setStatus('loaded')
+  }
+
+  if (status === 'error') return null
+  return (
+    <img
+      ref={checkCached}
+      src={src}
+      alt=""
+      decoding="async"
+      // Fotos do nosso Storage vão com CORS para o service worker poder guardá-las.
+      crossOrigin={isStoragePhotoSrc(src) ? 'anonymous' : undefined}
+      onLoad={() => setStatus('loaded')}
+      onError={() => setStatus('error')}
+      className={cn(
+        'absolute inset-0 size-full object-cover transition-opacity duration-200 ease-(--ease-enter) motion-reduce:transition-none',
+        status === 'loaded' ? 'opacity-100' : 'opacity-0',
+      )}
+    />
   )
 }

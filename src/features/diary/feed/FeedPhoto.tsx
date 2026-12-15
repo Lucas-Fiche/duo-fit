@@ -43,6 +43,8 @@ export function FeedPhoto({ src, alt, priority = false }: FeedPhotoProps) {
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
+          // CORS: deixa o service worker guardar a foto no aparelho (ver sw.ts).
+          crossOrigin="anonymous"
           onLoad={() => setStatus('loaded')}
           onError={() => setStatus('error')}
           className={cn(

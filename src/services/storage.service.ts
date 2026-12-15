@@ -72,6 +72,9 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
   const path = `${userId}/avatar-${Date.now()}.jpg`
   const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
     contentType: 'image/jpeg',
+    // O nome nunca se repete, então o navegador pode guardar a foto por 1 ano
+    // (o padrão do Supabase é 1 hora, o que obrigava a checar de novo).
+    cacheControl: '31536000',
     upsert: false,
   })
   if (error) throw new AppError('Não foi possível enviar a foto. Verifique sua conexão e tente de novo.')
