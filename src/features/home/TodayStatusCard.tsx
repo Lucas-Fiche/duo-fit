@@ -47,7 +47,7 @@ export function TodayStatusCard() {
   return (
     <PageSection title="Status de Hoje" aside={formatWeekdayShort(timing.today)}>
       {/* Linhas separadas por um fio (lista estilo Apple), sem caixas dentro da caixa. */}
-      <Card className="flex flex-col divide-y-2 divide-stroke py-3">{renderContent()}</Card>
+      <Card className="flex flex-col divide-y-2 divide-stroke py-4">{renderContent()}</Card>
     </PageSection>
   )
 }

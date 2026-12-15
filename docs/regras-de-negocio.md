@@ -195,7 +195,7 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 
 ## Cutucada
 
-- Na Home, se o parceiro ainda não treinou: mascote com megafone, “Bora cutucar pra não quebrar o streak? 📣” e o botão **Cutucar** (1 por dia, respeitando a preferência “Permitir cutucadas”). Ao cutucar, o mascote dá um pulinho (só sem “reduzir movimento”) e a linha vira “Cutucada enviada! 📣”. Se o parceiro desativou as cutucadas, a linha só avisa, sem mascote.
+- Na Home (card Status de Hoje), a linha do parceiro tem o status à esquerda, o mascote compacto à direita e o botão em largura total embaixo. Se o parceiro ainda não treinou: mascote com megafone, “Bora cutucar pra não quebrar o streak? 📣” embaixo do nome e o botão **Cutucar {nome} 📣** (1 por dia, respeitando a preferência “Permitir cutucadas”). Ao cutucar, o mascote dá um pulinho (só sem “reduzir movimento”) e a linha vira “Cutucada enviada! 📣”. Se o parceiro desativou as cutucadas, a linha só avisa, sem mascote.
 - Se já treinou: a dupla comemorando e o botão **Ver treino e reagir 👏**.
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
