@@ -1,0 +1,109 @@
+import { CheckCircle2, Quote } from 'lucide-react'
+import { Button, Sheet } from '@/components/ui'
+import { formatNumber } from '@/constants/activities'
+import { cn } from '@/lib/cn'
+import type { AchievementItem, AchievementStatus } from '@/lib/achievements'
+import { AchievementMedal } from './AchievementMedal'
+import { MEDAL_TONES } from './medalStyles'
+
+type AchievementDetailSheetProps = {
+  item: AchievementItem
+  partnerName: string | null
+  timezone: string
+  onClose: () => void
+}
+
+/** "14/12/2026" no fuso do desafio. */
+function formatFullDate(iso: string, timezone: string) {
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: timezone })
+}
+
+/**
+ * Detalhe de uma medalha: o que precisa fazer, frase motivacional e a
+ * situação (do casal, ou a minha e a do parceiro nas individuais).
+ */
+export function AchievementDetailSheet({ item, partnerName, timezone, onClose }: AchievementDetailSheetProps) {
+  const { definition, mine, partner } = item
+  const tone = MEDAL_TONES[definition.tone]
+  const isCouple = definition.scope === 'couple'
+
+  return (
+    <Sheet
+      title={definition.name}
+      description={definition.requirement}
+      hero={<AchievementMedal definition={definition} unlocked={Boolean(mine.unlockedAt)} size="lg" />}
+      onClose={onClose}
+      footer={
+        <Button variant="outline" fullWidth onClick={onClose}>
+          Fechar
+        </Button>
+      }
+    >
+      <p className={cn('flex gap-2 rounded-2xl border-2 p-4 text-body-md text-on-surface', tone.soft)}>
+        <Quote aria-hidden className={cn('mt-0.5 size-4 shrink-0', tone.text)} />
+        {definition.phrase}
+      </p>
+
+      <ul className="flex flex-col gap-2">
+        <StatusRow
+          label={isCouple ? 'Casal' : 'Você'}
+          status={mine}
+          unit={definition.unit}
+          barClass={tone.bar}
+          timezone={timezone}
+        />
+        {partner && partnerName && (
+          <StatusRow
+            label={partnerName}
+            status={partner}
+            unit={definition.unit}
+            barClass={tone.bar}
+            timezone={timezone}
+          />
+        )}
+      </ul>
+    </Sheet>
+  )
+}
+
+type StatusRowProps = {
+  label: string
+  status: AchievementStatus
+  unit?: string
+  barClass: string
+  timezone: string
+}
+
+function StatusRow({ label, status, unit, barClass, timezone }: StatusRowProps) {
+  const percent = status.target > 0 ? Math.min(100, (status.progress / status.target) * 100) : 0
+  return (
+    <li className="flex flex-col gap-2 rounded-2xl border-2 border-stroke bg-surface-container-lowest px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="truncate font-display text-[15px] font-extrabold text-on-surface">{label}</span>
+        {status.unlockedAt ? (
+          <span className="inline-flex shrink-0 items-center gap-1 text-body-sm font-bold text-success">
+            <CheckCircle2 aria-hidden className="size-4" />
+            Desbloqueado em {formatFullDate(status.unlockedAt, timezone)}
+          </span>
+        ) : (
+          <span className="shrink-0 text-body-sm font-bold text-on-surface-variant tabular-nums">
+            {formatNumber(status.progress)} de {formatNumber(status.target)}
+            {unit ? ` ${unit}` : ''}
+          </span>
+        )}
+      </div>
+      {!status.unlockedAt && (
+        <div
+          role="progressbar"
+          aria-label={`Progresso de ${label}`}
+          aria-valuemin={0}
+          aria-valuemax={status.target}
+          aria-valuenow={status.progress}
+          className="h-2 w-full overflow-hidden rounded-full bg-surface-container-high"
+        >
+          <div className={cn('h-full rounded-full', barClass)} style={{ width: `${percent}%` }} />
+        </div>
+      )}
+    </li>
+  )
+}

@@ -581,6 +581,16 @@ export type Database = {
           active_days: number
         }[]
       }
+      get_achievements: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          achievement_key: string
+          user_id: string | null
+          progress: number
+          target: number
+          unlocked_at: string | null
+        }[]
+      }
     }
     Enums: {
       challenge_status: 'waiting' | 'active' | 'cancelled'

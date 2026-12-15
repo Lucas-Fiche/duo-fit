@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { prefetchTabPages } from '@/app/lazyPages'
+import { AchievementCelebration } from '@/features/achievements/AchievementCelebration'
 import { whenIdle } from '@/lib/idle'
 import { BottomNav } from './BottomNav'
 
@@ -16,6 +17,8 @@ export function AppShell() {
         <Outlet />
       </div>
       <BottomNav />
+      {/* Comemoração de conquista nova, por cima de qualquer aba. */}
+      <AchievementCelebration />
     </>
   )
 }

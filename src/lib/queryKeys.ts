@@ -28,4 +28,5 @@ export const queryKeys = {
   weightLogs: (challengeId: string, userId: string) => ['challenge', challengeId, 'weight', userId] as const,
   challengeStats: (challengeId: string) => ['challenge', challengeId, 'stats'] as const,
   weeklyConsistency: (challengeId: string) => ['challenge', challengeId, 'consistency'] as const,
+  achievements: (challengeId: string) => ['challenge', challengeId, 'achievements'] as const,
 }

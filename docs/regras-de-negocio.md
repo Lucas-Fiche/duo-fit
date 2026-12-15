@@ -117,6 +117,32 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
 
+## Livro de Conquistas
+
+- Botão flutuante com o livro no canto inferior direito do **Diário** (acima da navegação), com o selo do contador (ex.: `4/12`). Abre o álbum em tela quase cheia; o estado fica na URL (`/diario?livro=1`).
+- **12 conquistas por desafio** (recomeçam a cada desafio): 4 do casal + 8 individuais. O contador soma as do casal e as **minhas**; no detalhe de uma individual aparecem você e o parceiro.
+- **Nada é guardado:** a função `get_achievements` calcula tudo a partir dos check-ins, cutucadas e da meta. A data de desbloqueio é o momento em que a meta da conquista foi atingida. Se um check-in deixar de existir, a conquista acompanha.
+
+| Conquista | Tipo | Regra |
+|---|---|---|
+| Primeiro Treino Juntos | Casal | 1º check-in com “Treinamos juntos hoje?” |
+| Sintonia Fina | Casal | 7 dias em que **os dois** registraram treino |
+| Cutucada Eficaz | Casal | quem foi cutucado registra um treino no mesmo dia, **depois** da cutucada |
+| Meta Batida | Casal | total da Meta Cooperativa (pontos + bônus) ≥ meta |
+| Primeiro Passo | Individual | 1º check-in de atividade |
+| Fogo no Parquinho | Individual | sequência de 7 dias (mesma regra do streak: treino ou Day Off) |
+| Imparável | Individual | sequência de 30 dias |
+| Descanso Merecido | Individual | usou um Day Off (mesmo que depois tenha sido estornado) |
+| Modo Fera | Individual | 5 treinos com esforço 5 |
+| Polivalente | Individual | 3 modalidades de **treino** diferentes |
+| Madrugador | Individual | treino registrado entre **4h e 7h** no fuso do desafio (antes das 4h é “treino da noite”) |
+| Foco Total | Individual | 10 check-ins de hábitos (atividades que não contam como treino) |
+
+- **Bloqueada:** medalha cinza e apagada, borda tracejada e mini barra de progresso (ex.: `3/7`). Nas sequências, o progresso é a sequência **atual**.
+- **Desbloqueada:** cor viva, relevo, estrela e “Desbloqueado em 14/12”.
+- Tocar numa medalha abre o detalhe: requisito, frase motivacional e a situação de cada um.
+- **Comemoração:** quando surge uma conquista nova (minha ou do casal), aparece “Conquista Desbloqueada! 🏆” com confete e a dupla de capivaras, em qualquer aba. Com várias, uma por vez (“Próxima”). As já comemoradas ficam guardadas no aparelho (por usuário e desafio); na primeira vez num aparelho, as que já existem entram em silêncio.
+
 ## Day Off
 
 > No app o nome é só **Day Off** (plural **Days Off**). No banco os nomes

@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SegmentedControl } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { AchievementsBookSheet } from '@/features/achievements/AchievementsBookSheet'
+import { AchievementsFab } from '@/features/achievements/AchievementsFab'
 import { usePrefetchEvolution } from '@/hooks/useDiary'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { whenIdle } from '@/lib/idle'
@@ -29,6 +31,8 @@ export function DiaryPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tab: Tab = searchParams.get('aba') === 'evolucao' ? 'evolucao' : 'feed'
   const filter = parseFeedFilter(searchParams.get('filtro'))
+  // Livro de Conquistas aberto? Também fica na URL (a comemoração abre com ?livro=1).
+  const bookOpen = searchParams.get('livro') === '1'
   const { challenge } = useChallenge()
   const prefetchEvolution = usePrefetchEvolution()
   const isOver = useChallengeTiming().today > challenge.end_date
@@ -43,10 +47,23 @@ export function DiaryPage() {
     setSearchParams(next === 'todos' ? {} : { filtro: next }, { replace: true })
   }
 
+  function setBookOpen(open: boolean) {
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params)
+        if (open) next.set('livro', '1')
+        else next.delete('livro')
+        return next
+      },
+      { replace: true },
+    )
+  }
+
   return (
     <>
       <PageHeader title="Diário do Casal" />
-      <main className="flex flex-col gap-5 px-4 pt-1">
+      {/* pb-16: o fim da lista rola para cima do botão do Livro de Conquistas. */}
+      <main className="flex flex-col gap-5 px-4 pt-1 pb-16">
         <SegmentedControl
           ariaLabel="Seções do diário"
           value={tab}
@@ -70,6 +87,9 @@ export function DiaryPage() {
           </Suspense>
         )}
       </main>
+
+      <AchievementsFab onOpen={() => setBookOpen(true)} />
+      {bookOpen && <AchievementsBookSheet onClose={() => setBookOpen(false)} />}
     </>
   )
 }

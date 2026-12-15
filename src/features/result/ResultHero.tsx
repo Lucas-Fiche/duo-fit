@@ -1,6 +1,6 @@
 import { formatDateBR } from '@/lib/dates'
 import type { ChallengeResult } from '@/services/result.service'
-import { Confetti } from './Confetti'
+import { Confetti } from '@/components/brand/Confetti'
 
 /** Topo da tela: confete, "Desafio encerrado!", nome e período. */
 export function ResultHero({ result }: { result: ChallengeResult }) {

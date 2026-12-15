@@ -41,6 +41,8 @@ diário de treinos com fotos, Days Off e evolução de peso.
    8. `20261220000000_cancel_challenge_and_reaction_push.sql` (cancelar desafio em andamento e push de reações)
    9. `20261221000000_security_hardening.sql` (convite limitado a 2 pessoas, status do convite, CHECKs de pontos,
       RLS das reações e limites do Storage)
+   10. `20261222000000_achievements.sql` (Livro de Conquistas: função `get_achievements`, calculada a partir
+       do histórico, sem tabela nova)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
@@ -199,7 +201,7 @@ supabase/functions/    Edge Function send-push (entrega das notificações)
 src/
 ├─ app/                Rotas (router.tsx), guards e providers
 ├─ lib/                Cliente Supabase, tipos do banco, datas, erros, compressão de imagem
-├─ constants/          Recompensas, atividades padrão e ícones, Catálogo de Modalidades, emojis de reação
+├─ constants/          Recompensas, atividades padrão e ícones, Catálogo de Modalidades, conquistas, emojis de reação
 ├─ types/              Tipos de domínio
 ├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio atual, eu × parceiro)
 ├─ services/           Funções que conversam com o Supabase (uma por domínio)
@@ -207,8 +209,8 @@ src/
 ├─ components/
 │  ├─ ui/              Botões, cards, chips, toggle, stepper, campos…
 │  ├─ layout/          AppShell, BottomNav (+ FAB), PageHeader
-│  └─ brand/           Logo
-└─ features/           Uma pasta por tela/fluxo (auth, lobby, setup, home, diary, checkin, rules, profile, history, result)
+│  └─ brand/           Logo, mascotes e confete
+└─ features/           Uma pasta por tela/fluxo (auth, lobby, setup, home, diary, achievements, checkin, rules, profile, history, result)
 ```
 
 **Fluxo de dados:** `componente → hook (React Query) → service → Supabase`.
@@ -248,6 +250,9 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   coloque PNGs grandes em `public/`: o PWA guarda todo `.png` de lá no cache offline.
 - Selo "VS" das capivaras no placar da Home (`src/assets/brand/vs-badge.webp`): círculo recortado com
   fundo transparente, 168px (3x os 56px exibidos), ~9 KB.
+- Livro de Conquistas (`src/features/achievements`): ícone do livro em `src/assets/brand/achievements-book.webp`
+  (fundo recortado, 144px para 44px exibidos, ~11 KB). As medalhas são CSS + ícones lucide, sem imagens;
+  cores coral, turquesa, roxo e ouro (`--color-gold*`).
 
 ## Status
 
@@ -258,6 +263,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
 - [x] Catálogo de Modalidades no Criar Desafio (28 modalidades em 5 categorias, busca, até 12 atividades por desafio)
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
+- [x] Livro de Conquistas no Diário (12 medalhas por desafio, detalhe e comemoração com confete)
 - [x] Novo Check-in + Day Off
 - [x] Diário: Feed com reações e Evolução
 - [x] Regras & Inventário

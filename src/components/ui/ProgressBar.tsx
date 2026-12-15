@@ -5,6 +5,8 @@ type ProgressBarProps = {
   max: number
   tone?: 'coral' | 'teal' | 'cooperative'
   label: string
+  /** Barra mais grossa (h-4), para destaque (ex.: Livro de Conquistas). */
+  thick?: boolean
   className?: string
 }
 
@@ -15,7 +17,7 @@ const FILL = {
 }
 
 /** Barra de progresso em pílula (Meta Cooperativa, progresso do Setup). */
-export function ProgressBar({ value, max, tone = 'cooperative', label, className }: ProgressBarProps) {
+export function ProgressBar({ value, max, tone = 'cooperative', label, thick, className }: ProgressBarProps) {
   const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
   return (
     <div
@@ -24,7 +26,11 @@ export function ProgressBar({ value, max, tone = 'cooperative', label, className
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={cn('h-2 w-full overflow-hidden rounded-full bg-surface-container-high', className)}
+      className={cn(
+        'w-full overflow-hidden rounded-full bg-surface-container-high',
+        thick ? 'h-4' : 'h-2',
+        className,
+      )}
     >
       <div
         className={cn('h-full rounded-full transition-[width] duration-[240ms] ease-enter', FILL[tone])}

@@ -64,6 +64,8 @@ export function getErrorMessage(error: unknown): string {
       return constraint ? CHECK_MESSAGES[constraint] : 'Algum valor está fora do permitido. Confira os dados.'
     }
     if (error.code === '42501') return 'Você não tem permissão para fazer isso.'
+    // Função do banco que ainda não existe (migration não aplicada no Supabase).
+    if (error.code === 'PGRST202') return 'Este recurso ainda está sendo preparado. Tente de novo mais tarde.'
   }
 
   if (error instanceof TypeError && error.message.includes('fetch')) {

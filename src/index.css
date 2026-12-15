@@ -37,6 +37,12 @@
   --color-teal-shade: #0a6f66;
   --color-teal-line: #bfe7e1;
 
+  /* Ouro: medalhas do Livro de Conquistas */
+  --color-gold: #f2a900;
+  --color-gold-shade: #b37a00;
+  --color-gold-soft: #fff8e6;
+  --color-gold-line: #fbe2a4;
+
   /* Cooperativo / bônus / imunidade (Roxo) */
   --color-tertiary: #732ee4;
   --color-on-tertiary: #ffffff;
