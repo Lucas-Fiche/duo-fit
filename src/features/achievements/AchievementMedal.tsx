@@ -1,50 +1,43 @@
-import { Star } from 'lucide-react'
 import type { AchievementDefinition } from '@/constants/achievements'
 import { cn } from '@/lib/cn'
-import { MEDAL_TONES } from './medalStyles'
 
+/** Tamanhos na tela (a imagem tem 160px: nítida até 80px em tela retina). */
 const SIZES = {
-  md: { disc: 'size-16', icon: 'size-7', star: 'size-6', starIcon: 'size-3.5' },
-  lg: { disc: 'size-24', icon: 'size-11', star: 'size-8', starIcon: 'size-4.5' },
+  md: { px: 64, className: 'size-16' },
+  lg: { px: 80, className: 'size-20' },
 }
 
 type AchievementMedalProps = {
   definition: AchievementDefinition
   unlocked: boolean
   size?: keyof typeof SIZES
+  /** Entra com um "pulinho" (detalhe de uma desbloqueada, comemoração). */
+  pop?: boolean
 }
 
 /**
- * A medalha em si (feita em CSS + ícone, sem imagem). Bloqueada: cinza,
- * apagada e com aro tracejado. Desbloqueada: cor viva, relevo e estrela.
- * O ícone é componente de módulo (ACHIEVEMENTS), não criado na renderização.
+ * A medalha 3D (WebP). Bloqueada: a mesma imagem com filtro cinza (classe
+ * medal-locked no index.css). Tamanho fixo + aspect-ratio: nada "pula"
+ * enquanto a imagem carrega. Decorativa: o nome aparece ao lado.
  */
-export function AchievementMedal({ definition, unlocked, size = 'md' }: AchievementMedalProps) {
-  const sizes = SIZES[size]
-  const Icon = definition.icon
+export function AchievementMedal({ definition, unlocked, size = 'md', pop = false }: AchievementMedalProps) {
+  const { px, className } = SIZES[size]
   return (
-    <span aria-hidden className="relative inline-flex shrink-0">
-      <span
-        className={cn(
-          'inline-flex items-center justify-center rounded-full',
-          sizes.disc,
-          unlocked
-            ? cn('border-4 text-white', MEDAL_TONES[definition.tone].disc)
-            : 'border-2 border-dashed border-outline bg-surface-container-high text-on-surface-variant opacity-45 grayscale',
-        )}
-      >
-        <Icon className={sizes.icon} />
-      </span>
-      {unlocked && (
-        <span
-          className={cn(
-            'absolute -top-1 -right-1 inline-flex items-center justify-center rounded-full border-2 border-surface-container-lowest bg-gold text-white',
-            sizes.star,
-          )}
-        >
-          <Star className={cn('fill-current', sizes.starIcon)} strokeWidth={2} />
-        </span>
+    <img
+      src={definition.image}
+      alt=""
+      aria-hidden
+      width={px}
+      height={px}
+      loading="eager"
+      decoding="async"
+      draggable={false}
+      className={cn(
+        'aspect-square shrink-0 select-none',
+        className,
+        !unlocked && 'medal-locked',
+        unlocked && pop && 'medal-pop',
       )}
-    </span>
+    />
   )
 }

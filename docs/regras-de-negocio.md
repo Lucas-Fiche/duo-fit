@@ -138,9 +138,9 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 | Madrugador | Individual | treino registrado entre **4h e 7h** no fuso do desafio (antes das 4h é “treino da noite”) |
 | Foco Total | Individual | 10 check-ins de hábitos (atividades que não contam como treino) |
 
-- **Bloqueada:** medalha cinza e apagada, borda tracejada e mini barra de progresso (ex.: `3/7`). Nas sequências, o progresso é a sequência **atual**.
-- **Desbloqueada:** cor viva, relevo, estrela e “Desbloqueado em 14/12”.
-- Tocar numa medalha abre o detalhe: requisito, frase motivacional e a situação de cada um.
+- Cada conquista tem a sua medalha 3D. **Bloqueada:** a mesma medalha em cinza e apagada, com mini barra de progresso (ex.: `3/7`). Nas sequências, o progresso é a sequência **atual**.
+- **Desbloqueada:** medalha colorida e “Desbloqueado em 14/12”.
+- Tocar numa medalha abre o detalhe com a frase motivacional e a situação de cada um. Desbloqueada: confete leve e a medalha entra com um “pulinho”. Bloqueada: “Como desbloquear: …” e a barra de progresso (ex.: “3 de 7 dias”).
 - **Comemoração:** quando surge uma conquista nova (minha ou do casal), aparece “Conquista Desbloqueada! 🏆” com confete e a dupla de capivaras, em qualquer aba. Com várias, uma por vez (“Próxima”). As já comemoradas ficam guardadas no aparelho (por usuário e desafio); na primeira vez num aparelho, as que já existem entram em silêncio.
 
 ## Day Off

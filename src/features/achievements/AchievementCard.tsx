@@ -22,10 +22,9 @@ export function AchievementCard({ item, timezone, onSelect }: AchievementCardPro
       type="button"
       onClick={onSelect}
       aria-label={`${definition.name}: ${unlocked ? 'desbloqueada' : 'bloqueada'}. Ver detalhes`}
-      className={cn(
-        'press-3d flex w-full min-w-0 flex-col items-center gap-2 rounded-2xl border-2 px-1.5 pt-3 pb-2.5 text-center',
-        unlocked ? 'border-stroke bg-surface-container-lowest' : 'border-dashed border-stroke bg-surface-container-low',
-      )}
+      // Mesmo card tátil (branco, borda e base mais grossa) nos dois estados:
+      // quem diferencia a bloqueada é o filtro cinza da medalha.
+      className="press-3d flex w-full min-w-0 flex-col items-center gap-2 rounded-2xl border-2 border-stroke bg-surface-container-lowest px-1.5 pt-3 pb-3 text-center"
     >
       <AchievementMedal definition={definition} unlocked={unlocked} />
       <span className="flex min-h-8 items-center">

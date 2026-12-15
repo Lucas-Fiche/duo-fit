@@ -1,4 +1,5 @@
 import { CheckCircle2, Quote } from 'lucide-react'
+import { Confetti } from '@/components/brand/Confetti'
 import { Button, Sheet } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
@@ -26,12 +27,23 @@ export function AchievementDetailSheet({ item, partnerName, timezone, onClose }:
   const { definition, mine, partner } = item
   const tone = MEDAL_TONES[definition.tone]
   const isCouple = definition.scope === 'couple'
+  const unlocked = Boolean(mine.unlockedAt)
 
   return (
     <Sheet
       title={definition.name}
-      description={definition.requirement}
-      hero={<AchievementMedal definition={definition} unlocked={Boolean(mine.unlockedAt)} size="lg" />}
+      description={unlocked ? definition.requirement : `Como desbloquear: ${definition.requirement}`}
+      hero={
+        unlocked ? (
+          // Desbloqueada: confete leve e a medalha entrando com um "pulinho".
+          <div className="relative flex h-28 w-full items-center justify-center">
+            <Confetti />
+            <AchievementMedal definition={definition} unlocked size="lg" pop />
+          </div>
+        ) : (
+          <AchievementMedal definition={definition} unlocked={false} size="lg" />
+        )
+      }
       onClose={onClose}
       footer={
         <Button variant="outline" fullWidth onClick={onClose}>

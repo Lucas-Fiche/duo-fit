@@ -251,8 +251,13 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Selo "VS" das capivaras no placar da Home (`src/assets/brand/vs-badge.webp`): círculo recortado com
   fundo transparente, 192px (3x os 64px exibidos), ~11 KB.
 - Livro de Conquistas (`src/features/achievements`): ícone do livro em `src/assets/brand/achievements-book.webp`
-  (fundo recortado, 144px para 44px exibidos, ~11 KB). As medalhas são CSS + ícones lucide, sem imagens;
-  cores coral, turquesa, roxo e ouro (`--color-gold*`).
+  (fundo recortado, 144px para 44px exibidos, ~11 KB). As 12 medalhas 3D ficam em `src/assets/achievements/`
+  (WebP 160px, recortadas sem a borda transparente, 8 a 14 KB cada, ~123 KB no total), exibidas a 64px
+  na grade e a 80px no detalhe. Bloqueada = a **mesma** imagem com filtro cinza (`.medal-locked`), sem
+  arquivo extra. Carregamento: o service worker guarda as 12 na instalação, a Vercel serve `/assets/*` com
+  cache de 1 ano (`immutable`, nomes com hash) e o Diário pré-carrega as imagens (`preload` + `decode()`)
+  com o navegador ocioso. As cores coral, turquesa, roxo e ouro (`--color-gold*`) ficam no fundo do
+  detalhe e nas barras.
 
 ## Status
 

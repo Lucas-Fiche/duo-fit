@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
 import bookUrl from '@/assets/brand/achievements-book.webp'
 import { useAchievementBook } from '@/hooks/useAchievements'
 import { cn } from '@/lib/cn'
+import { whenIdle } from '@/lib/idle'
+import { preloadMedals } from './preloadMedals'
 
 /**
  * Botão flutuante do Diário (canto inferior direito, acima da navegação)
@@ -12,6 +15,8 @@ import { cn } from '@/lib/cn'
  */
 export function AchievementsFab({ onOpen }: { onOpen: () => void }) {
   const { data: book } = useAchievementBook()
+  // Com o Diário aberto e o navegador ocioso, já prepara as medalhas do Livro.
+  useEffect(() => whenIdle(preloadMedals), [])
   const label = book
     ? `Abrir Livro de Conquistas (${book.unlocked} de ${book.total} desbloqueadas)`
     : 'Abrir Livro de Conquistas'
