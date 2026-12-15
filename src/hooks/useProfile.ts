@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRequiredUser } from '@/contexts/AuthContext'
 import { compressImage } from '@/lib/image'
 import { queryKeys } from '@/lib/queryKeys'
-import { getMyWeight, saveMyWeight } from '@/services/privateProfile.service'
 import { getProfile, updateProfile, type ProfilePatch } from '@/services/profiles.service'
 import { removeAvatarByUrl, uploadAvatar } from '@/services/storage.service'
 import type { Profile } from '@/types/domain'
@@ -13,15 +12,6 @@ export function useMyProfile() {
   return useQuery({
     queryKey: queryKeys.profile(user.id),
     queryFn: () => getProfile(user.id),
-  })
-}
-
-/** Peso do usuário logado (privado, usado só para sugerir a meta de água). */
-export function useMyWeight() {
-  const user = useRequiredUser()
-  return useQuery({
-    queryKey: queryKeys.myWeight(user.id),
-    queryFn: () => getMyWeight(user.id),
   })
 }
 
@@ -53,27 +43,16 @@ export function useUpdateProfile() {
   })
 }
 
-type EditProfileInput = {
-  displayName: string
-  avatarFile: File | null
-  previousAvatarUrl: string | null
-  /** undefined = meta não mudou. */
-  waterGoalMl?: number
-  /** undefined = peso não mudou (não grava nada na tabela privada). */
-  weightKg?: number | null
-}
+type EditProfileInput = { displayName: string; avatarFile: File | null; previousAvatarUrl: string | null }
 
-/** "Editar perfil": nome, meta de água, peso (privado) e, opcionalmente, nova foto. */
+/** "Editar perfil": nome e, opcionalmente, nova foto. */
 export function useEditProfile() {
   const user = useRequiredUser()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ displayName, avatarFile, previousAvatarUrl, waterGoalMl, weightKg }: EditProfileInput) => {
-      if (weightKg !== undefined) await saveMyWeight(user.id, weightKg)
+    mutationFn: async ({ displayName, avatarFile, previousAvatarUrl }: EditProfileInput) => {
       const patch: ProfilePatch = { display_name: displayName }
-      // Só grava a meta se mudou (o nome continua salvando mesmo se a migration da água atrasar).
-      if (waterGoalMl !== undefined) patch.water_goal_ml = waterGoalMl
       if (avatarFile) {
         const compressed = await compressImage(avatarFile, { maxSizeMB: 0.06, maxWidthOrHeight: 256 })
         patch.avatar_url = await uploadAvatar(user.id, compressed)
@@ -84,7 +63,6 @@ export function useEditProfile() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.profile(user.id) })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.myWeight(user.id) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(user.id) })
     },
   })

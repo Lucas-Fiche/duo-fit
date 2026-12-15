@@ -108,22 +108,27 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
             activity.icon === WATER_ICON ? 'font-extrabold text-water' : 'text-on-surface-variant',
           )}
         >
-          💧 Gota = Meta de Água (garrafinhas): cada um bate a própria meta diária e a foto fica opcional.
+          💧 Gota = Meta de Água (garrafinhas): cada um bate a própria meta diária, sem foto.
         </span>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <span className="font-display text-label-lg font-extrabold text-on-surface">Comprovação</span>
-        <div className="flex flex-wrap gap-2">
-          {PROOF_OPTIONS.map((proof) => (
-            <Chip key={proof} selected={activity.proof === proof} onClick={() => update({ proof })}>
-              {PROOF_LABELS[proof]}
-            </Chip>
-          ))}
-        </div>
-        <span className="text-body-sm text-on-surface-variant">
-          {activity.icon === WATER_ICON ? 'Na Meta de Água a foto é sempre opcional.' : PROOF_HINTS[activity.proof]}
-        </span>
+        {/* Meta de Água não tem foto: a escolha de comprovação não se aplica. */}
+        {activity.icon === WATER_ICON ? (
+          <span className="text-body-sm text-on-surface-variant">Sem foto: a Meta de Água usa as garrafinhas.</span>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-2">
+              {PROOF_OPTIONS.map((proof) => (
+                <Chip key={proof} selected={activity.proof === proof} onClick={() => update({ proof })}>
+                  {PROOF_LABELS[proof]}
+                </Chip>
+              ))}
+            </div>
+            <span className="text-body-sm text-on-surface-variant">{PROOF_HINTS[activity.proof]}</span>
+          </>
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-3">

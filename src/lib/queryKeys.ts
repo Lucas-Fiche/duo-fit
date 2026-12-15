@@ -8,8 +8,6 @@
  */
 export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
-  /** Peso (privado): só o próprio usuário lê. */
-  myWeight: (userId: string) => ['my-weight', userId] as const,
   currentChallenge: (userId: string) => ['current-challenge', userId] as const,
   challengeHistory: (userId: string) => ['challenge-history', userId] as const,
   challengeResult: (challengeId: string) => ['challenge-result', challengeId] as const,

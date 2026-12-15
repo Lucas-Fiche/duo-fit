@@ -50,7 +50,7 @@ export function FeedList({ filter }: { filter: FeedFilter }) {
         const priority = item.id === firstPhotoId
         // Meta de Água: card compacto com os litros (water_ml só existe na água).
         return item.water_ml != null ? (
-          <WaterCheckInCard key={item.id} item={item} author={author} isMine={isMine} priority={priority} />
+          <WaterCheckInCard key={item.id} item={item} author={author} isMine={isMine} />
         ) : (
           <CheckInCard key={item.id} item={item} author={author} isMine={isMine} priority={priority} />
         )

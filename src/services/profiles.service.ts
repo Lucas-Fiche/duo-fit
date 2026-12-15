@@ -17,7 +17,6 @@ export type ProfilePatch = Partial<
     | 'notify_reactions'
     | 'allow_nudges'
     | 'weekly_weight_reminder'
-    | 'water_goal_ml'
   >
 >
 

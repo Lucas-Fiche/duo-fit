@@ -9,7 +9,7 @@ type WaterCheckInSectionProps = {
   goalMl: number
   valueMl: number
   onChange: (ml: number) => void
-  /** Meta ainda é a padrão (2 L) e não há peso salvo: sugere personalizar. */
+  /** Desafio com pesagem e nenhum peso registrado: meta padrão, convida a pesar. */
   showCustomizeHint: boolean
   disabled?: boolean
 }
@@ -56,12 +56,13 @@ export function WaterCheckInSection({
 
         {showCustomizeHint && (
           <Link
-            to="/perfil?editar=1"
+            to="/diario?aba=evolucao&peso=1"
             className="flex items-center gap-2 rounded-md border-2 border-water-line bg-water-container px-3 py-2.5 font-display text-label-lg font-extrabold text-on-water-container"
           >
             <Settings2 className="size-4 shrink-0" aria-hidden />
             <span>
-              Meta padrão de {formatLiters(goalMl)} • <span className="underline">Personalizar no Perfil</span>
+              Meta padrão de {formatLiters(goalMl)} •{' '}
+              <span className="underline">Registre seu peso para personalizar</span>
             </span>
           </Link>
         )}

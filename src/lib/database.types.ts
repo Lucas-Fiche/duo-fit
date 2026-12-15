@@ -24,7 +24,6 @@ export type Database = {
           allow_nudges: boolean
           weekly_weight_reminder: boolean
           notify_reactions: boolean
-          water_goal_ml: number
           created_at: string
         }
         Insert: {
@@ -35,7 +34,6 @@ export type Database = {
           allow_nudges?: boolean
           weekly_weight_reminder?: boolean
           notify_reactions?: boolean
-          water_goal_ml?: number
           created_at?: string
         }
         Update: {
@@ -46,26 +44,7 @@ export type Database = {
           allow_nudges?: boolean
           weekly_weight_reminder?: boolean
           notify_reactions?: boolean
-          water_goal_ml?: number
           created_at?: string
-        }
-        Relationships: []
-      }
-      private_profiles: {
-        Row: {
-          user_id: string
-          weight_kg: number | null
-          updated_at: string
-        }
-        Insert: {
-          user_id: string
-          weight_kg?: number | null
-          updated_at?: string
-        }
-        Update: {
-          user_id?: string
-          weight_kg?: number | null
-          updated_at?: string
         }
         Relationships: []
       }

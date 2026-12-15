@@ -92,7 +92,7 @@ export function ActivityCatalogSection({ activities, onSave, onRemove, onApplyCa
                   <strong className="tabular font-display font-extrabold text-primary">
                     {formatPoints(activity.points)}
                   </strong>
-                  {activity.icon === WATER_ICON ? ' • Garrafinhas' : ` • ${PROOF_LABELS[activity.proof]}`}
+                  {activity.icon === WATER_ICON ? ' • Garrafinhas, sem foto' : ` • ${PROOF_LABELS[activity.proof]}`}
                 </span>
               </span>
               <IconButton label={`Editar ${activity.name}`} onClick={() => setEditingId(activity.id)}>

@@ -1,63 +1,66 @@
 -- =====================================================================
 -- DuoFit — Meta de Água (garrafinhas)
 --
--- 1. Peso numa tabela PRIVADA (private_profiles): só a própria pessoa lê e
---    grava. Não fica em profiles porque o parceiro lê profiles (nome, foto).
--- 2. Meta diária de água por pessoa: profiles.water_goal_ml (padrão 2 L,
---    de 1 a 6 L em passos de 0,5 L). O parceiro pode ver a meta.
--- 3. activities.is_water: atividade com o ícone de gota (droplet) é Meta de
+-- 1. A meta diária de cada pessoa vem da PESAGEM SEMANAL (weight_logs, que
+--    já é privada): último peso do desafio × 35 ml, arredondado para 500 ml
+--    e limitado a 1–6 L. Sem pesagem registrada (ou desafio sem pesagem
+--    semanal): 2 L.
+-- 2. activities.is_water: atividade com o ícone de gota (droplet) é Meta de
 --    Água. Coluna calculada: já vale para os desafios atuais.
--- 4. check_ins.water_ml: quanto a pessoa bebeu (só em atividade de água).
--- 5. Validação no banco: em atividade de água a foto é opcional e o
---    check-in só entra com water_ml >= meta da pessoa (100% ou nada).
+-- 3. check_ins.water_ml: quanto a pessoa bebeu (só em atividade de água).
+-- 4. Validação no banco: check-in de água NÃO tem foto e só entra com
+--    water_ml >= meta da pessoa (100% ou nada).
 --
--- Pode ser rodada mais de uma vez sem erro.
+-- Pode ser rodada mais de uma vez sem erro, inclusive por cima da versão
+-- anterior desta migration (que guardava peso e meta no perfil): o que
+-- sobrou dela é removido abaixo.
 -- =====================================================================
 
--- 1. Peso privado ------------------------------------------------------
-create table if not exists public.private_profiles (
-  user_id     uuid primary key references public.profiles (id) on delete cascade,
-  weight_kg   numeric(5,1) check (weight_kg between 20 and 400),
-  updated_at  timestamptz not null default now()
-);
-
-alter table public.private_profiles enable row level security;
-
-drop policy if exists private_profiles_select on public.private_profiles;
-create policy private_profiles_select on public.private_profiles
-  for select to authenticated using (user_id = auth.uid());
-drop policy if exists private_profiles_insert on public.private_profiles;
-create policy private_profiles_insert on public.private_profiles
-  for insert to authenticated with check (user_id = auth.uid());
-drop policy if exists private_profiles_update on public.private_profiles;
-create policy private_profiles_update on public.private_profiles
-  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-
-revoke all on public.private_profiles from anon, authenticated;
-grant select, insert on public.private_profiles to authenticated;
--- user_id entra no UPDATE porque o upsert do app (ON CONFLICT DO UPDATE)
--- reescreve todas as colunas enviadas; a policy acima impede trocar o dono.
-grant update (user_id, weight_kg, updated_at) on public.private_profiles to authenticated;
-
--- 2. Meta diária de água -----------------------------------------------
-alter table public.profiles
-  add column if not exists water_goal_ml integer not null default 2000;
+-- 0. Limpeza da versão anterior (peso em tabela própria e meta manual) ---
+drop table if exists public.private_profiles;
 alter table public.profiles drop constraint if exists profiles_water_goal_range;
-alter table public.profiles add constraint profiles_water_goal_range
-  check (water_goal_ml between 1000 and 6000 and water_goal_ml % 500 = 0);
-grant update (water_goal_ml) on public.profiles to authenticated;
+alter table public.profiles drop column if exists water_goal_ml;
 
--- 3. Atividade de água = ícone de gota ---------------------------------
+-- 1. Meta diária pela pesagem ------------------------------------------
+-- Uso interno (trigger do check-in). Não fica liberada para o app: com ela
+-- daria para deduzir a faixa de peso do parceiro. O app faz a mesma conta
+-- com as próprias pesagens (src/constants/water.ts).
+create or replace function public.water_goal_ml(p_challenge_id uuid, p_user_id uuid)
+returns integer
+language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  v_weight numeric;
+begin
+  select w.weight_kg into v_weight
+  from public.weight_logs w
+  join public.challenges c on c.id = w.challenge_id
+  where w.challenge_id = p_challenge_id
+    and w.user_id = p_user_id
+    and c.weekly_weight_enabled
+  order by w.week_number desc
+  limit 1;
+
+  if v_weight is null then
+    return 2000;
+  end if;
+  return least(6000, greatest(1000, (round(v_weight * 35 / 500) * 500)::int));
+end;
+$$;
+
+revoke all on function public.water_goal_ml(uuid, uuid) from public, anon, authenticated;
+
+-- 2. Atividade de água = ícone de gota ---------------------------------
 alter table public.activities
   add column if not exists is_water boolean generated always as (icon = 'droplet') stored;
 
--- 4. Quanto bebeu ------------------------------------------------------
+-- 3. Quanto bebeu ------------------------------------------------------
 alter table public.check_ins add column if not exists water_ml integer;
 alter table public.check_ins drop constraint if exists check_ins_water_range;
 alter table public.check_ins add constraint check_ins_water_range
   check (water_ml is null or (kind = 'activity' and water_ml between 500 and 10000));
 
--- 5. Validação do check-in (mesma função da migration 20261220, com o
+-- 4. Validação do check-in (mesma função da migration 20261220, com o
 --    bloco da água no lugar da exigência de foto e water_ml no Day Off).
 create or replace function public.check_ins_before_insert()
 returns trigger
@@ -106,12 +109,13 @@ begin
       raise exception 'Atividade inválida para este desafio' using errcode = 'P0001';
     end if;
 
-    -- Meta de Água: a foto é opcional; o que vale é bater a meta do dia.
+    -- Meta de Água: sem foto; o que vale é bater a meta do dia (pela pesagem).
     if v_act.is_water then
-      select p.water_goal_ml into v_goal from public.profiles p where p.id = new.user_id;
-      if new.water_ml is null or new.water_ml < coalesce(v_goal, 2000) then
+      new.photo_path := null;
+      v_goal := public.water_goal_ml(new.challenge_id, new.user_id);
+      if new.water_ml is null or new.water_ml < v_goal then
         raise exception 'Bata sua meta de água (% L) para registrar o check-in',
-          replace(to_char(coalesce(v_goal, 2000) / 1000.0, 'FM990.0'), '.', ',')
+          replace(to_char(v_goal / 1000.0, 'FM990.0'), '.', ',')
           using errcode = 'P0001';
       end if;
     else

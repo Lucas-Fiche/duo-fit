@@ -9,24 +9,10 @@ type StepperProps = {
   step?: number
   label: string
   valueClassName?: string
-  /** Largura do valor do meio (sem tailwind-merge: troque aqui, não em valueClassName). */
-  valueWidthClassName?: string
-  /** Texto exibido no meio (ex.: 2500 → "2,5 L"). Padrão: o próprio número. */
-  formatValue?: (value: number) => string
 }
 
 /** Contador "−  3  +" (Days Off por pessoa, bônus de treino junto). */
-export function Stepper({
-  value,
-  onChange,
-  min = 0,
-  max = 99,
-  step = 1,
-  label,
-  valueClassName,
-  valueWidthClassName = 'w-7',
-  formatValue,
-}: StepperProps) {
+export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, valueClassName }: StepperProps) {
   // Teclinhas táteis "−" e "+" (mesmo efeito de afundar dos botões).
   const buttonClass =
     'press-3d inline-flex size-9 items-center justify-center rounded-md border-2 border-stroke bg-surface-container-lowest text-on-surface [--press-depth:2px] disabled:opacity-40'
@@ -42,12 +28,8 @@ export function Stepper({
       >
         <Minus className="size-4" />
       </button>
-      <span className={cn(
-          'tabular text-center font-display text-title-md font-extrabold',
-          valueWidthClassName,
-          valueClassName,
-        )} aria-live="polite">
-        {formatValue ? formatValue(value) : value}
+      <span className={cn('tabular w-7 text-center font-display text-title-md font-extrabold', valueClassName)} aria-live="polite">
+        {value}
       </span>
       <button
         type="button"

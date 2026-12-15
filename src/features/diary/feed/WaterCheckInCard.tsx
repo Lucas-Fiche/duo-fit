@@ -1,23 +1,14 @@
 import { Droplet } from 'lucide-react'
 import { ActivityIcon, Card } from '@/components/ui'
 import { formatLiters } from '@/constants/water'
-import { firstName } from '@/lib/names'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { CheckInCardHeader } from './CheckInCardHeader'
-import { FeedPhoto } from './FeedPhoto'
 import { ReactionBar } from './ReactionBar'
 
-type WaterCheckInCardProps = {
-  item: FeedItem
-  author: MemberWithProfile
-  isMine: boolean
-  priority?: boolean
-}
+type WaterCheckInCardProps = { item: FeedItem; author: MemberWithProfile; isMine: boolean }
 
-/** Card compacto da Meta de Água no Feed: litros bebidos em destaque, foto só se houver. */
-export function WaterCheckInCard({ item, author, isMine, priority = false }: WaterCheckInCardProps) {
-  const name = firstName(author.profile.display_name)
-
+/** Card compacto da Meta de Água no Feed: litros bebidos em destaque (a água não tem foto). */
+export function WaterCheckInCard({ item, author, isMine }: WaterCheckInCardProps) {
   return (
     <Card className="flex flex-col gap-3">
       <CheckInCardHeader item={item} author={author} isMine={isMine} />
@@ -36,10 +27,6 @@ export function WaterCheckInCard({ item, author, isMine, priority = false }: Wat
           </span>
         </div>
       </div>
-
-      {item.photoUrl && (
-        <FeedPhoto key={item.photoUrl} src={item.photoUrl} alt={`Foto do check-in de ${name}`} priority={priority} />
-      )}
 
       {item.caption && <p className="text-body-md text-pretty text-on-surface">{item.caption}</p>}
 

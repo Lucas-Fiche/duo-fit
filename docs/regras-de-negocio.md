@@ -66,7 +66,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 ## Catálogo e check-in
 
 - Catálogo configurável no Setup: nome, ícone, pontos, comprovação e “conta como treino”.
-- O Setup abre com 4 atividades: Musculação e Cardio (treinos, 2 pts, foto na hora), Dieta 100% (1 pt) e Meta de Água (0,5 pt), os dois hábitos com foto ou print (na Meta de Água a foto é opcional: veja a seção Meta de Água).
+- O Setup abre com 4 atividades: Musculação e Cardio (treinos, 2 pts, foto na hora), Dieta 100% (1 pt) e Meta de Água (0,5 pt), os dois hábitos com foto ou print (a Meta de Água não tem foto: veja a seção Meta de Água).
 - **Limite de 12 atividades por desafio** (`MAX_ACTIVITIES`), para a tela de Novo Check-in não ficar longa demais. Ao chegar a 12, “Criar atividade personalizada” trava e o catálogo só deixa marcar outra modalidade depois de desmarcar uma. O Setup também recusa criar o desafio com mais de 12. O limite é do app; o banco não limita a quantidade.
 - **Atividades repetidas:** comparadas sem acentos e sem diferença de maiúsculas (“Natação” = “natacao”); o Setup não deixa criar o desafio com nomes repetidos.
 - **Catálogo de Modalidades** (“+ Explorar catálogo de modalidades”, dados em `src/constants/activityCatalog.ts`):
@@ -82,7 +82,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - `live_photo` (“Foto na hora”): input com `capture` para abrir a câmera direto.
   - `photo_or_print` (“Foto/Print”): permite escolher da galeria.
   - `none`: sem foto.
-  - Atividades com comprovação exigem foto (trigger `check_ins_before_insert`), exceto a Meta de Água, em que a foto é opcional.
+  - Atividades com comprovação exigem foto (trigger `check_ins_before_insert`), exceto a Meta de Água, que não tem foto.
 - Fotos são **comprimidas no navegador** (JPEG, até ~250 KB, máx. 1200 px; fotos enviadas antes desta mudança continuam com até 1600 px) antes do upload, num Web Worker servido pelo próprio app (`src/lib/image.ts`).
 - Fotos de check-in e de perfil são sempre redesenhadas e salvas de novo como JPEG, o que **apaga os dados EXIF** (localização GPS, modelo do aparelho). Os buckets aceitam só JPEG, PNG e WebP, até 3 MB no check-in e 1 MB no avatar, e o upload do check-in confere a extensão do arquivo (migration `20261221000000_security_hardening.sql`).
 - **Fechar o check-in pela metade:** se já há atividade, foto ou texto, o app pergunta “Descartar check-in?” antes de sair.
@@ -94,17 +94,21 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
 ## Meta de Água (garrafinhas)
 
-- **Qual atividade é a de água:** a que usa o ícone de **gota** (`droplet`). O banco calcula isso sozinho (`activities.is_water`, coluna gerada), então já vale para desafios criados antes. No editor de atividades aparece a dica “💧 Gota = Meta de Água (garrafinhas)”.
-- **Meta de cada pessoa:** `profiles.water_goal_ml`, padrão **2,0 L**, de **1,0 a 6,0 L** em passos de 0,5 L (CHECK `profiles_water_goal_range`). Cada um tem a sua; o parceiro pode ver a meta, mas não o peso.
-- **Peso (opcional) é privado:** fica numa tabela separada (`private_profiles`) que só a própria pessoa lê e grava (RLS). O parceiro nunca vê. Ele serve só para sugerir a meta: **peso × 35 ml**, arredondado para os 500 ml mais próximos e limitado a 1–6 L (ex.: 70 kg → 2,5 L). A sugestão aparece como botão “Usar meta sugerida”; a pessoa decide. Peso aceito: 20 a 400 kg; campo vazio apaga o peso salvo.
-- **Onde muda:** Perfil → Editar Perfil → “Meta de Hidratação 💧” (peso + meta com − / +). No check-in, quem ainda está na meta padrão e não informou o peso vê o atalho “Meta padrão de 2,0 L • Personalizar no Perfil” (abre `/perfil?editar=1`).
+- **Qual atividade é a de água:** a que usa o ícone de **gota** (`droplet`). O banco calcula isso sozinho (`activities.is_water`, coluna gerada), então já vale para desafios criados antes. No editor de atividades aparece a dica “💧 Gota = Meta de Água (garrafinhas)” e a escolha de comprovação some (a água não tem foto).
+- **Meta de cada pessoa = pesagem semanal:** último peso registrado no desafio **× 35 ml**, arredondado para os 500 ml mais próximos e limitado a **1 a 6 L** (ex.: 72 kg → 2,5 L; 50 kg → 2,0 L). Ninguém escolhe a meta à mão.
+  - **Sem pesagem registrada:** meta padrão de **2,0 L**.
+  - **Desafio sem pesagem semanal:** meta fixa de **2,0 L** para os dois.
+  - A meta acompanha o peso: nova pesagem (ou correção na mesma semana) muda a meta dali em diante. Check-ins já publicados não mudam.
+  - O peso continua privado (RLS de `weight_logs`). A conta fica numa função interna do banco (`water_goal_ml`) que o app não pode chamar, para ninguém deduzir a faixa de peso do parceiro; o app faz a mesma conta só com as próprias pesagens (`src/constants/water.ts`).
+- **Perfil → Editar Perfil → “Meta de Hidratação 💧”:** mostra o mesmo banner da Evolução (“Pesagem semanal · Check-in de peso liberado!” ou, já pesado, “Peso da semana N · Editar”), que leva para Diário → Evolução com a pesagem aberta (`/diario?aba=evolucao&peso=1`), e a linha “Sua meta de água: X,X L por dia” dizendo de onde ela vem. Sem pesagem no desafio, só a meta padrão.
 - **Escala de garrafinhas no check-in:** cada garrafa vale **500 ml**; são (meta ÷ 500) garrafas + **2 garrafas bônus tracejadas**, para registrar o que passou da meta. Com mais de 6 garrafas, a escala quebra em 2 fileiras.
   - **Toque** numa garrafa enche até ela; tocar na última cheia esvazia só ela. **Arrastar** o dedo enche/esvazia em sequência, inclusive passando de uma fileira para a outra. O arraste não rola a página (`touch-action: none` só na fileira de garrafas); fora dela a tela rola normal. Teclado: Tab + Enter/Espaço.
   - Resumo no topo: “2,5 L / 2,5 L · 100%” e barra de progresso.
+  - Quem está na meta padrão num desafio com pesagem vê o atalho “Meta padrão de 2,0 L • Registre seu peso para personalizar” (abre a pesagem).
   - **Rascunho do dia:** as garrafas marcadas ficam salvas no aparelho (localStorage, por desafio e pessoa) até publicar. Dá para marcar ao longo do dia e voltar depois. Quando o dia vira (fuso do desafio), recomeça do zero. Depois de publicar, o rascunho é apagado.
-- **100% ou nada:** só dá para publicar quando o total chega na meta. Antes disso o botão fica travado com “Faltam X,X L para bater sua meta e pontuar hoje 💧”; ao bater, vira “Bati minha meta de água! (+X pts)”. O banco confere de novo no trigger `check_ins_before_insert`: check-in de água sem `water_ml` ou abaixo da meta da pessoa é recusado com “Bata sua meta de água (X,X L) para registrar o check-in”. Os pontos são os da atividade (não há ponto parcial nem extra por passar da meta).
-- **Foto opcional** na água (a regra de comprovação da atividade não vale para ela). Nas outras atividades o banco grava `water_ml = null`, mesmo que o app mande um valor; no Day Off também. Quanto pode ser gravado: 500 ml a 10 L (`check_ins_water_range`).
-- **Feed:** card compacto com a gota, “💧 2,5 L concluídos — Meta batida!” e o nome da atividade; foto e legenda só se houver; reações normais.
+- **100% ou nada:** só dá para publicar quando o total chega na meta. Antes disso o botão fica travado com “Faltam X,X L para bater sua meta e pontuar hoje 💧”; ao bater, vira “Bati minha meta de água! (+X pts)”. O banco confere de novo no trigger `check_ins_before_insert`: check-in de água sem `water_ml` ou abaixo da meta é recusado com “Bata sua meta de água (X,X L) para registrar o check-in”. Os pontos são os da atividade (não há ponto parcial nem extra por passar da meta).
+- **Sem foto:** o check-in de água não tem a seção Comprovação, e o banco descarta qualquer foto enviada (`photo_path = null`). Nas outras atividades o banco grava `water_ml = null`, mesmo que o app mande um valor; no Day Off também. Quanto pode ser gravado: 500 ml a 10 L (`check_ins_water_range`).
+- **Feed:** card compacto com a gota, “💧 2,5 L concluídos — Meta batida!” e o nome da atividade; legenda se houver; reações normais.
 - **Evolução:** o card “Hidratação no Desafio 💧” só aparece se o desafio tem atividade de água. Mostra, para cada um: total de litros no desafio, média por dia (total ÷ dias do desafio já corridos, contando hoje) e dias com meta batida (cada check-in de água = 1 dia). Embaixo, gráfico de barras dos **últimos 7 dias** (litros por dia, casal lado a lado nas cores de cada um), com tooltip e “Ver em tabela”.
 - Migration: `20261223000000_water_goal.sql`. Enquanto ela não for aplicada, o app segue funcionando como antes (a água volta a ser um check-in comum com foto).
 
@@ -182,7 +186,7 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 
 - Pesagem semanal opcional (ligada no Setup). Uma por semana (S1, S2… a partir do início); pode corrigir na mesma semana.
 - **O peso é privado:** só a própria pessoa vê o seu (RLS em `weight_logs`).
-- Banner “Pesagem semanal” aparece enquanto o peso da semana atual não foi registrado; depois vira “registrado · Editar”. Não aparece depois que o desafio termina.
+- Banner “Pesagem semanal” aparece enquanto o peso da semana atual não foi registrado; depois vira “registrado · Editar”. Não aparece depois que o desafio termina. A pesagem também define a meta de água (veja Meta de Água); o link `/diario?aba=evolucao&peso=1` abre a folha de peso direto.
 - Gráfico de peso só com a linha da própria pessoa, na cor dela. O botão de olho esconde os valores (preferência lembrada no aparelho).
 - Consistência Semanal: dias com treino por semana, casal lado a lado, nas últimas 4 semanas. Cada pessoa mantém sempre a sua cor.
 - Hidratação no Desafio (só com Meta de Água no desafio): veja Meta de Água.
@@ -216,7 +220,7 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 
 ## Perfil & Ajustes
 
-- **Editar perfil:** nome de exibição (2 a 40 letras), foto, Meta de Hidratação (peso privado opcional + meta diária, veja Meta de Água) e, numa seção à parte, a senha (veja Conta e senha). Abre também pelo link `/perfil?editar=1`. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
+- **Editar perfil:** nome de exibição (2 a 40 letras), foto, Meta de Hidratação (banner da pesagem semanal + meta calculada, veja Meta de Água) e, numa seção à parte, a senha (veja Conta e senha). Abre também pelo link `/perfil?editar=1`. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket público `avatars` como `{user_id}/avatar-{data}.jpg`; a anterior é apagada depois que a nova é salva.
 - **Notificações:** os interruptores valem para a conta (todos os aparelhos). “Permitir cutucadas” também bloqueia a cutucada no banco. O lembrete de pesagem só aparece se o desafio tiver pesagem semanal. Veja a seção Notificações push.
 - **Instalar App:** o card se adapta ao aparelho (`src/lib/pwaInstall.ts` guarda o evento de instalação do navegador desde a abertura do app, antes de a pessoa chegar ao Perfil):
   - **Chrome (Android/computador):** botão “Instalar DuoFit agora”, que abre o diálogo do navegador. Se a pessoa recusar, o navegador não deixa abrir de novo na hora: o card passa a mostrar a instrução pelo menu.

@@ -1,5 +1,6 @@
 import { queryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ReactionEmoji } from '@/constants/reactions'
+import { DEFAULT_WATER_GOAL_ML, waterGoalFromWeight } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { queryKeys } from '@/lib/queryKeys'
 import { FEED_PAGE_SIZE, getFeedPage } from '@/services/feed.service'
@@ -77,6 +78,22 @@ export function useWaterLogs() {
 export function useMyWeightLogs() {
   const { challenge, me } = useChallenge()
   return useQuery(weightLogsQuery(challenge.id, me.user_id))
+}
+
+/**
+ * Minha meta de água de hoje: pela última pesagem do desafio (peso × 35 ml).
+ * Sem pesagem (ou desafio sem pesagem semanal), 2 L. Mesma regra do banco.
+ */
+export function useMyWaterGoal() {
+  const { challenge } = useChallenge()
+  const weightLogs = useMyWeightLogs()
+  const lastLog = challenge.weekly_weight_enabled ? (weightLogs.data?.at(-1) ?? null) : null
+  return {
+    goalMl: lastLog ? waterGoalFromWeight(lastLog.weight_kg) : DEFAULT_WATER_GOAL_ML,
+    /** Pesagem que definiu a meta (null = meta padrão). */
+    lastLog,
+    isLoading: challenge.weekly_weight_enabled && weightLogs.isLoading,
+  }
 }
 
 export function useSaveWeight() {

@@ -16,15 +16,12 @@ export function formatLiters(ml: number): string {
   return `${(ml / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} L`
 }
 
-/** Peso × 35 ml, arredondado para os 500 ml mais próximos e limitado a 1–6 L. */
-export function suggestWaterGoal(weightKg: number): number {
-  const rounded = Math.round((weightKg * ML_PER_KG) / BOTTLE_ML) * BOTTLE_ML
-  return Math.min(MAX_WATER_GOAL_ML, Math.max(MIN_WATER_GOAL_ML, rounded))
-}
-
-/** "72,4" ou "72.4" → 72.4; vazio ou fora de 20–400 kg → null. */
-export function parseWeight(text: string): number | null {
-  const value = Number(text.replace(',', '.').trim())
-  if (!text.trim() || !Number.isFinite(value) || value < 20 || value > 400) return null
-  return Math.round(value * 10) / 10
+/**
+ * Meta diária pela pesagem: peso × 35 ml, arredondado para os 500 ml mais
+ * próximos e limitado a 1–6 L. Mesma conta da função water_goal_ml no banco
+ * (em centésimos de kg, para não ter erro de arredondamento do JavaScript).
+ */
+export function waterGoalFromWeight(weightKg: number): number {
+  const bottles = Math.round((Math.round(weightKg * 100) * ML_PER_KG) / (BOTTLE_ML * 100))
+  return Math.min(MAX_WATER_GOAL_ML, Math.max(MIN_WATER_GOAL_ML, bottles * BOTTLE_ML))
 }

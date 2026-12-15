@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useHasWaterActivity, useMyWeightLogs, useWeeklyConsistency } from '@/hooks/useDiary'
@@ -21,7 +21,20 @@ import { WeightDialog } from './WeightDialog'
 export default function EvolutionTab() {
   const { challenge, me } = useChallenge()
   const [hideValues, toggleHide] = useHiddenWeight()
-  const [dialogOpen, setDialogOpen] = useState(false)
+  // Pesagem aberta fica na URL (?peso=1): o Perfil e o check-in de água abrem direto nela.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const dialogOpen = searchParams.get('peso') === '1'
+  function setDialogOpen(open: boolean) {
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params)
+        if (open) next.set('peso', '1')
+        else next.delete('peso')
+        return next
+      },
+      { replace: true },
+    )
+  }
   const weightLogs = useMyWeightLogs()
   const consistency = useWeeklyConsistency()
 
@@ -57,7 +70,8 @@ export default function EvolutionTab() {
               <WeightChart logs={weightLogs.data ?? []} color={me.color} hideValues={hideValues} onToggleHide={toggleHide} />
             </>
           )}
-          {dialogOpen && (
+          {/* Só abre com as pesagens carregadas: a folha usa o peso da semana como valor inicial. */}
+          {dialogOpen && !isOver && !weightLogs.isLoading && (
             <WeightDialog weekNumber={currentWeek} existingLog={currentLog} onClose={() => setDialogOpen(false)} />
           )}
         </>

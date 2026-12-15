@@ -5,13 +5,13 @@ import { BottomActionBar } from '@/components/layout/BottomActionBar'
 import { PageSection } from '@/components/layout/PageSection'
 import { Button, Card, ErrorMessage, IconButton, Sheet, TextArea } from '@/components/ui'
 import { formatPoints } from '@/constants/activities'
-import { DEFAULT_WATER_GOAL_ML, formatLiters } from '@/constants/water'
+import { formatLiters } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useActivateDayOff, useCreateCheckIn } from '@/hooks/useCheckInMutations'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
-import { useMyWeight } from '@/hooks/useProfile'
+import { useMyWaterGoal } from '@/hooks/useDiary'
 import { formatDateBR } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { getErrorMessage } from '@/lib/errors'
@@ -56,9 +56,11 @@ export function NewCheckInPage() {
 
   // Meta de Água: garrafinhas do dia ficam salvas no celular até publicar.
   const water = useWaterDraft(challenge.id, me.user_id, timing.today)
-  const waterGoalMl = me.profile.water_goal_ml ?? DEFAULT_WATER_GOAL_ML
-  const { data: myWeight, isSuccess: weightLoaded } = useMyWeight()
-  const showWaterHint = waterGoalMl === DEFAULT_WATER_GOAL_ML && weightLoaded && myWeight == null
+  // Meta pela última pesagem semanal (sem pesagem: 2 L).
+  const waterGoal = useMyWaterGoal()
+  const waterGoalMl = waterGoal.goalMl
+  // Desafio com pesagem e nenhum peso registrado: convida a registrar.
+  const showWaterHint = challenge.weekly_weight_enabled && !waterGoal.isLoading && waterGoal.lastLog === null
 
   const cardsLeft = scores?.find((score) => score.userId === me.user_id)?.cardsLeft
   const dayOffBlockedReason = getDayOffBlockedReason(today.me, cardsLeft)
@@ -93,10 +95,15 @@ export function NewCheckInPage() {
         : null
 
   const isWater = activity?.is_water ?? false
-  // Água: foto opcional, mas só pontua com 100% da meta (o banco confere de novo).
+  // Água: sem foto, e só pontua com 100% da meta (o banco confere de novo).
   const needsPhoto = activity !== null && !isWater && activity.proof !== 'none'
   const waterMissingMl = isWater ? Math.max(0, waterGoalMl - water.ml) : 0
-  const canPublish = activity !== null && (!needsPhoto || photo !== null) && waterMissingMl === 0 && !isCompressing
+  const canPublish =
+    activity !== null &&
+    (!needsPhoto || photo !== null) &&
+    waterMissingMl === 0 &&
+    !(isWater && waterGoal.isLoading) &&
+    !isCompressing
 
   function handlePublish() {
     if (!activity || !canPublish) return
@@ -107,7 +114,7 @@ export function NewCheckInPage() {
         effort: activity.counts_as_workout ? effort : null,
         caption,
         trainedTogether: effectiveTogether,
-        photo,
+        photo: isWater ? null : photo,
         waterMl: isWater ? water.ml : null,
       },
       {
@@ -210,18 +217,20 @@ export function NewCheckInPage() {
                 valueMl={water.ml}
                 onChange={water.setMl}
                 showCustomizeHint={showWaterHint}
-                disabled={createCheckIn.isPending}
+                disabled={createCheckIn.isPending || waterGoal.isLoading}
               />
             )}
 
             {activity && (
               <>
-                <ProofPicker
-                  key={activity.id}
-                  proof={isWater ? 'none' : activity.proof}
-                  onChange={setPhoto}
-                  onCompressingChange={setIsCompressing}
-                />
+                {!isWater && (
+                  <ProofPicker
+                    key={activity.id}
+                    proof={activity.proof}
+                    onChange={setPhoto}
+                    onCompressingChange={setIsCompressing}
+                  />
+                )}
                 {activity.counts_as_workout && <EffortSelector value={effort} onChange={setEffort} color={me.color} />}
                 <PageSection title="Legenda" aside="Opcional">
                   <Card>
