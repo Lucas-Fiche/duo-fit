@@ -79,7 +79,7 @@ export const ACTIVITY_ICON_LIST: { key: string; label: string; Icon: LucideIcon 
   { key: 'brain', label: 'Mente', Icon: Brain },
 ]
 
-export const ACTIVITY_ICONS: Record<string, LucideIcon> = Object.fromEntries(
+const ACTIVITY_ICONS: Record<string, LucideIcon> = Object.fromEntries(
   ACTIVITY_ICON_LIST.map(({ key, Icon }) => [key, Icon]),
 )
 

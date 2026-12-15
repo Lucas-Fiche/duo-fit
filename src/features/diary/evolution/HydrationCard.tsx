@@ -7,19 +7,13 @@ import { formatLiters } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useWaterLogs } from '@/hooks/useDiary'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { formatWeekdayDay } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
 import { firstName } from '@/lib/names'
 import type { MemberWithProfile } from '@/types/domain'
 import { ChartTooltip, SeriesDot } from './ChartTooltip'
 import { DataTable } from './DataTable'
 import { summarizeWater, type WaterMemberSummary } from './waterStats'
-
-/** "Seg 14" para o eixo do gráfico. */
-function shortDay(isoDate: string): string {
-  const date = new Date(`${isoDate}T12:00:00Z`)
-  const weekday = date.toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '')
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${date.getUTCDate()}`
-}
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -62,7 +56,7 @@ export const HydrationCard = memo(function HydrationCard() {
     { startDate: challenge.start_date, endDate: challenge.end_date, today: timing.today },
   )
   const data = days.map((day) => ({
-    label: shortDay(day.date),
+    label: formatWeekdayDay(day.date),
     ...Object.fromEntries(members.map((member) => [member.user_id, day.byUser[member.user_id] / 1000])),
   }))
   const memberName = (member: MemberWithProfile) => firstName(member.profile.display_name)
@@ -138,7 +132,7 @@ export const HydrationCard = memo(function HydrationCard() {
               caption="Litros de água por dia"
               columns={['Dia', ...members.map(memberName)]}
               rows={days.map((day) => [
-                shortDay(day.date),
+                formatWeekdayDay(day.date),
                 ...members.map((member) => formatLiters(day.byUser[member.user_id])),
               ])}
             />

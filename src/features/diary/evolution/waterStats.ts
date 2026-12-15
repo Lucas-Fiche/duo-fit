@@ -1,14 +1,7 @@
-import { daysBetween } from '@/lib/dates'
+import { addDays, daysBetween } from '@/lib/dates'
 import type { WaterLog } from '@/services/water.service'
 
 const CHART_DAYS = 7
-
-/** Soma n dias a uma data YYYY-MM-DD. */
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
-}
 
 export type WaterMemberSummary = { userId: string; totalMl: number; avgMl: number; goalDays: number }
 

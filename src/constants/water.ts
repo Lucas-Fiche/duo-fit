@@ -4,8 +4,8 @@ export const WATER_ICON = 'droplet'
 /** Meta de Água: cada garrafinha da escala vale 500 ml. */
 export const BOTTLE_ML = 500
 export const DEFAULT_WATER_GOAL_ML = 2000
-export const MIN_WATER_GOAL_ML = 1000
-export const MAX_WATER_GOAL_ML = 6000
+const MIN_WATER_GOAL_ML = 1000
+const MAX_WATER_GOAL_ML = 6000
 /** Garrafas extras (tracejadas) depois da meta, para registrar o que passou. */
 export const BONUS_BOTTLES = 2
 /** Ml de água por kg de peso (recomendação usual: 35 ml/kg). */

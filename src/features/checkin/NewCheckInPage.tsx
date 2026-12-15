@@ -1,37 +1,34 @@
-import { CalendarClock, Droplet, Info, Send, Shield, X } from 'lucide-react'
+import { CalendarClock, Info, Shield, X } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
-import { PageSection } from '@/components/layout/PageSection'
-import { Button, Card, ErrorMessage, IconButton, Sheet, TextArea } from '@/components/ui'
+import { Button, Card, ErrorMessage, IconButton } from '@/components/ui'
 import { formatPoints } from '@/constants/activities'
-import { formatLiters } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useActivateDayOff, useCreateCheckIn } from '@/hooks/useCheckInMutations'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
-import { useMyWaterGoal } from '@/hooks/useDiary'
 import { formatDateBR } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { getErrorMessage } from '@/lib/errors'
 import type { FlashState } from '@/components/layout/FlashMessage'
 import type { Activity } from '@/types/domain'
 import { ActivityPicker } from './ActivityPicker'
+import { CaptionField } from './CaptionField'
 import { DayOffButton } from './DayOffButton'
 import { DayOffPanel } from './DayOffPanel'
+import { DiscardSheet } from './DiscardSheet'
 import { getDayOffBlockedReason } from './dayOffRules'
 import { EffortSelector } from './EffortSelector'
 import { ProofPicker } from './ProofPicker'
+import { PublishButton } from './PublishButton'
 import { getPartnerTogetherLock } from './togetherRules'
 import { TogetherToggle } from './TogetherToggle'
-import { useWaterDraft } from './water/useWaterDraft'
+import { useWaterCheckIn } from './water/useWaterCheckIn'
 import { WaterCheckInSection } from './water/WaterCheckInSection'
 
 type Mode = 'activity' | 'day_off'
-
-/** Mesmo limite do banco (check_ins.caption). */
-const CAPTION_MAX = 280
 
 /** Novo Check-in (prints 3 e 3b). */
 export function NewCheckInPage() {
@@ -53,14 +50,6 @@ export function NewCheckInPage() {
   const [effort, setEffort] = useState(3)
   const [caption, setCaption] = useState('')
   const [dayOffReason, setDayOffReason] = useState('')
-
-  // Meta de Água: garrafinhas do dia ficam salvas no celular até publicar.
-  const water = useWaterDraft(challenge.id, me.user_id, timing.today)
-  // Meta pela última pesagem semanal (sem pesagem: 2 L).
-  const waterGoal = useMyWaterGoal()
-  const waterGoalMl = waterGoal.goalMl
-  // Desafio com pesagem e nenhum peso registrado: convida a registrar.
-  const showWaterHint = challenge.weekly_weight_enabled && !waterGoal.isLoading && waterGoal.lastLog === null
 
   const cardsLeft = scores?.find((score) => score.userId === me.user_id)?.cardsLeft
   const dayOffBlockedReason = getDayOffBlockedReason(today.me, cardsLeft)
@@ -95,14 +84,14 @@ export function NewCheckInPage() {
         : null
 
   const isWater = activity?.is_water ?? false
-  // Água: sem foto, e só pontua com 100% da meta (o banco confere de novo).
+  // Meta de Água: garrafinhas do dia + meta pela pesagem (sem foto; só pontua com 100%).
+  const water = useWaterCheckIn(isWater)
   const needsPhoto = activity !== null && !isWater && activity.proof !== 'none'
-  const waterMissingMl = isWater ? Math.max(0, waterGoalMl - water.ml) : 0
   const canPublish =
     activity !== null &&
     (!needsPhoto || photo !== null) &&
-    waterMissingMl === 0 &&
-    !(isWater && waterGoal.isLoading) &&
+    water.missingMl === 0 &&
+    !(isWater && water.isGoalLoading) &&
     !isCompressing
 
   function handlePublish() {
@@ -115,32 +104,17 @@ export function NewCheckInPage() {
         caption,
         trainedTogether: effectiveTogether,
         photo: isWater ? null : photo,
-        waterMl: isWater ? water.ml : null,
+        waterMl: isWater ? water.draft.ml : null,
       },
       {
         onSuccess: () => {
           if (isWater) {
-            water.clear()
+            water.draft.clear()
             finish(`Meta de água batida! 💧 ${formatPoints(activity.points)}`)
           } else finish(`Check-in publicado! ${formatPoints(activity.points)}`)
         },
       },
     )
-  }
-
-  function publishLabel() {
-    if (isWater && activity) {
-      return waterMissingMl > 0
-        ? `Faltam ${formatLiters(waterMissingMl)} para bater sua meta e pontuar hoje 💧`
-        : `Bati minha meta de água! (${formatPoints(activity.points)})`
-    }
-    return needsPhoto && !photo && activity ? 'Adicione a foto para publicar' : 'Publicar Check-in'
-  }
-
-  // Na água, o "Faltam…" já traz o 💧: sem ícone, para a frase caber melhor.
-  function publishIcon() {
-    if (!isWater) return <Send className="size-4" />
-    return waterMissingMl === 0 ? <Droplet className="size-4" /> : undefined
   }
 
   function handleActivateDayOff() {
@@ -213,11 +187,11 @@ export function NewCheckInPage() {
 
             {activity?.is_water && (
               <WaterCheckInSection
-                goalMl={waterGoalMl}
-                valueMl={water.ml}
-                onChange={water.setMl}
-                showCustomizeHint={showWaterHint}
-                disabled={createCheckIn.isPending || waterGoal.isLoading}
+                goalMl={water.goalMl}
+                valueMl={water.draft.ml}
+                onChange={water.draft.setMl}
+                showCustomizeHint={water.showCustomizeHint}
+                disabled={createCheckIn.isPending || water.isGoalLoading}
               />
             )}
 
@@ -232,26 +206,7 @@ export function NewCheckInPage() {
                   />
                 )}
                 {activity.counts_as_workout && <EffortSelector value={effort} onChange={setEffort} color={me.color} />}
-                <PageSection title="Legenda" aside="Opcional">
-                  <Card>
-                    <TextArea
-                      aria-label="Legenda para o diário"
-                      placeholder={
-                        activity.counts_as_workout
-                          ? 'Como foi o treino de hoje? Conta para o seu parceiro…'
-                          : 'Quer contar algo para o seu parceiro?'
-                      }
-                      maxLength={CAPTION_MAX}
-                      value={caption}
-                      onChange={(e) => setCaption(e.target.value)}
-                      hint={
-                        caption.length >= CAPTION_MAX
-                          ? `${caption.length}/${CAPTION_MAX} · Limite de caracteres atingido`
-                          : `${caption.length}/${CAPTION_MAX}`
-                      }
-                    />
-                  </Card>
-                </PageSection>
+                <CaptionField value={caption} onChange={setCaption} isWorkout={activity.counts_as_workout} />
               </>
             )}
           </>
@@ -274,35 +229,19 @@ export function NewCheckInPage() {
               Ativar Day Off (usar 1 de {cardsLeft ?? 0})
             </Button>
           ) : (
-            <Button
-              fullWidth
+            <PublishButton
+              activity={activity}
+              missingPhoto={needsPhoto && !photo}
+              waterMissingMl={water.missingMl}
               isLoading={createCheckIn.isPending}
               disabled={!canPublish}
               onClick={handlePublish}
-              leftIcon={publishIcon()}
-            >
-              {publishLabel()}
-            </Button>
+            />
           )}
         </BottomActionBar>
       )}
 
-      {confirmingDiscard && (
-        <Sheet
-          title="Descartar check-in?"
-          description="O que você preencheu (atividade, foto e texto) não será salvo."
-          onClose={() => setConfirmingDiscard(false)}
-        >
-          <div className="flex flex-col gap-2">
-            <Button variant="danger" fullWidth onClick={leave}>
-              Descartar
-            </Button>
-            <Button variant="tonal" fullWidth onClick={() => setConfirmingDiscard(false)}>
-              Continuar editando
-            </Button>
-          </div>
-        </Sheet>
-      )}
+      {confirmingDiscard && <DiscardSheet onDiscard={leave} onCancel={() => setConfirmingDiscard(false)} />}
     </div>
   )
 }

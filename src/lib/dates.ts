@@ -31,6 +31,23 @@ function parseIsoDate(isoDate: string): Date {
   return new Date(`${isoDate}T12:00:00Z`)
 }
 
+/** "dez" → "Dez", "seg" → "Seg" (os nomes curtos do pt-BR vêm em minúsculas). */
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** Nome curto do mês ou do dia da semana, sem o ponto ("dez." → "Dez"). */
+function shortName(date: Date, part: 'month' | 'weekday'): string {
+  return capitalize(date.toLocaleDateString('pt-BR', { [part]: 'short', timeZone: 'UTC' }).replace('.', ''))
+}
+
+/** Soma n dias (negativo subtrai) a uma data YYYY-MM-DD. */
+export function addDays(isoDate: string, days: number): string {
+  const date = parseIsoDate(isoDate)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
 /** Diferença em dias entre duas datas YYYY-MM-DD (b - a). */
 export function daysBetween(a: string, b: string): number {
   const ms = parseIsoDate(b).getTime() - parseIsoDate(a).getTime()
@@ -46,10 +63,13 @@ export function formatDateBR(isoDate: string): string {
 export function formatWeekdayShort(isoDate: string): string {
   const d = parseIsoDate(isoDate)
   const weekday = d.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' })
-  const day = d.getUTCDate()
-  const month = d.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', '')
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-  return `${cap(weekday)}, ${day} ${cap(month)}`
+  return `${capitalize(weekday)}, ${d.getUTCDate()} ${shortName(d, 'month')}`
+}
+
+/** "Seg 14" (eixo dos gráficos). */
+export function formatWeekdayDay(isoDate: string): string {
+  const d = parseIsoDate(isoDate)
+  return `${shortName(d, 'weekday')} ${d.getUTCDate()}`
 }
 
 /** "07:45" no fuso do desafio. */
@@ -64,9 +84,8 @@ export function formatRelativeDateTime(isoDateTime: string, timezone = DEFAULT_T
   const time = formatTime(isoDateTime, timezone)
   if (diff === 0) return `Hoje, ${time}`
   if (diff === 1) return `Ontem, ${time}`
-  const d = new Date(`${date}T12:00:00Z`)
-  const month = d.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', '')
-  return `${d.getUTCDate()} ${month.charAt(0).toUpperCase() + month.slice(1)}, ${time}`
+  const d = parseIsoDate(date)
+  return `${d.getUTCDate()} ${shortName(d, 'month')}, ${time}`
 }
 
 /** "14/12" (dia e mês) de um instante, no fuso do desafio. */

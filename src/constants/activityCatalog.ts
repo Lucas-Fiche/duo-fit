@@ -16,7 +16,7 @@ export type CatalogItem = {
   /** Identificador estável do item (não vai para o banco). */
   id: string
   name: string
-  /** Chave do ícone em ACTIVITY_ICONS. */
+  /** Chave do ícone em ACTIVITY_ICON_LIST. */
   icon: string
   /**
    * Nomes equivalentes que já contam como "esta modalidade" no desafio
