@@ -382,3 +382,42 @@
     animation: none;
   }
 }
+
+/* Splash: aparece só se o carregamento passar de ~150 ms (sem piscar), a dupla
+   flutua de leve e cada frase entra com um fade curto. */
+@keyframes splash-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.splash-in {
+  animation: splash-in 240ms ease-out 150ms both;
+}
+
+.splash-float {
+  animation: splash-float 2.4s ease-in-out infinite;
+}
+
+.splash-phrase {
+  animation: splash-in 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-float {
+    animation: none;
+  }
+}

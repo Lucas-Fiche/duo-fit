@@ -11,9 +11,10 @@ import {
 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
+import { SplashScreen } from '@/components/brand/SplashScreen'
 import { Logo } from '@/components/brand/Logo'
 import { FlashMessage } from '@/components/layout/FlashMessage'
-import { Button, Card, cardClasses, FullScreenLoader, TextField } from '@/components/ui'
+import { Button, Card, cardClasses, TextField } from '@/components/ui'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { useMyProfile } from '@/hooks/useProfile'
 import { cn } from '@/lib/cn'
@@ -60,7 +61,7 @@ export function LobbyPage() {
 
   // Desafio acabou e a pessoa ainda não viu o resultado? Mostra antes do Lobby.
   // (Se a consulta falhar, segue para o Lobby normalmente.)
-  if (unseenResult.isLoading) return <FullScreenLoader />
+  if (unseenResult.isLoading) return <SplashScreen />
   if (unseenResult.data) return <Navigate to={`/resultado/${unseenResult.data}`} replace />
 
   return (

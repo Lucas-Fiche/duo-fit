@@ -223,7 +223,7 @@ src/
 ├─ components/
 │  ├─ ui/              Botões, cards, chips, toggle, stepper, campos…
 │  ├─ layout/          AppShell, BottomNav (+ FAB), PageHeader
-│  └─ brand/           Logo, mascotes e confete
+│  └─ brand/           Logo, mascotes, confete e tela de carregamento (SplashScreen)
 └─ features/           Uma pasta por tela/fluxo (auth, lobby, setup, home, diary, achievements, checkin, rules, profile, history, result)
 ```
 
@@ -300,7 +300,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 ## Status
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
-- [x] Mascotes nos momentos-chave (Sala de espera, Home, Day Off, meta batida, Diário vazio, cancelar desafio, Editar perfil, Histórico)
+- [x] Mascotes nos momentos-chave (Login, Splash, Sala de espera, Home, Day Off, meta batida, Diário vazio, cancelar desafio, Editar perfil, Histórico)
 - [x] Alterar senha no Editar perfil (confere a senha atual; contas do Google podem criar uma)
 - [x] Redesign visual: todas as telas (design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio, Sala de espera, Login/Cadastro, Entrar no desafio, Lobby e 404)
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera

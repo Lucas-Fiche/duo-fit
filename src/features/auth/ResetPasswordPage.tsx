@@ -1,8 +1,9 @@
 import { CircleCheck, KeyRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { SplashScreen } from '@/components/brand/SplashScreen'
 import { Logo } from '@/components/brand/Logo'
-import { Button, buttonClasses, Card, ErrorMessage, FullScreenLoader, TextField } from '@/components/ui'
+import { Button, buttonClasses, Card, ErrorMessage, TextField } from '@/components/ui'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/lib/errors'
 import { MIN_PASSWORD_LENGTH, updatePassword } from '@/services/auth.service'
@@ -49,7 +50,7 @@ export function ResetPasswordPage() {
     }
   }
 
-  if (isLoading) return <FullScreenLoader />
+  if (isLoading) return <SplashScreen />
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">

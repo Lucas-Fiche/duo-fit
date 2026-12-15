@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { SplashScreen } from '@/components/brand/SplashScreen'
 import type { FlashState } from '@/components/layout/FlashMessage'
-import { ErrorMessage, FullScreenLoader } from '@/components/ui'
+import { ErrorMessage } from '@/components/ui'
 import { ChallengeProvider } from '@/contexts/ChallengeContext'
 import { useAuth, useRequiredUser } from '@/contexts/AuthContext'
 import { useChallengeRealtime } from '@/hooks/useChallengeData'
@@ -13,7 +14,7 @@ export function RequireAuth() {
   const { session, isLoading } = useAuth()
   const location = useLocation()
 
-  if (isLoading) return <FullScreenLoader />
+  if (isLoading) return <SplashScreen />
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return <Outlet />
 }
@@ -24,7 +25,7 @@ export function PublicOnly() {
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? '/'
 
-  if (isLoading) return <FullScreenLoader />
+  if (isLoading) return <SplashScreen />
   if (session) return <Navigate to={from} replace />
   return <Outlet />
 }
@@ -83,7 +84,7 @@ export function ChallengeGate({ phase }: { phase: ChallengePhase }) {
   const [matchedAt, setMatchedAt] = useState<string | null>(null)
   if (currentPhase === phase && matchedAt !== location.key) setMatchedAt(location.key)
 
-  if (isLoading) return <FullScreenLoader />
+  if (isLoading) return <SplashScreen />
   if (error) {
     return (
       <div className="mx-auto max-w-md p-4 pt-10">

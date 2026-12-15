@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router'
+import { SplashScreen } from '@/components/brand/SplashScreen'
 import { AppShell } from '@/components/layout/AppShell'
-import { FullScreenLoader } from '@/components/ui'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { HomePage } from '@/features/home/HomePage'
 import { RESET_PASSWORD_PATH } from '@/services/auth.service'
@@ -35,7 +35,7 @@ export const router = createBrowserRouter([
     // Erro inesperado em qualquer tela: mensagem amigável + "Recarregar".
     errorElement: <RouteErrorPage />,
     // Abertura direto numa tela sob demanda (ex.: link do Histórico).
-    hydrateFallbackElement: <FullScreenLoader />,
+    hydrateFallbackElement: <SplashScreen />,
     children: [
       {
         element: <PublicOnly />,

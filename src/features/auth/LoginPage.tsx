@@ -2,6 +2,7 @@ import { Ticket, TicketX, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
+import { Mascot } from '@/components/brand/Mascot'
 import { Card, cardClasses, SegmentedControl } from '@/components/ui'
 import { INVITE_UNAVAILABLE } from '@/features/lobby/inviteMessages'
 import { useInviteStatus } from '@/hooks/useChallenges'
@@ -43,8 +44,8 @@ export function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <Logo size="lg" />
+      <div className="flex flex-col items-center gap-2 text-center">
+        <Logo />
         {!cameFromInvite && (
           <p className="max-w-72 text-body-md text-on-surface-variant">
             Desafio fitness a dois: placar competitivo, meta do casal e muito treino.
@@ -62,28 +63,32 @@ export function LoginPage() {
         />
       )}
 
-      <Card className="flex flex-col gap-5">
-        <SegmentedControl
-          ariaLabel="Entrar ou criar conta"
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: 'signin', label: 'Entrar' },
-            { value: 'signup', label: 'Criar conta' },
-          ]}
-        />
+      {/* A dupla "espia" por cima do card: os pés ficam escondidos atrás dele (estilo Duolingo). */}
+      <div className="flex flex-col">
+        <Mascot pose="training" className="-mb-8 w-44 self-center" />
+        <Card className="relative flex flex-col gap-5">
+          <SegmentedControl
+            ariaLabel="Entrar ou criar conta"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'signin', label: 'Entrar' },
+              { value: 'signup', label: 'Criar conta' },
+            ]}
+          />
 
-        {/* key força remontar o form ao trocar de aba (limpa erros e campos) */}
-        <AuthForm key={mode} mode={mode} externalError={googleError} />
+          {/* key força remontar o form ao trocar de aba (limpa erros e campos) */}
+          <AuthForm key={mode} mode={mode} externalError={googleError} />
 
-        <div className="flex items-center gap-3 font-display text-label-sm font-extrabold tracking-wide text-on-surface-variant uppercase">
-          <span className="h-0.5 flex-1 rounded-full bg-stroke" />
-          ou
-          <span className="h-0.5 flex-1 rounded-full bg-stroke" />
-        </div>
+          <div className="flex items-center gap-3 font-display text-label-sm font-extrabold tracking-wide text-on-surface-variant uppercase">
+            <span className="h-0.5 flex-1 rounded-full bg-stroke" />
+            ou
+            <span className="h-0.5 flex-1 rounded-full bg-stroke" />
+          </div>
 
-        <GoogleButton redirectPath={from} onError={setGoogleError} />
-      </Card>
+          <GoogleButton redirectPath={from} onError={setGoogleError} />
+        </Card>
+      </div>
     </main>
   )
 }
