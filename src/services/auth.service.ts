@@ -82,7 +82,16 @@ export async function changePassword({ email, currentPassword, newPassword }: Ch
   if (error) throw error
 }
 
-/** Login com Google (redireciona para o Google e volta para `redirectPath`). */
+/**
+ * Login com Google pelo ID Token do Google Identity Services: o Supabase
+ * confere o token (e o nonce) e cria a sessão, sem sair do app.
+ */
+export async function signInWithGoogleIdToken(idToken: string, rawNonce: string) {
+  const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken, nonce: rawNonce })
+  if (error) throw error
+}
+
+/** Login antigo com Google (redireciona para o Google e volta para `redirectPath`). Usado sem VITE_GOOGLE_CLIENT_ID. */
 export async function signInWithGoogle(redirectPath = '/') {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',

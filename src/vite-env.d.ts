@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY: string
   /** Chave pública VAPID das notificações push (opcional: sem ela o push fica desligado). */
   readonly VITE_VAPID_PUBLIC_KEY?: string
+  /** Client ID (público) do Google para o login pelo Google Identity Services. */
+  readonly VITE_GOOGLE_CLIENT_ID?: string
 }
 
 interface ImportMeta {

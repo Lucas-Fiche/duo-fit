@@ -213,6 +213,7 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 ## Conta e senha
 
 - **Cadastro:** senha com **pelo menos 8 caracteres**, com aviso em português antes de enviar. Configure o mesmo mínimo no Supabase Auth para o servidor também garantir (README).
+- **Continuar com o Google:** botão oficial do Google (popup com o endereço do DuoFit, sem passar pelo endereço do Supabase). O ID Token vai direto para o Supabase (`signInWithIdToken`) com um nonce de uso único. Quem veio de um convite volta para ele depois de entrar. Sem `VITE_GOOGLE_CLIENT_ID`, ou se o script do Google não carregar, o botão usa o login antigo por redirecionamento.
 - **Esqueci minha senha** (Login → Entrar): a pessoa informa o e-mail e recebe um link (`resetPasswordForEmail`). Por segurança, a mensagem é a mesma exista ou não uma conta com o e-mail.
 - O link abre `/redefinir-senha`, onde a pessoa digita a senha nova duas vezes (mínimo 8). Link vencido ou já usado mostra “Este link expirou ou já foi usado”, com o caminho para pedir outro.
 - **Alterar senha** (Perfil → Editar perfil, seção recolhida com botão próprio): pede a **senha atual**, a nova (mínimo 8) e a confirmação. O Supabase aceita trocar sem a senha atual, então o app confere antes, entrando de novo com ela; senha errada mostra “A senha atual está incorreta.”. Isso protege de quem pegar o celular desbloqueado.

@@ -68,6 +68,14 @@ diário de treinos com fotos, Days Off e evolução de peso.
    - Em *Authorized redirect URIs*, use a URL de callback mostrada em
      **Supabase → Authentication → Sign In / Providers → Google**.
    - Cole o Client ID e o Client Secret nesse mesmo provedor do Supabase e ative-o.
+   - **Login sem mostrar o endereço do Supabase (recomendado):** o app usa o botão oficial do Google
+     (Google Identity Services) e entrega o ID Token ao Supabase (`signInWithIdToken`, com nonce).
+     - Google Cloud → *Credenciais* → seu cliente Web → **Origens JavaScript autorizadas**: adicione
+       `http://localhost`, `http://localhost:5173` e o endereço de produção (ex.: `https://duo-fit-tan.vercel.app`).
+     - Supabase → *Sign In / Providers → Google* → **Client IDs**: o mesmo Client ID (se já estiver no campo
+       principal, nada a fazer). Deixe **Skip nonce checks** desligado.
+     - `.env.local` e Vercel: `VITE_GOOGLE_CLIENT_ID=<client id>.apps.googleusercontent.com` (público, não é segredo).
+     - Sem essa variável, o botão continua com o login antigo por redirecionamento.
 5. **Senha mínima:** em *Authentication → Sign In / Providers → Email*, defina *Minimum password length* como **8**
    (o app já pede 8 no cadastro; assim o servidor também garante).
 6. **Confirmação de e-mail:** por padrão o Supabase exige confirmar o e-mail no cadastro.
@@ -129,7 +137,8 @@ estática serve. Usamos a Vercel; o `vercel.json` já configura as rotas da SPA
 2. Importe o repositório `duo-fit` (autorize o acesso da Vercel a ele, se pedir).
    O preset **Vite** é detectado sozinho; não mude Build Command nem Output Directory.
 3. Em **Environment Variables**, adicione as mesmas do `.env.local`:
-   `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`. Nunca a Secret key.
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e, para o login do Google sem redirecionamento,
+   `VITE_GOOGLE_CLIENT_ID`. Nunca a Secret key nem o Client Secret do Google.
 4. Clique em **Deploy** e anote o endereço gerado (ex.: `https://duo-fit.vercel.app`).
 5. **Supabase → Authentication → URL Configuration:**
    - **Site URL:** o endereço da Vercel (é para onde vão os links de confirmação de e-mail);
