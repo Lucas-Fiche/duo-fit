@@ -3,32 +3,42 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { queryKeys } from '@/lib/queryKeys'
 import { activateDayOff, createActivityCheckIn, type ActivityCheckInInput } from '@/services/checkins.service'
 import { markNudgeSeen, sendNudge } from '@/services/nudges.service'
+import type { CheckIn } from '@/types/domain'
 
-/** Depois de qualquer escrita, recarrega placar, meta, status de hoje etc. */
-function useInvalidateChallengeData() {
+/**
+ * Depois de publicar: o check-in novo entra na hora no cache de "Hoje" e o
+ * resto (placar, meta, Feed, estorno de Day Off…) recarrega em segundo plano.
+ * Não esperamos esse recarregamento: a tela fecha assim que o banco confirma.
+ */
+function useApplyNewCheckIn() {
   const { challenge } = useChallenge()
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
+  return (checkIn: CheckIn) => {
+    queryClient.setQueryData<CheckIn[]>(queryKeys.todayCheckIns(challenge.id, checkIn.local_date), (current) =>
+      current && !current.some((item) => item.id === checkIn.id) ? [...current, checkIn] : current,
+    )
+    void queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
+  }
 }
 
 type NewActivityCheckIn = Omit<ActivityCheckInInput, 'challengeId' | 'userId'>
 
 export function useCreateCheckIn() {
   const { challenge, me } = useChallenge()
-  const invalidate = useInvalidateChallengeData()
+  const applyNewCheckIn = useApplyNewCheckIn()
   return useMutation({
     mutationFn: (input: NewActivityCheckIn) =>
       createActivityCheckIn({ ...input, challengeId: challenge.id, userId: me.user_id }),
-    onSuccess: invalidate,
+    onSuccess: applyNewCheckIn,
   })
 }
 
 export function useActivateDayOff() {
   const { challenge, me } = useChallenge()
-  const invalidate = useInvalidateChallengeData()
+  const applyNewCheckIn = useApplyNewCheckIn()
   return useMutation({
     mutationFn: (reason: string) => activateDayOff({ challengeId: challenge.id, userId: me.user_id, reason }),
-    onSuccess: invalidate,
+    onSuccess: applyNewCheckIn,
   })
 }
 

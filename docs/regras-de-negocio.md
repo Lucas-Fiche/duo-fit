@@ -260,3 +260,5 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 
 - Enquanto o app está aberto nas abas principais, novos check-ins, estornos de Day Off e cutucadas
   chegam pelo Supabase Realtime e recarregam placar, meta e Status de Hoje automaticamente.
+  Reações do parceiro recarregam só o Feed. Ao voltar ao app depois de 30 s em segundo plano, os dados
+  do desafio recarregam (a conexão ao vivo pode ter caído).

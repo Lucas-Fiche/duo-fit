@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Users } from 'lucide-react'
 import { ActivityIcon, Card } from '@/components/ui'
 import { firstName } from '@/lib/names'
@@ -19,7 +20,7 @@ type CheckInCardProps = {
  * Card de um check-in de atividade no Feed. Hierarquia: quem fez (avatar +
  * nome), os pontos em número grande na cor da pessoa, depois foto e detalhes.
  */
-export function CheckInCard({ item, author, isMine, priority = false }: CheckInCardProps) {
+export const CheckInCard = memo(function CheckInCard({ item, author, isMine, priority = false }: CheckInCardProps) {
   const name = firstName(author.profile.display_name)
 
   return (
@@ -53,4 +54,4 @@ export function CheckInCard({ item, author, isMine, priority = false }: CheckInC
       </div>
     </Card>
   )
-}
+})

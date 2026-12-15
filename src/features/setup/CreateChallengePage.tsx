@@ -1,8 +1,8 @@
 import { ArrowLeft, Share2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
-import { Button, ErrorMessage, IconButton, ProgressBar } from '@/components/ui'
+import { Button, ErrorMessage, IconButton } from '@/components/ui'
 import { useCreateChallenge } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
 import { ActivityCatalogSection } from './ActivityCatalogSection'
@@ -10,26 +10,8 @@ import { BasicsSection } from './BasicsSection'
 import { CoupleRulesSection } from './CoupleRulesSection'
 import { DraftSummary } from './DraftSummary'
 import { RewardsSection } from './RewardsSection'
+import { ScrollProgressBar } from './ScrollProgressBar'
 import { getDraftCoopGoal, useChallengeDraft, validateDraft, type DraftField } from './useChallengeDraft'
-
-/** Quanto da página já foi rolado (0–100), para a barrinha do topo. */
-function useScrollProgress() {
-  const [progress, setProgress] = useState(0)
-  useEffect(() => {
-    function update() {
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(max > 0 ? (window.scrollY / max) * 100 : 100)
-    }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
-  return progress
-}
 
 /** Onde cada erro aparece na tela (o campo, ou o bloco de erros do rodapé). */
 const ERROR_TARGET: Record<DraftField, string> = {
@@ -57,7 +39,6 @@ export function CreateChallengePage() {
   const { draft, patch, selectReward, addCustomReward, saveActivity, removeActivity, applyCatalog } =
     useChallengeDraft()
   const createChallenge = useCreateChallenge()
-  const progress = useScrollProgress()
   // Depois da 1ª tentativa, os erros são recalculados a cada mudança: some
   // sozinho o que já foi corrigido (ex.: "Dê um nome ao desafio").
   const [showErrors, setShowErrors] = useState(false)
@@ -105,7 +86,7 @@ export function CreateChallengePage() {
             </h1>
           </div>
         </div>
-        <ProgressBar value={progress} max={100} tone="coral" label="Progresso da configuração" className="h-2.5" />
+        <ScrollProgressBar />
       </header>
 
       <main className="flex flex-col gap-7 px-4 pt-5">

@@ -15,6 +15,10 @@ const queryClient = new QueryClient({
     },
   },
 })
+// Dados do desafio (placar, Feed, Evolução…) chegam atualizados pelo Realtime
+// e ao voltar ao app (useChallengeRealtime): não precisam recarregar a cada
+// troca de aba. Ficam "frescos" por 5 min.
+queryClient.setQueryDefaults(['challenge'], { staleTime: 5 * 60_000 })
 
 /** Traço dos ícones do app inteiro: 2.5 deixa o lucide mais "cheio", no estilo dos botões táteis. */
 const ICON_STROKE_WIDTH = 2.5

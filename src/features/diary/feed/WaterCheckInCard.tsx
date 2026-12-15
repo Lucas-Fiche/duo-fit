@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Droplet } from 'lucide-react'
 import { ActivityIcon, Card } from '@/components/ui'
 import { formatLiters } from '@/constants/water'
@@ -8,7 +9,7 @@ import { ReactionBar } from './ReactionBar'
 type WaterCheckInCardProps = { item: FeedItem; author: MemberWithProfile; isMine: boolean }
 
 /** Card compacto da Meta de Água no Feed: litros bebidos em destaque (a água não tem foto). */
-export function WaterCheckInCard({ item, author, isMine }: WaterCheckInCardProps) {
+export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, isMine }: WaterCheckInCardProps) {
   return (
     <Card className="flex flex-col gap-3">
       <CheckInCardHeader item={item} author={author} isMine={isMine} />
@@ -35,4 +36,4 @@ export function WaterCheckInCard({ item, author, isMine }: WaterCheckInCardProps
       </div>
     </Card>
   )
-}
+})

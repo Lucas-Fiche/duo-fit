@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, ErrorMessage, Skeleton } from '@/components/ui'
@@ -45,7 +46,7 @@ function MemberWaterTile({ member, summary }: { member: MemberWithProfile; summa
  * "Hidratação no Desafio 💧" (só aparece se o desafio tem Meta de Água):
  * totais lado a lado e barras de litros por dia nos últimos 7 dias.
  */
-export function HydrationCard() {
+export const HydrationCard = memo(function HydrationCard() {
   const { challenge } = useChallenge()
   const timing = useChallengeTiming()
   const waterLogs = useWaterLogs()
@@ -146,4 +147,4 @@ export function HydrationCard() {
       </Card>
     </PageSection>
   )
-}
+})

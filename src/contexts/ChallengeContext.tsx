@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import type { ChallengeDetails, MemberWithProfile } from '@/types/domain'
 
 type ChallengeContextValue = {
@@ -25,11 +25,15 @@ export function ChallengeProvider({
   userId: string
   children: ReactNode
 }) {
-  const me = challenge.members.find((member) => member.user_id === userId)
-  if (!me) throw new Error('Usuário não é membro deste desafio')
-  const partner = challenge.members.find((member) => member.user_id !== userId) ?? null
+  // Valor estável entre renders: as telas só re-renderizam quando o desafio muda.
+  const value = useMemo(() => {
+    const me = challenge.members.find((member) => member.user_id === userId)
+    const partner = challenge.members.find((member) => member.user_id !== userId) ?? null
+    return me ? { challenge, me, partner } : null
+  }, [challenge, userId])
+  if (!value) throw new Error('Usuário não é membro deste desafio')
 
-  return <ChallengeContext.Provider value={{ challenge, me, partner }}>{children}</ChallengeContext.Provider>
+  return <ChallengeContext.Provider value={value}>{children}</ChallengeContext.Provider>
 }
 
 export function useChallenge(): ChallengeContextValue {

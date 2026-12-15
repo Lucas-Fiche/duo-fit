@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PageSection } from '@/components/layout/PageSection'
@@ -18,7 +19,7 @@ type WeightChartProps = {
 }
 
 /** "Evolução do Peso": linha única na cor do usuário, com botão de olho para esconder valores. */
-export function WeightChart({ logs, color, hideValues, onToggleHide }: WeightChartProps) {
+export const WeightChart = memo(function WeightChart({ logs, color, hideValues, onToggleHide }: WeightChartProps) {
   const stroke = SERIES_COLORS[color]
   const data = logs.map((log) => ({ label: `S${log.week_number}`, weight: log.weight_kg }))
   const first = logs[0]
@@ -125,4 +126,4 @@ export function WeightChart({ logs, color, hideValues, onToggleHide }: WeightCha
       </Card>
     </PageSection>
   )
-}
+})

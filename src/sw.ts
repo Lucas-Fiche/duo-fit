@@ -4,6 +4,7 @@
  *
  * - Guarda os arquivos do app em cache (abre rápido e funciona com rede ruim).
  * - Guarda as fotos do Feed e de perfil depois da 1ª vez (abrem na hora).
+ * - Guarda as fontes do Google (o app abre com a fonte certa, até offline).
  * - Recebe as notificações push e mostra no celular.
  * - Ao tocar na notificação, abre (ou foca) o app na tela certa.
  *
@@ -15,7 +16,7 @@ import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { ExpirationPlugin } from 'workbox-expiration'
-import { CacheFirst } from 'workbox-strategies'
+import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { isStoragePhotoUrl, PHOTO_CACHE_NAME, photoCacheKey } from './lib/photoCache'
 
 declare const self: ServiceWorkerGlobalScope
@@ -42,6 +43,28 @@ registerRoute(
       { cacheKeyWillBeUsed: async ({ request }) => photoCacheKey(request.url) },
       new CacheableResponsePlugin({ statuses: [200] }),
       new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true }),
+    ],
+  }),
+)
+
+// --- Fontes do Google -----------------------------------------------------
+// O CSS (fonts.googleapis.com) pode mudar: usa o do cache e atualiza por trás.
+// Os arquivos das fontes (fonts.gstatic.com) têm URL versionada e nunca mudam:
+// cache primeiro, por 1 ano. O CSS vem sem CORS (resposta "opaca", status 0).
+registerRoute(
+  ({ url }) => url.origin === 'https://fonts.googleapis.com',
+  new StaleWhileRevalidate({
+    cacheName: 'google-fonts-css',
+    plugins: [new CacheableResponsePlugin({ statuses: [0, 200] })],
+  }),
+)
+registerRoute(
+  ({ url }) => url.origin === 'https://fonts.gstatic.com',
+  new CacheFirst({
+    cacheName: 'google-fonts-files',
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [0, 200] }),
+      new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60, purgeOnQuotaError: true }),
     ],
   }),
 )

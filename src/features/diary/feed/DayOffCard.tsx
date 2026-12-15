@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Shield, Undo2 } from 'lucide-react'
 import { Mascot } from '@/components/brand/Mascot'
 import { Card } from '@/components/ui'
@@ -13,7 +14,7 @@ type DayOffCardProps = { item: FeedItem; author: MemberWithProfile; isMine: bool
  * esforço e sem reações. Se a pessoa treinou depois no mesmo dia, o Day Off
  * foi estornado automaticamente e o card mostra isso.
  */
-export function DayOffCard({ item, author, isMine }: DayOffCardProps) {
+export const DayOffCard = memo(function DayOffCard({ item, author, isMine }: DayOffCardProps) {
   const { challenge } = useChallenge()
   const name = isMine ? 'Você' : firstName(author.profile.display_name)
   const refunded = Boolean(item.refunded_at)
@@ -48,4 +49,4 @@ export function DayOffCard({ item, author, isMine }: DayOffCardProps) {
       </div>
     </Card>
   )
-}
+})

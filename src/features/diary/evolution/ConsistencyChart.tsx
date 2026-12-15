@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card } from '@/components/ui'
@@ -19,7 +20,7 @@ type ConsistencyChartProps = {
  * "Consistência Semanal": dias com treino por semana, casal lado a lado,
  * nas últimas 4 semanas. Semanas sem treino aparecem com barra zerada.
  */
-export function ConsistencyChart({ rows, currentWeek }: ConsistencyChartProps) {
+export const ConsistencyChart = memo(function ConsistencyChart({ rows, currentWeek }: ConsistencyChartProps) {
   const { challenge } = useChallenge()
   // Ordem fixa por cor (coral sempre primeiro): a cor segue a pessoa, não quem lidera.
   const members = [...challenge.members].sort((a, b) => a.color.localeCompare(b.color))
@@ -118,4 +119,4 @@ export function ConsistencyChart({ rows, currentWeek }: ConsistencyChartProps) {
       </Card>
     </PageSection>
   )
-}
+})

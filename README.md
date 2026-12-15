@@ -241,6 +241,17 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - **Imagens fixas:** ao abrir as abas, o selo VS e os mascotes da Home e do Diário já começam a baixar
   em paralelo com os dados (`preloadTabImages`), para aparecerem junto com os cards. O Avatar mostra as
   iniciais coloridas enquanto a foto carrega.
+- **Publicar sem espera:** ao publicar um check-in ou Day Off, a tela fecha assim que o banco confirma;
+  o check-in novo entra na hora em "Hoje" e placar, meta e Feed recarregam em segundo plano.
+- **Reações instantâneas:** o emoji acende no toque (atualização otimista) e volta atrás se o banco recusar.
+- **Menos recarregamentos:** os dados do desafio ficam "frescos" por 5 min (trocar Feed ↔ Evolução ou de
+  aba não refaz as consultas). O Realtime avisa quando algo muda; eventos causados por mim mesmo são
+  ignorados (a mutação já atualizou o cache) e reações recarregam só o Feed. Ao voltar ao app depois de
+  30 s em segundo plano, tudo recarrega (no celular o Realtime costuma cair em segundo plano).
+- **Fontes offline:** o service worker guarda as fontes do Google (CSS com "usa o cache e atualiza",
+  arquivos com "cache primeiro" por 1 ano): o app abre com a fonte certa mesmo sem rede.
+- **Menos re-renders:** cards do Feed e gráficos da Evolução com `React.memo`, contexto do desafio
+  estável e a barra de progresso do Criar Desafio isolada (atualiza no máximo 1x por quadro).
 - Se o código de uma tela não puder ser baixado (sem rede ou versão nova publicada), aparece uma tela
   amigável com "Recarregar o app" (`RouteErrorPage`) em vez do erro padrão do React Router.
 - O "hoje" do desafio é reativo (`useChallengeToday` / `useChallengeTiming`): se o app ficar aberto ou

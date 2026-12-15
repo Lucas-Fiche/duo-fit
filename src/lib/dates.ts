@@ -7,10 +7,23 @@
 
 const DEFAULT_TIMEZONE = 'America/Sao_Paulo'
 
+// Criar um Intl.DateTimeFormat é caro e "hoje" é lido a cada render:
+// guardamos um formatador por fuso.
+const isoDateFormatters = new Map<string, Intl.DateTimeFormat>()
+
+/** Instante → YYYY-MM-DD num fuso (o locale en-CA já formata assim). */
+function isoDateIn(date: Date, timezone: string): string {
+  let formatter = isoDateFormatters.get(timezone)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-CA', { timeZone: timezone })
+    isoDateFormatters.set(timezone, formatter)
+  }
+  return formatter.format(date)
+}
+
 /** Data de hoje (YYYY-MM-DD) num fuso específico. */
 export function todayIn(timezone = DEFAULT_TIMEZONE): string {
-  // O locale en-CA formata como YYYY-MM-DD.
-  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())
+  return isoDateIn(new Date(), timezone)
 }
 
 /** Converte YYYY-MM-DD em Date (meio-dia UTC, para evitar pulo de fuso). */
@@ -46,7 +59,7 @@ export function formatTime(isoDateTime: string, timezone = DEFAULT_TIMEZONE): st
 
 /** "Hoje, 07:45" · "Ontem, 18:20" · "12 Dez, 09:10" (fuso do desafio). */
 export function formatRelativeDateTime(isoDateTime: string, timezone = DEFAULT_TIMEZONE): string {
-  const date = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(isoDateTime))
+  const date = isoDateIn(new Date(isoDateTime), timezone)
   const diff = daysBetween(date, todayIn(timezone))
   const time = formatTime(isoDateTime, timezone)
   if (diff === 0) return `Hoje, ${time}`

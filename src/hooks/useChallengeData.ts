@@ -46,11 +46,18 @@ export function useTodayNudges() {
   })
 }
 
+/** Tempo fora do app a partir do qual recarregamos tudo ao voltar (o Realtime pode ter caído). */
+const RESUME_REFRESH_MS = 30_000
+
 /**
  * Mantém as telas atualizadas ao vivo: quando o parceiro publica um
  * check-in, um Day Off é estornado (UPDATE), alguém reage, chega uma
  * cutucada ou o desafio é cancelado, o Supabase Realtime avisa e
  * recarregamos os dados.
+ *  - Eventos que eu mesmo causei são ignorados: a mutação já atualizou o cache.
+ *  - Reações só mudam o Feed: recarrega só ele.
+ *  - Ao voltar ao app depois de 30s fora, recarrega tudo: no celular a
+ *    conexão do Realtime costuma cair em segundo plano.
  * Montado uma vez no ChallengeGate (abas + Novo Check-in).
  */
 export function useChallengeRealtime() {
@@ -59,19 +66,28 @@ export function useChallengeRealtime() {
 
   useEffect(() => {
     const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
+    const refreshFeed = () => queryClient.invalidateQueries({ queryKey: queryKeys.feedAll(challenge.id) })
     const refreshNudges = () => queryClient.invalidateQueries({ queryKey: queryKeys.nudges(challenge.id) })
     // O desafio mudou (ex.: o parceiro cancelou): recarrega e os guards levam ao Lobby.
     const refreshChallenge = () => queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(me.user_id) })
+    // No DELETE só vem a chave da linha; sem user_id, o evento conta como do parceiro.
+    const isMine = (payload: { new: object; old: object }) =>
+      ('user_id' in payload.new ? payload.new.user_id : 'user_id' in payload.old ? payload.old.user_id : null) ===
+      me.user_id
 
     const channel = supabase
       .channel(`challenge:${challenge.id}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'check_ins', filter: `challenge_id=eq.${challenge.id}` },
-        refresh,
+        (payload) => {
+          if (!isMine(payload)) void refresh()
+        },
       )
       // reactions não tem challenge_id; a RLS já garante que só chegam eventos do meu desafio.
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, refresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, (payload) => {
+        if (!isMine(payload)) void refreshFeed()
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${me.user_id}` }, refreshNudges)
       .on(
         'postgres_changes',
@@ -80,7 +96,20 @@ export function useChallengeRealtime() {
       )
       .subscribe()
 
+    let hiddenAt: number | null = null
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now()
+      } else if (hiddenAt !== null && Date.now() - hiddenAt >= RESUME_REFRESH_MS) {
+        hiddenAt = null
+        void refresh()
+        void refreshChallenge()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       void supabase.removeChannel(channel)
     }
   }, [challenge.id, me.user_id, queryClient])
