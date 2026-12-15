@@ -6,6 +6,7 @@ const UNIQUE_MESSAGES: Record<string, string> = {
   check_ins_one_day_off_per_day: 'Você já usou um Day Off hoje.',
   nudges_challenge_id_from_user_local_date_key: 'Você já cutucou seu parceiro hoje.',
   reactions_pkey: 'Você já reagiu com esse emoji.',
+  activities_one_water_per_challenge: 'O desafio só pode ter uma Meta de Água (ícone gota).',
 }
 
 /** Violações de CHECK que o front já evita, mas que podem vir de dados antigos. */

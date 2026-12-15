@@ -1,3 +1,4 @@
+import { WATER_ICON } from '@/constants/water'
 import { normalizeText } from '@/lib/text'
 import type { ActivityDraft, ProofType } from '@/types/domain'
 
@@ -116,10 +117,17 @@ function itemNames(item: CatalogItem): string[] {
   return [item.name, ...(item.aliases ?? [])].map(normalizeText)
 }
 
-/** Atividades do desafio que correspondem ao item (pelo nome, ignorando acentos). */
+/**
+ * Atividades do desafio que correspondem ao item (pelo nome, ignorando acentos).
+ * A Meta de Água vale pelo ícone: qualquer atividade com a gota já é "a água"
+ * do desafio, para o catálogo não criar uma segunda (só 1 por desafio).
+ */
 export function findActivitiesForItem(item: CatalogItem, activities: ActivityDraft[]): ActivityDraft[] {
   const names = itemNames(item)
-  return activities.filter((activity) => names.includes(normalizeText(activity.name)))
+  const isWater = item.icon === WATER_ICON
+  return activities.filter(
+    (activity) => names.includes(normalizeText(activity.name)) || (isWater && activity.icon === WATER_ICON),
+  )
 }
 
 /**

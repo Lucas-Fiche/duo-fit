@@ -19,10 +19,12 @@ type Props = {
   onSave: (activity: ActivityDraft) => void
   onCancel: () => void
   onRemove?: () => void
+  /** Outra atividade do desafio já é a Meta de Água: a gota fica bloqueada (só 1 por desafio). */
+  waterTaken?: boolean
 }
 
 /** Formulário inline para criar/editar uma atividade do catálogo. */
-export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
+export function ActivityEditor({ initial, onSave, onCancel, onRemove, waterTaken = false }: Props) {
   const [activity, setActivity] = useState(initial)
   const update = (patch: Partial<ActivityDraft>) => setActivity((current) => ({ ...current, ...patch }))
 
@@ -90,9 +92,10 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
               type="button"
               aria-label={`Ícone: ${label}`}
               aria-pressed={activity.icon === key}
+              disabled={waterTaken && key === WATER_ICON}
               onClick={() => update({ icon: key })}
               className={cn(
-                'inline-flex aspect-square w-full items-center justify-center rounded-md border-2 transition duration-[120ms]',
+                'inline-flex aspect-square w-full items-center justify-center rounded-md border-2 transition duration-[120ms] disabled:cursor-not-allowed disabled:opacity-40',
                 activity.icon === key
                   ? 'border-coral bg-coral text-white'
                   : 'border-stroke bg-surface-container-lowest text-on-surface-variant',
@@ -108,7 +111,9 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
             activity.icon === WATER_ICON ? 'font-extrabold text-water' : 'text-on-surface-variant',
           )}
         >
-          💧 Gota = Meta de Água (garrafinhas): cada um bate a própria meta diária, sem foto.
+          {waterTaken
+            ? '💧 Gota = Meta de Água: este desafio já tem uma.'
+            : '💧 Gota = Meta de Água (garrafinhas): cada um bate a própria meta diária, sem foto.'}
         </span>
       </div>
 

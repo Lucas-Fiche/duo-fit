@@ -46,6 +46,8 @@ diário de treinos com fotos, Days Off e evolução de peso.
    11. `20261223000000_water_goal.sql` (Meta de Água: meta pela pesagem semanal na função interna
        `water_goal_ml`, `activities.is_water`, `check_ins.water_ml`, regra dos 100% e água sem foto no
        trigger do check-in; também remove `private_profiles` e `profiles.water_goal_ml` de uma versão anterior)
+   12. `20261224000000_one_water_and_day_index.sql` (no máximo uma Meta de Água por desafio e índice de
+       check-ins por desafio + dia)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash

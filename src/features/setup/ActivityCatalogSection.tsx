@@ -36,6 +36,10 @@ export function ActivityCatalogSection({ activities, onSave, onRemove, onApplyCa
   const [catalogOpen, setCatalogOpen] = useState(false)
   const isFull = activities.length >= MAX_ACTIVITIES
 
+  /** Só pode existir uma Meta de Água: bloqueia a gota se outra atividade já a usa. */
+  const isWaterTaken = (exceptId: string | null) =>
+    activities.some((activity) => activity.id !== exceptId && activity.icon === WATER_ICON)
+
   function handleSave(activity: ActivityDraft) {
     onSave(activity)
     setEditingId(null)
@@ -64,6 +68,7 @@ export function ActivityCatalogSection({ activities, onSave, onRemove, onApplyCa
               <li key={activity.id}>
                 <ActivityEditor
                   initial={activity}
+                  waterTaken={isWaterTaken(activity.id)}
                   onSave={handleSave}
                   onCancel={() => setEditingId(null)}
                   onRemove={() => {
@@ -104,7 +109,12 @@ export function ActivityCatalogSection({ activities, onSave, onRemove, onApplyCa
       </ul>
 
       {editingId === NEW_ACTIVITY_ID ? (
-        <ActivityEditor initial={newActivity} onSave={handleSave} onCancel={() => setEditingId(null)} />
+        <ActivityEditor
+          initial={newActivity}
+          waterTaken={isWaterTaken(null)}
+          onSave={handleSave}
+          onCancel={() => setEditingId(null)}
+        />
       ) : (
         <div className="flex flex-col gap-2.5">
           {/* Mesmo visual do botão "outline", mas com altura mínima (não fixa): em

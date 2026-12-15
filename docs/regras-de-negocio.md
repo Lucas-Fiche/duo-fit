@@ -95,6 +95,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 ## Meta de Água (garrafinhas)
 
 - **Qual atividade é a de água:** a que usa o ícone de **gota** (`droplet`). O banco calcula isso sozinho (`activities.is_water`, coluna gerada), então já vale para desafios criados antes. No editor de atividades aparece a dica “💧 Gota = Meta de Água (garrafinhas)” e a escolha de comprovação some (a água não tem foto).
+- **Só uma Meta de Água por desafio:** se outra atividade já usa a gota, o editor bloqueia o ícone (“este desafio já tem uma”) e o catálogo mostra “Hidratação (Água)” como “no desafio”, qualquer que seja o nome da atividade com a gota. O banco garante a mesma regra (índice único `activities_one_water_per_challenge`).
 - **Meta de cada pessoa = pesagem semanal:** último peso registrado no desafio **× 35 ml**, arredondado para os 500 ml mais próximos e limitado a **1 a 6 L** (ex.: 72 kg → 2,5 L; 50 kg → 2,0 L). Ninguém escolhe a meta à mão.
   - **Sem pesagem registrada:** meta padrão de **2,0 L**.
   - **Desafio sem pesagem semanal:** meta fixa de **2,0 L** para os dois.
