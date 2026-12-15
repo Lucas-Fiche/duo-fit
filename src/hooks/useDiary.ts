@@ -5,6 +5,7 @@ import { queryKeys } from '@/lib/queryKeys'
 import { FEED_PAGE_SIZE, getFeedPage } from '@/services/feed.service'
 import { addReaction, removeReaction } from '@/services/reactions.service'
 import { getChallengeStats, getWeeklyConsistency } from '@/services/stats.service'
+import { getWaterLogs } from '@/services/water.service'
 import { getMyWeightLogs, saveWeeklyWeight } from '@/services/weight.service'
 import type { FeedFilter } from '@/types/domain'
 
@@ -58,6 +59,21 @@ const challengeStatsQuery = (challengeId: string) =>
 const weeklyConsistencyQuery = (challengeId: string) =>
   queryOptions({ queryKey: queryKeys.weeklyConsistency(challengeId), queryFn: () => getWeeklyConsistency(challengeId) })
 
+const waterLogsQuery = (challengeId: string) =>
+  queryOptions({ queryKey: queryKeys.waterLogs(challengeId), queryFn: () => getWaterLogs(challengeId) })
+
+/** O desafio tem atividade de água (ícone de gota)? Só aí a Evolução mostra Hidratação. */
+export function useHasWaterActivity() {
+  const { challenge } = useChallenge()
+  return challenge.activities.some((activity) => activity.is_water)
+}
+
+/** Check-ins de água do casal (só busca se o desafio tiver Meta de Água). */
+export function useWaterLogs() {
+  const { challenge } = useChallenge()
+  return useQuery({ ...waterLogsQuery(challenge.id), enabled: useHasWaterActivity() })
+}
+
 export function useMyWeightLogs() {
   const { challenge, me } = useChallenge()
   return useQuery(weightLogsQuery(challenge.id, me.user_id))
@@ -95,5 +111,8 @@ export function usePrefetchEvolution() {
     if (challenge.weekly_weight_enabled) void queryClient.prefetchQuery(weightLogsQuery(challenge.id, me.user_id))
     void queryClient.prefetchQuery(weeklyConsistencyQuery(challenge.id))
     void queryClient.prefetchQuery(challengeStatsQuery(challenge.id))
+    if (challenge.activities.some((activity) => activity.is_water)) {
+      void queryClient.prefetchQuery(waterLogsQuery(challenge.id))
+    }
   }
 }

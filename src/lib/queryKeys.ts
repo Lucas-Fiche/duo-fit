@@ -8,6 +8,8 @@
  */
 export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
+  /** Peso (privado): só o próprio usuário lê. */
+  myWeight: (userId: string) => ['my-weight', userId] as const,
   currentChallenge: (userId: string) => ['current-challenge', userId] as const,
   challengeHistory: (userId: string) => ['challenge-history', userId] as const,
   challengeResult: (challengeId: string) => ['challenge-result', challengeId] as const,
@@ -29,4 +31,5 @@ export const queryKeys = {
   challengeStats: (challengeId: string) => ['challenge', challengeId, 'stats'] as const,
   weeklyConsistency: (challengeId: string) => ['challenge', challengeId, 'consistency'] as const,
   achievements: (challengeId: string) => ['challenge', challengeId, 'achievements'] as const,
+  waterLogs: (challengeId: string) => ['challenge', challengeId, 'water'] as const,
 }

@@ -43,6 +43,15 @@
   --color-gold-soft: #fff8e6;
   --color-gold-line: #fbe2a4;
 
+  /* Água: Meta de Hidratação (azul, distinto do teal do parceiro).
+     water → ícones, texto e garrafa cheia (AA sobre o branco) */
+  --color-water: #0369a1;
+  --color-water-fill: #38bdf8;
+  --color-water-shade: #0284c7;
+  --color-water-container: #e0f2fe;
+  --color-on-water-container: #075985;
+  --color-water-line: #bae6fd;
+
   /* Cooperativo / bônus / imunidade (Roxo) */
   --color-tertiary: #732ee4;
   --color-on-tertiary: #ffffff;

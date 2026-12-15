@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 type ProgressBarProps = {
   value: number
   max: number
-  tone?: 'coral' | 'teal' | 'cooperative'
+  tone?: 'coral' | 'teal' | 'cooperative' | 'water'
   label: string
   /** Barra mais grossa (h-4), para destaque (ex.: Livro de Conquistas). */
   thick?: boolean
@@ -14,6 +14,7 @@ const FILL = {
   coral: 'bg-coral',
   teal: 'bg-teal-accent',
   cooperative: 'bg-tertiary',
+  water: 'bg-water-shade',
 }
 
 /** Barra de progresso em pílula (Meta Cooperativa, progresso do Setup). */

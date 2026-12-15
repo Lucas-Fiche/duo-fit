@@ -11,7 +11,13 @@ export async function getProfile(userId: string): Promise<Profile> {
 export type ProfilePatch = Partial<
   Pick<
     Profile,
-    'display_name' | 'avatar_url' | 'notify_partner_checkin' | 'notify_reactions' | 'allow_nudges' | 'weekly_weight_reminder'
+    | 'display_name'
+    | 'avatar_url'
+    | 'notify_partner_checkin'
+    | 'notify_reactions'
+    | 'allow_nudges'
+    | 'weekly_weight_reminder'
+    | 'water_goal_ml'
   >
 >
 

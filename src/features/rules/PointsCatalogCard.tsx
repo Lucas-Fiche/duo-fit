@@ -8,7 +8,10 @@ import { CatalogRow } from './CatalogRow'
 
 /** "1x por dia • Foto na hora • Conta como treino" */
 function describeActivity(activity: Activity): string {
-  const parts = ['1x por dia', PROOF_LABELS[activity.proof]]
+  // Meta de Água: pontua ao bater 100% da meta pessoal; foto opcional.
+  const parts = activity.is_water
+    ? ['1x por dia', '100% da meta de cada um', 'Foto opcional']
+    : ['1x por dia', PROOF_LABELS[activity.proof]]
   if (activity.counts_as_workout) parts.push('Conta como treino')
   return parts.join(' • ')
 }

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useMyWeightLogs, useWeeklyConsistency } from '@/hooks/useDiary'
+import { useHasWaterActivity, useMyWeightLogs, useWeeklyConsistency } from '@/hooks/useDiary'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { getCurrentWeek, getTotalWeeks } from '@/lib/challengeTiming'
 import { getErrorMessage } from '@/lib/errors'
 import { ConsistencyChart } from './ConsistencyChart'
+import { HydrationCard } from './HydrationCard'
 import { ConsistencyChartSkeleton, WeightBannerSkeleton, WeightChartSkeleton } from './EvolutionSkeletons'
 import { StatsGrid } from './StatsGrid'
 import { useHiddenWeight } from './useHiddenWeight'
@@ -30,6 +31,7 @@ export default function EvolutionTab() {
   const currentWeek = Math.min(getCurrentWeek(challenge, timing.today), getTotalWeeks(challenge))
   const currentLog = weightLogs.data?.find((log) => log.week_number === currentWeek) ?? null
   const showWeight = challenge.weekly_weight_enabled
+  const showWater = useHasWaterActivity()
 
   return (
     <div className="flex flex-col gap-7">
@@ -68,6 +70,8 @@ export default function EvolutionTab() {
       ) : (
         <ConsistencyChart rows={consistency.data ?? []} currentWeek={timing.hasStarted ? currentWeek : 1} />
       )}
+
+      {showWater && <HydrationCard />}
 
       <StatsGrid />
     </div>

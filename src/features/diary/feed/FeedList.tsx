@@ -6,6 +6,7 @@ import { getErrorMessage } from '@/lib/errors'
 import type { FeedFilter } from '@/types/domain'
 import { CheckInCard } from './CheckInCard'
 import { DayOffCard } from './DayOffCard'
+import { WaterCheckInCard } from './WaterCheckInCard'
 import { FeedSkeleton } from './FeedSkeleton'
 
 const EMPTY_MESSAGES: Record<FeedFilter, string> = {
@@ -45,10 +46,13 @@ export function FeedList({ filter }: { filter: FeedFilter }) {
         const isMine = item.user_id === me.user_id
         const author = isMine ? me : partner
         if (!author) return null
-        return item.kind === 'day_off' ? (
-          <DayOffCard key={item.id} item={item} author={author} isMine={isMine} />
+        if (item.kind === 'day_off') return <DayOffCard key={item.id} item={item} author={author} isMine={isMine} />
+        const priority = item.id === firstPhotoId
+        // Meta de Água: card compacto com os litros (water_ml só existe na água).
+        return item.water_ml != null ? (
+          <WaterCheckInCard key={item.id} item={item} author={author} isMine={isMine} priority={priority} />
         ) : (
-          <CheckInCard key={item.id} item={item} author={author} isMine={isMine} priority={item.id === firstPhotoId} />
+          <CheckInCard key={item.id} item={item} author={author} isMine={isMine} priority={priority} />
         )
       })}
 

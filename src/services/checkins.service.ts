@@ -24,6 +24,8 @@ export type ActivityCheckInInput = {
   trainedTogether: boolean
   /** Foto já comprimida (ou null para atividades sem comprovação). */
   photo: File | null
+  /** Meta de Água: total bebido (ml). null nas outras atividades. */
+  waterMl?: number | null
 }
 
 /**
@@ -46,6 +48,8 @@ export async function createActivityCheckIn(input: ActivityCheckInInput): Promis
       caption: input.caption.trim() || null,
       trained_together: input.trainedTogether,
       photo_path: photoPath,
+      // Só manda a coluna na água: o banco já zera water_ml nas outras atividades.
+      ...(input.waterMl != null && { water_ml: input.waterMl }),
     })
     .select()
     .single()

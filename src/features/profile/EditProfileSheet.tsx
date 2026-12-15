@@ -2,20 +2,30 @@ import { Camera } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
 import { Avatar, Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
-import { useEditProfile } from '@/hooks/useProfile'
+import { DEFAULT_WATER_GOAL_ML, parseWeight } from '@/constants/water'
+import { useEditProfile, useMyWeight } from '@/hooks/useProfile'
 import { getErrorMessage } from '@/lib/errors'
 import type { PartnerColor, Profile } from '@/types/domain'
 import { ChangePasswordSection } from './ChangePasswordSection'
+import { WaterGoalSection } from './WaterGoalSection'
 
 type EditProfileSheetProps = { profile: Profile; color: PartnerColor; onClose: () => void }
 
-/** Folha "Editar perfil": nome de exibição, foto e (em seção à parte) a senha. */
+/** Folha "Editar perfil": nome, foto, meta de água (com peso privado) e, à parte, a senha. */
 export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetProps) {
   const [name, setName] = useState(profile.display_name)
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const previewRef = useRef<string | null>(null)
+  const [goalMl, setGoalMl] = useState(profile.water_goal_ml ?? DEFAULT_WATER_GOAL_ML)
+  // null = peso ainda não editado: mostra o salvo (que chega depois, da tabela privada).
+  const [weightDraft, setWeightDraft] = useState<string | null>(null)
+  const myWeight = useMyWeight()
   const editProfile = useEditProfile()
+
+  const savedWeight = myWeight.data
+  const weightText = weightDraft ?? (savedWeight == null ? '' : savedWeight.toLocaleString('pt-BR'))
+  const weightInvalid = weightDraft !== null && weightDraft.trim() !== '' && parseWeight(weightDraft) === null
 
   const trimmed = name.trim()
   const nameError = trimmed.length < 2 ? 'Use pelo menos 2 letras' : trimmed.length > 40 ? 'Máximo de 40 letras' : null
@@ -39,9 +49,17 @@ export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetPr
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (nameError) return
+    if (nameError || weightInvalid) return
+    // Só grava o peso se ele foi editado e mudou (campo vazio apaga o peso salvo).
+    const nextWeight = weightDraft === null ? undefined : parseWeight(weightDraft)
     editProfile.mutate(
-      { displayName: trimmed, avatarFile: file, previousAvatarUrl: profile.avatar_url },
+      {
+        displayName: trimmed,
+        avatarFile: file,
+        previousAvatarUrl: profile.avatar_url,
+        waterGoalMl: goalMl === profile.water_goal_ml ? undefined : goalMl,
+        weightKg: nextWeight === (savedWeight ?? null) ? undefined : nextWeight,
+      },
       { onSuccess: onClose },
     )
   }
@@ -79,13 +97,20 @@ export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetPr
           error={nameError ?? undefined}
         />
 
+        <WaterGoalSection
+          goalMl={goalMl}
+          onGoalChange={setGoalMl}
+          weightText={weightText}
+          onWeightTextChange={setWeightDraft}
+        />
+
         <ErrorMessage message={editProfile.error ? getErrorMessage(editProfile.error) : null} />
 
         <div className="flex gap-3">
           <Button variant="tonal" className="flex-1" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" className="flex-1" isLoading={editProfile.isPending} disabled={Boolean(nameError)}>
+          <Button type="submit" className="flex-1" isLoading={editProfile.isPending} disabled={Boolean(nameError) || weightInvalid}>
             Salvar
           </Button>
         </div>

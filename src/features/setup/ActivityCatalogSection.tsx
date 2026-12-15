@@ -2,6 +2,7 @@ import { Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { IconButton } from '@/components/ui'
 import { formatPoints, getActivityIcon, MAX_ACTIVITIES, PROOF_LABELS } from '@/constants/activities'
+import { WATER_ICON } from '@/constants/water'
 import type { ActivityDraft } from '@/types/domain'
 import { ActivityEditor } from './ActivityEditor'
 import { ActivityCatalogSheet } from './catalog/ActivityCatalogSheet'
@@ -91,7 +92,7 @@ export function ActivityCatalogSection({ activities, onSave, onRemove, onApplyCa
                   <strong className="tabular font-display font-extrabold text-primary">
                     {formatPoints(activity.points)}
                   </strong>
-                  {` • ${PROOF_LABELS[activity.proof]}`}
+                  {activity.icon === WATER_ICON ? ' • Garrafinhas' : ` • ${PROOF_LABELS[activity.proof]}`}
                 </span>
               </span>
               <IconButton label={`Editar ${activity.name}`} onClick={() => setEditingId(activity.id)}>

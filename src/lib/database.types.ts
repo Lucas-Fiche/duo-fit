@@ -24,6 +24,7 @@ export type Database = {
           allow_nudges: boolean
           weekly_weight_reminder: boolean
           notify_reactions: boolean
+          water_goal_ml: number
           created_at: string
         }
         Insert: {
@@ -34,6 +35,7 @@ export type Database = {
           allow_nudges?: boolean
           weekly_weight_reminder?: boolean
           notify_reactions?: boolean
+          water_goal_ml?: number
           created_at?: string
         }
         Update: {
@@ -44,7 +46,26 @@ export type Database = {
           allow_nudges?: boolean
           weekly_weight_reminder?: boolean
           notify_reactions?: boolean
+          water_goal_ml?: number
           created_at?: string
+        }
+        Relationships: []
+      }
+      private_profiles: {
+        Row: {
+          user_id: string
+          weight_kg: number | null
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          weight_kg?: number | null
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          weight_kg?: number | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -195,6 +216,8 @@ export type Database = {
           proof: Database['public']['Enums']['proof_type']
           counts_as_workout: boolean
           position: number
+          /** Coluna gerada: icon = 'droplet'. */
+          is_water: boolean
         }
         Insert: {
           id?: string
@@ -240,6 +263,7 @@ export type Database = {
           effort: number | null
           caption: string | null
           photo_path: string | null
+          water_ml: number | null
           day_off_reason: string | null
           refunded_at: string | null
           created_at: string
@@ -258,6 +282,7 @@ export type Database = {
           effort?: number | null
           caption?: string | null
           photo_path?: string | null
+          water_ml?: number | null
           day_off_reason?: string | null
           refunded_at?: string | null
           created_at?: string
@@ -275,6 +300,7 @@ export type Database = {
           effort?: number | null
           caption?: string | null
           photo_path?: string | null
+          water_ml?: number | null
           day_off_reason?: string | null
           refunded_at?: string | null
           created_at?: string

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useMyProfile } from '@/hooks/useProfile'
@@ -12,7 +12,12 @@ import { ProfileHeaderCard } from './ProfileHeaderCard'
 export function ProfilePage() {
   const { me } = useChallenge()
   const { data: profile } = useMyProfile()
-  const [editing, setEditing] = useState(false)
+  // Editar perfil aberto fica na URL: o check-in de água abre com ?editar=1.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const editing = searchParams.get('editar') === '1'
+  function setEditing(open: boolean) {
+    setSearchParams(open ? { editar: '1' } : {}, { replace: true })
+  }
   const openEditor = () => setEditing(true)
 
   return (

@@ -43,6 +43,8 @@ diário de treinos com fotos, Days Off e evolução de peso.
       RLS das reações e limites do Storage)
    10. `20261222000000_achievements.sql` (Livro de Conquistas: função `get_achievements`, calculada a partir
        do histórico, sem tabela nova)
+   11. `20261223000000_water_goal.sql` (Meta de Água: `profiles.water_goal_ml`, peso privado em
+       `private_profiles`, `activities.is_water`, `check_ins.water_ml` e a regra dos 100% no trigger do check-in)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
@@ -269,6 +271,8 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   cache de 1 ano (`immutable`, nomes com hash) e o Diário pré-carrega as imagens (`preload` + `decode()`)
   com o navegador ocioso. As cores coral, turquesa, roxo e ouro (`--color-gold*`) ficam no fundo do
   detalhe e nas barras.
+- Meta de Água: azul próprio (`--color-water*`), diferente do turquesa do parceiro, para não confundir
+  no gráfico do casal. As garrafinhas são SVG (`src/features/checkin/water/WaterBottle.tsx`), sem imagem.
 
 ## Status
 
@@ -280,6 +284,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - [x] Catálogo de Modalidades no Criar Desafio (28 modalidades em 5 categorias, busca, até 12 atividades por desafio)
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
 - [x] Livro de Conquistas no Diário (12 medalhas por desafio, detalhe e comemoração com confete)
+- [x] Meta de Água: meta pessoal (peso privado), escala de garrafinhas no check-in, card no Feed e Hidratação na Evolução
 - [x] Novo Check-in + Day Off
 - [x] Diário: Feed com reações e Evolução
 - [x] Regras & Inventário

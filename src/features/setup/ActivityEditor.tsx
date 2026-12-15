@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Chip, TextField, Toggle } from '@/components/ui'
 import { ACTIVITY_ICON_LIST, PROOF_LABELS } from '@/constants/activities'
+import { WATER_ICON } from '@/constants/water'
 import { getActivityPointsError, MAX_ACTIVITY_POINTS, MIN_ACTIVITY_POINTS } from '@/lib/activityPoints'
 import { cn } from '@/lib/cn'
 import type { ActivityDraft, ProofType } from '@/types/domain'
@@ -101,6 +102,14 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
             </button>
           ))}
         </div>
+        <span
+          className={cn(
+            'text-body-sm',
+            activity.icon === WATER_ICON ? 'font-extrabold text-water' : 'text-on-surface-variant',
+          )}
+        >
+          💧 Gota = Meta de Água (garrafinhas): cada um bate a própria meta diária e a foto fica opcional.
+        </span>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -112,7 +121,9 @@ export function ActivityEditor({ initial, onSave, onCancel, onRemove }: Props) {
             </Chip>
           ))}
         </div>
-        <span className="text-body-sm text-on-surface-variant">{PROOF_HINTS[activity.proof]}</span>
+        <span className="text-body-sm text-on-surface-variant">
+          {activity.icon === WATER_ICON ? 'Na Meta de Água a foto é sempre opcional.' : PROOF_HINTS[activity.proof]}
+        </span>
       </div>
 
       <div className="flex items-center justify-between gap-3">

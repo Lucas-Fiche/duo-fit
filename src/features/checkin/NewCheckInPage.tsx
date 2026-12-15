@@ -1,15 +1,17 @@
-import { CalendarClock, Info, Send, Shield, X } from 'lucide-react'
+import { CalendarClock, Droplet, Info, Send, Shield, X } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
 import { PageSection } from '@/components/layout/PageSection'
 import { Button, Card, ErrorMessage, IconButton, Sheet, TextArea } from '@/components/ui'
 import { formatPoints } from '@/constants/activities'
+import { DEFAULT_WATER_GOAL_ML, formatLiters } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useActivateDayOff, useCreateCheckIn } from '@/hooks/useCheckInMutations'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { useMyWeight } from '@/hooks/useProfile'
 import { formatDateBR } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { getErrorMessage } from '@/lib/errors'
@@ -23,6 +25,8 @@ import { EffortSelector } from './EffortSelector'
 import { ProofPicker } from './ProofPicker'
 import { getPartnerTogetherLock } from './togetherRules'
 import { TogetherToggle } from './TogetherToggle'
+import { useWaterDraft } from './water/useWaterDraft'
+import { WaterCheckInSection } from './water/WaterCheckInSection'
 
 type Mode = 'activity' | 'day_off'
 
@@ -49,6 +53,12 @@ export function NewCheckInPage() {
   const [effort, setEffort] = useState(3)
   const [caption, setCaption] = useState('')
   const [dayOffReason, setDayOffReason] = useState('')
+
+  // Meta de Água: garrafinhas do dia ficam salvas no celular até publicar.
+  const water = useWaterDraft(challenge.id, me.user_id, timing.today)
+  const waterGoalMl = me.profile.water_goal_ml ?? DEFAULT_WATER_GOAL_ML
+  const { data: myWeight, isSuccess: weightLoaded } = useMyWeight()
+  const showWaterHint = waterGoalMl === DEFAULT_WATER_GOAL_ML && weightLoaded && myWeight == null
 
   const cardsLeft = scores?.find((score) => score.userId === me.user_id)?.cardsLeft
   const dayOffBlockedReason = getDayOffBlockedReason(today.me, cardsLeft)
@@ -82,8 +92,11 @@ export function NewCheckInPage() {
         ? `${partnerName} registrou esta atividade como treino junto hoje, então o seu também conta como junto.`
         : null
 
-  const needsPhoto = activity !== null && activity.proof !== 'none'
-  const canPublish = activity !== null && (!needsPhoto || photo !== null) && !isCompressing
+  const isWater = activity?.is_water ?? false
+  // Água: foto opcional, mas só pontua com 100% da meta (o banco confere de novo).
+  const needsPhoto = activity !== null && !isWater && activity.proof !== 'none'
+  const waterMissingMl = isWater ? Math.max(0, waterGoalMl - water.ml) : 0
+  const canPublish = activity !== null && (!needsPhoto || photo !== null) && waterMissingMl === 0 && !isCompressing
 
   function handlePublish() {
     if (!activity || !canPublish) return
@@ -95,9 +108,32 @@ export function NewCheckInPage() {
         caption,
         trainedTogether: effectiveTogether,
         photo,
+        waterMl: isWater ? water.ml : null,
       },
-      { onSuccess: () => finish(`Check-in publicado! ${formatPoints(activity.points)}`) },
+      {
+        onSuccess: () => {
+          if (isWater) {
+            water.clear()
+            finish(`Meta de água batida! 💧 ${formatPoints(activity.points)}`)
+          } else finish(`Check-in publicado! ${formatPoints(activity.points)}`)
+        },
+      },
     )
+  }
+
+  function publishLabel() {
+    if (isWater && activity) {
+      return waterMissingMl > 0
+        ? `Faltam ${formatLiters(waterMissingMl)} para bater sua meta e pontuar hoje 💧`
+        : `Bati minha meta de água! (${formatPoints(activity.points)})`
+    }
+    return needsPhoto && !photo && activity ? 'Adicione a foto para publicar' : 'Publicar Check-in'
+  }
+
+  // Na água, o "Faltam…" já traz o 💧: sem ícone, para a frase caber melhor.
+  function publishIcon() {
+    if (!isWater) return <Send className="size-4" />
+    return waterMissingMl === 0 ? <Droplet className="size-4" /> : undefined
   }
 
   function handleActivateDayOff() {
@@ -168,11 +204,21 @@ export function NewCheckInPage() {
               />
             )}
 
+            {activity?.is_water && (
+              <WaterCheckInSection
+                goalMl={waterGoalMl}
+                valueMl={water.ml}
+                onChange={water.setMl}
+                showCustomizeHint={showWaterHint}
+                disabled={createCheckIn.isPending}
+              />
+            )}
+
             {activity && (
               <>
                 <ProofPicker
                   key={activity.id}
-                  proof={activity.proof}
+                  proof={isWater ? 'none' : activity.proof}
                   onChange={setPhoto}
                   onCompressingChange={setIsCompressing}
                 />
@@ -224,9 +270,9 @@ export function NewCheckInPage() {
               isLoading={createCheckIn.isPending}
               disabled={!canPublish}
               onClick={handlePublish}
-              leftIcon={<Send className="size-4" />}
+              leftIcon={publishIcon()}
             >
-              {needsPhoto && !photo && activity ? 'Adicione a foto para publicar' : 'Publicar Check-in'}
+              {publishLabel()}
             </Button>
           )}
         </BottomActionBar>
