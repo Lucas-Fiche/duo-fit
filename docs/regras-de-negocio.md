@@ -213,6 +213,7 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 ## Conta e senha
 
 - **Cadastro:** senha com **pelo menos 8 caracteres**, com aviso em português antes de enviar. Configure o mesmo mínimo no Supabase Auth para o servidor também garantir (README).
+- **Depois de entrar** (e-mail, Google ou cadastro), o app sempre abre na **Home**, mesmo que a pessoa tenha saído da conta em outra aba (ex.: Perfil). A única exceção é o link de convite (`/convite/CÓDIGO`): quem o abriu sem estar logado volta para ele depois de entrar. (Sem desafio ativo, a Home leva ao Lobby ou à Sala de espera, como sempre.)
 - **Continuar com o Google:** botão oficial do Google (popup com o endereço do DuoFit, sem passar pelo endereço do Supabase). O ID Token vai direto para o Supabase (`signInWithIdToken`) com um nonce de uso único. Quem veio de um convite volta para ele depois de entrar. Sem `VITE_GOOGLE_CLIENT_ID`, ou se o script do Google não carregar, o botão usa o login antigo por redirecionamento.
 - **Esqueci minha senha** (Login → Entrar): a pessoa informa o e-mail e recebe um link (`resetPasswordForEmail`). Por segurança, a mensagem é a mesma exista ou não uma conta com o e-mail.
 - O link abre `/redefinir-senha`, onde a pessoa digita a senha nova duas vezes (mínimo 8). Link vencido ou já usado mostra “Este link expirou ou já foi usado”, com o caminho para pedir outro.

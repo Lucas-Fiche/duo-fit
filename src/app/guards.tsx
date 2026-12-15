@@ -9,13 +9,21 @@ import { useChallengeRealtime } from '@/hooks/useChallengeData'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
 
-/** Rotas que exigem login. Guarda a URL de origem para voltar depois (ex.: link de convite). */
+/**
+ * Rotas que exigem login. Depois de entrar, a pessoa sempre cai na Home
+ * (ex.: saiu da conta no Perfil e entrou de novo → Home, não Perfil). A
+ * única exceção é o link de convite: ele é guardado para, depois do login,
+ * levar direto à entrada no desafio.
+ */
 export function RequireAuth() {
   const { session, isLoading } = useAuth()
   const location = useLocation()
 
   if (isLoading) return <SplashScreen />
-  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (!session) {
+    const isInvite = location.pathname.startsWith('/convite/')
+    return <Navigate to="/login" replace state={isInvite ? { from: location.pathname } : undefined} />
+  }
   return <Outlet />
 }
 
