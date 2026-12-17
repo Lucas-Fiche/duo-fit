@@ -48,6 +48,9 @@ diário de treinos com fotos, Days Off e evolução de peso.
        trigger do check-in; também remove `private_profiles` e `profiles.water_goal_ml` de uma versão anterior)
    12. `20261224000000_one_water_and_day_index.sql` (no máximo uma Meta de Água por desafio e índice de
        check-ins por desafio + dia)
+   13. `20261225000000_activity_categories.sql` (Categorias de treino: `activities.category_key`,
+       `check_ins.modality_name` e `competitive_points`, X1 1x por categoria por dia, 1x por modalidade,
+       Treino Junto por modalidade, placar com `coop_points` e Polivalente por modalidade)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
@@ -215,7 +218,7 @@ supabase/functions/    Edge Function send-push (entrega das notificações)
 src/
 ├─ app/                Rotas (router.tsx), guards e providers
 ├─ lib/                Cliente Supabase, tipos do banco, datas, erros, compressão de imagem
-├─ constants/          Recompensas, atividades padrão e ícones, Catálogo de Modalidades, conquistas, emojis de reação
+├─ constants/          Recompensas, ícones, Categorias e modalidades, conquistas, emojis de reação
 ├─ types/              Tipos de domínio
 ├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio atual, eu × parceiro)
 ├─ services/           Funções que conversam com o Supabase (uma por domínio)
@@ -320,7 +323,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - [x] Alterar senha no Editar perfil (confere a senha atual; contas do Google podem criar uma)
 - [x] Redesign visual: todas as telas (design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio, Sala de espera, Login/Cadastro, Entrar no desafio, Lobby e 404)
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
-- [x] Catálogo de Modalidades no Criar Desafio (28 modalidades em 5 categorias, busca, até 12 atividades por desafio)
+- [x] Categorias de treino (4 categorias + Hábitos Diários, pontos definidos só na criação, X1 1x por categoria por dia, extras para a Meta do Casal, modalidades com busca e Mais frequentes no check-in)
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
 - [x] Livro de Conquistas no Diário (12 medalhas por desafio, detalhe e comemoração com confete)
 - [x] Meta de Água: meta pela pesagem semanal (2 L sem peso), escala de garrafinhas sem foto no check-in, card no Feed e Hidratação na Evolução

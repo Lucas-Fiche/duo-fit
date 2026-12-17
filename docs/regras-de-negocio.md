@@ -23,8 +23,8 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
 - Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`). A confirmação é uma janela do app, com o mascote pensativo e os botões “Não, continuar firme” (em destaque) e “Sim, cancelar”, e não o `confirm` do navegador, que alguns navegadores e apps instalados bloqueiam sem avisar. Ao cancelar, a pessoa volta ao Lobby com o aviso “Desafio cancelado. O código de convite não funciona mais.”.
 - A sala de espera tem **Sair da conta** no topo. O desafio continua aguardando o parceiro, e ao entrar de novo a pessoa volta para a sala.
-- **Resumo no fim do Setup:** início, duração, meta do casal, Prêmio do Vencedor e prêmio da meta, logo acima do botão de criar. A meta do resumo é o mesmo número enviado ao banco (ela muda sozinha quando o catálogo ou a duração mudam, então o card lá em cima podia mostrar um valor antigo). A meta personalizada é sempre um número inteiro.
-- Os erros do Setup aparecem ao tocar em criar e somem assim que o problema é corrigido. Nome e data de início mostram o erro embaixo do próprio campo; os demais (meta, prêmios, catálogo) ficam acima do botão. A tela rola até o primeiro problema e, se for um campo, já deixa o cursor nele.
+- **Resumo no fim do Setup:** início, duração, meta do casal, Prêmio do Vencedor e prêmio da meta, logo acima do botão de criar. A meta do resumo é o mesmo número enviado ao banco (ela muda sozinha quando as categorias, os pontos ou a duração mudam, então o card lá em cima podia mostrar um valor antigo). A meta personalizada é sempre um número inteiro.
+- Os erros do Setup aparecem ao tocar em criar e somem assim que o problema é corrigido. Nome e data de início mostram o erro embaixo do próprio campo; os demais (meta, prêmios, categorias) ficam acima do botão. A tela rola até o primeiro problema e, se for um campo, já deixa o cursor nele.
 - **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
   - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão “Sim, cancelar” só libera com o texto certo, e o banco confere o texto de novo. A ação em destaque da janela é “Não, continuar firme”.
   - O desafio vira `cancelled`, com `cancelled_by` e `cancelled_at`. Não há vencedor, prêmio nem tela de resultado; não dá para desfazer. Check-ins e fotos ficam guardados, mas não aparecem mais em lugar nenhum.
@@ -33,22 +33,24 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
 ## Pontuação
 
-- **Competitivo (X1):** soma dos pontos dos check-ins de cada pessoa + **streak** (dias seguidos ativos) (`get_scoreboard`).
+- **Competitivo (X1):** soma dos pontos X1 dos check-ins de cada pessoa (`check_ins.competitive_points`) + **streak** (dias seguidos ativos) (`get_scoreboard`).
+- **X1 vale 1 check-in por categoria por dia, por pessoa.** O 1º treino de Força & Academia do dia pontua no X1; um 2º treino da mesma categoria (ex.: Musculação de manhã e Funcional à noite) fica com **0 no X1**, mas soma os pontos inteiros na **Meta do Casal** e aparece no Diário. Categorias diferentes no mesmo dia pontuam cada uma no X1. Meta de Água e Dieta 100% valem 1x por dia cada. Quem decide é o banco (trigger `check_ins_before_insert`, migration `20261225000000_activity_categories.sql`), com uma trava por pessoa e dia para dois check-ins ao mesmo tempo não pontuarem os dois.
+- **Aviso antes de publicar:** se a categoria já pontuou hoje, o Novo Check-in mostra “Você já pontuou em [Categoria] hoje no X1. Este check-in vai somar +X pts para a Meta do Casal! 💜”. Depois de publicar, o aviso é “Check-in publicado! +X pts para a Meta do Casal 💜”, e o card do Diário mostra o selo “Só Meta do Casal” no lugar de “Contabilizado”.
 - **Quem vence o X1:** mais pontos. **Empate nos pontos:** vence quem teve o **maior melhor streak** do desafio. Empate nos dois = empate de verdade, e o prêmio do X1 fica para a revanche (`src/lib/challengeResult.ts`, usado na tela de resultado, no Histórico e no aviso de último dia).
-- **Cooperativo:** soma dos pontos dos dois + bônus de Treino Junto, rumo à meta definida no Setup (`get_coop_progress`).
+- **Cooperativo:** soma dos pontos de **todos** os check-ins dos dois (inclusive os extras que ficaram com 0 no X1) + bônus de Treino Junto, rumo à meta definida no Setup (`get_coop_progress`).
 - **Bônus de Treino Junto:** vale **1 vez por dia para o casal**, mesmo que os dois marquem o toggle. Só entra na barra cooperativa.
-- **Treino Junto consistente:** a mesma atividade, no mesmo dia, não pode ser “solo” para um e “junto” para o outro. Se o parceiro já registrou a atividade, o toggle **Treinamos juntos hoje?** fica travado no valor dele (desligado se ele treinou sozinho, ligado se marcou junto), com um aviso explicando. O banco recusa a combinação oposta, inclusive se os dois publicarem ao mesmo tempo (`check_ins_before_insert`, migration `20261217000000_together_consistency.sql`).
-- Os pontos de cada check-in são copiados da atividade **no servidor** (o cliente não consegue enviar outro valor).
+- **Treino Junto consistente:** a mesma **modalidade**, no mesmo dia, não pode ser “solo” para um e “junto” para o outro. Ex.: se um fez Pilates sozinho, o outro não pode marcar Pilates junto depois (Yoga junto continua liberado). Se o parceiro já registrou a modalidade, o toggle **Treinamos juntos hoje?** fica travado no valor dele (desligado se ele treinou sozinho, ligado se marcou junto), com um aviso explicando. O banco recusa a combinação oposta, inclusive se os dois publicarem ao mesmo tempo (`check_ins_before_insert`, migrations `20261217000000_together_consistency.sql` e `20261225000000_activity_categories.sql`).
+- Os pontos de cada check-in são copiados da categoria **no servidor**, e o X1 também é calculado lá (o cliente não consegue enviar outro valor).
 
 ## Meta Cooperativa
 
 **Definição no Setup** (`src/lib/coopGoal.ts`):
-- **Dia ativo de uma pessoa** = a atividade de treino que vale mais pontos (um treino por dia) + todos os hábitos (atividades que não contam como treino).
+- **Dia ativo de uma pessoa** = a categoria de treino ativa que vale mais pontos (um treino por dia) + os hábitos diários ativos (Meta de Água e Dieta 100%).
 - **Potencial do casal** = dia ativo × 2 pessoas × dias do desafio. O bônus de Treino Junto fica de fora: é uma ajuda extra para bater a meta.
 - **Intensidades:** Leve 50% (~3 a 4 dias ativos/sem), **Equilibrado 70% (padrão)** (~5 dias/sem), Intenso 85% (~6 dias/sem).
 - **Arredondamento:** de 10 em 10 a partir de 100 pts; abaixo disso, de 5 em 5 (mínimo 5, máximo 99.999).
-- Exemplo com o catálogo padrão (dia ativo = 2 + 1 + 0,5 = 3,5 pts) em 60 dias: Leve 210, Equilibrado 290, Intenso 360.
-- Os cartões se recalculam ao mudar a duração ou o catálogo. **Personalizar valor manualmente** grava o número digitado, que não muda mais sozinho; tocar numa intensidade volta para o cálculo automático. O banco guarda só a meta final (`coop_goal_pts`).
+- Exemplo com as categorias padrão (dia ativo = 2 + 1 + 0,5 = 3,5 pts) em 60 dias: Leve 210, Equilibrado 290, Intenso 360.
+- Os cartões se recalculam ao mudar a duração ou os pontos/categorias. **Personalizar valor manualmente** grava o número digitado, que não muda mais sozinho; tocar numa intensidade volta para o cálculo automático. O banco guarda só a meta final (`coop_goal_pts`).
 
 **Card na Home:**
 - Pontos do casal e meta, percentual concluído e **ritmo**: compara os pontos com o esperado para os dias que já terminaram (hoje ainda não conta). Em dia → “No ritmo”; atrás → “~X pts/dia” (pontos por dia que o casal precisa somar), contando de hoje até o último dia.
@@ -61,31 +63,40 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Tela só de consulta (as regras são definidas no Setup e não mudam durante o desafio).
 - **Prêmios em jogo:** o do X1 (“pago pelo 2º lugar”) e o cooperativo, com a meta em pontos.
 - **Days Off:** saldo de cada um (“2/3”, um escudo por Day Off). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 Days Off, a tela avisa.
-- **Catálogo de Pontos:** atividades na ordem do Setup, com a prova exigida e se “conta como treino”, mais o Bônus Treino Junto (só aparece se o bônus for maior que 0).
+- **Pontos do Desafio:** as categorias e hábitos ativos, cada um na sua cor, com exemplos de modalidades, “X1 1x por dia” e a prova exigida, mais o Bônus Treino Junto (só aparece se o bônus for maior que 0). O rodapé explica a regra do X1 e que os pontos não mudam depois de criar o desafio.
+- Desafios criados antes das categorias continuam mostrando as atividades antigas, como eram.
 
-## Catálogo e check-in
+## Categorias e check-in
 
-- Catálogo configurável no Setup: nome, ícone, pontos, comprovação e “conta como treino”.
-- O Setup abre com 4 atividades: Musculação e Cardio (treinos, 2 pts, foto na hora), Dieta 100% (1 pt) e Meta de Água (0,5 pt), os dois hábitos com foto ou print (a Meta de Água não tem foto: veja a seção Meta de Água).
-- **Limite de 12 atividades por desafio** (`MAX_ACTIVITIES`), para a tela de Novo Check-in não ficar longa demais. Ao chegar a 12, “Criar atividade personalizada” trava e o catálogo só deixa marcar outra modalidade depois de desmarcar uma. O Setup também recusa criar o desafio com mais de 12. O limite é do app; o banco não limita a quantidade.
-- **Atividades repetidas:** comparadas sem acentos e sem diferença de maiúsculas (“Natação” = “natacao”); o Setup não deixa criar o desafio com nomes repetidos.
-- **Catálogo de Modalidades** (“+ Explorar catálogo de modalidades”, dados em `src/constants/activityCatalog.ts`):
-  - 5 categorias: Força & Academia, Cardio & Rua, Esportes e Corpo & Mente (treinos) e Hábitos.
-  - **Treinos:** 2 pts, Foto na hora, contam como treino (com esforço 1–5). **Hábitos:** 1 pt, Foto/Print, não contam como treino (sem esforço). Pontos, ícone e comprovação podem ser editados depois, no Setup.
-  - **Busca** pelo nome da modalidade ou da categoria, sem diferença de acentos e maiúsculas (“esporte” mostra todos os Esportes). Sem resultado, dá para criar o texto buscado como atividade personalizada.
-  - O que já está no desafio aparece marcado (“no desafio”). As atividades padrão contam como os itens equivalentes: Dieta 100% = “Dieta / Alimentação Limpa”, Meta de Água = “Hidratação (Água)”.
-  - Um toque marca ou desmarca. Ao concluir, as modalidades marcadas entram no desafio e as desmarcadas que estavam nele saem.
-  - Cada hábito adicionado aumenta a meta cooperativa sugerida, porque a sugestão supõe que o casal faz todos os hábitos todo dia (dos treinos conta só o de maior valor).
-- **Pontos por atividade:** de **0,5 a 100**, de 0,5 em 0,5. O mínimo é 0,5 (e não 1) porque o catálogo padrão traz a Meta de Água com 0,5 pt. Valor vazio, zero, negativo, acima de 100 ou quebrado (ex.: 1,3) mostra a explicação embaixo do campo e trava o Salvar; o banco garante a mesma regra (`activities_points_range`). O bônus de Treino Junto vai até 100 (`challenges_together_bonus_range`).
-- **Limite diário:** cada atividade 1x por dia por pessoa (índice único `check_ins_one_activity_per_day`).
+**Setup → “3. Definir pontos das categorias”** (dados em `src/constants/activityCatalog.ts`):
+- **Categorias de Treino** (coral), cada uma com toggle, pontos e exemplos. Todas começam ativas, com 2 pts:
+  - **Força & Academia:** Musculação, Crossfit, Funcional, Calistenia, Treino em Casa.
+  - **Cardio & Rua:** Corrida, Caminhada, Bike, Natação, Spinning, Elíptico, Pular Corda.
+  - **Esportes:** Futebol, Vôlei, Basquete, Tênis, Beach Tennis, Lutas, Dança, Escalada.
+  - **Corpo & Mente:** Pilates, Yoga, Mobilidade/Alongamento, Meditação.
+- **Hábitos Diários:** **Meta de Água** (azul da Hidratação, +0,5 pt, garrafinhas, sem foto) e **Dieta 100%** (roxo, +1 pt, Foto/Print). Os dois começam ativos e podem ser desligados.
+- Toda modalidade de uma categoria ativa fica disponível no check-in (não há mais limite de 12 atividades). É preciso **ao menos uma categoria de treino** ativa; o Setup e o banco (`create_challenge`) recusam sem ela.
+- **Pontos:** de **0,5 a 100**, de 0,5 em 0,5, no Setup. O banco garante a mesma regra (`activities_points_range`). O bônus de Treino Junto vai até 100 (`challenges_together_bonus_range`).
+- **O que não muda:** a comprovação de cada categoria é fixa (treinos: Foto na hora; Dieta: Foto/Print; Água: sem foto), e os pontos **só podem ser definidos na criação**. Depois de criado, nada disso pode ser alterado: o banco ignora nome, ícone e comprovação enviados pelo app (usa os da categoria) e não tem permissão de UPDATE em `activities`.
+- Cada categoria aparece no máximo uma vez por desafio (`activities_one_category_per_challenge`).
+- Meditação passou para Corpo & Mente (conta como treino). Sono e Sem Álcool/Sem Açúcar não existem mais.
+
+**Novo Check-in:**
+- **Mais frequentes:** até 4 atalhos com as modalidades que a pessoa mais registrou no desafio (empate: a mais recente). Some enquanto não há histórico. Modalidade já feita hoje aparece travada com ✓.
+- **Hábitos Diários:** cards de Água e Dieta, com “Feito hoje” quando já registrados.
+- **Categorias de Treino:** cards coral com o selo **“✓ X1 hoje”** quando a categoria já pontuou no X1. O toque abre a lista de modalidades da categoria, com busca (sem diferença de acentos e maiúsculas) e **“Outra atividade”** para digitar uma modalidade que não está na lista (até 40 caracteres).
+- **Sem repetir modalidade:** cada modalidade 1x por dia por pessoa, comparando sem acentos e maiúsculas (“Musculação” = “musculação”). As já feitas aparecem travadas. O banco garante (índice único `check_ins_one_modality_per_day`).
+- **Água e Dieta:** 1x por dia cada.
+- O check-in grava a categoria (`activity_id`), a modalidade (`modality_name`), os pontos da Meta do Casal (`points`) e os do X1 (`competitive_points`). O Diário, o push do parceiro, a modalidade favorita da Evolução e a conquista Polivalente usam a modalidade.
+- **Desafios antigos** (criados antes das categorias): continuam como eram. Cada atividade é escolhida direto, vale 1x por dia e pontua igual no X1 e na meta. A migration copiou o nome da atividade para `modality_name` nos check-ins antigos.
 - **Comprovação:**
   - `live_photo` (“Foto na hora”): input com `capture` para abrir a câmera direto.
   - `photo_or_print` (“Foto/Print”): permite escolher da galeria.
   - `none`: sem foto.
-  - Atividades com comprovação exigem foto (trigger `check_ins_before_insert`), exceto a Meta de Água, que não tem foto.
+  - Categorias com comprovação exigem foto (trigger `check_ins_before_insert`), exceto a Meta de Água, que não tem foto.
 - Fotos são **comprimidas no navegador** (JPEG, até ~250 KB, máx. 1200 px; fotos enviadas antes desta mudança continuam com até 1600 px) antes do upload, num Web Worker servido pelo próprio app (`src/lib/image.ts`).
 - Fotos de check-in e de perfil são sempre redesenhadas e salvas de novo como JPEG, o que **apaga os dados EXIF** (localização GPS, modelo do aparelho). Os buckets aceitam só JPEG, PNG e WebP, até 3 MB no check-in e 1 MB no avatar, e o upload do check-in confere a extensão do arquivo (migration `20261221000000_security_hardening.sql`).
-- **Fechar o check-in pela metade:** se já há atividade, foto ou texto, o app pergunta “Descartar check-in?” antes de sair.
+- **Fechar o check-in pela metade:** se já há modalidade, foto ou texto, o app pergunta “Descartar check-in?” antes de sair.
 - O check-in tem legenda curta (até 280 caracteres, com contador “0/280” que avisa quando o limite é atingido) e, **só em atividades que contam como treino**, nível de esforço (1–5). Nos hábitos (Dieta, Água) o seletor não aparece, o esforço é gravado como `null` (o trigger garante, mesmo que o app mande um valor) e o card do Feed não mostra as bolinhas (`check_ins_shape`, migration `20261218000000_effort_only_workouts.sql`).
 - **Medidor de esforço:** rampa de 5 barras na cor de quem registra, marcada tocando numa barra ou arrastando o dedo na horizontal (setas do teclado também funcionam). Níveis: 1 Leve, 2 Moderado, 3 Puxado (padrão), 4 Intenso, 5 Máximo, cada um com uma frase curta de referência (`src/features/checkin/effortRamp.ts`).
 - A data do check-in é sempre **hoje, no fuso do desafio** (`America/Sao_Paulo`). Não existe registro retroativo. Se o app ficar aberto durante a meia-noite, as telas passam para o novo dia sozinhas (em até 1 minuto, ou na hora ao voltar para o app).
@@ -94,14 +105,14 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
 ## Meta de Água (garrafinhas)
 
-- **Qual atividade é a de água:** a que usa o ícone de **gota** (`droplet`). O banco calcula isso sozinho (`activities.is_water`, coluna gerada), então já vale para desafios criados antes. No editor de atividades aparece a dica “💧 Gota = Meta de Água (garrafinhas)” e a escolha de comprovação some (a água não tem foto).
-- **Só uma Meta de Água por desafio:** se outra atividade já usa a gota, o editor bloqueia o ícone (“este desafio já tem uma”) e o catálogo mostra “Hidratação (Água)” como “no desafio”, qualquer que seja o nome da atividade com a gota. O banco garante a mesma regra (índice único `activities_one_water_per_challenge`).
+- **Qual atividade é a de água:** a que usa o ícone de **gota** (`droplet`). O banco calcula isso sozinho (`activities.is_water`, coluna gerada), então já vale para desafios criados antes. Nos desafios novos é o hábito **Meta de Água** do Setup (ativo por padrão).
+- **Só uma Meta de Água por desafio:** o banco garante (índice único `activities_one_water_per_challenge`).
 - **Meta de cada pessoa = pesagem semanal:** último peso registrado no desafio **× 35 ml**, arredondado para os 500 ml mais próximos e limitado a **1 a 6 L** (ex.: 72 kg → 2,5 L; 50 kg → 2,0 L). Ninguém escolhe a meta à mão.
   - **Sem pesagem registrada:** meta padrão de **2,0 L**.
   - **Desafio sem pesagem semanal:** meta fixa de **2,0 L** para os dois.
   - A meta acompanha o peso: nova pesagem (ou correção na mesma semana) muda a meta dali em diante. Check-ins já publicados não mudam.
   - O peso continua privado (RLS de `weight_logs`). A conta fica numa função interna do banco (`water_goal_ml`) que o app não pode chamar, para ninguém deduzir a faixa de peso do parceiro; o app faz a mesma conta só com as próprias pesagens (`src/constants/water.ts`).
-- **Perfil → Editar Perfil → “Meta de Hidratação”:** um bloco só, que muda conforme o caso. Pesagem da semana feita: “💧 Meta diária: X,X L” (pela pesagem da semana N) + link discreto “Editar peso”. Falta a pesagem da semana: aviso “Registre seu peso da semana N. Sua meta de água é calculada automaticamente…” (com a meta atual) + botão “Registrar peso”. Os dois levam para Diário → Evolução com a pesagem aberta (`/diario?aba=evolucao&peso=1`). Desafio sem pesagem semanal: “💧 Meta diária: 2,0 L (meta padrão)”. Desafio encerrado: só a meta. O bloco só aparece se o desafio tem a atividade de água.
+- **Perfil → Editar Perfil → “Meta de Hidratação”:** um bloco só, que muda conforme o caso. Pesagem da semana feita: “💧 Meta diária: X,X L” (pela pesagem da semana N) + link discreto “Editar peso”. Falta a pesagem da semana: aviso “Registre seu peso da semana N. Sua meta de água é calculada automaticamente…” (com a meta atual) + botão “Registrar peso”. Os dois levam para Diário → Evolução com a pesagem aberta (`/diario?aba=evolucao&peso=1`). Desafio sem pesagem semanal: “💧 Meta diária: 2,0 L (meta padrão)”. Desafio encerrado: só a meta. O bloco só aparece se o desafio tem a Meta de Água ativa.
 - **Escala de garrafinhas no check-in:** cada garrafa vale **500 ml**; são (meta ÷ 500) garrafas + **2 garrafas bônus tracejadas**, para registrar o que passou da meta. Com mais de 6 garrafas, a escala quebra em 2 fileiras.
   - **Toque** numa garrafa enche até ela; tocar na última cheia esvazia só ela. **Arrastar** o dedo enche/esvazia em sequência, inclusive passando de uma fileira para a outra. O arraste não rola a página (`touch-action: none` só na fileira de garrafas); fora dela a tela rola normal. Teclado: Tab + Enter/Espaço.
   - Resumo no topo: “2,5 L / 2,5 L · 100%” e barra de progresso.
@@ -109,20 +120,20 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - **Rascunho do dia:** as garrafas marcadas ficam salvas no aparelho (localStorage, por desafio e pessoa) até publicar. Dá para marcar ao longo do dia e voltar depois. Quando o dia vira (fuso do desafio), recomeça do zero. Depois de publicar, o rascunho é apagado.
 - **100% ou nada:** só dá para publicar quando o total chega na meta. Antes disso o botão fica travado com “Faltam X,X L para bater sua meta e pontuar hoje 💧”; ao bater, vira “Bati minha meta de água! (+X pts)”. O banco confere de novo no trigger `check_ins_before_insert`: check-in de água sem `water_ml` ou abaixo da meta é recusado com “Bata sua meta de água (X,X L) para registrar o check-in”. Os pontos são os da atividade (não há ponto parcial nem extra por passar da meta).
 - **Sem foto:** o check-in de água não tem a seção Comprovação, e o banco descarta qualquer foto enviada (`photo_path = null`). Nas outras atividades o banco grava `water_ml = null`, mesmo que o app mande um valor; no Day Off também. Quanto pode ser gravado: 500 ml a 10 L (`check_ins_water_range`).
-- **Feed:** card compacto com a gota, “💧 2,5 L concluídos — Meta batida!” e o nome da atividade; legenda se houver; reações normais.
-- **Evolução:** o card “Hidratação no Desafio 💧” só aparece se o desafio tem atividade de água. Mostra, para cada um: total de litros no desafio, média por dia (total ÷ dias do desafio já corridos, contando hoje) e dias com meta batida (cada check-in de água = 1 dia). Embaixo, gráfico de barras dos **últimos 7 dias** (litros por dia, casal lado a lado nas cores de cada um), com tooltip e “Ver em tabela”.
+- **Feed:** card compacto com a gota, “💧 2,5 L concluídos — Meta batida!” e o nome da modalidade; legenda se houver; reações normais.
+- **Evolução:** o card “Hidratação no Desafio 💧” só aparece se o desafio tem a Meta de Água ativa. Mostra, para cada um: total de litros no desafio, média por dia (total ÷ dias do desafio já corridos, contando hoje) e dias com meta batida (cada check-in de água = 1 dia). Embaixo, gráfico de barras dos **últimos 7 dias** (litros por dia, casal lado a lado nas cores de cada um), com tooltip e “Ver em tabela”.
 - Migration: `20261223000000_water_goal.sql`. Enquanto ela não for aplicada, o app segue funcionando como antes (a água volta a ser um check-in comum com foto).
 
 ## “Conta como treino”
 
-Só atividades marcadas como treino (padrão: Musculação, Cardio e todas as modalidades de treino do catálogo):
+Todas as modalidades das 4 Categorias de Treino (e, nos desafios antigos, as atividades marcadas como treino):
 - pedem o **nível de esforço**;
 - mantêm o **streak**;
 - **estornam** o Day Off do dia;
 - permitem o toggle **Treinamos juntos hoje?**;
 - contam para “Ana já treinou hoje” e para a Consistência Semanal.
 
-Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação) somam pontos, mas não fazem nada disso.
+Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem nada disso.
 
 ## Sem VAR — reações
 
@@ -136,6 +147,7 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
 - Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino e reagir 👏” da Home já abre filtrado no parceiro.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
+- Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
 - Check-in de água aparece como card compacto com os litros (veja Meta de Água).
 
@@ -156,9 +168,9 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 | Imparável | Individual | sequência de 30 dias |
 | Descanso Merecido | Individual | usou um Day Off (mesmo que depois tenha sido estornado) |
 | Modo Fera | Individual | 5 treinos com esforço 5 |
-| Polivalente | Individual | 3 modalidades de **treino** diferentes |
+| Polivalente | Individual | 3 modalidades de **treino** diferentes (pela modalidade escolhida: Musculação e Funcional contam como 2, mesmo sendo da mesma categoria) |
 | Madrugador | Individual | treino registrado entre **4h e 7h** no fuso do desafio (antes das 4h é “treino da noite”) |
-| Foco Total | Individual | 10 check-ins de hábitos (atividades que não contam como treino) |
+| Foco Total | Individual | 10 check-ins de Hábitos Diários (Água e Dieta) |
 
 - Cada conquista tem a sua medalha 3D. **Bloqueada:** a mesma medalha em cinza e apagada, com mini barra de progresso (ex.: `3/7`). Nas sequências, o progresso é a sequência **atual**.
 - **Desbloqueada:** medalha colorida e “Desbloqueado em 14/12”.
@@ -278,6 +290,6 @@ Dieta, Água e os demais hábitos (Sono, Sem Álcool / Sem Açúcar, Meditação
 
 ## Modais
 
-- **Com campo de texto** (Peso da semana, Editar perfil, Cancelar desafio, Catálogo de modalidades): modal centralizado, preso à área visível da tela (`visualViewport`). Com o teclado do celular aberto, ele encolhe e fica acima do teclado; o mascote do topo some para sobrar espaço. Fecha pelo “X” ou Esc (sem botão “Cancelar” solto).
+- **Com campo de texto** (Peso da semana, Editar perfil, Cancelar desafio, Modalidades do check-in): modal centralizado, preso à área visível da tela (`visualViewport`). Com o teclado do celular aberto, ele encolhe e fica acima do teclado; o mascote do topo some para sobrar espaço. Fecha pelo “X” ou Esc (sem botão “Cancelar” solto).
 - **Sem campo de texto** (conquistas, descartar check-in, cancelar na sala de espera): folha que sobe de baixo.
 - Todos usam o mesmo fundo escuro com leve desfoque e travam a rolagem da página de trás.
