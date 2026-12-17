@@ -46,7 +46,10 @@ export type Nudge = Tables<'nudges'>
 export type ScoreboardEntry = {
   userId: string
   color: PartnerColor
+  /** Placar X1: só o 1º check-in de cada categoria por dia pontua. */
   points: number
+  /** O que a pessoa somou para a Meta do Casal (todos os check-ins). */
+  coopPoints: number
   currentStreak: number
   bestStreak: number
   cardsLeft: number

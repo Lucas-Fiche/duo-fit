@@ -12,6 +12,7 @@ export async function getScoreboard(challengeId: string): Promise<ScoreboardEntr
     userId: row.user_id,
     color: row.color,
     points: Number(row.points),
+    coopPoints: Number(row.coop_points),
     currentStreak: row.current_streak,
     bestStreak: row.best_streak,
     cardsLeft: row.cards_left,

@@ -16,7 +16,8 @@ export function buildCoopSegments(
   const memberSegments = members.map((member) => ({
     key: member.user_id,
     label: firstName(member.profile.display_name),
-    points: scores?.find((score) => score.userId === member.user_id)?.points ?? 0,
+    // Fatia da meta = tudo que a pessoa somou (inclui check-ins extras da mesma categoria).
+    points: scores?.find((score) => score.userId === member.user_id)?.coopPoints ?? 0,
     color: MEMBER_COLOR[member.color],
   }))
   return [...memberSegments, { key: 'bonus', label: 'Bônus Juntos', shortLabel: 'Bônus', points: bonusPoints, color: 'bg-tertiary' }]

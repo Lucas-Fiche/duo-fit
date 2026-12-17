@@ -197,6 +197,8 @@ export type Database = {
           position: number
           /** Coluna gerada: icon = 'droplet'. */
           is_water: boolean
+          /** forca | cardio | esportes | corpo-mente | agua | dieta; null = atividade antiga. */
+          category_key: string | null
         }
         Insert: {
           id?: string
@@ -207,6 +209,7 @@ export type Database = {
           proof?: Database['public']['Enums']['proof_type']
           counts_as_workout?: boolean
           position?: number
+          category_key?: string | null
         }
         Update: {
           id?: string
@@ -217,6 +220,7 @@ export type Database = {
           proof?: Database['public']['Enums']['proof_type']
           counts_as_workout?: boolean
           position?: number
+          category_key?: string | null
         }
         Relationships: [
           {
@@ -243,6 +247,10 @@ export type Database = {
           caption: string | null
           photo_path: string | null
           water_ml: number | null
+          /** Modalidade feita (ex.: "Funcional"); null no Day Off. */
+          modality_name: string | null
+          /** Pontos no X1 (0 se a categoria já pontuou no dia). `points` = Meta do Casal. */
+          competitive_points: number
           day_off_reason: string | null
           refunded_at: string | null
           created_at: string
@@ -262,6 +270,9 @@ export type Database = {
           caption?: string | null
           photo_path?: string | null
           water_ml?: number | null
+          modality_name?: string | null
+          /** Calculado pelo trigger: não envie. */
+          competitive_points?: number
           day_off_reason?: string | null
           refunded_at?: string | null
           created_at?: string
@@ -280,6 +291,9 @@ export type Database = {
           caption?: string | null
           photo_path?: string | null
           water_ml?: number | null
+          modality_name?: string | null
+          /** Calculado pelo trigger: não envie. */
+          competitive_points?: number
           day_off_reason?: string | null
           refunded_at?: string | null
           created_at?: string
@@ -550,7 +564,10 @@ export type Database = {
           display_name: string
           avatar_url: string | null
           color: PartnerColor
+          /** Placar X1 (soma de competitive_points). */
           points: number
+          /** Tudo que a pessoa somou para a Meta do Casal. */
+          coop_points: number
           current_streak: number
           best_streak: number
           cards_left: number
