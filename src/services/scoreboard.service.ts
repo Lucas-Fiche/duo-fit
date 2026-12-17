@@ -12,7 +12,8 @@ export async function getScoreboard(challengeId: string): Promise<ScoreboardEntr
     userId: row.user_id,
     color: row.color,
     points: Number(row.points),
-    coopPoints: Number(row.coop_points),
+    // Antes da migration de categorias o banco não devolve coop_points: X1 = meta.
+    coopPoints: Number(row.coop_points ?? row.points),
     currentStreak: row.current_streak,
     bestStreak: row.best_streak,
     cardsLeft: row.cards_left,
