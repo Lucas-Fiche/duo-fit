@@ -1,5 +1,6 @@
 import { CircleCheck, Pencil } from 'lucide-react'
 import { formatNumber } from '@/constants/activities'
+import { settingsToActivities } from '@/constants/activityCatalog'
 import { cn } from '@/lib/cn'
 import { GOAL_INTENSITIES, MAX_COOP_GOAL, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
 import { getDraftCoopGoal, type ChallengeDraft } from './useChallengeDraft'
@@ -33,7 +34,7 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
       <div className="flex flex-col gap-0.5">
         <h3 className="font-display text-title-md tracking-tight text-on-surface">Meta de pontos do casal</h3>
         <p className="text-body-sm text-on-surface-variant">
-          Calculada pela duração e pelo Catálogo de Pontos. Muda sozinha se vocês editarem essas partes.
+          Calculada pela duração e pelos pontos das categorias. Muda sozinha se vocês editarem essas partes.
         </p>
       </div>
 
@@ -61,7 +62,9 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
                 <span className="text-body-sm text-on-surface-variant">{intensity.subtitle}</span>
               </div>
               <span className="tabular shrink-0 font-display text-headline-md font-extrabold text-tertiary">
-                {formatNumber(suggestCoopGoal(draft.activities, draft.durationDays, intensity.id))}
+                {formatNumber(
+                  suggestCoopGoal(settingsToActivities(draft.categories), draft.durationDays, intensity.id),
+                )}
                 <span className="ml-1 text-label-sm font-extrabold text-on-surface-variant">pts</span>
               </span>
             </button>

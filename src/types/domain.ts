@@ -30,9 +30,10 @@ export type RewardOption = {
   isCustom: boolean
 }
 
-/** Atividade do catálogo ainda não salva (tela de Setup). */
+/** Categoria ou hábito ligado no Setup, pronto para ir ao banco (create_challenge). */
 export type ActivityDraft = {
-  id: string // id local, só para a lista do React
+  /** forca | cardio | esportes | corpo-mente | agua | dieta */
+  categoryKey: string
   name: string
   icon: string
   points: number

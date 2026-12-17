@@ -42,7 +42,9 @@ export function CoupleRulesSection({ draft, onChange }: Props) {
       <hr className="border-t-2 border-stroke" />
 
       <div className="flex items-center justify-between gap-3">
-        <span className="font-display text-title-md tracking-tight text-on-surface">Ativar lembrete semanal de peso</span>
+        <span className="font-display text-title-md tracking-tight text-on-surface">
+          Ativar lembrete semanal de peso
+        </span>
         <Toggle
           label="Ativar lembrete semanal de peso"
           checked={draft.weeklyWeight}

@@ -52,7 +52,9 @@ export function EmojiPicker({ value, onPick, onType, onInvalidChange }: Props) {
             onClick={() => pick(emoji)}
             className={cn(
               'flex aspect-square items-center justify-center rounded-md text-headline-md transition duration-[120ms] active:scale-90',
-              value === emoji && !typed ? 'bg-surface-container-lowest ring-2 ring-coral' : 'hover:bg-surface-container',
+              value === emoji && !typed
+                ? 'bg-surface-container-lowest ring-2 ring-coral'
+                : 'hover:bg-surface-container',
             )}
           >
             {emoji}

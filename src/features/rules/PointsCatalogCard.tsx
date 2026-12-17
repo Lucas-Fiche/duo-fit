@@ -2,40 +2,60 @@ import { Users } from 'lucide-react'
 import { PageSection } from '@/components/layout/PageSection'
 import { ActivityIcon, Card } from '@/components/ui'
 import { formatNumber, formatPoints, PROOF_LABELS } from '@/constants/activities'
+import { categoryExamples, findWorkoutCategory } from '@/constants/activityCatalog'
+import { activityTone, CATEGORY_TONE } from '@/lib/categoryTone'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import type { Activity } from '@/types/domain'
 import { CatalogRow } from './CatalogRow'
 
-/** "1x por dia • Foto na hora • Conta como treino" */
+/**
+ * Regras de cada linha:
+ *   categoria de treino → "Musculação, Crossfit, Funcional... • X1 1x por dia • Foto na hora"
+ *   Meta de Água        → "1x por dia • 100% da meta de cada um • Sem foto"
+ *   atividade antiga    → "1x por dia • Foto na hora • Conta como treino"
+ */
 function describeActivity(activity: Activity): string {
-  // Meta de Água: pontua ao bater 100% da meta pessoal; não tem foto.
-  const parts = activity.is_water
-    ? ['1x por dia', '100% da meta de cada um', 'Sem foto']
-    : ['1x por dia', PROOF_LABELS[activity.proof]]
-  if (activity.counts_as_workout) parts.push('Conta como treino')
+  const category = findWorkoutCategory(activity.category_key)
+  if (category) return [categoryExamples(category), 'X1 1x por dia', PROOF_LABELS[activity.proof]].join(' • ')
+  if (activity.is_water) return ['1x por dia', '100% da meta de cada um', 'Sem foto'].join(' • ')
+  const parts = ['1x por dia', PROOF_LABELS[activity.proof]]
+  if (activity.counts_as_workout && !activity.category_key) parts.push('Conta como treino')
   return parts.join(' • ')
 }
 
-/** "Catálogo de Pontos": atividades do desafio + bônus de Treino Junto. */
+/** Linha de uma categoria ou hábito, na cor do tipo (coral, azul ou roxo). */
+function ActivityRow({ activity }: { activity: Activity }) {
+  const tone = CATEGORY_TONE[activityTone(activity)]
+  return (
+    <CatalogRow
+      icon={<ActivityIcon icon={activity.icon} className="size-5" />}
+      iconClass={tone.icon}
+      name={activity.name}
+      details={describeActivity(activity)}
+      points={formatPoints(Number(activity.points))}
+      pointsClass={tone.text}
+    />
+  )
+}
+
+/**
+ * Pontos do desafio: categorias de treino, hábitos diários e bônus de
+ * Treino Junto. Só leitura: os pontos são definidos ao criar o desafio.
+ */
 export function PointsCatalogCard() {
   const { challenge } = useChallenge()
   const activities = [...challenge.activities].sort((a, b) => a.position - b.position)
+  const workouts = activities.filter((activity) => activity.counts_as_workout)
+  const habits = activities.filter((activity) => !activity.counts_as_workout)
+  const hasCategories = activities.some((activity) => activity.category_key)
   const bonus = challenge.together_bonus_pts
 
   return (
-    <PageSection title="Catálogo de Pontos">
+    <PageSection title="Pontos do Desafio">
       <Card>
         <ul className="flex flex-col divide-y-2 divide-stroke">
-          {activities.map((activity) => (
-            <CatalogRow
-              key={activity.id}
-              icon={<ActivityIcon icon={activity.icon} className="size-5" />}
-              iconClass="bg-primary-soft text-primary"
-              name={activity.name}
-              details={describeActivity(activity)}
-              points={formatPoints(Number(activity.points))}
-              pointsClass="text-primary"
-            />
+          {[...workouts, ...habits].map((activity) => (
+            <ActivityRow key={activity.id} activity={activity} />
           ))}
           {bonus > 0 && (
             <CatalogRow
@@ -50,8 +70,11 @@ export function PointsCatalogCard() {
         </ul>
       </Card>
       <p className="px-1 text-body-sm text-on-surface-variant">
-        Os pontos das atividades valem para o placar competitivo e para a meta do casal.
-        {bonus > 0 && ' O bônus de Treino Junto vale só para a meta do casal.'}
+        {hasCategories
+          ? 'No X1, cada categoria pontua 1x por dia por pessoa. Treinos extras na mesma categoria (outra modalidade) somam para a Meta do Casal.'
+          : 'Os pontos das atividades valem para o placar competitivo e para a meta do casal.'}
+        {bonus > 0 && ' O bônus de Treino Junto vale só para a meta do casal.'} Os pontos não mudam depois que o desafio
+        é criado.
       </p>
     </PageSection>
   )

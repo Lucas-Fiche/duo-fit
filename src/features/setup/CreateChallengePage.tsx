@@ -4,9 +4,10 @@ import { useNavigate } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
 import { Button, ErrorMessage, IconButton } from '@/components/ui'
 import { useCreateChallenge } from '@/hooks/useChallenges'
+import { settingsToActivities } from '@/constants/activityCatalog'
 import { getErrorMessage } from '@/lib/errors'
-import { ActivityCatalogSection } from './ActivityCatalogSection'
 import { BasicsSection } from './BasicsSection'
+import { CategoryPointsSection } from './categories/CategoryPointsSection'
 import { CoupleRulesSection } from './CoupleRulesSection'
 import { DraftSummary } from './DraftSummary'
 import { RewardsSection } from './RewardsSection'
@@ -36,8 +37,7 @@ function revealFirstError(field: DraftField) {
 
 export function CreateChallengePage() {
   const navigate = useNavigate()
-  const { draft, patch, selectReward, addCustomReward, saveActivity, removeActivity, applyCatalog } =
-    useChallengeDraft()
+  const { draft, patch, selectReward, addCustomReward, setCategory } = useChallengeDraft()
   const createChallenge = useCreateChallenge()
   // Depois da 1ª tentativa, os erros são recalculados a cada mudança: some
   // sozinho o que já foi corrigido (ex.: "Dê um nome ao desafio").
@@ -66,7 +66,7 @@ export function CreateChallengePage() {
         weeklyWeight: draft.weeklyWeight,
         x1Reward: findReward(draft.x1RewardId),
         coopReward: findReward(draft.coopRewardId),
-        activities: draft.activities,
+        activities: settingsToActivities(draft.categories),
       },
       { onSuccess: () => navigate('/sala-de-espera', { replace: true }) },
     )
@@ -92,12 +92,7 @@ export function CreateChallengePage() {
       <main className="flex flex-col gap-7 px-4 pt-5">
         <BasicsSection draft={draft} onChange={patch} errors={validationErrors} />
         <RewardsSection draft={draft} onChange={patch} onSelectReward={selectReward} onAddReward={addCustomReward} />
-        <ActivityCatalogSection
-          activities={draft.activities}
-          onSave={saveActivity}
-          onRemove={removeActivity}
-          onApplyCatalog={applyCatalog}
-        />
+        <CategoryPointsSection settings={draft.categories} onChange={setCategory} />
         <CoupleRulesSection draft={draft} onChange={patch} />
         <DraftSummary draft={draft} coopGoal={coopGoal} />
 

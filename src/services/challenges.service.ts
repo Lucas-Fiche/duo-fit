@@ -61,7 +61,8 @@ export async function createChallenge(input: CreateChallengeInput): Promise<Chal
     p_x1_reward: toRewardJson(input.x1Reward),
     p_coop_reward: toRewardJson(input.coopReward),
     p_activities: input.activities.map((activity) => ({
-      name: activity.name.trim(),
+      category_key: activity.categoryKey,
+      name: activity.name,
       icon: activity.icon,
       points: activity.points,
       proof: activity.proof,

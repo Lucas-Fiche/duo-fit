@@ -47,7 +47,9 @@ export function BasicsSection({ draft, onChange, errors }: Props) {
         min={todayIn()}
         value={draft.startDate}
         onChange={(e) => changeStartDate(e.target.value)}
-        hint={dateAdjusted ? 'O desafio só pode começar a partir de hoje: ajustamos a data para hoje.' : 'A partir de hoje.'}
+        hint={
+          dateAdjusted ? 'O desafio só pode começar a partir de hoje: ajustamos a data para hoje.' : 'A partir de hoje.'
+        }
         error={fieldError(errors, 'startDate')}
       />
       <div className="flex flex-col gap-1.5">

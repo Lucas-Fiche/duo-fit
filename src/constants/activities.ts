@@ -33,10 +33,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import type { ActivityDraft, ProofType } from '@/types/domain'
-
-/** Máximo de atividades por desafio (a tela de Novo Check-in fica longa demais acima disso). */
-export const MAX_ACTIVITIES = 12
+import type { ProofType } from '@/types/domain'
 
 /**
  * Ícones disponíveis para as atividades. O banco guarda só a chave
@@ -92,14 +89,6 @@ export const PROOF_LABELS: Record<ProofType, string> = {
   photo_or_print: 'Foto/Print',
   none: 'Sem foto',
 }
-
-/** Catálogo sugerido ao abrir a tela de Setup. */
-export const DEFAULT_ACTIVITIES: ActivityDraft[] = [
-  { id: 'musculacao', name: 'Musculação', icon: 'dumbbell', points: 2, proof: 'live_photo', countsAsWorkout: true },
-  { id: 'cardio', name: 'Cardio', icon: 'footprints', points: 2, proof: 'live_photo', countsAsWorkout: true },
-  { id: 'dieta', name: 'Dieta 100%', icon: 'utensils', points: 1, proof: 'photo_or_print', countsAsWorkout: false },
-  { id: 'agua', name: 'Meta de Água', icon: 'droplet', points: 0.5, proof: 'photo_or_print', countsAsWorkout: false },
-]
 
 /** 2 → "2", 0.5 → "0,5" (padrão brasileiro) */
 export function formatNumber(value: number): string {

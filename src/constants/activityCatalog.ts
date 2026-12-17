@@ -1,64 +1,71 @@
-import { WATER_ICON } from '@/constants/water'
 import { normalizeText } from '@/lib/text'
 import type { ActivityDraft, ProofType } from '@/types/domain'
 
 /**
- * Catálogo de Modalidades do Setup ("+ Explorar catálogo de modalidades").
- * O tipo da categoria define as regras de cada item:
- *   - workout → treino físico: conta como treino (streak, Day Off) e pede
- *     nível de esforço 1–5 no check-in; vale 2 pts e pede foto na hora.
- *   - habit   → hábito: sem esforço; vale 1 pt e aceita foto ou print.
- * Os pontos e a comprovação podem ser editados depois, no próprio Setup.
+ * Catálogo de atividades do DuoFit, organizado por CATEGORIAS.
+ *
+ * - Categorias de treino: o casal liga/desliga cada uma no Setup e escolhe
+ *   quantos pontos ela vale. Todas as modalidades de uma categoria ligada
+ *   ficam disponíveis no check-in. No X1, cada categoria pontua 1x por dia
+ *   por pessoa; check-ins extras na mesma categoria somam só para a Meta do
+ *   Casal.
+ * - Hábitos diários (Meta de Água e Dieta 100%): fora das categorias, 1x por
+ *   dia, cada um com sua cor.
+ *
+ * Nome, ícone e comprovação de cada categoria também estão no banco
+ * (função create_challenge): mudou aqui, mude lá.
  */
-export type CatalogKind = 'workout' | 'habit'
 
-export type CatalogItem = {
-  /** Identificador estável do item (não vai para o banco). */
+export type WorkoutCategoryKey = 'forca' | 'cardio' | 'esportes' | 'corpo-mente'
+export type HabitKey = 'agua' | 'dieta'
+export type CategoryKey = WorkoutCategoryKey | HabitKey
+
+export type Modality = {
+  /** Identificador estável (não vai para o banco: lá fica o nome). */
   id: string
   name: string
   /** Chave do ícone em ACTIVITY_ICON_LIST. */
   icon: string
-  /**
-   * Nomes equivalentes que já contam como "esta modalidade" no desafio
-   * (ex.: a atividade padrão "Dieta 100%" = "Dieta / Alimentação Limpa").
-   */
-  aliases?: string[]
 }
 
-export type CatalogCategory = {
-  id: string
-  title: string
-  kind: CatalogKind
-  items: CatalogItem[]
+export type WorkoutCategory = {
+  key: WorkoutCategoryKey
+  name: string
+  icon: string
+  modalities: Modality[]
 }
 
-/** Valores sugeridos por tipo. */
-export const CATALOG_KIND_DEFAULTS: Record<
-  CatalogKind,
-  { points: number; proof: ProofType; countsAsWorkout: boolean }
-> = {
-  workout: { points: 2, proof: 'live_photo', countsAsWorkout: true },
-  habit: { points: 1, proof: 'photo_or_print', countsAsWorkout: false },
+export type DailyHabit = {
+  key: HabitKey
+  name: string
+  icon: string
+  /** Linha curta embaixo do nome ("Garrafinhas, sem foto"). */
+  subtitle: string
+  defaultPoints: number
+  proof: ProofType
 }
 
-export const ACTIVITY_CATALOG: CatalogCategory[] = [
+/** Pontos sugeridos para cada categoria de treino. */
+export const DEFAULT_WORKOUT_POINTS = 2
+
+export const WORKOUT_CATEGORIES: WorkoutCategory[] = [
   {
-    id: 'forca',
-    title: 'Força & Academia',
-    kind: 'workout',
-    items: [
+    key: 'forca',
+    name: 'Força & Academia',
+    icon: 'dumbbell',
+    modalities: [
       { id: 'musculacao', name: 'Musculação', icon: 'dumbbell' },
       { id: 'crossfit', name: 'Crossfit', icon: 'weight' },
-      { id: 'calistenia', name: 'Calistenia', icon: 'biceps-flexed' },
       { id: 'funcional', name: 'Funcional', icon: 'zap' },
+      { id: 'calistenia', name: 'Calistenia', icon: 'biceps-flexed' },
       { id: 'treino-em-casa', name: 'Treino em Casa', icon: 'house' },
     ],
   },
   {
-    id: 'cardio',
-    title: 'Cardio & Rua',
-    kind: 'workout',
-    items: [
+    key: 'cardio',
+    name: 'Cardio & Rua',
+    icon: 'person-running',
+    modalities: [
       { id: 'corrida', name: 'Corrida', icon: 'person-running' },
       { id: 'caminhada', name: 'Caminhada', icon: 'person-walking' },
       { id: 'ciclismo', name: 'Ciclismo / Bike', icon: 'bike' },
@@ -69,14 +76,14 @@ export const ACTIVITY_CATALOG: CatalogCategory[] = [
     ],
   },
   {
-    id: 'esportes',
-    title: 'Esportes',
-    kind: 'workout',
-    items: [
+    key: 'esportes',
+    name: 'Esportes',
+    icon: 'volleyball',
+    modalities: [
       { id: 'beach-tennis', name: 'Beach Tennis', icon: 'tree-palm' },
-      { id: 'tenis', name: 'Tênis', icon: 'tennis-ball' },
       { id: 'futebol', name: 'Futebol', icon: 'goal' },
       { id: 'volei', name: 'Vôlei', icon: 'volleyball' },
+      { id: 'tenis', name: 'Tênis', icon: 'tennis-ball' },
       { id: 'basquete', name: 'Basquete', icon: 'basketball' },
       { id: 'luta', name: 'Luta / Artes Marciais', icon: 'hand-fist' },
       { id: 'danca', name: 'Dança', icon: 'music' },
@@ -84,65 +91,95 @@ export const ACTIVITY_CATALOG: CatalogCategory[] = [
     ],
   },
   {
-    id: 'corpo-mente',
-    title: 'Corpo & Mente',
-    kind: 'workout',
-    items: [
+    key: 'corpo-mente',
+    name: 'Corpo & Mente',
+    icon: 'flower-2',
+    modalities: [
       { id: 'pilates', name: 'Pilates', icon: 'person-standing' },
       { id: 'yoga', name: 'Yoga', icon: 'flower-2' },
       { id: 'mobilidade', name: 'Mobilidade / Alongamento', icon: 'person-arms-spread' },
-    ],
-  },
-  {
-    id: 'habitos',
-    title: 'Hábitos',
-    kind: 'habit',
-    items: [
-      { id: 'dieta', name: 'Dieta / Alimentação Limpa', icon: 'salad', aliases: ['Dieta 100%'] },
-      { id: 'hidratacao', name: 'Hidratação (Água)', icon: 'droplet', aliases: ['Meta de Água'] },
-      { id: 'sono', name: 'Sono em Dia (7h+)', icon: 'moon' },
-      { id: 'sem-alcool', name: 'Sem Álcool / Sem Açúcar', icon: 'wine-off' },
       { id: 'meditacao', name: 'Meditação', icon: 'brain' },
     ],
   },
 ]
 
-/** Atividade do rascunho do desafio criada a partir de um item do catálogo. */
-export function catalogItemToDraft(item: CatalogItem, kind: CatalogKind): ActivityDraft {
-  return { id: crypto.randomUUID(), name: item.name, icon: item.icon, ...CATALOG_KIND_DEFAULTS[kind] }
+export const DAILY_HABITS: DailyHabit[] = [
+  {
+    key: 'agua',
+    name: 'Meta de Água',
+    icon: 'droplet',
+    subtitle: 'Garrafinhas, sem foto',
+    defaultPoints: 0.5,
+    proof: 'none',
+  },
+  {
+    key: 'dieta',
+    name: 'Dieta 100%',
+    icon: 'utensils',
+    subtitle: 'Foto/Print',
+    defaultPoints: 1,
+    proof: 'photo_or_print',
+  },
+]
+
+/** "Musculação, Crossfit, Funcional..." (subtítulo do card da categoria). */
+export function categoryExamples(category: WorkoutCategory, count = 3): string {
+  const names = category.modalities.slice(0, count).map((modality) => modality.name)
+  return category.modalities.length > count ? `${names.join(', ')}...` : names.join(', ')
 }
 
-/** Todos os nomes que identificam o item (nome + equivalentes), já normalizados. */
-function itemNames(item: CatalogItem): string[] {
-  return [item.name, ...(item.aliases ?? [])].map(normalizeText)
+export function findWorkoutCategory(key: string | null | undefined): WorkoutCategory | undefined {
+  return WORKOUT_CATEGORIES.find((category) => category.key === key)
 }
 
-/**
- * Atividades do desafio que correspondem ao item (pelo nome, ignorando acentos).
- * A Meta de Água vale pelo ícone: qualquer atividade com a gota já é "a água"
- * do desafio, para o catálogo não criar uma segunda (só 1 por desafio).
- */
-export function findActivitiesForItem(item: CatalogItem, activities: ActivityDraft[]): ActivityDraft[] {
-  const names = itemNames(item)
-  const isWater = item.icon === WATER_ICON
-  return activities.filter(
-    (activity) => names.includes(normalizeText(activity.name)) || (isWater && activity.icon === WATER_ICON),
-  )
+export function findDailyHabit(key: string | null | undefined): DailyHabit | undefined {
+  return DAILY_HABITS.find((habit) => habit.key === key)
 }
 
-/**
- * Filtra o catálogo pela busca: vale o nome do item, um nome equivalente
- * ou o nome da categoria ("esporte" mostra todos os Esportes).
- * Categorias sem nenhum item encontrado somem da lista.
- */
-export function searchCatalog(query: string, catalog: CatalogCategory[] = ACTIVITY_CATALOG): CatalogCategory[] {
+/** Modalidades cujo nome contém a busca (sem acentos nem maiúsculas). */
+export function searchModalities(query: string, modalities: Modality[]): Modality[] {
   const term = normalizeText(query)
-  if (!term) return catalog
-  return catalog
-    .map((category) =>
-      normalizeText(category.title).includes(term)
-        ? category
-        : { ...category, items: category.items.filter((item) => itemNames(item).some((name) => name.includes(term))) },
-    )
-    .filter((category) => category.items.length > 0)
+  if (!term) return modalities
+  return modalities.filter((modality) => normalizeText(modality.name).includes(term))
+}
+
+/** Escolhas do Setup: cada categoria/hábito ligado ou não, e quanto vale. */
+export type CategorySetting = { enabled: boolean; points: number }
+export type CategorySettings = Record<CategoryKey, CategorySetting>
+
+/** Começa com tudo ligado: o casal desliga o que não quiser. */
+export function defaultCategorySettings(): CategorySettings {
+  const workouts = WORKOUT_CATEGORIES.map((category) => [
+    category.key,
+    { enabled: true, points: DEFAULT_WORKOUT_POINTS },
+  ])
+  const habits = DAILY_HABITS.map((habit) => [habit.key, { enabled: true, points: habit.defaultPoints }])
+  return Object.fromEntries([...workouts, ...habits]) as CategorySettings
+}
+
+/**
+ * Atividades que vão para o banco: só as ligadas, treinos primeiro.
+ * Nome, ícone e comprovação também seguem (o banco usa os dele pela
+ * category_key, mas assim o app funciona mesmo antes da migration).
+ */
+export function settingsToActivities(settings: CategorySettings): ActivityDraft[] {
+  const workouts: ActivityDraft[] = WORKOUT_CATEGORIES.filter((category) => settings[category.key].enabled).map(
+    (category) => ({
+      categoryKey: category.key,
+      name: category.name,
+      icon: category.icon,
+      points: settings[category.key].points,
+      proof: 'live_photo',
+      countsAsWorkout: true,
+    }),
+  )
+  const habits: ActivityDraft[] = DAILY_HABITS.filter((habit) => settings[habit.key].enabled).map((habit) => ({
+    categoryKey: habit.key,
+    name: habit.name,
+    icon: habit.icon,
+    points: settings[habit.key].points,
+    proof: habit.proof,
+    countsAsWorkout: false,
+  }))
+  return [...workouts, ...habits]
 }

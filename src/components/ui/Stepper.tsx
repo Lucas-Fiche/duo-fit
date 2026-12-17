@@ -9,10 +9,21 @@ type StepperProps = {
   step?: number
   label: string
   valueClassName?: string
+  /** Texto do valor (padrão: o número). Ex.: 2 → "+2 pts". */
+  formatValue?: (value: number) => string
 }
 
 /** Contador "−  3  +" (Days Off por pessoa, bônus de treino junto). */
-export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, valueClassName }: StepperProps) {
+export function Stepper({
+  value,
+  onChange,
+  min = 0,
+  max = 99,
+  step = 1,
+  label,
+  valueClassName,
+  formatValue,
+}: StepperProps) {
   // Teclinhas táteis "−" e "+" (mesmo efeito de afundar dos botões).
   const buttonClass =
     'press-3d inline-flex size-9 items-center justify-center rounded-md border-2 border-stroke bg-surface-container-lowest text-on-surface [--press-depth:2px] disabled:opacity-40'
@@ -28,8 +39,16 @@ export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, v
       >
         <Minus className="size-4" />
       </button>
-      <span className={cn('tabular w-7 text-center font-display text-title-md font-extrabold', valueClassName)} aria-live="polite">
-        {value}
+      <span
+        className={cn(
+          'tabular text-center font-display text-title-md font-extrabold',
+          // Texto formatado ("+0,5 pt") precisa de mais espaço que um número.
+          formatValue ? 'w-16 whitespace-nowrap' : 'w-7',
+          valueClassName,
+        )}
+        aria-live="polite"
+      >
+        {formatValue ? formatValue(value) : value}
       </span>
       <button
         type="button"

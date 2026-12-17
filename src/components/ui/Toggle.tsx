@@ -1,15 +1,25 @@
 import { cn } from '@/lib/cn'
 
+/** Cor do interruptor ligado: roxo (padrão), coral (treinos) ou azul (Meta de Água). */
+type ToggleTone = 'tertiary' | 'coral' | 'water'
+
+const TONE_ON: Record<ToggleTone, string> = {
+  tertiary: 'bg-tertiary',
+  coral: 'bg-coral',
+  water: 'bg-water-shade',
+}
+
 type ToggleProps = {
   checked: boolean
   onChange: (checked: boolean) => void
   label: string
   disabled?: boolean
+  tone?: ToggleTone
   className?: string
 }
 
-/** Interruptor roxo (padrão do design system para opções cooperativas/ajustes). */
-export function Toggle({ checked, onChange, label, disabled, className }: ToggleProps) {
+/** Interruptor (roxo por padrão: opções cooperativas/ajustes). */
+export function Toggle({ checked, onChange, label, disabled, tone = 'tertiary', className }: ToggleProps) {
   return (
     <button
       type="button"
@@ -20,7 +30,7 @@ export function Toggle({ checked, onChange, label, disabled, className }: Toggle
       onClick={() => onChange(!checked)}
       className={cn(
         'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-[120ms]',
-        checked ? 'bg-tertiary' : 'bg-surface-container-highest',
+        checked ? TONE_ON[tone] : 'bg-surface-container-highest',
         'disabled:opacity-50',
         className,
       )}

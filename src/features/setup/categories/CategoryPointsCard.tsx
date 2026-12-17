@@ -1,0 +1,77 @@
+import { ActivityIcon, Stepper, Toggle } from '@/components/ui'
+import { formatPoints } from '@/constants/activities'
+import type { CategorySetting } from '@/constants/activityCatalog'
+import { MAX_ACTIVITY_POINTS, MIN_ACTIVITY_POINTS } from '@/lib/activityPoints'
+import { CATEGORY_TONE, type CategoryTone } from '@/lib/categoryTone'
+import { cn } from '@/lib/cn'
+
+type Props = {
+  name: string
+  icon: string
+  subtitle: string
+  tone: CategoryTone
+  setting: CategorySetting
+  onChange: (setting: CategorySetting) => void
+}
+
+/**
+ * Card de uma categoria de treino ou hábito no Setup: liga/desliga e,
+ * se ligado, os pontos (de 0,5 em 0,5). Desligado, o card fica apagado e
+ * os pontos somem (não vão para o desafio).
+ */
+export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChange }: Props) {
+  const styles = CATEGORY_TONE[tone]
+
+  return (
+    <li
+      className={cn(
+        'flex flex-col gap-3 rounded-md border-2 border-b-4 border-stroke px-3 py-3 transition-colors duration-[120ms]',
+        setting.enabled ? 'bg-surface-container-lowest' : 'bg-surface-container-low',
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <span
+          className={cn(
+            'flex size-10 shrink-0 items-center justify-center rounded-full',
+            setting.enabled ? styles.icon : 'bg-surface-container-high text-on-surface-variant',
+          )}
+        >
+          <ActivityIcon icon={icon} className="size-5" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span
+            className={cn(
+              'font-display text-title-md tracking-tight',
+              setting.enabled ? 'text-on-surface' : 'text-on-surface-variant',
+            )}
+          >
+            {name}
+          </span>
+          <span className="text-body-sm text-on-surface-variant">{setting.enabled ? subtitle : 'Desativada'}</span>
+        </span>
+        <Toggle
+          label={`Ativar ${name}`}
+          tone={tone}
+          checked={setting.enabled}
+          onChange={(enabled) => onChange({ ...setting, enabled })}
+        />
+      </div>
+
+      {setting.enabled && (
+        <div className="flex items-center justify-between gap-3 border-t-2 border-stroke pt-2.5">
+          <span className="text-body-sm text-on-surface-variant">Pontos por check-in</span>
+          <Stepper
+            label={`pontos de ${name}`}
+            value={setting.points}
+            min={MIN_ACTIVITY_POINTS}
+            max={MAX_ACTIVITY_POINTS}
+            step={0.5}
+            formatValue={formatPoints}
+            valueClassName={styles.text}
+            onChange={(points) => onChange({ ...setting, points })}
+          />
+        </div>
+      )}
+    </li>
+  )
+}
