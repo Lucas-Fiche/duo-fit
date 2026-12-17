@@ -1,11 +1,11 @@
 import { memo } from 'react'
-import { Users } from 'lucide-react'
 import { ActivityIcon, Card } from '@/components/ui'
 import { modalityIcon } from '@/constants/activityCatalog'
 import { cn } from '@/lib/cn'
 import { firstName } from '@/lib/names'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { CheckInCardHeader } from './CheckInCardHeader'
+import { CoupleWorkoutBadge } from './CoupleWorkoutBadge'
 import { EffortDots } from './EffortDots'
 import { FeedPhoto } from './FeedPhoto'
 import { ReactionBar } from './ReactionBar'
@@ -37,7 +37,13 @@ export const CheckInCard = memo(function CheckInCard({ item, author, isMine, pri
 
       {item.photoUrl && (
         // key: se o link da foto for renovado, o quadro volta ao estado "carregando".
-        <FeedPhoto key={item.photoUrl} src={item.photoUrl} alt={`Foto do check-in de ${name}`} priority={priority} />
+        <FeedPhoto
+          key={item.photoUrl}
+          src={item.photoUrl}
+          alt={`Foto do check-in de ${name}`}
+          priority={priority}
+          badge={together && <CoupleWorkoutBadge className="size-20" />}
+        />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -51,12 +57,8 @@ export const CheckInCard = memo(function CheckInCard({ item, author, isMine, pri
         {item.effort && <EffortDots effort={item.effort} />}
       </div>
 
-      {together && (
-        <span className="inline-flex items-center gap-1.5 self-start rounded-full border-2 border-tertiary-line bg-surface-container-lowest px-2.5 py-1 font-display text-label-lg font-extrabold text-tertiary">
-          <Users className="size-4" aria-hidden />
-          Treinaram juntos · valeu para os dois
-        </span>
-      )}
+      {/* Sem foto (atividade sem comprovação ou link expirado): o selo fica aqui, menor. */}
+      {together && !item.photoUrl && <CoupleWorkoutBadge className="size-16 self-end" />}
 
       {item.caption && <p className="text-body-md text-pretty text-on-surface">{item.caption}</p>}
 

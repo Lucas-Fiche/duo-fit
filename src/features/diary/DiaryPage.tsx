@@ -86,7 +86,7 @@ export function DiaryPage() {
           {visited.feed && (
             <TabPane active={tab === 'feed'}>
               <FeedFilters value={filter} onChange={changeFilter} />
-              <FeedList filter={filter} />
+              <FeedList filter={filter} onOpenBook={() => setBookOpen(true)} />
             </TabPane>
           )}
           {visited.evolucao && (

@@ -156,12 +156,16 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 ## Diário → Feed
 
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
-- **Treino junto = um card só**, com cor própria (degradê coral → roxo → turquesa e borda roxa, diferente do card branco dos treinos solo e do roxo liso do Day Off) e o selo “Treinaram juntos · valeu para os dois” (a cópia do parceiro não aparece). Ele entra nos filtros Meus e Parceiro dos dois.
+- **Treino junto = um card só**, com cor própria (degradê coral → roxo → turquesa e borda roxa, diferente do card branco dos treinos solo e do roxo liso do Day Off) e o selo **Treino em Casal** (as duas capivaras, `src/assets/brand/couple-workout-badge.webp`) no canto superior direito da foto; sem foto, o selo fica embaixo da modalidade (a cópia do parceiro não aparece). Ele entra nos filtros Meus e Parceiro dos dois.
 - Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino e reagir 👏” da Home já abre filtrado no parceiro.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
 - Check-in de água aparece como card compacto com os litros (veja Meta de Água).
+- **Conquistas no Feed:** cada conquista desbloqueada vira uma postagem, na ordem em que aconteceu (data de desbloqueio), entre os check-ins. Mostra quem desbloqueou (“Você desbloqueou”, “Maria desbloqueou” ou “Conquista do casal”, com os dois avatares), a medalha, o nome, a frase da conquista e o botão **“Ver no Livro de Conquistas”**. O fundo usa a cor de apoio da medalha.
+  - Do casal: uma postagem. Individuais: uma para cada pessoa que desbloqueou.
+  - Filtros: Meus e Parceiro mostram as da pessoa + as do casal; Treinos Juntos, só as do casal.
+  - Nada é gravado: as postagens saem da mesma consulta do Livro (`get_achievements`). Enquanto há check-ins para carregar, só aparecem as conquistas até o check-in mais antigo já carregado; as outras entram com o “Carregar mais”.
 
 ## Livro de Conquistas
 

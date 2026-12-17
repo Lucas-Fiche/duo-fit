@@ -1,5 +1,5 @@
 import { ImageOff } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
 
@@ -10,6 +10,8 @@ type FeedPhotoProps = {
   alt: string
   /** Primeira foto da lista: baixa na hora e com prioridade (as outras, só perto da tela). */
   priority?: boolean
+  /** Algo por cima da foto, no canto superior direito (ex.: selo de treino em casal). */
+  badge?: ReactNode
 }
 
 /**
@@ -17,7 +19,7 @@ type FeedPhotoProps = {
  * brilho do Skeleton; quando chega, aparece com um fade curto. Assim o card
  * não muda de altura e a foto não "pula" na tela.
  */
-export function FeedPhoto({ src, alt, priority = false }: FeedPhotoProps) {
+export function FeedPhoto({ src, alt, priority = false, badge }: FeedPhotoProps) {
   const [status, setStatus] = useState<Status>('loading')
 
   // Foto que já estava no cache do navegador pode terminar de carregar antes
@@ -53,6 +55,8 @@ export function FeedPhoto({ src, alt, priority = false }: FeedPhotoProps) {
           )}
         />
       )}
+
+      {badge && <div className="absolute top-2 right-2">{badge}</div>}
     </div>
   )
 }
