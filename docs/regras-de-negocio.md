@@ -87,7 +87,8 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 **Novo Check-in:**
 - **Mais frequentes:** até 4 atalhos com as modalidades que a pessoa mais registrou no desafio (empate: a mais recente). Some enquanto não há histórico. Modalidade já feita hoje aparece travada com ✓.
 - **Hábitos Diários:** cards de Água e Dieta, com “Feito hoje” quando já registrados.
-- **Categorias de Treino:** cards coral com o selo **“✓ X1 hoje”** quando a categoria já pontuou no X1. O toque abre a lista de modalidades da categoria, com busca (sem diferença de acentos e maiúsculas) e **“Outra atividade”** para digitar uma modalidade que não está na lista (até 40 caracteres).
+- **Categorias de Treino:** cards coral com o selo **“✓ Contabilizado hoje”** quando a categoria já pontuou no placar. O toque abre a lista de modalidades da categoria, com busca (sem diferença de acentos e maiúsculas) e **“Outra atividade”** para digitar uma modalidade que não está na lista (até 40 caracteres).
+- **Depois de escolher:** a lista (Mais frequentes, Hábitos, Categorias) e o Day Off somem; fica só o card da atividade escolhida, com a categoria, os pontos e o botão **“Trocar”** (volta para a lista e descarta a foto e o “junto” da escolha anterior). Embaixo aparecem só Treinamos juntos, Comprovação, Nível de esforço e Legenda (ou as garrafinhas, na Meta de Água).
 - **Sem repetir modalidade:** cada modalidade 1x por dia por pessoa, comparando sem acentos e maiúsculas (“Musculação” = “musculação”). As já feitas aparecem travadas. O banco garante (índice único `check_ins_one_modality_per_day`).
 - **Água e Dieta:** 1x por dia cada.
 - O check-in grava a categoria (`activity_id`), a modalidade (`modality_name`), os pontos da Meta do Casal (`points`) e os do X1 (`competitive_points`). O Diário, o push do parceiro, a modalidade favorita da Evolução e a conquista Polivalente usam a modalidade.

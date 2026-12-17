@@ -8,16 +8,14 @@ import { PickerTitle } from './PickerTitle'
 
 type Props = {
   shortcuts: CheckInChoice[]
-  selected: CheckInChoice | null
   day: MyDay
   disabled?: boolean
   onSelect: (choice: CheckInChoice) => void
 }
 
 /** "Mais frequentes": até 4 atalhos de 1 toque (modalidade + categoria já escolhidas). */
-export function FrequentShortcuts({ shortcuts, selected, day, disabled, onSelect }: Props) {
+export function FrequentShortcuts({ shortcuts, day, disabled, onSelect }: Props) {
   if (shortcuts.length === 0) return null
-  const selectedKey = selected ? modalityKey(selected.activity.id, choiceName(selected)) : null
 
   return (
     <section aria-labelledby="frequentes-title" className="flex flex-col gap-2">
@@ -27,21 +25,17 @@ export function FrequentShortcuts({ shortcuts, selected, day, disabled, onSelect
           const name = choiceName(choice)
           const key = modalityKey(choice.activity.id, name)
           const done = isChoiceDone(choice, day)
-          const isSelected = key === selectedKey
           const tone = CATEGORY_TONE[activityTone(choice.activity)]
           return (
             <li key={key}>
               <button
                 type="button"
-                aria-pressed={isSelected}
                 disabled={disabled || done}
                 onClick={() => onSelect(choice)}
                 className={cn(
                   'press-3d inline-flex h-10 items-center gap-1.5 rounded-md border-2 px-3 font-display text-label-lg font-extrabold [--press-depth:2px]',
                   'disabled:cursor-not-allowed disabled:opacity-60',
-                  isSelected
-                    ? cn(tone.selected, 'text-on-surface')
-                    : 'border-stroke bg-surface-container-lowest text-on-surface',
+                  'border-stroke bg-surface-container-lowest text-on-surface',
                 )}
               >
                 {done ? (

@@ -71,10 +71,19 @@ export function NewCheckInPage() {
   const coopOnly = choice !== null && !scoresInX1(choice, myDay)
 
   function selectChoice(next: CheckInChoice) {
+    // A lista some e a tela encolhe: volta ao topo para mostrar o que falta preencher.
+    if (!choice) window.scrollTo({ top: 0 })
     setChoice(next)
     // A foto vale só para a atividade escolhida (regras de comprovação diferentes).
     if (next.activity.id !== activity?.id) setPhoto(null)
     if (!next.activity.counts_as_workout) setTrainedTogether(false)
+  }
+
+  /** "Trocar": volta para a lista; foto e "junto" eram da atividade anterior. */
+  function clearChoice() {
+    setChoice(null)
+    setPhoto(null)
+    setTrainedTogether(false)
   }
 
   // Toggle travado se o parceiro já registrou esta modalidade hoje.
@@ -179,12 +188,15 @@ export function NewCheckInPage() {
                 choice={choice}
                 disabled={today.isLoading || isCompressing}
                 onChoose={selectChoice}
+                onClear={clearChoice}
               />
-              <DayOffButton
-                cardsLeft={cardsLeft}
-                blockedReason={dayOffBlockedReason}
-                onClick={() => setMode('day_off')}
-              />
+              {!choice && (
+                <DayOffButton
+                  cardsLeft={cardsLeft}
+                  blockedReason={dayOffBlockedReason}
+                  onClick={() => setMode('day_off')}
+                />
+              )}
             </div>
 
             {coopOnly && activity && <CoopOnlyNotice categoryName={activity.name} points={Number(activity.points)} />}

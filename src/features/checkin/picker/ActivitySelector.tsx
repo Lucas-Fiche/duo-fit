@@ -6,6 +6,7 @@ import { CategoryPicker } from './CategoryPicker'
 import { FrequentShortcuts } from './FrequentShortcuts'
 import { HabitPicker } from './HabitPicker'
 import { ModalitySheet } from './ModalitySheet'
+import { SelectedChoiceCard } from './SelectedChoiceCard'
 
 type Props = {
   activities: Activity[]
@@ -13,6 +14,8 @@ type Props = {
   choice: CheckInChoice | null
   disabled?: boolean
   onChoose: (choice: CheckInChoice) => void
+  /** "Trocar": desfaz a escolha e mostra a lista de novo. */
+  onClear: () => void
 }
 
 /**
@@ -20,8 +23,10 @@ type Props = {
  *   1. Mais frequentes (1 toque);
  *   2. Hábitos Diários (Água e Dieta);
  *   3. Categorias de Treino (abre as modalidades da categoria).
+ * Com a atividade escolhida, a lista some e fica só o card dela (com
+ * "Trocar"), para a tela mostrar apenas o que falta preencher.
  */
-export function ActivitySelector({ activities, day, choice, disabled, onChoose }: Props) {
+export function ActivitySelector({ activities, day, choice, disabled, onChoose, onClear }: Props) {
   const shortcuts = useFrequentModalities()
   // Categoria com o seletor de modalidades aberto.
   const [openCategory, setOpenCategory] = useState<Activity | null>(null)
@@ -36,21 +41,31 @@ export function ActivitySelector({ activities, day, choice, disabled, onChoose }
     else onChoose({ activity, modality: null })
   }
 
+  if (choice) {
+    return (
+      <section aria-labelledby="activity-picker-title" className="flex flex-col gap-3">
+        <h2 id="activity-picker-title" className="px-1 font-display text-headline-md tracking-tight text-on-surface">
+          Atividade
+        </h2>
+        <SelectedChoiceCard choice={choice} disabled={disabled} onChange={onClear} />
+      </section>
+    )
+  }
+
   return (
     <section aria-labelledby="activity-picker-title" className="flex flex-col gap-4">
       <h2 id="activity-picker-title" className="px-1 font-display text-headline-md tracking-tight text-on-surface">
         Escolha a atividade
       </h2>
 
-      <FrequentShortcuts shortcuts={shortcuts} selected={choice} day={day} disabled={disabled} onSelect={onChoose} />
+      <FrequentShortcuts shortcuts={shortcuts} day={day} disabled={disabled} onSelect={onChoose} />
       <HabitPicker
         habits={habits}
-        selectedId={choice?.activity.id ?? null}
         day={day}
         disabled={disabled}
         onSelect={(activity) => onChoose({ activity, modality: null })}
       />
-      <CategoryPicker categories={workouts} selected={choice} day={day} disabled={disabled} onPick={pickWorkout} />
+      <CategoryPicker categories={workouts} day={day} disabled={disabled} onPick={pickWorkout} />
 
       {openCategory && (
         <ModalitySheet
