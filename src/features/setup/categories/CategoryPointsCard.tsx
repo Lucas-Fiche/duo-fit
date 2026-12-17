@@ -9,7 +9,8 @@ import { cn } from '@/lib/cn'
 type Props = {
   name: string
   icon: string
-  subtitle: string
+  /** Linha embaixo do nome (hábitos: "Garrafinhas, sem foto"). As categorias de treino não têm. */
+  subtitle?: string
   tone: CategoryTone
   setting: CategorySetting
   onChange: (setting: CategorySetting) => void
@@ -28,8 +29,8 @@ export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChan
   return (
     <li
       className={cn(
-        'flex flex-col gap-3 rounded-md border-2 border-b-4 border-stroke px-3 py-3 transition-colors duration-[120ms]',
-        setting.enabled ? 'bg-surface-container-lowest' : 'bg-surface-container-low',
+        'flex flex-col gap-3 rounded-md border-2 border-b-4 px-3 py-3 transition-colors duration-[120ms]',
+        setting.enabled ? styles.card : 'border-stroke bg-surface-container-low',
       )}
     >
       <div className="flex items-center gap-3">
@@ -50,7 +51,9 @@ export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChan
           >
             {name}
           </span>
-          <span className="text-body-sm text-on-surface-variant">{setting.enabled ? subtitle : 'Desativada'}</span>
+          {subtitle && (
+            <span className="text-body-sm text-on-surface-variant">{setting.enabled ? subtitle : 'Desativada'}</span>
+          )}
           {onShowModalities && (
             // Fica visível mesmo desativada: ajuda a decidir se vale ativar.
             <button
@@ -75,7 +78,7 @@ export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChan
       </div>
 
       {setting.enabled && (
-        <div className="flex items-center justify-between gap-3 border-t-2 border-stroke pt-2.5">
+        <div className={cn('flex items-center justify-between gap-3 border-t-2 pt-2.5', styles.line)}>
           <span className="text-body-sm text-on-surface-variant">Pontos por check-in</span>
           <Stepper
             label={`pontos de ${name}`}
@@ -85,6 +88,7 @@ export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChan
             step={0.5}
             formatValue={formatPoints}
             valueClassName={styles.text}
+            buttonClassName={styles.button}
             onChange={(points) => onChange({ ...setting, points })}
           />
         </div>

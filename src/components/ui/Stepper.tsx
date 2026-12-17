@@ -9,6 +9,8 @@ type StepperProps = {
   step?: number
   label: string
   valueClassName?: string
+  /** Cor dos botões "−" e "+" (ex.: borda e ícone na cor do hábito). */
+  buttonClassName?: string
   /** Texto do valor (padrão: o número). Ex.: 2 → "+2 pts". */
   formatValue?: (value: number) => string
 }
@@ -22,11 +24,15 @@ export function Stepper({
   step = 1,
   label,
   valueClassName,
+  buttonClassName,
   formatValue,
 }: StepperProps) {
   // Teclinhas táteis "−" e "+" (mesmo efeito de afundar dos botões).
-  const buttonClass =
-    'press-3d inline-flex size-9 items-center justify-center rounded-md border-2 border-stroke bg-surface-container-lowest text-on-surface [--press-depth:2px] disabled:opacity-40'
+  // Cor sob medida vem depois e troca a borda/ícone padrão (o cn não mescla classes).
+  const buttonClass = cn(
+    'press-3d inline-flex size-9 items-center justify-center rounded-md border-2 bg-surface-container-lowest [--press-depth:2px] disabled:opacity-40',
+    buttonClassName || 'border-stroke text-on-surface',
+  )
 
   return (
     <div className="flex items-center gap-2 pb-0.5" role="group" aria-label={label}>

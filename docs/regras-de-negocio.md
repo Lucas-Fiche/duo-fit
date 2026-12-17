@@ -33,6 +33,8 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
 ## Pontuação
 
+> No app, o placar individual (chamado de X1 neste documento e no código) aparece como **Placar Competitivo**; o prêmio dele, como **Prêmio do Vencedor**.
+
 - **Competitivo (X1):** soma dos pontos X1 dos check-ins de cada pessoa (`check_ins.competitive_points`) + **streak** (dias seguidos ativos) (`get_scoreboard`).
 - **X1 vale 1 check-in por categoria por dia, por pessoa.** O 1º treino de Força & Academia do dia pontua no X1; um 2º treino da mesma categoria (ex.: Musculação de manhã e Funcional à noite) fica com **0 no X1**, mas soma os pontos inteiros na **Meta do Casal** e aparece no Diário. Categorias diferentes no mesmo dia pontuam cada uma no X1. Meta de Água e Dieta 100% valem 1x por dia cada. Quem decide é o banco (trigger `check_ins_before_insert`, migration `20261225000000_activity_categories.sql`), com uma trava por pessoa e dia para dois check-ins ao mesmo tempo não pontuarem os dois.
 - **Aviso antes de publicar:** se a categoria já pontuou hoje, o Novo Check-in mostra “Você já pontuou em [Categoria] hoje no X1. Este check-in vai somar +X pts para a Meta do Casal! 💜”. Depois de publicar, o aviso é “Check-in publicado! +X pts para a Meta do Casal 💜”, e o card do Diário mostra o selo “Só Meta do Casal” no lugar de “Contabilizado”.
@@ -63,18 +65,18 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Tela só de consulta (as regras são definidas no Setup e não mudam durante o desafio).
 - **Prêmios em jogo:** o do X1 (“pago pelo 2º lugar”) e o cooperativo, com a meta em pontos.
 - **Days Off:** saldo de cada um (“2/3”, um escudo por Day Off). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 Days Off, a tela avisa.
-- **Pontos do Desafio:** as categorias e hábitos ativos, cada um na sua cor, com exemplos de modalidades, “X1 1x por dia” e a prova exigida, mais o Bônus Treino Junto (só aparece se o bônus for maior que 0). O rodapé explica a regra do X1 e que os pontos não mudam depois de criar o desafio.
+- **Pontos do Desafio:** as categorias e hábitos ativos, cada um na sua cor, com exemplos de modalidades, “1x por dia no placar” e a prova exigida, mais o Bônus Treino Junto (só aparece se o bônus for maior que 0). O rodapé explica a regra do Placar Competitivo e que os pontos não mudam depois de criar o desafio.
 - Desafios criados antes das categorias continuam mostrando as atividades antigas, como eram.
 
 ## Categorias e check-in
 
 **Setup → “3. Definir pontos das categorias”** (dados em `src/constants/activityCatalog.ts`):
-- **Categorias de Treino** (coral), cada uma com toggle, pontos e exemplos. Todas começam ativas, com 2 pts:
+- **Categorias de Treino** (coral), cada uma com toggle, pontos e o link “Ver atividades” (sem lista de exemplos no card). Todas começam ativas, com 2 pts:
   - **Força & Academia:** Musculação, Crossfit, Funcional, Calistenia, Treino em Casa.
   - **Cardio & Rua:** Corrida, Caminhada, Bike, Natação, Spinning, Elíptico, Pular Corda.
   - **Esportes:** Futebol, Vôlei, Basquete, Tênis, Beach Tennis, Lutas, Dança, Escalada.
   - **Corpo & Mente:** Pilates, Yoga, Mobilidade/Alongamento, Meditação.
-- **Hábitos Diários:** **Meta de Água** (azul da Hidratação, +0,5 pt, garrafinhas, sem foto) e **Dieta 100%** (roxo, +1 pt, Foto/Print). Os dois começam ativos e podem ser desligados.
+- **Hábitos Diários:** **Meta de Água** (card azul, +0,5 pt, garrafinhas, sem foto) e **Dieta 100%** (card verde, +1 pt, Foto/Print). Ícone, interruptor e botões de pontos acompanham a cor do card. Os dois começam ativos e podem ser desligados. As mesmas cores aparecem no Novo Check-in e nas Regras.
 - **Ver atividades:** cada categoria de treino tem esse link, que abre a lista completa das suas modalidades (só consulta). Aparece também com a categoria desativada, para ajudar a decidir se vale ativá-la.
 - Toda modalidade de uma categoria ativa fica disponível no check-in (não há mais limite de 12 atividades). É preciso **ao menos uma categoria de treino** ativa; o Setup e o banco (`create_challenge`) recusam sem ela.
 - **Pontos:** de **0,5 a 100**, de 0,5 em 0,5, no Setup. O banco garante a mesma regra (`activities_points_range`). O bônus de Treino Junto vai até 100 (`challenges_together_bonus_range`).

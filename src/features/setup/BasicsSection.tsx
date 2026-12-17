@@ -30,7 +30,7 @@ export function BasicsSection({ draft, onChange, errors }: Props) {
   }
 
   return (
-    <SetupSection step={1} title="Básico">
+    <SetupSection step={1} title="Detalhes">
       <TextField
         id="challenge-name"
         label="Nome do Desafio"

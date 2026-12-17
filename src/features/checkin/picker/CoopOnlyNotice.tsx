@@ -15,7 +15,7 @@ export function CoopOnlyNotice({ categoryName, points }: Props) {
     >
       <Info className="mt-px size-4 shrink-0 text-tertiary" aria-hidden />
       <span>
-        Você já pontuou em <strong>{categoryName}</strong> hoje no X1. Este check-in vai somar{' '}
+        Você já pontuou em <strong>{categoryName}</strong> hoje no Placar Competitivo. Este check-in vai somar{' '}
         <strong>{formatPoints(points)}</strong> para a Meta do Casal! 💜
       </span>
     </div>

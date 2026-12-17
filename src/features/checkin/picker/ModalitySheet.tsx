@@ -52,8 +52,8 @@ export function ModalitySheet({ activity, day, onSelect, onClose }: Props) {
       title={activity.name}
       description={
         scored
-          ? `Você já pontuou nesta categoria hoje no X1. Outra modalidade soma ${points} para a Meta do Casal 💜`
-          : `Escolha a modalidade • ${points} no X1`
+          ? `Você já pontuou nesta categoria hoje no Placar Competitivo. Outra modalidade soma ${points} para a Meta do Casal 💜`
+          : `Escolha a modalidade • ${points} no Placar Competitivo`
       }
       onClose={onClose}
       fullHeight

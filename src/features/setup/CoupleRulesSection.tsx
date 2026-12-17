@@ -13,7 +13,7 @@ export function CoupleRulesSection({ draft, onChange }: Props) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
           <span className="font-display text-title-md tracking-tight text-on-surface">Days Off por pessoa</span>
-          <span className="text-body-sm text-on-surface-variant">Day Off que protege o streak.</span>
+          <span className="text-body-sm text-on-surface-variant">Proteja sua sequência.</span>
         </div>
         <Stepper
           label="Days Off por pessoa"

@@ -16,7 +16,7 @@ import { CatalogRow } from './CatalogRow'
  */
 function describeActivity(activity: Activity): string {
   const category = findWorkoutCategory(activity.category_key)
-  if (category) return [categoryExamples(category), 'X1 1x por dia', PROOF_LABELS[activity.proof]].join(' • ')
+  if (category) return [categoryExamples(category), '1x por dia no placar', PROOF_LABELS[activity.proof]].join(' • ')
   if (activity.is_water) return ['1x por dia', '100% da meta de cada um', 'Sem foto'].join(' • ')
   const parts = ['1x por dia', PROOF_LABELS[activity.proof]]
   if (activity.counts_as_workout && !activity.category_key) parts.push('Conta como treino')
@@ -71,7 +71,7 @@ export function PointsCatalogCard() {
       </Card>
       <p className="px-1 text-body-sm text-on-surface-variant">
         {hasCategories
-          ? 'No X1, cada categoria pontua 1x por dia por pessoa. Treinos extras na mesma categoria (outra modalidade) somam para a Meta do Casal.'
+          ? 'No Placar Competitivo, cada categoria pontua 1x por dia por pessoa. Treinos extras na mesma categoria (outra modalidade) somam para a Meta do Casal.'
           : 'Os pontos das atividades valem para o placar competitivo e para a meta do casal.'}
         {bonus > 0 && ' O bônus de Treino Junto vale só para a meta do casal.'} Os pontos não mudam depois que o desafio
         é criado.

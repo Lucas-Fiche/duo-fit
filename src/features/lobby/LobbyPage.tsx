@@ -16,7 +16,6 @@ import { Logo } from '@/components/brand/Logo'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { Button, Card, cardClasses, TextField } from '@/components/ui'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
-import { useMyProfile } from '@/hooks/useProfile'
 import { cn } from '@/lib/cn'
 import { clearLobbyNotice, readLobbyNotice } from '@/lib/lobbyNotice'
 import {
@@ -33,7 +32,6 @@ export function LobbyPage() {
   // Aviso deixado por um cancelamento: aparece uma vez e some do storage.
   const [notice, setNotice] = useState(readLobbyNotice)
   useEffect(() => clearLobbyNotice(), [])
-  const { data: profile } = useMyProfile()
   const [code, setCode] = useState('')
   const [codeFromLink, setCodeFromLink] = useState(false)
   const unseenResult = useUnseenResult()
@@ -95,9 +93,6 @@ export function LobbyPage() {
       )}
 
       <div className="flex flex-col gap-1">
-        <span className="font-display text-label-lg font-extrabold text-on-surface-variant">
-          Olá, {profile?.display_name ?? 'atleta'} 👋
-        </span>
         <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-balance text-on-surface">
           Bora começar o desafio?
         </h1>

@@ -51,6 +51,15 @@
   --color-water-container: #e0f2fe;
   --color-on-water-container: #075985;
   --color-water-line: #bae6fd;
+  --color-water-soft: #f0f9ff;
+
+  /* Dieta 100%: verde próprio (não é o verde de "sucesso" dos avisos).
+     diet → ícones e texto (AA sobre o branco); shade → interruptor ligado */
+  --color-diet: #047857;
+  --color-diet-shade: #059669;
+  --color-diet-container: #d1fae5;
+  --color-diet-line: #a7f3d0;
+  --color-diet-soft: #ecfdf5;
 
   /* Cooperativo / bônus / imunidade (Roxo) */
   --color-tertiary: #732ee4;

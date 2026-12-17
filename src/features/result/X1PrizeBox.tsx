@@ -27,7 +27,7 @@ export function X1PrizeBox({ result, outcome, userId }: X1PrizeBoxProps) {
       </span>
       <div className="flex min-w-0 flex-col">
         <span className="font-display text-label-sm font-extrabold tracking-wide text-primary uppercase">
-          Prêmio do X1
+          Prêmio do Vencedor
         </span>
         <span className="font-display text-title-md tracking-tight text-on-surface">{reward.title}</span>
         <span className="text-body-sm text-on-surface-variant">{message}</span>

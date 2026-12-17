@@ -1,12 +1,13 @@
 import { cn } from '@/lib/cn'
 
-/** Cor do interruptor ligado: roxo (padrão), coral (treinos) ou azul (Meta de Água). */
-type ToggleTone = 'tertiary' | 'coral' | 'water'
+/** Cor do interruptor ligado: roxo (padrão), coral (treinos), azul (Meta de Água) ou verde (Dieta). */
+type ToggleTone = 'tertiary' | 'coral' | 'water' | 'diet'
 
 const TONE_ON: Record<ToggleTone, string> = {
   tertiary: 'bg-tertiary',
   coral: 'bg-coral',
   water: 'bg-water-shade',
+  diet: 'bg-diet-shade',
 }
 
 type ToggleProps = {
