@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   categoryExamples,
   DAILY_HABITS,
@@ -6,9 +7,11 @@ import {
   type CategorySetting,
   type CategorySettings,
   type HabitKey,
+  type WorkoutCategory,
 } from '@/constants/activityCatalog'
 import { SetupSection } from '../SetupSection'
 import type { CategoryTone } from '@/lib/categoryTone'
+import { CategoryModalitiesSheet } from './CategoryModalitiesSheet'
 import { CategoryPointsCard } from './CategoryPointsCard'
 
 type Props = {
@@ -35,6 +38,7 @@ function BlockTitle({ title, description }: { title: string; description: string
  * não muda mais as regras.
  */
 export function CategoryPointsSection({ settings, onChange }: Props) {
+  const [viewing, setViewing] = useState<WorkoutCategory | null>(null)
   const noWorkout = WORKOUT_CATEGORIES.every((category) => !settings[category.key].enabled)
 
   return (
@@ -53,6 +57,7 @@ export function CategoryPointsSection({ settings, onChange }: Props) {
             tone="coral"
             setting={settings[category.key]}
             onChange={(setting) => onChange(category.key, setting)}
+            onShowModalities={() => setViewing(category)}
           />
         ))}
       </ul>
@@ -78,6 +83,8 @@ export function CategoryPointsSection({ settings, onChange }: Props) {
           />
         ))}
       </ul>
+
+      {viewing && <CategoryModalitiesSheet category={viewing} onClose={() => setViewing(null)} />}
     </SetupSection>
   )
 }

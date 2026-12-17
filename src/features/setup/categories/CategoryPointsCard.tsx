@@ -1,3 +1,4 @@
+import { List } from 'lucide-react'
 import { ActivityIcon, Stepper, Toggle } from '@/components/ui'
 import { formatPoints } from '@/constants/activities'
 import type { CategorySetting } from '@/constants/activityCatalog'
@@ -12,6 +13,8 @@ type Props = {
   tone: CategoryTone
   setting: CategorySetting
   onChange: (setting: CategorySetting) => void
+  /** Só nas categorias de treino: abre a lista de modalidades. */
+  onShowModalities?: () => void
 }
 
 /**
@@ -19,7 +22,7 @@ type Props = {
  * se ligado, os pontos (de 0,5 em 0,5). Desligado, o card fica apagado e
  * os pontos somem (não vão para o desafio).
  */
-export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChange }: Props) {
+export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChange, onShowModalities }: Props) {
   const styles = CATEGORY_TONE[tone]
 
   return (
@@ -48,6 +51,20 @@ export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChan
             {name}
           </span>
           <span className="text-body-sm text-on-surface-variant">{setting.enabled ? subtitle : 'Desativada'}</span>
+          {onShowModalities && (
+            // Fica visível mesmo desativada: ajuda a decidir se vale ativar.
+            <button
+              type="button"
+              onClick={onShowModalities}
+              className={cn(
+                '-my-1 inline-flex min-h-8 items-center gap-1 self-start font-display text-label-lg font-extrabold',
+                styles.text,
+              )}
+            >
+              <List className="size-3.5" aria-hidden />
+              Ver atividades
+            </button>
+          )}
         </span>
         <Toggle
           label={`Ativar ${name}`}

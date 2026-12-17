@@ -75,6 +75,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - **Esportes:** Futebol, Vôlei, Basquete, Tênis, Beach Tennis, Lutas, Dança, Escalada.
   - **Corpo & Mente:** Pilates, Yoga, Mobilidade/Alongamento, Meditação.
 - **Hábitos Diários:** **Meta de Água** (azul da Hidratação, +0,5 pt, garrafinhas, sem foto) e **Dieta 100%** (roxo, +1 pt, Foto/Print). Os dois começam ativos e podem ser desligados.
+- **Ver atividades:** cada categoria de treino tem esse link, que abre a lista completa das suas modalidades (só consulta). Aparece também com a categoria desativada, para ajudar a decidir se vale ativá-la.
 - Toda modalidade de uma categoria ativa fica disponível no check-in (não há mais limite de 12 atividades). É preciso **ao menos uma categoria de treino** ativa; o Setup e o banco (`create_challenge`) recusam sem ela.
 - **Pontos:** de **0,5 a 100**, de 0,5 em 0,5, no Setup. O banco garante a mesma regra (`activities_points_range`). O bônus de Treino Junto vai até 100 (`challenges_together_bonus_range`).
 - **O que não muda:** a comprovação de cada categoria é fixa (treinos: Foto na hora; Dieta: Foto/Print; Água: sem foto), e os pontos **só podem ser definidos na criação**. Depois de criado, nada disso pode ser alterado: o banco ignora nome, ícone e comprovação enviados pelo app (usa os da categoria) e não tem permissão de UPDATE em `activities`.
