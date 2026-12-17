@@ -1,6 +1,7 @@
 import { CircleCheck, Flame, Users, type LucideIcon } from 'lucide-react'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card } from '@/components/ui'
+import { findModalityIcon } from '@/constants/activityCatalog'
 import { getActivityIcon } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useChallengeStats } from '@/hooks/useDiary'
@@ -30,7 +31,12 @@ export function StatsGrid() {
   const { challenge } = useChallenge()
   const { data: stats, isLoading } = useChallengeStats()
 
-  const favorite = challenge.activities.find((activity) => activity.name === stats?.favoriteActivity)
+  // A favorita é uma modalidade ("Musculação") ou uma atividade/hábito do desafio ("Dieta 100%").
+  const favoriteName = stats?.favoriteActivity ?? ''
+  const favoriteIcon =
+    challenge.activities.find((activity) => activity.name === favoriteName)?.icon ??
+    findModalityIcon(favoriteName) ??
+    ''
 
   return (
     <PageSection title="Estatísticas do Casal">
@@ -51,7 +57,7 @@ export function StatsGrid() {
             label="Maior Sequência"
           />
           <StatTile
-            icon={getActivityIcon(favorite?.icon ?? '')}
+            icon={getActivityIcon(favoriteIcon)}
             iconClass="bg-secondary-soft text-secondary"
             value={stats.favoriteActivity ?? '—'}
             label="Atividade Favorita"

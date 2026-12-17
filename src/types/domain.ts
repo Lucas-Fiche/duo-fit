@@ -72,7 +72,7 @@ export type WeightLog = Tables<'weight_logs'>
 
 /** Item do Feed: check-in + atividade + reações + URL temporária da foto. */
 export type FeedItem = CheckIn & {
-  activity: Pick<Activity, 'name' | 'icon' | 'points'> | null
+  activity: Pick<Activity, 'name' | 'icon' | 'points' | 'category_key'> | null
   reactions: Reaction[]
   photoUrl: string | null
 }

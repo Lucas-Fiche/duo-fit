@@ -146,6 +146,16 @@ export function modalityIcon(categoryKey: string | null | undefined, name: strin
   return modality?.icon ?? fallback
 }
 
+/** Ícone de uma modalidade pelo nome, em qualquer categoria (ex.: "Atividade Favorita"). */
+export function findModalityIcon(name: string): string | undefined {
+  const term = normalizeText(name)
+  for (const category of WORKOUT_CATEGORIES) {
+    const modality = category.modalities.find((item) => normalizeText(item.name) === term)
+    if (modality) return modality.icon
+  }
+  return undefined
+}
+
 /** Modalidades cujo nome contém a busca (sem acentos nem maiúsculas). */
 export function searchModalities(query: string, modalities: Modality[]): Modality[] {
   const term = normalizeText(query)

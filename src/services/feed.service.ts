@@ -14,10 +14,16 @@ type FeedPageParams = {
 }
 
 /** Uma página do Feed do Diário, do mais recente para o mais antigo. */
-export async function getFeedPage({ challengeId, filter, myUserId, partnerUserId, offset }: FeedPageParams): Promise<FeedItem[]> {
+export async function getFeedPage({
+  challengeId,
+  filter,
+  myUserId,
+  partnerUserId,
+  offset,
+}: FeedPageParams): Promise<FeedItem[]> {
   let query = supabase
     .from('check_ins')
-    .select('*, activity:activities(name, icon, points), reactions(*)')
+    .select('*, activity:activities(name, icon, points, category_key), reactions(*)')
     .eq('challenge_id', challengeId)
     .order('created_at', { ascending: false })
     .range(offset, offset + FEED_PAGE_SIZE - 1)

@@ -1,4 +1,4 @@
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck, Heart } from 'lucide-react'
 import { Avatar } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -7,6 +7,15 @@ import { formatRelativeDateTime } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
+
+/**
+ * Check-in extra na mesma categoria no mesmo dia: vale 0 no X1 e os pontos
+ * inteiros na meta. (=== 0 de propósito: check-ins de antes da migration
+ * de categorias não trazem o campo.)
+ */
+function isCoopOnly(item: FeedItem): boolean {
+  return item.kind === 'activity' && item.points > 0 && item.competitive_points === 0
+}
 
 type CheckInCardHeaderProps = { item: FeedItem; author: MemberWithProfile; isMine: boolean }
 
@@ -26,10 +35,18 @@ export function CheckInCardHeader({ item, author, isMine }: CheckInCardHeaderPro
         <span className="inline-flex flex-wrap items-center gap-x-1.5 text-body-sm text-on-surface-variant">
           <time dateTime={item.created_at}>{formatRelativeDateTime(item.created_at, challenge.timezone)}</time>
           <span aria-hidden>·</span>
-          <span className="inline-flex items-center gap-1 font-medium text-success">
-            <CircleCheck className="size-3.5" aria-hidden />
-            Contabilizado
-          </span>
+          {isCoopOnly(item) ? (
+            // A categoria já tinha pontuado no X1 neste dia: soma só para a Meta do Casal.
+            <span className="inline-flex items-center gap-1 font-medium text-tertiary">
+              <Heart className="size-3.5" aria-hidden />
+              Só Meta do Casal
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 font-medium text-success">
+              <CircleCheck className="size-3.5" aria-hidden />
+              Contabilizado
+            </span>
+          )}
         </span>
       </div>
       <p className={cn('flex flex-col items-end leading-none', styles.text)}>
