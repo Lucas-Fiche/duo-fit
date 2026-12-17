@@ -180,6 +180,23 @@
     font-size: var(--text-input);
   }
 
+  /* Campo de data/hora no iPhone: o Safari dá a ele uma largura mínima
+     própria (ignora o w-full) e o campo vaza do card. Sem a aparência
+     nativa ele respeita a largura do pai; o texto fica à esquerda como
+     nos outros campos. */
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    display: block;
+  }
+
+  input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+
   /* Números de placar, streak e metas: algarismos de mesma largura e
      letras mais juntas, para o número "pesar" como no Apple Fitness. */
   .tabular {
