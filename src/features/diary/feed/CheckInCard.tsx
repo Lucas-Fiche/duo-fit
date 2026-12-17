@@ -51,7 +51,7 @@ export const CheckInCard = memo(function CheckInCard({ item, author, isMine, pri
       {item.trained_together && (
         <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-tertiary">
           <Users className="size-4" aria-hidden />
-          Treino Junto (+bônus na meta)
+          Treinaram juntos · valeu para os dois
         </span>
       )}
 

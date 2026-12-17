@@ -51,6 +51,8 @@ diário de treinos com fotos, Days Off e evolução de peso.
    13. `20261225000000_activity_categories.sql` (Categorias de treino: `activities.category_key`,
        `check_ins.modality_name` e `competitive_points`, X1 1x por categoria por dia, 1x por modalidade,
        Treino Junto por modalidade, placar com `coop_points` e Polivalente por modalidade)
+   14. `20261226000000_together_counts_for_both.sql` (treino junto vale para os dois: o banco cria o
+       check-in do parceiro, `check_ins.source_check_in_id`, e o push avisa que contou para ele)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash

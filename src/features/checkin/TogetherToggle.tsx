@@ -5,13 +5,18 @@ import { formatNumber } from '@/constants/activities'
 type Props = {
   checked: boolean
   bonusPoints: number
+  /** Primeiro nome do parceiro (o check-in vale para ele também). */
+  partnerName: string
   onChange: (checked: boolean) => void
   /** Texto do aviso quando o toggle está travado pelo registro do parceiro. */
   lockedMessage?: string | null
 }
 
-/** "Treinamos juntos hoje?" — soma bônus só na barra Cooperativa. */
-export function TogetherToggle({ checked, bonusPoints, onChange, lockedMessage }: Props) {
+/**
+ * "Treinamos juntos hoje?": o check-in vale para os dois (o banco registra
+ * o do parceiro) e soma o bônus na barra Cooperativa (1x por dia).
+ */
+export function TogetherToggle({ checked, bonusPoints, partnerName, onChange, lockedMessage }: Props) {
   return (
     <Card tone="cooperative" className="flex flex-col gap-2 p-3.5">
       <div className="flex items-center gap-3">
@@ -21,7 +26,7 @@ export function TogetherToggle({ checked, bonusPoints, onChange, lockedMessage }
         <div className="flex flex-1 flex-col">
           <span className="font-display text-title-md tracking-tight text-tertiary">Treinamos juntos hoje?</span>
           <span className="text-body-sm text-on-tertiary-container">
-            {`+${formatNumber(bonusPoints)} pts extras na meta do casal (1x por dia)`}
+            {`Vale para ${partnerName} também • +${formatNumber(bonusPoints)} pts extras na meta do casal (1x por dia)`}
           </span>
         </div>
         <Toggle

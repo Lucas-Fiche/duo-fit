@@ -41,6 +41,13 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Quem vence o X1:** mais pontos. **Empate nos pontos:** vence quem teve o **maior melhor streak** do desafio. Empate nos dois = empate de verdade, e o prêmio do X1 fica para a revanche (`src/lib/challengeResult.ts`, usado na tela de resultado, no Histórico e no aviso de último dia).
 - **Cooperativo:** soma dos pontos de **todos** os check-ins dos dois (inclusive os extras que ficaram com 0 no X1) + bônus de Treino Junto, rumo à meta definida no Setup (`get_coop_progress`).
 - **Bônus de Treino Junto:** vale **1 vez por dia para o casal**, mesmo que os dois marquem o toggle. Só entra na barra cooperativa.
+- **Treino junto vale para os dois** (migration `20261226000000_together_counts_for_both.sql`): quem publica um treino com **Treinamos juntos hoje?** já registra o treino do parceiro. O banco cria na hora o check-in do parceiro (`check_ins.source_check_in_id` = check-in original), com a mesma categoria, modalidade, foto e esforço:
+  - **Placar Competitivo:** o parceiro pontua pelas regras do dia dele; se ele já tinha pontuado na categoria hoje, a cópia vale 0 no placar e soma na Meta do Casal.
+  - **Meta do Casal:** pontos dos dois + bônus de Treino Junto (1x por dia), o mesmo total de quando cada um publicava o seu.
+  - **Sequência e Day Off:** conta como treino do parceiro (mantém a sequência e devolve o Day Off do dia, se ele tinha usado um).
+  - O parceiro passa a ver a modalidade como feita hoje e não publica outra foto ou legenda para ela. Se ele já tinha registrado a modalidade, não há cópia.
+  - O app não consegue criar uma cópia por conta própria (o banco só aceita a que vem do trigger), e os dois dias ficam travados na mesma ordem para dois treinos juntos publicados ao mesmo tempo não se atrapalharem.
+  - No toggle aparece “Vale para {parceiro} também”, e ao publicar, “Treino de vocês dois publicado! 🤝”. Check-ins antigos não mudam.
 - **Treino Junto consistente:** a mesma **modalidade**, no mesmo dia, não pode ser “solo” para um e “junto” para o outro. Ex.: se um fez Pilates sozinho, o outro não pode marcar Pilates junto depois (Yoga junto continua liberado). Se o parceiro já registrou a modalidade, o toggle **Treinamos juntos hoje?** fica travado no valor dele (desligado se ele treinou sozinho, ligado se marcou junto), com um aviso explicando. O banco recusa a combinação oposta, inclusive se os dois publicarem ao mesmo tempo (`check_ins_before_insert`, migrations `20261217000000_together_consistency.sql` e `20261225000000_activity_categories.sql`).
 - Os pontos de cada check-in são copiados da categoria **no servidor**, e o X1 também é calculado lá (o cliente não consegue enviar outro valor).
 
@@ -149,6 +156,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 ## Diário → Feed
 
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
+- **Treino junto = um card só**, com “Treinaram juntos · valeu para os dois” (a cópia do parceiro não aparece). Ele entra nos filtros Meus e Parceiro dos dois.
 - Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino e reagir 👏” da Home já abre filtrado no parceiro.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
@@ -255,7 +263,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 - **iPhone:** só funciona com o app instalado na Tela de Início (iOS 16.4+). Pelo Safari normal, o app explica isso em vez de mostrar o botão.
 - **Sair da conta** remove a inscrição do aparelho antes do logout. Se outra conta entrar no mesmo navegador e ativar, o aparelho passa a ser dela.
 - **Quando dispara:**
-  - **Novo check-in do parceiro** (só atividades, não Day Off), se o parceiro deixou “Novo check-in do parceiro” ligado. Abre o Diário filtrado no parceiro.
+  - **Novo check-in do parceiro** (só atividades, não Day Off), se o parceiro deixou “Novo check-in do parceiro” ligado. Abre o Diário filtrado no parceiro. Treino junto avisa “🤝 {nome} registrou o treino de vocês! … já contou para você também 💪” e abre os Treinos Juntos; a cópia do parceiro não gera aviso.
   - **Reação**: quando o parceiro reage a um check-in seu (“🔥 Ana reagiu ao seu treino!”, com a atividade e o dia), se você deixou “Reações nos meus treinos” ligado. Várias reações seguidas no mesmo check-in substituem a notificação anterior em vez de empilhar. Abre o Diário em “Meus”.
   - **Cutucada**, para quem foi cutucado. Abre a Home.
   - **Desafio cancelado**: para o parceiro de quem cancelou, sempre (sem interruptor). Abre o Lobby.

@@ -130,7 +130,8 @@ export function NewCheckInPage() {
           if (isWater) {
             water.draft.clear()
             finish(`Meta de água batida! 💧 ${points}`)
-          } else if (coopOnly) finish(`Check-in publicado! ${points} para a Meta do Casal 💜`)
+          } else if (effectiveTogether) finish(`Treino de vocês dois publicado! 🤝 ${points}`)
+          else if (coopOnly) finish(`Check-in publicado! ${points} para a Meta do Casal 💜`)
           else finish(`Check-in publicado! ${points}`)
         },
       },
@@ -205,6 +206,7 @@ export function NewCheckInPage() {
               <TogetherToggle
                 checked={effectiveTogether}
                 bonusPoints={challenge.together_bonus_pts}
+                partnerName={partnerName}
                 onChange={setTrainedTogether}
                 lockedMessage={togetherLockedMessage}
               />

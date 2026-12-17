@@ -249,6 +249,7 @@ export type Database = {
           water_ml: number | null
           /** Modalidade feita (ex.: "Funcional"); null no Day Off. */
           modality_name: string | null
+          source_check_in_id: string | null
           /** Pontos no X1 (0 se a categoria já pontuou no dia). `points` = Meta do Casal. */
           competitive_points: number
           day_off_reason: string | null
@@ -271,6 +272,7 @@ export type Database = {
           photo_path?: string | null
           water_ml?: number | null
           modality_name?: string | null
+          source_check_in_id?: string | null
           /** Calculado pelo trigger: não envie. */
           competitive_points?: number
           day_off_reason?: string | null
@@ -292,6 +294,7 @@ export type Database = {
           photo_path?: string | null
           water_ml?: number | null
           modality_name?: string | null
+          source_check_in_id?: string | null
           /** Calculado pelo trigger: não envie. */
           competitive_points?: number
           day_off_reason?: string | null
