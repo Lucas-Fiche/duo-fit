@@ -156,7 +156,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 ## Diário → Feed
 
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
-- **Treino junto = um card só**, com “Treinaram juntos · valeu para os dois” (a cópia do parceiro não aparece). Ele entra nos filtros Meus e Parceiro dos dois.
+- **Treino junto = um card só**, com cor própria (degradê coral → roxo → turquesa e borda roxa, diferente do card branco dos treinos solo e do roxo liso do Day Off) e o selo “Treinaram juntos · valeu para os dois” (a cópia do parceiro não aparece). Ele entra nos filtros Meus e Parceiro dos dois.
 - Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino e reagir 👏” da Home já abre filtrado no parceiro.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.

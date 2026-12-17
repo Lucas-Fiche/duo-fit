@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { Users } from 'lucide-react'
 import { ActivityIcon, Card } from '@/components/ui'
 import { modalityIcon } from '@/constants/activityCatalog'
+import { cn } from '@/lib/cn'
 import { firstName } from '@/lib/names'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { CheckInCardHeader } from './CheckInCardHeader'
@@ -27,9 +28,11 @@ export const CheckInCard = memo(function CheckInCard({ item, author, isMine, pri
   const activityName = item.modality_name ?? item.activity?.name ?? 'Atividade'
   const categoryName = item.activity?.category_key && item.activity.name !== activityName ? item.activity.name : null
   const icon = modalityIcon(item.activity?.category_key, activityName, item.activity?.icon ?? '')
+  // Treino do casal ganha um card próprio (degradê coral → turquesa) para se destacar no Feed.
+  const together = item.trained_together
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card tone={together ? 'couple' : 'default'} className="flex flex-col gap-3">
       <CheckInCardHeader item={item} author={author} isMine={isMine} />
 
       {item.photoUrl && (
@@ -48,8 +51,8 @@ export const CheckInCard = memo(function CheckInCard({ item, author, isMine, pri
         {item.effort && <EffortDots effort={item.effort} />}
       </div>
 
-      {item.trained_together && (
-        <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-tertiary">
+      {together && (
+        <span className="inline-flex items-center gap-1.5 self-start rounded-full border-2 border-tertiary-line bg-surface-container-lowest px-2.5 py-1 font-display text-label-lg font-extrabold text-tertiary">
           <Users className="size-4" aria-hidden />
           Treinaram juntos · valeu para os dois
         </span>
@@ -57,7 +60,7 @@ export const CheckInCard = memo(function CheckInCard({ item, author, isMine, pri
 
       {item.caption && <p className="text-body-md text-pretty text-on-surface">{item.caption}</p>}
 
-      <div className="border-t-2 border-stroke pt-3 empty:hidden">
+      <div className={cn('border-t-2 pt-3 empty:hidden', together ? 'border-tertiary-line' : 'border-stroke')}>
         <ReactionBar checkInId={item.id} reactions={item.reactions} isMine={isMine} />
       </div>
     </Card>
