@@ -136,6 +136,16 @@ export function findDailyHabit(key: string | null | undefined): DailyHabit | und
   return DAILY_HABITS.find((habit) => habit.key === key)
 }
 
+/**
+ * Ícone de uma modalidade registrada: o do catálogo quando o nome bate
+ * (sem acentos), senão o da própria categoria ("Outra atividade").
+ */
+export function modalityIcon(categoryKey: string | null | undefined, name: string, fallback: string): string {
+  const term = normalizeText(name)
+  const modality = findWorkoutCategory(categoryKey)?.modalities.find((item) => normalizeText(item.name) === term)
+  return modality?.icon ?? fallback
+}
+
 /** Modalidades cujo nome contém a busca (sem acentos nem maiúsculas). */
 export function searchModalities(query: string, modalities: Modality[]): Modality[] {
   const term = normalizeText(query)

@@ -30,4 +30,6 @@ export const queryKeys = {
   weeklyConsistency: (challengeId: string) => ['challenge', challengeId, 'consistency'] as const,
   achievements: (challengeId: string) => ['challenge', challengeId, 'achievements'] as const,
   waterLogs: (challengeId: string) => ['challenge', challengeId, 'water'] as const,
+  recentModalities: (challengeId: string, userId: string) =>
+    ['challenge', challengeId, 'recent-modalities', userId] as const,
 }

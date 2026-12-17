@@ -32,14 +32,11 @@ export function useTodayStatus() {
   const all = query.data ?? []
 
   const mine = all.filter((checkIn) => checkIn.user_id === me.user_id)
-  const doneActivityIds = new Set(mine.flatMap((checkIn) => (checkIn.activity_id ? [checkIn.activity_id] : [])))
 
   return {
     isLoading: query.isLoading,
     error: query.error,
     me: summarize(mine),
     partner: partner ? summarize(all.filter((checkIn) => checkIn.user_id === partner.user_id)) : null,
-    /** Atividades que eu já registrei hoje (aparecem como "Concluído hoje"). */
-    doneActivityIds,
   }
 }

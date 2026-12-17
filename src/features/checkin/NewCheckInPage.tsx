@@ -13,8 +13,6 @@ import { formatDateBR } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { getErrorMessage } from '@/lib/errors'
 import type { FlashState } from '@/components/layout/FlashMessage'
-import type { Activity } from '@/types/domain'
-import { ActivityPicker } from './ActivityPicker'
 import { CaptionField } from './CaptionField'
 import { DayOffButton } from './DayOffButton'
 import { DayOffPanel } from './DayOffPanel'
@@ -23,6 +21,9 @@ import { getDayOffBlockedReason } from './dayOffRules'
 import { EffortSelector } from './EffortSelector'
 import { ProofPicker } from './ProofPicker'
 import { PublishButton } from './PublishButton'
+import { ActivitySelector } from './picker/ActivitySelector'
+import { CoopOnlyNotice } from './picker/CoopOnlyNotice'
+import { choiceName, scoresInX1, summarizeMyDay, type CheckInChoice } from './selection'
 import { getPartnerTogetherLock } from './togetherRules'
 import { TogetherToggle } from './TogetherToggle'
 import { useWaterCheckIn } from './water/useWaterCheckIn'
@@ -43,7 +44,8 @@ export function NewCheckInPage() {
 
   // Estado do formulário
   const [mode, setMode] = useState<Mode>('activity')
-  const [activity, setActivity] = useState<Activity | null>(null)
+  const [choice, setChoice] = useState<CheckInChoice | null>(null)
+  const activity = choice?.activity ?? null
   const [trainedTogether, setTrainedTogether] = useState(false)
   const [photo, setPhoto] = useState<File | null>(null)
   const [isCompressing, setIsCompressing] = useState(false)
@@ -63,24 +65,30 @@ export function NewCheckInPage() {
   const close = () => (hasDraft ? setConfirmingDiscard(true) : leave())
   const finish = (flash: string) => navigate('/', { replace: true, state: { flash } satisfies FlashState })
 
-  function selectActivity(next: Activity) {
-    setActivity(next)
+  // Meu dia: categorias que já pontuaram no X1 e modalidades já feitas.
+  const myDay = summarizeMyDay(today.me.checkIns, challenge.activities)
+  // Categoria que já pontuou hoje: este check-in soma só para a Meta do Casal.
+  const coopOnly = choice !== null && !scoresInX1(choice, myDay)
+
+  function selectChoice(next: CheckInChoice) {
+    setChoice(next)
     // A foto vale só para a atividade escolhida (regras de comprovação diferentes).
-    if (next.id !== activity?.id) setPhoto(null)
-    if (!next.counts_as_workout) setTrainedTogether(false)
+    if (next.activity.id !== activity?.id) setPhoto(null)
+    if (!next.activity.counts_as_workout) setTrainedTogether(false)
   }
 
-  // Toggle travado se o parceiro já registrou esta atividade hoje (issue #2).
+  // Toggle travado se o parceiro já registrou esta modalidade hoje.
   // O valor travado é derivado (não copiado para o estado): se o check-in
   // do parceiro chegar pelo Realtime com o formulário aberto, já vale.
-  const togetherLock = activity ? getPartnerTogetherLock(today.partner?.checkIns ?? [], activity.id) : null
+  const togetherLock = choice ? getPartnerTogetherLock(today.partner?.checkIns ?? [], choice) : null
   const effectiveTogether = togetherLock ? togetherLock === 'together' : trainedTogether
   const partnerName = partner ? firstName(partner.profile.display_name) : 'Seu parceiro'
+  const chosenName = choice ? choiceName(choice) : ''
   const togetherLockedMessage =
     togetherLock === 'solo'
-      ? `${partnerName} já registrou esta atividade como treino individual hoje.`
+      ? `${partnerName} já registrou ${chosenName} como treino individual hoje.`
       : togetherLock === 'together'
-        ? `${partnerName} registrou esta atividade como treino junto hoje, então o seu também conta como junto.`
+        ? `${partnerName} registrou ${chosenName} como treino junto hoje, então o seu também conta como junto.`
         : null
 
   const isWater = activity?.is_water ?? false
@@ -99,6 +107,7 @@ export function NewCheckInPage() {
     createCheckIn.mutate(
       {
         activityId: activity.id,
+        modalityName: choice?.modality ?? null,
         // Esforço só em treinos (issue #3); nos hábitos vai null.
         effort: activity.counts_as_workout ? effort : null,
         caption,
@@ -108,10 +117,12 @@ export function NewCheckInPage() {
       },
       {
         onSuccess: () => {
+          const points = formatPoints(activity.points)
           if (isWater) {
             water.draft.clear()
-            finish(`Meta de água batida! 💧 ${formatPoints(activity.points)}`)
-          } else finish(`Check-in publicado! ${formatPoints(activity.points)}`)
+            finish(`Meta de água batida! 💧 ${points}`)
+          } else if (coopOnly) finish(`Check-in publicado! ${points} para a Meta do Casal 💜`)
+          else finish(`Check-in publicado! ${points}`)
         },
       },
     )
@@ -162,12 +173,12 @@ export function NewCheckInPage() {
 
             {/* Atividades + Day Off ficam juntos: são as opções do dia. */}
             <div className="flex flex-col gap-2.5">
-              <ActivityPicker
+              <ActivitySelector
                 activities={challenge.activities}
-                selectedId={activity?.id ?? null}
-                doneIds={today.doneActivityIds}
+                day={myDay}
+                choice={choice}
                 disabled={today.isLoading || isCompressing}
-                onSelect={selectActivity}
+                onChoose={selectChoice}
               />
               <DayOffButton
                 cardsLeft={cardsLeft}
@@ -175,6 +186,8 @@ export function NewCheckInPage() {
                 onClick={() => setMode('day_off')}
               />
             </div>
+
+            {coopOnly && activity && <CoopOnlyNotice categoryName={activity.name} points={Number(activity.points)} />}
 
             {activity?.counts_as_workout && (
               <TogetherToggle

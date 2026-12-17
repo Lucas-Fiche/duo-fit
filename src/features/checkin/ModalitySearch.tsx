@@ -6,10 +6,10 @@ type Props = {
 }
 
 /**
- * Campo de busca do catálogo, com lupa e botão de limpar. Fica grudado no
+ * Campo de busca das modalidades, com lupa e botão de limpar. Fica grudado no
  * topo da folha enquanto a lista rola. Fonte de 16px para o iPhone não dar zoom.
  */
-export function CatalogSearch({ value, onChange }: Props) {
+export function ModalitySearch({ value, onChange }: Props) {
   return (
     // -top-5 = o respiro de cima da folha: assim a busca gruda rente à borda e a
     // lista não aparece numa faixa acima dela.
@@ -25,7 +25,7 @@ export function CatalogSearch({ value, onChange }: Props) {
           enterKeyHint="search"
           autoComplete="off"
           aria-label="Buscar modalidade"
-          placeholder="Buscar modalidade (ex.: corrida)"
+          placeholder="Buscar modalidade"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className="h-12 w-full rounded-md border-2 border-stroke bg-surface-container-low pr-11 pl-11 text-input text-on-surface outline-none placeholder:text-on-surface-variant/70 focus:border-coral focus:bg-surface-container-lowest"
