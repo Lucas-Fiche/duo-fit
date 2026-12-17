@@ -27,6 +27,12 @@ function FieldMessage({ id, error, hint }: { id: string; error?: string; hint?: 
   )
 }
 
+// Data/hora sem a aparência nativa (ver index.css): no iPhone o texto vai
+// para o topo do campo. A linha com a altura interna (48px - 2×2px de
+// borda) centraliza o texto na vertical.
+const DATE_LINE = 'leading-[2.75rem]'
+const isDateLike = (type?: string) => type === 'date' || type === 'time' || type === 'datetime-local'
+
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & FieldWrapperProps
 
 /** Campo de texto com rótulo e mensagem de erro. */
@@ -45,7 +51,7 @@ export function TextField({ label, error, hint, className, id, ...rest }: TextFi
         id={inputId}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? messageId : undefined}
-        className={cn(fieldClass, 'h-12', className)}
+        className={cn(fieldClass, 'h-12', isDateLike(rest.type) && DATE_LINE, className)}
         {...rest}
       />
       <FieldMessage id={messageId} error={error} hint={hint} />

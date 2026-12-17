@@ -195,6 +195,7 @@
 
   input::-webkit-date-and-time-value {
     text-align: left;
+    margin: 0;
   }
 
   /* Números de placar, streak e metas: algarismos de mesma largura e
