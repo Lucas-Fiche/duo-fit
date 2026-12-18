@@ -1,4 +1,4 @@
-import vsBadgeUrl from '@/assets/brand/vs-badge.webp'
+import vsGoldUrl from '@/assets/brand/vs-gold.webp'
 import { cardClasses, Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -8,24 +8,38 @@ import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import { PageSection } from '@/components/layout/PageSection'
 import { PartnerScoreTile } from './PartnerScoreTile'
+import { TugOfWarBar } from './TugOfWarBar'
 
-/** Seção "Placar Competitivo": um card branco com os dois lado a lado e o "VS" no meio. */
+/**
+ * Seção "Placar Competitivo" em clima de duelo: você à esquerda, o parceiro à
+ * direita, o VS dourado no meio e o cabo de guerra das capivaras na base.
+ */
 export function ScoreboardCard() {
   const { me, partner } = useChallenge()
   const { data: scores, isLoading } = useScoreboard()
 
   const myScore = scores?.find((score) => score.userId === me.user_id)
   const partnerScore = partner ? scores?.find((score) => score.userId === partner.user_id) : undefined
+  const myPoints = myScore?.points ?? 0
+  const partnerPoints = partnerScore?.points ?? 0
+  const diff = myPoints - partnerPoints
+  const hasBoth = Boolean(myScore && partnerScore && partner)
 
-  // Quem está na frente, em texto simples na cor de quem lidera (sem pílula).
+  // Pílula à direita do título: quem lidera (na cor dele) ou "Empate" neutro.
   function renderLeader() {
-    if (!myScore || !partnerScore || !partner) return null
-    const diff = myScore.points - partnerScore.points
-    if (diff === 0) return <span>Empate</span>
+    if (!hasBoth || !partner) return null
+    if (diff === 0) {
+      return (
+        <span className="rounded-full bg-surface-container-low px-2.5 py-1 font-display font-extrabold text-on-surface-variant">
+          Empate
+        </span>
+      )
+    }
     const leader = diff > 0 ? me : partner
+    const styles = PARTNER_STYLES[leader.color]
     return (
-      <span className={cn('font-display font-extrabold', PARTNER_STYLES[leader.color].text)}>
-        {firstName(leader.profile.display_name)} <span className="tabular">+{formatNumber(Math.abs(diff))}</span>
+      <span className={cn('rounded-full px-2.5 py-1 font-display font-extrabold', styles.softBg, styles.text)}>
+        🔥 {firstName(leader.profile.display_name)} <span className="tabular">+{formatNumber(Math.abs(diff))} pts</span>
       </span>
     )
   }
@@ -33,27 +47,33 @@ export function ScoreboardCard() {
   return (
     <PageSection title="Placar Competitivo" aside={renderLeader()}>
       {isLoading ? (
-        <Skeleton className="h-60 rounded-2xl" />
+        <Skeleton className="h-64 rounded-2xl" />
       ) : (
-        // Grade simétrica: colunas iguais nas pontas e o "VS" com a largura dele no meio.
-        <div className={cardClasses({ className: 'grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 p-5' })}>
-          <PartnerScoreTile member={me} score={myScore} isMe />
-          <div aria-hidden className="relative flex w-16 items-center justify-center">
-            {/* Linha vertical bem sutil atrás do selo */}
-            <span className="absolute inset-y-2 left-1/2 w-px -translate-x-1/2 bg-surface-container" />
-            {/* Selo "VS" das capivaras: WebP de 192px (3x os 64px da tela, nítido no
-                iPhone) com ~11 KB. Decorativo: os nomes já dizem quem disputa. */}
+        <div className={cardClasses({ className: 'p-4' })}>
+          {/* Grade simétrica: colunas iguais nas pontas e o VS com a largura dele no meio. */}
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <PartnerScoreTile member={me} score={myScore} isMe isLeader={hasBoth && diff > 0} />
+            {/* VS dourado: WebP de 192px (~11 KB), nítido até 64px em tela 3x. Decorativo. */}
             <img
-              src={vsBadgeUrl}
+              src={vsGoldUrl}
               alt=""
-              width={64}
-              height={64}
+              width={56}
+              height={56}
               decoding="async"
               draggable={false}
-              className="relative size-16 select-none"
+              className="size-14 object-contain drop-shadow-sm select-none sm:size-16"
             />
+            {partner && (
+              <PartnerScoreTile member={partner} score={partnerScore} isMe={false} isLeader={hasBoth && diff < 0} />
+            )}
           </div>
-          {partner && <PartnerScoreTile member={partner} score={partnerScore} isMe={false} />}
+
+          {partner && (
+            <TugOfWarBar
+              left={{ name: 'Você', color: me.color, points: myPoints }}
+              right={{ name: firstName(partner.profile.display_name), color: partner.color, points: partnerPoints }}
+            />
+          )}
         </div>
       )}
     </PageSection>

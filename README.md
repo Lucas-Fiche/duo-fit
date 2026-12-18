@@ -302,8 +302,10 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   Editar perfil e Histórico. As imagens ficam em
   `src/assets/mascots` como WebP de 400px (~25 KB cada), cortadas sem a borda transparente. Não
   coloque PNGs grandes em `public/`: o PWA guarda todo `.png` de lá no cache offline.
-- Selo "VS" das capivaras no placar da Home (`src/assets/brand/vs-badge.webp`): círculo recortado com
-  fundo transparente, 192px (3x os 64px exibidos), ~11 KB.
+- Placar da Home: VS dourado (`src/assets/brand/vs-gold.webp`, 192px para 56–64px exibidos, ~11 KB) e as
+  capivaras do cabo de guerra (`tug-left.webp` turquesa e `tug-right.webp` coral, 168px para 48–56px, ~8 KB
+  cada), com fundo transparente e cortadas sem a borda. Quando a cor cai no outro lado, a imagem é espelhada
+  via CSS (sem arquivo extra).
 - Livro de Conquistas (`src/features/achievements`): ícone do livro em `src/assets/brand/achievements-book.webp`
   (fundo recortado, 144px para 44px exibidos, ~11 KB). As 12 medalhas 3D ficam em `src/assets/achievements/`
   (WebP 160px, recortadas sem a borda transparente, 8 a 14 KB cada, ~123 KB no total), exibidas a 64px

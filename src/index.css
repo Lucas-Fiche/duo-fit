@@ -375,6 +375,29 @@
   }
 }
 
+/* Placar da Home: a capivara de quem lidera dá puxões curtos na corda,
+   para fora (--tug-dir: -1 à esquerda, 1 à direita). Só transform: leve. */
+@keyframes tug-pull {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateX(calc(var(--tug-dir, 1) * 3px)) rotate(calc(var(--tug-dir, 1) * 3deg));
+  }
+}
+
+.tug-pull {
+  transform-origin: 50% 90%;
+  animation: tug-pull 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tug-pull {
+    animation: none;
+  }
+}
+
 /* Livro de Conquistas: medalha bloqueada = a MESMA imagem com filtro cinza
    (sem segunda imagem para baixar; trocar de estado não depende da rede). */
 .medal-locked {
