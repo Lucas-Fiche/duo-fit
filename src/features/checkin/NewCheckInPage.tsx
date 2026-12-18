@@ -1,30 +1,32 @@
-import { CalendarClock, Info, Shield, X } from 'lucide-react'
+import { Shield } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
-import { Button, Card, ErrorMessage, IconButton } from '@/components/ui'
-import { formatPoints } from '@/constants/activities'
+import { Button, ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useActivateDayOff, useCreateCheckIn } from '@/hooks/useCheckInMutations'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
-import { formatDateBR } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { getErrorMessage } from '@/lib/errors'
 import type { FlashState } from '@/components/layout/FlashMessage'
 import { CaptionField } from './CaptionField'
+import { DayOffActiveNotice } from './DayOffActiveNotice'
 import { DayOffButton } from './DayOffButton'
 import { DayOffPanel } from './DayOffPanel'
 import { DiscardSheet } from './DiscardSheet'
 import { getDayOffBlockedReason } from './dayOffRules'
 import { EffortSelector } from './EffortSelector'
+import { NewCheckInHeader } from './NewCheckInHeader'
+import { NotStartedCard } from './NotStartedCard'
 import { ProofPicker } from './ProofPicker'
 import { PublishButton } from './PublishButton'
+import { publishFlash } from './publishFlash'
 import { ActivitySelector } from './picker/ActivitySelector'
 import { CoopOnlyNotice } from './picker/CoopOnlyNotice'
 import { choiceName, scoresInX1, summarizeMyDay, type CheckInChoice } from './selection'
-import { getPartnerTogetherLock } from './togetherRules'
+import { getPartnerTogetherLock, togetherLockMessage } from './togetherRules'
 import { TogetherToggle } from './TogetherToggle'
 import { useWaterCheckIn } from './water/useWaterCheckIn'
 import { WaterCheckInSection } from './water/WaterCheckInSection'
@@ -92,13 +94,7 @@ export function NewCheckInPage() {
   const togetherLock = choice ? getPartnerTogetherLock(today.partner?.checkIns ?? [], choice) : null
   const effectiveTogether = togetherLock ? togetherLock === 'together' : trainedTogether
   const partnerName = partner ? firstName(partner.profile.display_name) : 'Seu parceiro'
-  const chosenName = choice ? choiceName(choice) : ''
-  const togetherLockedMessage =
-    togetherLock === 'solo'
-      ? `${partnerName} já registrou ${chosenName} como treino individual hoje.`
-      : togetherLock === 'together'
-        ? `${partnerName} registrou ${chosenName} como treino junto hoje, então o seu também conta como junto.`
-        : null
+  const togetherLockedMessage = togetherLockMessage(togetherLock, partnerName, choice ? choiceName(choice) : '')
 
   const isWater = activity?.is_water ?? false
   // Meta de Água: garrafinhas do dia + meta pela pesagem (sem foto; só pontua com 100%).
@@ -126,13 +122,8 @@ export function NewCheckInPage() {
       },
       {
         onSuccess: () => {
-          const points = formatPoints(activity.points)
-          if (isWater) {
-            water.draft.clear()
-            finish(`Meta de água batida! 💧 ${points}`)
-          } else if (effectiveTogether) finish(`Treino de vocês dois publicado! 🤝 ${points}`)
-          else if (coopOnly) finish(`Check-in publicado! ${points} para a Meta do Casal 💜`)
-          else finish(`Check-in publicado! ${points}`)
+          if (isWater) water.draft.clear()
+          finish(publishFlash({ points: activity.points, isWater, together: effectiveTogether, coopOnly }))
         },
       },
     )
@@ -148,23 +139,11 @@ export function NewCheckInPage() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-28">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-stroke bg-surface px-4 pt-4 pb-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-display text-label-lg font-extrabold text-on-surface-variant">Registro diário</span>
-          <h1 className="font-display text-headline-lg font-black tracking-tight text-on-surface">Novo Check-in</h1>
-        </div>
-        <IconButton label="Fechar" onClick={close}>
-          <X className="size-5" />
-        </IconButton>
-      </header>
+      <NewCheckInHeader onClose={close} />
 
       <main className="flex flex-col gap-7 px-4 pt-5">
         {!timing.hasStarted ? (
-          <Card className="flex flex-col items-center gap-2 py-8 text-center">
-            <CalendarClock className="size-8 text-primary" aria-hidden />
-            <p className="font-display text-title-md">O desafio começa em {formatDateBR(challenge.start_date)}</p>
-            <p className="text-body-sm text-on-surface-variant">Os check-ins são liberados a partir desse dia.</p>
-          </Card>
+          <NotStartedCard startDate={challenge.start_date} />
         ) : mode === 'day_off' ? (
           <DayOffPanel
             cardsLeft={cardsLeft ?? 0}
@@ -174,12 +153,7 @@ export function NewCheckInPage() {
           />
         ) : (
           <>
-            {today.me.dayOff && (
-              <div className="flex items-start gap-2 rounded-2xl border-2 border-tertiary-line bg-tertiary-soft p-3 text-body-sm text-on-tertiary-container">
-                <Info className="mt-px size-4 shrink-0 text-tertiary" aria-hidden />
-                Você está de Day Off hoje. Se registrar um treino, o Day Off volta para o seu saldo.
-              </div>
-            )}
+            {today.me.dayOff && <DayOffActiveNotice />}
 
             {/* Atividades + Day Off ficam juntos: são as opções do dia. */}
             <div className="flex flex-col gap-2.5">

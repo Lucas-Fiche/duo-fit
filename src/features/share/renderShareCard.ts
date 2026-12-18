@@ -1,6 +1,7 @@
 import heartUrl from '@/assets/brand/duofit-heart.webp'
 import goalReachedUrl from '@/assets/mascots/goal-reached.webp'
 import type { AchievementKey } from '@/constants/achievements'
+import { formatNumber } from '@/constants/activities'
 import type { PartnerColor } from '@/types/domain'
 import type { ShareCardInput, ShareOutcome } from './shareCardTypes'
 
@@ -214,7 +215,7 @@ function drawScores(ctx: CanvasRenderingContext2D, input: ShareCardInput, x: num
     ctx.fillText(name, cx + 12, y + 24)
     ctx.font = `900 76px ${DISPLAY}`
     ctx.fillStyle = color
-    ctx.fillText(formatPoints(player.points), cx, y + 104)
+    ctx.fillText(formatNumber(player.points), cx, y + 104)
     ctx.font = `700 30px ${BODY}`
     ctx.fillStyle = COLORS.muted
     ctx.fillText('pontos', cx, y + 160)
@@ -228,10 +229,6 @@ function drawScores(ctx: CanvasRenderingContext2D, input: ShareCardInput, x: num
     ctx.lineTo(x + w / 2, y + 170)
     ctx.stroke()
   }
-}
-
-function formatPoints(value: number) {
-  return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
 }
 
 /** Desenha o card e devolve o PNG. */

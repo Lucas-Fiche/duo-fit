@@ -23,3 +23,15 @@ export function getPartnerTogetherLock(partnerCheckIns: CheckIn[], choice: Check
   if (!same) return null
   return same.trained_together ? 'together' : 'solo'
 }
+
+/** Explicação mostrada no toggle travado (null quando ele está livre). */
+export function togetherLockMessage(
+  lock: 'solo' | 'together' | null,
+  partnerName: string,
+  modalityName: string,
+): string | null {
+  if (lock === 'solo') return `${partnerName} já registrou ${modalityName} como treino individual hoje.`
+  if (lock === 'together')
+    return `${partnerName} registrou ${modalityName} como treino junto hoje, então o seu também conta como junto.`
+  return null
+}

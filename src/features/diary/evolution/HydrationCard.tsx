@@ -1,5 +1,4 @@
 import { memo } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from 'recharts'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, ErrorMessage, Skeleton } from '@/components/ui'
 import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
@@ -9,11 +8,11 @@ import { useWaterLogs } from '@/hooks/useDiary'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { formatWeekdayDay } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
-import { firstName } from '@/lib/names'
 import type { MemberWithProfile } from '@/types/domain'
-import { ChartTooltip, SeriesDot } from './ChartTooltip'
+import { memberName, membersByColor } from './chartMembers'
+import { SeriesDot } from './ChartTooltip'
 import { DataTable } from './DataTable'
-import { GlossyBar } from './GlossyBar'
+import { MemberBarChart } from './MemberBarChart'
 import { summarizeWater, type WaterMemberSummary } from './waterStats'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -24,7 +23,7 @@ function MemberWaterTile({ member, summary }: { member: MemberWithProfile; summa
     <div className="flex flex-col gap-1 rounded-md border-2 border-stroke bg-surface-container-low p-3">
       <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-on-surface">
         <SeriesDot color={SERIES_COLORS[member.color]} />
-        <span className="truncate">{firstName(member.profile.display_name)}</span>
+        <span className="truncate">{memberName(member)}</span>
       </span>
       <span className="tabular font-display text-[26px] leading-[30px] font-extrabold tracking-tight text-on-surface">
         {formatLiters(summary.totalMl)}
@@ -45,8 +44,7 @@ export const HydrationCard = memo(function HydrationCard() {
   const { challenge } = useChallenge()
   const timing = useChallengeTiming()
   const waterLogs = useWaterLogs()
-  // Ordem fixa por cor (coral primeiro): a cor segue a pessoa.
-  const members = [...challenge.members].sort((a, b) => a.color.localeCompare(b.color))
+  const members = membersByColor(challenge.members)
 
   if (waterLogs.isLoading) return <Skeleton className="h-96 rounded-2xl" />
   if (waterLogs.error) return <ErrorMessage message={getErrorMessage(waterLogs.error)} />
@@ -60,7 +58,6 @@ export const HydrationCard = memo(function HydrationCard() {
     label: formatWeekdayDay(day.date),
     ...Object.fromEntries(members.map((member) => [member.user_id, day.byUser[member.user_id] / 1000])),
   }))
-  const memberName = (member: MemberWithProfile) => firstName(member.profile.display_name)
   // Teto do eixo: o maior dia arredondado para cima (mínimo 3 L).
   const maxLiters = Math.max(3, ...days.flatMap((day) => Object.values(day.byUser).map((ml) => Math.ceil(ml / 1000))))
 
@@ -76,60 +73,21 @@ export const HydrationCard = memo(function HydrationCard() {
         {days.length > 0 && (
           <div className="flex flex-col gap-2">
             <span className="font-display text-label-lg font-extrabold text-on-surface">Últimos 7 dias</span>
-            <div className="h-44" role="img" aria-label="Gráfico de barras com litros de água por dia de cada um">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barGap={2} barCategoryGap="24%">
-                  <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} strokeWidth={1} />
-                  <XAxis
-                    dataKey="label"
-                    tickLine={false}
-                    axisLine={false}
-                    interval={0}
-                    tick={{ fill: CHART_COLORS.axisText, fontSize: 10 }}
-                  />
-                  <YAxis
-                    domain={[0, maxLiters]}
-                    allowDecimals={false}
-                    tickCount={maxLiters + 1}
-                    tickFormatter={(value: number) => `${value} L`}
-                    tickLine={false}
-                    axisLine={false}
-                    width={30}
-                    tick={{ fill: CHART_COLORS.axisText, fontSize: 11 }}
-                  />
-                  <Tooltip
-                    shared={false}
-                    cursor={{ fill: CHART_COLORS.grid, fillOpacity: 0.4 }}
-                    content={({ active, payload }) => {
-                      const item = payload?.[0]
-                      const member = members.find((m) => m.user_id === item?.dataKey)
-                      if (!active || !item || !member) return null
-                      const liters = Number(item.value)
-                      return (
-                        <ChartTooltip title={String(item.payload?.label ?? '')}>
-                          <span className="inline-flex items-center gap-1.5">
-                            <SeriesDot color={SERIES_COLORS[member.color]} />
-                            {memberName(member)}: {liters > 0 ? formatLiters(liters * 1000) : 'sem registro'}
-                          </span>
-                        </ChartTooltip>
-                      )
-                    }}
-                  />
-                  {members.map((member) => (
-                    <Bar
-                      key={member.user_id}
-                      dataKey={member.user_id}
-                      name={memberName(member)}
-                      fill={SERIES_COLORS[member.color]}
-                      maxBarSize={16}
-                      // Acabamento 3D das barras da Home (topo em cápsula, relevo e brilho).
-                      shape={(props: BarShapeProps) => <GlossyBar {...props} />}
-                      isAnimationActive={false}
-                    />
-                  ))}
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <MemberBarChart
+              data={data}
+              members={members}
+              ariaLabel="Gráfico de barras com litros de água por dia de cada um"
+              maxBarSize={16}
+              barCategoryGap="24%"
+              xAxis={{ interval: 0, tick: { fill: CHART_COLORS.axisText, fontSize: 10 } }}
+              yAxis={{
+                domain: [0, maxLiters],
+                tickCount: maxLiters + 1,
+                tickFormatter: (value: number) => `${value} L`,
+                width: 30,
+              }}
+              formatValue={(liters) => (liters > 0 ? formatLiters(liters * 1000) : 'sem registro')}
+            />
             <DataTable
               caption="Litros de água por dia"
               columns={['Dia', ...members.map(memberName)]}
