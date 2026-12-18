@@ -295,6 +295,9 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Botões em `buttonClasses()` (`src/components/ui/buttonStyles.ts`). O efeito "afundar" vem da
   utilidade `press-3d`: a base é uma sombra sólida que some ao pressionar, sem mexer no layout.
 - Coral `#F26444` para preenchimentos; `#C94629` para texto/links coral (contraste AA).
+- Barras de progresso de destaque (Meta Cooperativa, cabo de guerra do Placar e Livro de Conquistas) usam o
+  mesmo acabamento 3D: trilha e cores em `src/components/ui/progressStyles.ts` (16px, relevo na base) e o fio
+  de brilho no topo em `<ProgressGloss>`. As mini barras dos cards de conquista ficam simples, sem brilho.
 - Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações, prêmios e nas falas dos mascotes.
 - Mascotes: a dupla de capivaras (coral e turquesa) em `<Mascot pose="...">`
   (`src/components/brand/Mascot.tsx`), nos momentos-chave: Sala de espera, cutucada e treino do

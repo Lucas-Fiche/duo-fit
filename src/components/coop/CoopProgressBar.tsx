@@ -1,5 +1,7 @@
 import { Check } from 'lucide-react'
 import { formatNumber } from '@/constants/activities'
+import { ProgressGloss } from '@/components/ui/ProgressGloss'
+import { PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from '@/components/ui/progressStyles'
 import { cn } from '@/lib/cn'
 
 export type CoopSegment = {
@@ -56,7 +58,7 @@ export function CoopProgressBar({ segments, goal, reward, compact }: Props) {
             aria-valuemax={goal}
             aria-valuenow={Math.min(total, goal)}
             aria-valuetext={`${formatNumber(total)} de ${formatNumber(goal)} pontos (${Math.floor(percent)}%)`}
-            className="relative h-4 overflow-hidden rounded-full bg-surface-container-high"
+            className={cn('relative', PROGRESS_TRACK)}
           >
             <div className="flex h-full">
               {visible.map((segment, index) => (
@@ -65,6 +67,7 @@ export function CoopProgressBar({ segments, goal, reward, compact }: Props) {
                   className={cn(
                     'h-full shrink transition-[flex-basis] duration-[240ms] ease-enter',
                     segment.color,
+                    PROGRESS_FILL_DEPTH,
                     // Fio de 2px na cor do card entre as fatias.
                     index > 0 && 'border-l-2 border-surface-container-lowest',
                     index === visible.length - 1 && 'rounded-r-full',
@@ -73,16 +76,8 @@ export function CoopProgressBar({ segments, goal, reward, compact }: Props) {
                 />
               ))}
             </div>
-            {/* Brilho do Duolingo: um fio claro na parte de cima da parte
-                preenchida, que dá volume sem poluir. Só aparece com fatias
-                largas o bastante para ele caber. */}
-            {filledPercent >= GLOSS_MIN_PERCENT && (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute top-[3px] left-2 h-1 rounded-full bg-white/35"
-                style={{ width: `calc(${filledPercent}% - 16px)` }}
-              />
-            )}
+            {/* Brilho no topo do trecho preenchido, só com fatias largas o bastante. */}
+            {filledPercent >= GLOSS_MIN_PERCENT && <ProgressGloss to={filledPercent} />}
           </div>
 
           {/* Marcos de 25/50/75% logo abaixo da trilha: acendem (roxo) quando

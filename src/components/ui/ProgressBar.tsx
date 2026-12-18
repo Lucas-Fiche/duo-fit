@@ -1,11 +1,16 @@
 import { cn } from '@/lib/cn'
+import { ProgressGloss } from './ProgressGloss'
+import { COOP_FILL, PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from './progressStyles'
 
 type ProgressBarProps = {
   value: number
   max: number
   tone?: 'coral' | 'teal' | 'cooperative' | 'water'
   label: string
-  /** Barra mais grossa (h-4), para destaque (ex.: Livro de Conquistas). */
+  /**
+   * Barra de destaque (ex.: Livro de Conquistas): o mesmo acabamento 3D da
+   * Meta Cooperativa (16px, relevo na base e brilho no topo).
+   */
   thick?: boolean
   className?: string
 }
@@ -13,11 +18,14 @@ type ProgressBarProps = {
 const FILL = {
   coral: 'bg-coral',
   teal: 'bg-teal-accent',
-  cooperative: 'bg-tertiary',
+  cooperative: COOP_FILL,
   water: 'bg-water-shade',
 }
 
-/** Barra de progresso em pílula (Meta Cooperativa, progresso do Setup). */
+/** Abaixo disso (em %) o brilho ficaria só um ponto; igual à Meta Cooperativa. */
+const GLOSS_MIN_PERCENT = 8
+
+/** Barra de progresso em pílula (Livro de Conquistas, meta de água, progresso do Setup). */
 export function ProgressBar({ value, max, tone = 'cooperative', label, thick, className }: ProgressBarProps) {
   const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
   return (
@@ -28,15 +36,22 @@ export function ProgressBar({ value, max, tone = 'cooperative', label, thick, cl
       aria-valuemax={max}
       aria-valuenow={value}
       className={cn(
-        'w-full overflow-hidden rounded-full bg-surface-container-high',
-        thick ? 'h-4' : 'h-2',
+        'relative w-full',
+        thick ? PROGRESS_TRACK : 'h-2 overflow-hidden rounded-full bg-surface-container-high',
         className,
       )}
     >
       <div
-        className={cn('h-full rounded-full transition-[width] duration-[240ms] ease-enter', FILL[tone])}
+        className={cn(
+          'h-full rounded-full transition-[width] duration-[240ms] ease-enter',
+          FILL[tone],
+          thick && PROGRESS_FILL_DEPTH,
+        )}
         style={{ width: `${percent}%` }}
       />
+      {thick && percent >= GLOSS_MIN_PERCENT && (
+        <ProgressGloss to={percent} className="transition-[width] duration-[240ms] ease-enter" />
+      )}
     </div>
   )
 }

@@ -1,8 +1,7 @@
+import { COOP_FILL, PARTNER_FILL } from '@/components/ui/progressStyles'
 import { firstName } from '@/lib/names'
 import type { MemberWithProfile, ScoreboardEntry } from '@/types/domain'
 import type { CoopSegment } from './CoopProgressBar'
-
-const MEMBER_COLOR = { coral: 'bg-coral-accent', teal: 'bg-teal-accent' } as const
 
 /**
  * Fatias da barra: um por parceiro (na cor dele, na ordem de entrada no
@@ -18,7 +17,10 @@ export function buildCoopSegments(
     label: firstName(member.profile.display_name),
     // Fatia da meta = tudo que a pessoa somou (inclui check-ins extras da mesma categoria).
     points: scores?.find((score) => score.userId === member.user_id)?.coopPoints ?? 0,
-    color: MEMBER_COLOR[member.color],
+    color: PARTNER_FILL[member.color],
   }))
-  return [...memberSegments, { key: 'bonus', label: 'Bônus Juntos', shortLabel: 'Bônus', points: bonusPoints, color: 'bg-tertiary' }]
+  return [
+    ...memberSegments,
+    { key: 'bonus', label: 'Bônus Juntos', shortLabel: 'Bônus', points: bonusPoints, color: COOP_FILL },
+  ]
 }

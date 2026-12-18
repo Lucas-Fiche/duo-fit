@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import tugLeftUrl from '@/assets/brand/tug-left.webp'
 import tugRightUrl from '@/assets/brand/tug-right.webp'
 import { formatNumber } from '@/constants/activities'
+import { PARTNER_FILL, PROGRESS_FILL_DEPTH, PROGRESS_TRACK, ProgressGloss } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import type { PartnerColor } from '@/types/domain'
 
@@ -19,17 +20,11 @@ const CAPYBARA: Record<PartnerColor, { src: string; naturalSide: 'left' | 'right
   coral: { src: tugRightUrl, naturalSide: 'right' },
 }
 
-// Degradê do lado de cada um: mais escuro na ponta, mais claro perto do nó.
-const FILL: Record<PartnerColor, { left: string; right: string }> = {
-  teal: {
-    left: 'bg-linear-to-r from-teal-shade to-teal-accent',
-    right: 'bg-linear-to-l from-teal-shade to-teal-accent',
-  },
-  coral: {
-    left: 'bg-linear-to-r from-coral-shade to-coral',
-    right: 'bg-linear-to-l from-coral-shade to-coral',
-  },
-}
+// Folga do brilho em volta do nó (raio de 10px + 2px de respiro), para ele não passar por baixo.
+const KNOT_GAP_PX = 12
+
+/** Anima junto as fatias, os brilhos e o nó quando o placar muda. */
+const MOVE = 'duration-500 ease-out motion-reduce:transition-none'
 
 /** % da corda do lado esquerdo: 50/50 no empate; senão proporcional, entre 15 e 85 (ninguém some). */
 function tugLeftPercent(leftPoints: number, rightPoints: number) {
@@ -51,27 +46,48 @@ export function TugOfWarBar({ left, right }: Props) {
     <div role="img" aria-label={label} className="mt-4 flex items-center border-t-2 border-stroke/60 pt-3">
       <TugCapybara side="left" color={left.color} pulling={leader === 'left'} />
 
-      {/* -mx-2 + z-10: a ponta da corda de cada capivara entra por baixo da barra. */}
-      <div className="relative z-10 -mx-2 flex h-3.5 flex-1 items-center rounded-full bg-surface-container">
+      {/* -mx-2 + z-10: a ponta da corda de cada capivara entra por baixo da barra.
+          Trilha, cores, relevo e brilho são os mesmos da Meta Cooperativa. */}
+      <div className="relative z-10 -mx-2 flex-1">
+        <div className={cn('relative', PROGRESS_TRACK)}>
+          <span
+            className={cn(
+              'absolute inset-y-0 left-0 transition-[width]',
+              MOVE,
+              PARTNER_FILL[left.color],
+              PROGRESS_FILL_DEPTH,
+            )}
+            style={{ width: `${leftPercent}%` }}
+          />
+          <span
+            className={cn(
+              'absolute inset-y-0 right-0 transition-[width]',
+              MOVE,
+              PARTNER_FILL[right.color],
+              PROGRESS_FILL_DEPTH,
+            )}
+            style={{ width: `${100 - leftPercent}%` }}
+          />
+          {/* Um brilho por metade, parando antes do nó. */}
+          <ProgressGloss to={leftPercent} insetEnd={KNOT_GAP_PX} className={cn('transition-[width]', MOVE)} />
+          <ProgressGloss
+            from={leftPercent}
+            to={100}
+            insetStart={KNOT_GAP_PX}
+            className={cn('transition-[left,width]', MOVE)}
+          />
+        </div>
+        {/* Nó da corda: fora da trilha (que recorta) para poder ser maior que ela. */}
         <span
           className={cn(
-            'absolute inset-y-0 left-0 rounded-l-full transition-[width] duration-500 ease-out motion-reduce:transition-none',
-            FILL[left.color].left,
+            'absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-gold shadow-[inset_0_-2px_0_rgb(0_0_0/0.15),0_1px_2px_rgb(0_0_0/0.2)] transition-[left]',
+            MOVE,
           )}
-          style={{ width: `${leftPercent}%` }}
-        />
-        <span
-          className={cn(
-            'absolute inset-y-0 right-0 rounded-r-full transition-[width] duration-500 ease-out motion-reduce:transition-none',
-            FILL[right.color].right,
-          )}
-          style={{ width: `${100 - leftPercent}%` }}
-        />
-        {/* Nó da corda: marca onde está o "meio" agora. */}
-        <span
-          className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-gold shadow-sm transition-[left] duration-500 ease-out motion-reduce:transition-none"
           style={{ left: `${leftPercent}%` }}
-        />
+        >
+          {/* Brilho do nó, no mesmo espírito do da barra. */}
+          <span aria-hidden className="absolute top-[2px] left-1/2 h-1 w-2 -translate-x-1/2 rounded-full bg-white/60" />
+        </span>
       </div>
 
       <TugCapybara side="right" color={right.color} pulling={leader === 'right'} />
