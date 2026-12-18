@@ -1,11 +1,25 @@
 import { buttonClasses } from '@/components/ui'
 
-/** Ação principal da linha ("Fazer agora", "Cutucar"): coral cheio, tátil. */
-export const rowPrimaryAction = buttonClasses({ variant: 'primary', size: 'sm' })
+// Botões compactos das linhas do Status de Hoje (ícone some abaixo de 360px), todos com a mesma altura
+// (h-9) para as duas linhas ficarem alinhadas. A hierarquia vem da cor:
 
-/** Ação secundária da linha ("Ver e reagir", "Registrar mais"): branco com borda, tátil. */
-export const rowSecondaryAction = buttonClasses({ variant: 'outline', size: 'sm' })
+/** Ação do dia ("Fazer check-in"): coral cheio, tátil. */
+export const rowPrimaryAction = buttonClasses({
+  variant: 'primary',
+  size: 'sm',
+  className: 'whitespace-nowrap max-[359px]:px-2.5',
+})
 
-/** Ação em largura total embaixo da linha do parceiro ("Ver treino e reagir", "Cutucar"). */
-export const rowWideSecondaryAction = buttonClasses({ variant: 'outline', size: 'md', fullWidth: true })
-export const rowWidePrimaryAction = buttonClasses({ variant: 'primary', size: 'md', fullWidth: true })
+/** Minha ação depois de treinar ("Registrar mais"): coral claro, um degrau abaixo. */
+export const rowSoftAction = buttonClasses({
+  variant: 'soft',
+  size: 'sm',
+  className: 'whitespace-nowrap max-[359px]:px-2.5',
+})
+
+/** Ações sobre o parceiro ("Ver treino", "Cutucar"): branco neutro, sem disputar com a minha. */
+export const rowNeutralAction = buttonClasses({
+  variant: 'tonal',
+  size: 'sm',
+  className: 'whitespace-nowrap max-[359px]:px-2.5',
+})

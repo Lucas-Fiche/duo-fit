@@ -307,8 +307,8 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   mesmas das barras da Home.
 - Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações, prêmios e nas falas dos mascotes.
 - Mascotes: a dupla de capivaras (coral e turquesa) em `<Mascot pose="...">`
-  (`src/components/brand/Mascot.tsx`), nos momentos-chave: Sala de espera, cutucada e treino do
-  parceiro na Home, Day Off, meta cooperativa batida, Diário vazio, confirmação de cancelar desafio,
+  (`src/components/brand/Mascot.tsx`), nos momentos-chave: Login, Sala de espera, faixa "Dupla completa hoje"
+  na Home, Day Off, meta cooperativa batida, Diário vazio, confirmação de cancelar desafio,
   Editar perfil e Histórico. As imagens ficam em
   `src/assets/mascots` como WebP de 400px (~25 KB cada), cortadas sem a borda transparente. Não
   coloque PNGs grandes em `public/`: o PWA guarda todo `.png` de lá no cache offline.

@@ -159,7 +159,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
 - **Treino junto = um card só**, colorido (degradê coral → magenta → roxo, borda clara e base roxa funda), diferente do card branco dos treinos solo e do roxo liso do Day Off. Sobre o degradê tudo fica em branco ou em pílula: nome em branco, avatar com anel branco por fora do anel da cor, “Contabilizado” numa pílula escura translúcida, pontos em branco, ícone da modalidade num quadradinho branco e bolinhas de esforço douradas. As reações ficam num bloco branco na base do card. O selo 3D **Treino em Casal** (`src/assets/brand/selo-treino-casal.webp`) sai do canto superior direito da foto; sem foto, fica ao lado da modalidade. A cópia do parceiro não aparece. Ele entra nos filtros Meus e Parceiro dos dois.
-- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino e reagir 👏” da Home já abre filtrado no parceiro.
+- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) já abre filtrado no parceiro.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
@@ -225,8 +225,16 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 ## Cutucada
 
-- Na Home (card Status de Hoje), a linha do parceiro tem o status à esquerda, o mascote compacto à direita e o botão em largura total embaixo. Se o parceiro ainda não treinou: mascote com megafone, “Bora cutucar pra não quebrar o streak? 📣” embaixo do nome e o botão **Cutucar {nome} 📣** (1 por dia, respeitando a preferência “Permitir cutucadas”). Ao cutucar, o mascote dá um pulinho (só sem “reduzir movimento”) e a linha vira “Cutucada enviada! 📣”. Se o parceiro desativou as cutucadas, a linha só avisa, sem mascote.
-- Se já treinou: a dupla comemorando e o botão **Ver treino e reagir 👏**.
+- Na Home, o card **Status de Hoje** tem duas linhas espelhadas, com a mesma estrutura e altura: o parceiro em cima e **Você** embaixo. Cada linha mostra um círculo de status (✓ verde quando já treinou, relógio cinza quando ainda não, escudo roxo no Day Off), o primeiro nome (cortado com reticências se for longo) e um subtítulo:
+  - já treinou: “Treinou às 07:45” (horário do 1º treino, no fuso do desafio); com mais de um treino no dia, a forma curta com a contagem: “às 07:45 · 2 hoje”;
+  - ainda não treinou: “Ainda não treinou”;
+  - de Day Off: “De Day Off hoje”.
+- O botão compacto à direita segue a hierarquia: o meu é o destaque, o do parceiro é neutro (branco), e nenhum leva emoji.
+  - Parceiro treinou: **Ver treino** (abre o Diário filtrado no parceiro).
+  - Parceiro não treinou: **Cutucar** (1 por dia, respeitando a preferência “Permitir cutucadas”). Depois de cutucar vira “✓ Cutucado”. Se ele desativou as cutucadas, aparece só o aviso “Cutucadas desativadas”.
+  - Parceiro de Day Off: sem botão.
+  - Eu não treinei: **Fazer check-in** (coral cheio). Já treinei: **Registrar mais** (coral claro). De Day Off: **Treinar** (coral claro; o Day Off volta para o saldo).
+- Quando **os dois** já treinaram, aparece no pé do card a faixa roxa **“Dupla completa hoje”** (“Os dois já garantiram o check-in”), com a dupla de capivaras comemorando. Com um só (ou nenhum) treino, a faixa não aparece.
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
 

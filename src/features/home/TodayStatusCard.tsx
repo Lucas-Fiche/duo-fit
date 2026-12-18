@@ -7,6 +7,7 @@ import { formatDateBR, formatWeekdayShort } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
 import { PageSection } from '@/components/layout/PageSection'
 import { MyTodayRow } from './MyTodayRow'
+import { DuoCompleteBanner } from './DuoCompleteBanner'
 import { PartnerTodayRow } from './PartnerTodayRow'
 import { TodayRow } from './TodayRow'
 
@@ -24,6 +25,7 @@ export function TodayStatusCard() {
           iconBg="bg-primary-soft"
           title={`O desafio começa em ${formatDateBR(challenge.start_date)}`}
           subtitle="Os check-ins são liberados a partir desse dia."
+          wrap
         />
       )
     }
@@ -38,16 +40,19 @@ export function TodayStatusCard() {
     if (today.error) return <ErrorMessage message={getErrorMessage(today.error)} />
     return (
       <>
-        {today.partner && <PartnerTodayRow status={today.partner} />}
-        <MyTodayRow status={today.me} />
+        {/* Duas linhas espelhadas separadas por um fio fino. */}
+        <div className="flex flex-col divide-y divide-slate-100">
+          {today.partner && <PartnerTodayRow status={today.partner} />}
+          <MyTodayRow status={today.me} />
+        </div>
+        {today.me.trainedToday && today.partner?.trainedToday && <DuoCompleteBanner />}
       </>
     )
   }
 
   return (
     <PageSection title="Status de Hoje" aside={formatWeekdayShort(timing.today)}>
-      {/* Linhas separadas por um fio (lista estilo Apple), sem caixas dentro da caixa. */}
-      <Card className="flex flex-col divide-y-2 divide-stroke py-4">{renderContent()}</Card>
+      <Card className="flex flex-col">{renderContent()}</Card>
     </PageSection>
   )
 }

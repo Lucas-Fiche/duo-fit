@@ -8,6 +8,8 @@ export type PersonDayStatus = {
   trainedToday: boolean
   /** Primeiro treino do dia (para mostrar "07:45"). */
   firstWorkout: CheckIn | null
+  /** Quantos treinos a pessoa registrou hoje. */
+  workoutCount: number
   /** Day Off ativo hoje (não estornado). */
   dayOff: CheckIn | null
 }
@@ -18,6 +20,7 @@ function summarize(checkIns: CheckIn[]): PersonDayStatus {
     checkIns,
     trainedToday: workouts.length > 0,
     firstWorkout: workouts[0] ?? null,
+    workoutCount: workouts.length,
     dayOff: checkIns.find((checkIn) => checkIn.kind === 'day_off' && !checkIn.refunded_at) ?? null,
   }
 }

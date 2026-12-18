@@ -3,7 +3,6 @@ import dayOffUrl from '@/assets/mascots/day-off.webp'
 import editProfileUrl from '@/assets/mascots/edit-profile.webp'
 import goalReachedUrl from '@/assets/mascots/goal-reached.webp'
 import historyUrl from '@/assets/mascots/history.webp'
-import nudgeUrl from '@/assets/mascots/nudge.webp'
 import trainingUrl from '@/assets/mascots/training.webp'
 import waitingUrl from '@/assets/mascots/waiting.webp'
 
@@ -16,8 +15,6 @@ import waitingUrl from '@/assets/mascots/waiting.webp'
 export const MASCOT_IMAGES = {
   /** Turquesa sentada no banco, olhando o relógio, com a plaquinha "Cadê você?". */
   waiting: { src: waitingUrl, width: 400, height: 392 },
-  /** Coral com megafone + turquesa com bandeirinha de coração. */
-  nudge: { src: nudgeUrl, width: 400, height: 255 },
   /** Coral deitada no tapete, de óculos escuros e água de coco. */
   'day-off': { src: dayOffUrl, width: 400, height: 277 },
   /** A dupla comemorando com troféu e coração roxo. */

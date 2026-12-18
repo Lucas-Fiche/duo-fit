@@ -1,25 +1,21 @@
-import { Check, CircleCheck, Clock, Hand, Shield } from 'lucide-react'
+import { Check, Eye, Hand } from 'lucide-react'
 import { Link } from 'react-router'
-import { Mascot } from '@/components/brand/Mascot'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useSendNudge } from '@/hooks/useCheckInMutations'
 import { useTodayNudges } from '@/hooks/useChallengeData'
 import type { PersonDayStatus } from '@/hooks/useTodayStatus'
-import { formatTime } from '@/lib/dates'
-import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
 import { firstName } from '@/lib/names'
 import { TodayRow } from './TodayRow'
-import { rowWidePrimaryAction, rowWideSecondaryAction } from './todayRowActions'
-
-// Mascote cabe inteiro na caixa de 96×64 da linha, sem distorcer.
-const MASCOT_FIT = 'max-h-full w-full object-contain'
+import { rowNeutralAction } from './todayRowActions'
+import { DAY_OFF_ICON, DONE_ICON, PENDING_ICON } from './todayRowIcons'
+import { trainedSubtitle } from './todayRowStatus'
 
 /**
- * Situação do parceiro hoje:
- *  - já treinou → "Ver e reagir" (abre o treino no Diário)
+ * Linha do parceiro no Status de Hoje (mesma estrutura da minha):
+ *  - já treinou → "Ver treino" (abre os treinos dele no Diário)
  *  - de Day Off → só informa
- *  - não treinou → "Cutucar"
+ *  - não treinou → "Cutucar" (1 por dia, se ele permitir cutucadas)
  */
 export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
   const { challenge, me, partner } = useChallenge()
@@ -29,85 +25,63 @@ export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
   if (!partner) return null
   const name = firstName(partner.profile.display_name)
 
-  if (status.firstWorkout) {
+  if (status.trainedToday) {
     return (
       <TodayRow
-        icon={<CircleCheck className="size-5 text-success" aria-hidden />}
-        iconBg="bg-success-container"
-        title={`${name} já treinou hoje`}
-        subtitle={formatTime(status.firstWorkout.created_at, challenge.timezone)}
-        media={<Mascot pose="goal-reached" className={MASCOT_FIT} />}
-      >
-        <Link
-          to="/diario?filtro=parceiro"
-          className={rowWideSecondaryAction}
-          aria-label={`Ver o treino de ${name} e reagir`}
+        {...DONE_ICON}
+        title={name}
+        subtitle={trainedSubtitle(status, challenge.timezone)}
+        action={
+          <Link to="/diario?filtro=parceiro" className={rowNeutralAction} aria-label={`Ver o treino de ${name}`}>
+            <Eye className="size-4 max-[359px]:hidden" aria-hidden /> Ver treino
+          </Link>
+        }
+      />
+    )
+  }
+
+  if (status.dayOff) return <TodayRow {...DAY_OFF_ICON} title={name} subtitle="De Day Off hoje" />
+
+  const nudgeSent = sendNudge.isSuccess || (nudges?.some((nudge) => nudge.from_user === me.user_id) ?? false)
+
+  function renderAction() {
+    if (nudgeSent) {
+      // aria-live: o leitor de tela anuncia a confirmação logo após o toque.
+      return (
+        <span
+          aria-live="polite"
+          className="inline-flex h-9 items-center gap-1 font-display text-[13px] font-extrabold whitespace-nowrap text-success"
         >
-          Ver treino e reagir 👏
-        </Link>
-      </TodayRow>
-    )
-  }
-
-  if (status.dayOff) {
+          <Check className="size-4" strokeWidth={3} aria-hidden /> Cutucado
+        </span>
+      )
+    }
+    if (!partner?.profile.allow_nudges) {
+      return (
+        <span className="block max-w-24 text-right text-label-sm text-on-surface-variant">Cutucadas desativadas</span>
+      )
+    }
     return (
-      <TodayRow
-        icon={<Shield className="size-5 text-tertiary" aria-hidden />}
-        iconBg="bg-tertiary-container"
-        title={`${name} está de Day Off hoje`}
-        subtitle="Day Off ativo"
-      />
-    )
-  }
-
-  const alreadyNudged = nudges?.some((nudge) => nudge.from_user === me.user_id) ?? false
-  const nudgesAllowed = partner.profile.allow_nudges
-
-  const nudgeSent = alreadyNudged || sendNudge.isSuccess
-
-  // Cutucadas desativadas pelo parceiro: só informa, sem mascote.
-  if (!nudgesAllowed && !nudgeSent) {
-    return (
-      <TodayRow
-        icon={<Clock className="size-5 text-on-surface-variant" aria-hidden />}
-        title={`${name} ainda não treinou hoje`}
-        action={<span className="text-label-sm text-on-surface-variant">Cutucadas desativadas</span>}
-      />
+      <button
+        type="button"
+        className={rowNeutralAction}
+        disabled={sendNudge.isPending}
+        onClick={() => sendNudge.mutate()}
+        aria-label={`Cutucar ${name}`}
+      >
+        <Hand className="size-4 max-[359px]:hidden" aria-hidden /> Cutucar
+      </button>
     )
   }
 
   return (
     <TodayRow
-      icon={<Clock className="size-5 text-on-surface-variant" aria-hidden />}
-      title={`${name} ainda não treinou hoje`}
+      {...PENDING_ICON}
+      title={name}
       subtitle={
-        sendNudge.error
-          ? getErrorMessage(sendNudge.error)
-          : nudgeSent
-            ? undefined
-            : 'Bora cutucar pra não quebrar o streak? 📣'
+        sendNudge.error ? <span className="text-error">{getErrorMessage(sendNudge.error)}</span> : 'Ainda não treinou'
       }
-      // Pulinho só logo depois do toque (não ao reabrir a Home com a cutucada já enviada).
-      media={<Mascot pose="nudge" className={cn(MASCOT_FIT, sendNudge.isSuccess && 'mascot-hop')} />}
-    >
-      {nudgeSent ? (
-        // aria-live: o leitor de tela anuncia a confirmação logo após o toque.
-        <p aria-live="polite" className="flex flex-col">
-          <span className="inline-flex items-center gap-1 font-display text-title-md tracking-tight text-success">
-            <Check className="size-4 shrink-0" aria-hidden /> Cutucada enviada! 📣
-          </span>
-          <span className="text-body-sm text-on-surface-variant">Agora é com {name}! 💪</span>
-        </p>
-      ) : (
-        <button
-          type="button"
-          className={rowWidePrimaryAction}
-          disabled={sendNudge.isPending}
-          onClick={() => sendNudge.mutate()}
-        >
-          <Hand className="size-4" aria-hidden /> Cutucar {name} 📣
-        </button>
-      )}
-    </TodayRow>
+      action={renderAction()}
+    />
   )
 }

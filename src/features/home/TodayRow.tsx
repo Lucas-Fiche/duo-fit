@@ -3,41 +3,44 @@ import { cn } from '@/lib/cn'
 
 type Props = {
   icon: ReactNode
-  title: string
-  subtitle?: string
-  action?: ReactNode
   /** Fundo do círculo do ícone (ex.: 'bg-success-container'). */
   iconBg?: string
-  /** Ilustração à direita do texto, numa caixa fixa de 96×64 (ex.: mascote). */
-  media?: ReactNode
-  /** Conteúdo extra embaixo da linha, em largura total (ex.: botão de cutucar). */
-  children?: ReactNode
+  title: string
+  subtitle: ReactNode
+  /** Botão compacto à direita. */
+  action?: ReactNode
+  /** Deixa título e subtítulo quebrarem linha (avisos longos, como "O desafio começa em…"). */
+  wrap?: boolean
 }
 
-/** Linha do card "Status de Hoje": ícone num círculo suave + texto + ação à direita. */
-export function TodayRow({
-  icon,
-  title,
-  subtitle,
-  action,
-  iconBg = 'bg-surface-container-low',
-  media,
-  children,
-}: Props) {
+/**
+ * Linha do card "Status de Hoje". A minha e a do parceiro têm exatamente a
+ * mesma estrutura (ícone + nome + subtítulo à esquerda, botão à direita),
+ * então ficam com a mesma altura. Nomes longos são cortados com "…" e
+ * nunca empurram o botão.
+ */
+export function TodayRow({ icon, iconBg = 'bg-surface-container-low', title, subtitle, action, wrap = false }: Props) {
   return (
-    <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
-      <div className="flex items-center gap-3">
+    <div className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 max-[359px]:gap-2">
+      <div className="flex min-w-0 items-center gap-3 max-[359px]:gap-2">
         <span className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-full', iconBg)}>
           {icon}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="font-display text-title-md tracking-tight text-on-surface">{title}</span>
-          {subtitle && <span className="text-body-sm text-on-surface-variant">{subtitle}</span>}
+        <div className="flex min-w-0 flex-col">
+          <span
+            className={cn(
+              'font-display text-title-md font-extrabold tracking-tight text-on-surface',
+              !wrap && 'truncate',
+            )}
+          >
+            {title}
+          </span>
+          <span className={cn('tabular text-xs font-medium text-on-surface-variant', !wrap && 'truncate')}>
+            {subtitle}
+          </span>
         </div>
-        {action && <div className="shrink-0">{action}</div>}
-        {media && <span className="flex h-16 w-24 shrink-0 items-center justify-center">{media}</span>}
       </div>
-      {children}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   )
 }

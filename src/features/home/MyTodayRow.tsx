@@ -1,20 +1,25 @@
-import { ArrowRight, CircleCheck, Clock, Shield } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
+import { useChallenge } from '@/contexts/ChallengeContext'
 import type { PersonDayStatus } from '@/hooks/useTodayStatus'
 import { TodayRow } from './TodayRow'
-import { rowPrimaryAction, rowSecondaryAction } from './todayRowActions'
+import { rowPrimaryAction, rowSoftAction } from './todayRowActions'
+import { DAY_OFF_ICON, DONE_ICON, PENDING_ICON } from './todayRowIcons'
+import { trainedSubtitle } from './todayRowStatus'
 
-/** Minha situação hoje, com atalho para o Novo Check-in. */
+/** Minha linha no Status de Hoje, sempre com o atalho para o Novo Check-in. */
 export function MyTodayRow({ status }: { status: PersonDayStatus }) {
+  const { challenge } = useChallenge()
+
   if (status.trainedToday) {
     return (
       <TodayRow
-        icon={<CircleCheck className="size-5 text-success" aria-hidden />}
-        iconBg="bg-success-container"
-        title="Você já treinou hoje"
+        {...DONE_ICON}
+        title="Você"
+        subtitle={trainedSubtitle(status, challenge.timezone)}
         action={
-          <Link to="/check-in" className={rowSecondaryAction}>
-            Registrar mais
+          <Link to="/check-in" className={rowSoftAction}>
+            <Plus className="size-4 max-[359px]:hidden" aria-hidden /> Registrar mais
           </Link>
         }
       />
@@ -24,12 +29,15 @@ export function MyTodayRow({ status }: { status: PersonDayStatus }) {
   if (status.dayOff) {
     return (
       <TodayRow
-        icon={<Shield className="size-5 text-tertiary" aria-hidden />}
-        iconBg="bg-tertiary-container"
-        title="Você está de Day Off hoje"
-        subtitle="Se treinar, o Day Off volta para o seu saldo"
+        {...DAY_OFF_ICON}
+        title="Você"
+        subtitle="De Day Off hoje"
         action={
-          <Link to="/check-in" className={rowSecondaryAction}>
+          <Link
+            to="/check-in"
+            className={rowSoftAction}
+            aria-label="Treinar mesmo assim (o Day Off volta para o saldo)"
+          >
             Treinar
           </Link>
         }
@@ -39,11 +47,12 @@ export function MyTodayRow({ status }: { status: PersonDayStatus }) {
 
   return (
     <TodayRow
-      icon={<Clock className="size-5 text-on-surface-variant" aria-hidden />}
-      title={status.checkIns.length > 0 ? 'Falta registrar seu treino' : 'Seu check-in está pendente'}
+      {...PENDING_ICON}
+      title="Você"
+      subtitle="Ainda não treinou"
       action={
         <Link to="/check-in" className={rowPrimaryAction}>
-          Fazer agora <ArrowRight className="size-4" aria-hidden />
+          Fazer check-in
         </Link>
       }
     />
