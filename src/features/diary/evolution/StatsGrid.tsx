@@ -12,7 +12,7 @@ type StatTileProps = { icon: LucideIcon; iconClass: string; value: string; label
 
 function StatTile({ icon: Icon, iconClass, value, label }: StatTileProps) {
   return (
-    <Card className="flex flex-col gap-2 p-3.5">
+    <Card className="flex flex-col gap-2">
       <span className={cn('flex size-9 items-center justify-center rounded-full', iconClass)}>
         <Icon className="size-[18px]" aria-hidden />
       </span>

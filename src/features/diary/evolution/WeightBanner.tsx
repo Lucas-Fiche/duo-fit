@@ -19,7 +19,7 @@ type WeightBannerProps = {
 export function WeightBanner({ weekNumber, currentLog, hideValues, onOpen }: WeightBannerProps) {
   if (currentLog) {
     return (
-      <Card tone="cooperative" className="flex items-center gap-3 p-3.5">
+      <Card tone="cooperative" className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
           <Scale className="size-5" aria-hidden />
         </span>

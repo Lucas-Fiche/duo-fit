@@ -126,7 +126,7 @@ function GoogleIdentityButton({
           role="status"
           className="absolute inset-0 flex items-center justify-center gap-2 rounded-full bg-surface-container-lowest/90 font-display text-label-lg font-extrabold text-on-surface"
         >
-          <Spinner className="size-4" /> Entrando com o Google…
+          <Spinner /> Entrando com o Google…
         </div>
       )}
     </div>
@@ -155,7 +155,7 @@ function RedirectGoogleButton({ redirectPath, onError }: GoogleButtonProps) {
       disabled={isLoading}
       className={buttonClasses({ variant: 'tonal', fullWidth: true })}
     >
-      {isLoading ? <Spinner className="size-4" /> : <GoogleIcon />}
+      {isLoading ? <Spinner /> : <GoogleIcon />}
       Continuar com Google
     </button>
   )

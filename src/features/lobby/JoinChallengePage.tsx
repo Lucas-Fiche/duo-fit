@@ -53,7 +53,7 @@ export function JoinChallengePage() {
 
       {isLoading && (
         <div className="flex justify-center py-16">
-          <Spinner className="size-8 text-primary" />
+          <Spinner size="lg" className="text-primary" />
         </div>
       )}
 
@@ -76,7 +76,7 @@ export function JoinChallengePage() {
       {!isLoading && details && (
         <>
           <div className="flex flex-col items-center gap-2 text-center">
-            <LogoMark className="size-20" />
+            <LogoMark size="lg" />
             <span className="font-display text-label-sm font-extrabold tracking-wide text-secondary uppercase">
               Convite para o desafio
             </span>

@@ -6,8 +6,22 @@ import { cn } from '@/lib/cn'
  * entrelaçam no roxo, a cor do que o casal conquista junto. É a mesma
  * imagem dos ícones do app (public/icons).
  */
-export function LogoMark({ className }: { className?: string }) {
-  return <img src={heartUrl} alt="" aria-hidden className={cn('size-12 object-contain', className)} />
+// Tamanho em prop pelo mesmo motivo do Spinner: o cn() não resolve conflitos.
+const MARK_SIZES = { md: { px: 48, className: 'size-12' }, lg: { px: 80, className: 'size-20' } } as const
+
+export function LogoMark({ size = 'md', className }: { size?: keyof typeof MARK_SIZES; className?: string }) {
+  const { px, className: sizeClass } = MARK_SIZES[size]
+  return (
+    <img
+      src={heartUrl}
+      alt=""
+      aria-hidden
+      width={px}
+      height={px}
+      decoding="async"
+      className={cn(sizeClass, 'object-contain', className)}
+    />
+  )
 }
 
 /**
@@ -18,7 +32,7 @@ export function Logo({ size = 'md', className }: { size?: 'md' | 'lg'; className
   const isLarge = size === 'lg'
   return (
     <div className={cn('flex items-center', isLarge ? 'flex-col gap-1' : 'gap-2', className)}>
-      <LogoMark className={isLarge ? 'size-20' : 'size-10'} />
+      <LogoMark size={isLarge ? 'lg' : 'md'} />
       <span
         className={cn(
           'font-display font-black tracking-tight',

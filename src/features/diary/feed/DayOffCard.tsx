@@ -20,7 +20,7 @@ export const DayOffCard = memo(function DayOffCard({ item, author, isMine }: Day
   const refunded = Boolean(item.refunded_at)
 
   return (
-    <Card tone="cooperative" className="flex gap-3 p-3.5">
+    <Card tone="cooperative" className="flex gap-3">
       {/* Estornado = a pessoa acabou treinando: a capivara de folga não faz sentido. */}
       {refunded ? (
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary">

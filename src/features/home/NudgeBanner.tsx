@@ -17,7 +17,10 @@ export function NudgeBanner() {
   if (!received || !partner) return null
 
   return (
-    <div role="status" className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-coral-line bg-primary-soft p-3">
+    <div
+      role="status"
+      className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-coral-line bg-primary-soft p-3"
+    >
       <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-coral text-white">
         <Hand className="size-5" aria-hidden />
       </span>
@@ -43,7 +46,7 @@ export function NudgeBanner() {
         onClick={() => markSeen.mutate(received.id)}
         className="inline-flex size-8 shrink-0 items-center justify-center self-start rounded-full text-primary hover:bg-primary/10 disabled:opacity-60"
       >
-        {markSeen.isPending ? <Spinner className="size-4" /> : <X className="size-4" aria-hidden />}
+        {markSeen.isPending ? <Spinner /> : <X className="size-4" aria-hidden />}
       </button>
     </div>
   )

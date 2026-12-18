@@ -7,6 +7,7 @@ import { PageSection } from '@/components/layout/PageSection'
 import { Button, Card, cardClasses } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCurrentChallenge, useWaitForPartner } from '@/hooks/useChallenges'
+import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
@@ -17,7 +18,7 @@ import { CancelWaitingSheet } from './CancelWaitingSheet'
 /** Tela de quem criou o desafio enquanto o parceiro não entra. */
 export function WaitingRoomPage() {
   const { challenge } = useChallenge()
-  const [copied, setCopied] = useState(false)
+  const { copied, copy } = useCopyFeedback()
   const [confirmingCancel, setConfirmingCancel] = useState(false)
 
   // Atualização ao vivo (Realtime) + consulta a cada 15s como plano B.
@@ -39,13 +40,8 @@ export function WaitingRoomPage() {
         // Usuário fechou o menu: segue para copiar o link.
       }
     }
-    await copyToClipboard(inviteLink)
-  }
-
-  async function copyToClipboard(value: string) {
-    await navigator.clipboard.writeText(value)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    // Sem permissão de área de transferência: o link continua visível na tela.
+    await copy(inviteLink)
   }
 
   return (
@@ -92,7 +88,7 @@ export function WaitingRoomPage() {
             {/* Borda tracejada: lembra um "ingresso" para entregar ao parceiro. */}
             <button
               type="button"
-              onClick={() => void copyToClipboard(challenge.invite_code)}
+              onClick={() => void copy(challenge.invite_code)}
               className="flex items-center justify-center gap-3 rounded-md border-2 border-dashed border-coral bg-primary-soft py-4 transition-transform duration-[120ms] active:scale-[0.98]"
               aria-label="Copiar código de convite"
             >

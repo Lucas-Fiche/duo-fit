@@ -86,7 +86,7 @@ export function ProofPicker({ proof, onChange, onCompressingChange }: Props) {
 
         {isCompressing && (
           <div className="flex h-40 items-center justify-center gap-2 rounded-md bg-surface-container-low text-body-sm text-on-surface-variant">
-            <Spinner className="size-4" /> Otimizando a foto…
+            <Spinner /> Otimizando a foto…
           </div>
         )}
 

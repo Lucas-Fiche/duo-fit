@@ -18,7 +18,7 @@ type Props = {
  */
 export function TogetherToggle({ checked, bonusPoints, partnerName, onChange, lockedMessage }: Props) {
   return (
-    <Card tone="cooperative" className="flex flex-col gap-2 p-3.5">
+    <Card tone="cooperative" className="flex flex-col gap-2">
       <div className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary-container text-tertiary">
           <Users className="size-5" aria-hidden />

@@ -29,7 +29,7 @@ export function Button({
       className={buttonClasses({ variant, size, fullWidth, className })}
       {...rest}
     >
-      {isLoading ? <Spinner className="size-4" /> : leftIcon}
+      {isLoading ? <Spinner /> : leftIcon}
       {children}
     </button>
   )

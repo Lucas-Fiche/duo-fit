@@ -1,6 +1,6 @@
 import { Check, Share2 } from 'lucide-react'
-import { useState } from 'react'
 import { Button } from '@/components/ui'
+import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import type { ChallengeResult } from '@/services/result.service'
 import { buildShareText } from './shareText'
 
@@ -9,7 +9,7 @@ import { buildShareText } from './shareText'
  * navegadores de computador), copia o resumo para a área de transferência.
  */
 export function ShareResultButton({ result }: { result: ChallengeResult }) {
-  const [copied, setCopied] = useState(false)
+  const { copied, copy } = useCopyFeedback(2500)
 
   async function handleShare() {
     const text = buildShareText(result)
@@ -22,13 +22,8 @@ export function ShareResultButton({ result }: { result: ChallengeResult }) {
         if (error instanceof DOMException && error.name === 'AbortError') return
       }
     }
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
-    } catch {
-      // Sem permissão de área de transferência: não há mais o que tentar.
-    }
+    // Sem permissão de área de transferência: não há mais o que tentar.
+    await copy(text)
   }
 
   return (

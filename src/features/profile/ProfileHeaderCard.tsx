@@ -1,8 +1,8 @@
 import { Check, Link2, Pencil } from 'lucide-react'
-import { useState } from 'react'
 import { Avatar, buttonClasses, Card, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useRequiredUser } from '@/contexts/AuthContext'
+import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { useMyProfile } from '@/hooks/useProfile'
 import { cn } from '@/lib/cn'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
@@ -12,17 +12,9 @@ export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
   const user = useRequiredUser()
   const { challenge, me, partner } = useChallenge()
   const { data: profile, isLoading } = useMyProfile()
-  const [copied, setCopied] = useState(false)
-
-  async function copyCode() {
-    try {
-      await navigator.clipboard.writeText(challenge.invite_code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Sem permissão de área de transferência: o código continua visível na tela.
-    }
-  }
+  // Sem permissão de área de transferência: o código continua visível na tela.
+  const { copied, copy } = useCopyFeedback()
+  const copyCode = () => copy(challenge.invite_code)
 
   if (isLoading || !profile) return <Skeleton className="h-60 rounded-2xl" />
 
