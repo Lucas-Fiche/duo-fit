@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from 'recharts'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card } from '@/components/ui'
 import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
@@ -8,6 +8,7 @@ import { firstName } from '@/lib/names'
 import type { MemberWithProfile, WeeklyConsistency } from '@/types/domain'
 import { ChartTooltip, SeriesDot } from './ChartTooltip'
 import { DataTable } from './DataTable'
+import { GlossyBar } from './GlossyBar'
 
 const WEEKS_SHOWN = 4
 
@@ -102,8 +103,8 @@ export const ConsistencyChart = memo(function ConsistencyChart({ rows, currentWe
                   name={memberName(member)}
                   fill={SERIES_COLORS[member.color]}
                   maxBarSize={24}
-                  // Ponta arredondada (4px) só no topo; base reta no eixo.
-                  radius={[4, 4, 0, 0]}
+                  // Acabamento 3D das barras da Home (topo em cápsula, relevo e brilho).
+                  shape={(props: BarShapeProps) => <GlossyBar {...props} />}
                   isAnimationActive={false}
                 />
               ))}

@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps } from 'recharts'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, ErrorMessage, Skeleton } from '@/components/ui'
 import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
@@ -13,6 +13,7 @@ import { firstName } from '@/lib/names'
 import type { MemberWithProfile } from '@/types/domain'
 import { ChartTooltip, SeriesDot } from './ChartTooltip'
 import { DataTable } from './DataTable'
+import { GlossyBar } from './GlossyBar'
 import { summarizeWater, type WaterMemberSummary } from './waterStats'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -121,7 +122,8 @@ export const HydrationCard = memo(function HydrationCard() {
                       name={memberName(member)}
                       fill={SERIES_COLORS[member.color]}
                       maxBarSize={16}
-                      radius={[4, 4, 0, 0]}
+                      // Acabamento 3D das barras da Home (topo em cápsula, relevo e brilho).
+                      shape={(props: BarShapeProps) => <GlossyBar {...props} />}
                       isAnimationActive={false}
                     />
                   ))}
