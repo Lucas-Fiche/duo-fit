@@ -13,7 +13,7 @@ const MAX_SHORTCUTS = 4
  * feita para a menos feita; empate = a mais recente primeiro. Só entram
  * atividades que ainda existem no desafio.
  */
-export function rankFrequent(recent: RecentModality[], activities: Activity[]): CheckInChoice[] {
+function rankFrequent(recent: RecentModality[], activities: Activity[]): CheckInChoice[] {
   const counts = new Map<string, { choice: CheckInChoice; count: number; order: number }>()
   recent.forEach((checkIn, order) => {
     const activity = activities.find((item) => item.id === checkIn.activity_id)

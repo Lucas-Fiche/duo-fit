@@ -46,7 +46,7 @@ export type DailyHabit = {
 }
 
 /** Pontos sugeridos para cada categoria de treino. */
-export const DEFAULT_WORKOUT_POINTS = 2
+const DEFAULT_WORKOUT_POINTS = 2
 
 export const WORKOUT_CATEGORIES: WorkoutCategory[] = [
   {
@@ -107,6 +107,7 @@ export const DAILY_HABITS: DailyHabit[] = [
   {
     key: 'agua',
     name: 'Meta de Água',
+    // O ícone 'droplet' é o que liga a Meta de Água no banco (activities.is_water).
     icon: 'droplet',
     subtitle: 'Garrafinhas, sem foto',
     defaultPoints: 0.5,
@@ -130,10 +131,6 @@ export function categoryExamples(category: WorkoutCategory, count = 3): string {
 
 export function findWorkoutCategory(key: string | null | undefined): WorkoutCategory | undefined {
   return WORKOUT_CATEGORIES.find((category) => category.key === key)
-}
-
-export function findDailyHabit(key: string | null | undefined): DailyHabit | undefined {
-  return DAILY_HABITS.find((habit) => habit.key === key)
 }
 
 /**

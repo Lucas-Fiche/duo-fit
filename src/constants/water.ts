@@ -1,6 +1,3 @@
-/** Ícone que transforma a atividade em Meta de Água (activities.is_water no banco). */
-export const WATER_ICON = 'droplet'
-
 /** Meta de Água: cada garrafinha da escala vale 500 ml. */
 export const BOTTLE_ML = 500
 export const DEFAULT_WATER_GOAL_ML = 2000

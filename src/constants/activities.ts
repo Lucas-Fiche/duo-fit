@@ -41,7 +41,7 @@ import type { ProofType } from '@/types/domain'
  * chave: desafios antigos continuam usando as que já gravaram.
  * O rótulo é o nome lido pelo leitor de tela no seletor de ícones.
  */
-export const ACTIVITY_ICON_LIST: { key: string; label: string; Icon: LucideIcon }[] = [
+const ACTIVITY_ICON_LIST: { key: string; label: string; Icon: LucideIcon }[] = [
   { key: 'dumbbell', label: 'Halter', Icon: Dumbbell },
   { key: 'weight', label: 'Kettlebell', Icon: Weight },
   { key: 'biceps-flexed', label: 'Bíceps', Icon: BicepsFlexed },

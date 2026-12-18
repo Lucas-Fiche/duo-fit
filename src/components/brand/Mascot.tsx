@@ -1,8 +1,6 @@
 import { cn } from '@/lib/cn'
 import { MASCOT_IMAGES, type MascotPose } from './mascotImages'
 
-export type { MascotPose }
-
 type MascotProps = {
   pose: MascotPose
   /** Largura (ex.: 'w-40'); a altura segue a proporção da imagem. */
