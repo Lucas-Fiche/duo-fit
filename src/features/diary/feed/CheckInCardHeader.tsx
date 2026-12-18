@@ -47,20 +47,13 @@ export function CheckInCardHeader({ item, author, isMine, together = false }: Ch
         avatar
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span
-            className={cn(
-              'truncate font-display text-title-md tracking-tight',
-              together ? cn('font-extrabold text-white', textShadow) : 'text-on-surface',
-            )}
-          >
-            {isMine ? `${name} (você)` : name}
-          </span>
-          {together && (
-            <span className="shrink-0 rounded-full bg-white px-2 py-0.5 font-display text-[11px] leading-tight font-extrabold text-violet-700 uppercase shadow-sm">
-              Em casal
-            </span>
+        <span
+          className={cn(
+            'truncate font-display text-title-md tracking-tight',
+            together ? cn('font-extrabold text-white', textShadow) : 'text-on-surface',
           )}
+        >
+          {isMine ? `${name} (você)` : name}
         </span>
         <span
           className={cn(
