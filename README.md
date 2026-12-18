@@ -309,6 +309,8 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   capivaras do cabo de guerra (`tug-left.webp` turquesa e `tug-right.webp` coral, 168px para 48–56px, ~8 KB
   cada), com fundo transparente e cortadas sem a borda. Quando a cor cai no outro lado, a imagem é espelhada
   via CSS (sem arquivo extra).
+- Selo 3D "Treino em Casal" no Feed (`src/assets/brand/selo-treino-casal.webp`): recortado com fundo
+  transparente, 348px para até 116px exibidos, ~25 KB.
 - Livro de Conquistas (`src/features/achievements`): ícone do livro em `src/assets/brand/achievements-book.webp`
   (fundo recortado, 144px para 44px exibidos, ~11 KB). As 12 medalhas 3D ficam em `src/assets/achievements/`
   (WebP 160px, recortadas sem a borda transparente, 8 a 14 KB cada, ~123 KB no total), exibidas a 64px

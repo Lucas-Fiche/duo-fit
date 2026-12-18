@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 
-export type CardTone = 'default' | 'coral' | 'teal' | 'cooperative' | 'couple' | 'danger'
+export type CardTone = 'default' | 'coral' | 'teal' | 'cooperative' | 'danger'
 
 /**
  * Cor de fundo + cor da borda de cada tom de card. A forma (borda de 2px,
@@ -11,8 +11,6 @@ const CARD_TONES: Record<CardTone, string> = {
   coral: 'bg-primary-soft border-coral-line',
   teal: 'bg-secondary-soft border-teal-line',
   cooperative: 'bg-tertiary-soft border-tertiary-line',
-  // Treino do casal: degradê suave do coral ao turquesa (as cores dos dois), borda roxa.
-  couple: 'bg-linear-to-br from-coral-line/70 via-tertiary-soft to-teal-line/70 border-tertiary-line',
   danger: 'bg-surface-container-lowest border-error-line',
 }
 
