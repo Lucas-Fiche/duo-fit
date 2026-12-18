@@ -49,19 +49,20 @@ export function ScoreboardCard() {
       {isLoading ? (
         <Skeleton className="h-64 rounded-2xl" />
       ) : (
-        <div className={cardClasses({ className: 'p-4' })}>
+        <div className={cardClasses({ className: 'px-3 py-4 sm:px-5' })}>
           {/* Grade simétrica: colunas iguais nas pontas e o VS com a largura dele no meio. */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-2">
             <PartnerScoreTile member={me} score={myScore} isMe isLeader={hasBoth && diff > 0} />
-            {/* VS dourado: WebP de 192px (~11 KB), nítido até 64px em tela 3x. Decorativo. */}
+            {/* VS dourado: WebP de 192px (~11 KB), exibido a 80–96px (64px em telas < 360px,
+                para não encostar nos avatares). Decorativo. */}
             <img
               src={vsGoldUrl}
               alt=""
-              width={56}
-              height={56}
+              width={80}
+              height={80}
               decoding="async"
               draggable={false}
-              className="size-14 object-contain drop-shadow-sm select-none sm:size-16"
+              className="size-20 object-contain drop-shadow-sm select-none max-[359px]:size-16 sm:size-24"
             />
             {partner && (
               <PartnerScoreTile member={partner} score={partnerScore} isMe={false} isLeader={hasBoth && diff < 0} />

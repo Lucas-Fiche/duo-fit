@@ -8,7 +8,7 @@ type AvatarProps = {
   name: string
   src?: string | null
   color?: PartnerColor
-  size?: 'sm' | 'md' | 'lg' | 'xl'
+  size?: 'sm' | 'md' | 'lg' | 'score' | 'xl'
   /** Anel de 3px (em vez de 2px): destaque do placar da Home. */
   thickRing?: boolean
   className?: string
@@ -18,6 +18,8 @@ const SIZES = {
   sm: 'size-10 text-label-lg',
   md: 'size-12 text-title-md',
   lg: 'size-[72px] text-headline-lg',
+  // Placar Competitivo da Home: 80px, 88px a partir do sm.
+  score: 'size-20 text-headline-lg sm:size-[88px]',
   xl: 'size-28 text-display-md',
 }
 

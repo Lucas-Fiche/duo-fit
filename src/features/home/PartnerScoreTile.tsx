@@ -29,13 +29,13 @@ export function PartnerScoreTile({ member, score, isMe, isLeader }: Props) {
     <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
       {/* Coroa, brilho e "Você" ficam em posição absoluta: não criam linhas a
           mais nesta coluna, que desalinhariam o placar. */}
-      <div className="relative mt-2 mb-1">
+      <div className="relative mt-4 mb-2">
         {isLeader && (
           <>
             <span aria-hidden className="absolute -inset-2 rounded-full bg-gold/35 blur-md" />
             <span
               aria-hidden
-              className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 rotate-[-12deg] text-lg leading-none drop-shadow-sm"
+              className="absolute -top-5 left-1/2 z-10 -translate-x-1/2 rotate-[-12deg] text-2xl leading-none drop-shadow-sm"
             >
               👑
             </span>
@@ -45,13 +45,13 @@ export function PartnerScoreTile({ member, score, isMe, isLeader }: Props) {
           name={member.profile.display_name}
           src={member.profile.avatar_url}
           color={member.color}
-          size="md"
+          size="score"
           thickRing
         />
         {isMe && (
           <span
             className={cn(
-              'absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full px-1.5 py-0.5 font-display text-[10px] leading-none font-extrabold whitespace-nowrap ring-2 ring-surface-container-lowest',
+              'absolute -bottom-2.5 left-1/2 -translate-x-1/2 rounded-full px-2 py-1 font-display text-[11px] leading-none font-extrabold whitespace-nowrap ring-2 ring-surface-container-lowest',
               styles.solid,
             )}
           >
