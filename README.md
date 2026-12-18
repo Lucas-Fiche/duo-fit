@@ -291,6 +291,9 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Fundo `#F7F8FA`, títulos de seção direto no fundo (`PageSection`), cards com borda nítida e base
   mais grossa, sem sombra difusa. `<Card tone="...">` troca só a cor (branco, coral, turquesa, roxo
   ou perigo); `cardClasses()` dá o mesmo visual a botões e links.
+- `cn()` (`src/lib/cn.ts`) só junta classes, **sem** tailwind-merge: se o componente já tem `size-5` e
+  quem usa passa `size-4`, vence a que vem depois no CSS, não a passada. Por isso tamanhos ficam em props
+  (`<Spinner size>`, `<LogoMark size>`, `<Avatar size>`) e o `p-4` do `<Card>` só muda com `px-`/`py-`/`pt-`/`pb-`.
 - Cantos: `rounded-md` (12px) em botões pequenos, chips e campos; `rounded-2xl` (16px) em cards.
 - Botões em `buttonClasses()` (`src/components/ui/buttonStyles.ts`). O efeito "afundar" vem da
   utilidade `press-3d`: a base é uma sombra sólida que some ao pressionar, sem mexer no layout.
@@ -298,7 +301,8 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Barras de progresso de destaque (Meta Cooperativa, cabo de guerra do Placar e Livro de Conquistas) usam o
   mesmo acabamento 3D: trilha e cores em `src/components/ui/progressStyles.ts` (16px, relevo na base) e o fio
   de brilho no topo em `<ProgressGloss>`. As mini barras dos cards de conquista ficam simples, sem brilho. Os gráficos de barras da Evolução
-  (Consistência Semanal e Hidratação) usam o mesmo acabamento via `<GlossyBar>` na prop `shape` do recharts
+  (Consistência Semanal e Hidratação) saem do mesmo `<MemberBarChart>` (grade, eixos, tooltip e barras do casal)
+  e usam o mesmo acabamento via `<GlossyBar>` na prop `shape` do recharts
   (`src/features/diary/evolution/GlossyBar.tsx`); as cores dos gráficos (`src/constants/chartColors.ts`) são as
   mesmas das barras da Home.
 - Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações, prêmios e nas falas dos mascotes.
