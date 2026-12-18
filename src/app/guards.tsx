@@ -5,6 +5,7 @@ import type { FlashState } from '@/components/layout/FlashMessage'
 import { ErrorMessage } from '@/components/ui'
 import { ChallengeProvider } from '@/contexts/ChallengeContext'
 import { useAuth, useRequiredUser } from '@/contexts/AuthContext'
+import { OnboardingGate } from '@/features/onboarding/OnboardingGate'
 import { useChallengeRealtime } from '@/hooks/useChallengeData'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
@@ -24,7 +25,13 @@ export function RequireAuth() {
     const isInvite = location.pathname.startsWith('/convite/')
     return <Navigate to="/login" replace state={isInvite ? { from: location.pathname } : undefined} />
   }
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      {/* Tutorial do primeiro acesso, por cima de qualquer tela logada. */}
+      <OnboardingGate />
+    </>
+  )
 }
 
 /** /login: quem já está logado vai direto para onde queria ir. */

@@ -1,4 +1,4 @@
-import { ChevronRight, History, ListChecks, LogOut, Pencil, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChevronRight, History, ListChecks, LogOut, Pencil, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card } from '@/components/ui'
@@ -26,8 +26,10 @@ function RowContent({ icon: Icon, label, danger = false }: { icon: LucideIcon; l
   )
 }
 
-/** "Conta e Desafio": editar perfil, regras, histórico e sair. */
-export function AccountLinksCard({ onEditProfile }: { onEditProfile: () => void }) {
+type Props = { onEditProfile: () => void; onOpenTutorial: () => void }
+
+/** "Conta e Desafio": editar perfil, regras, histórico, tutorial e sair. */
+export function AccountLinksCard({ onEditProfile, onOpenTutorial }: Props) {
   return (
     <PageSection title="Conta e Desafio">
       <Card>
@@ -41,6 +43,9 @@ export function AccountLinksCard({ onEditProfile }: { onEditProfile: () => void 
           <Link to="/historico" className={rowClass}>
             <RowContent icon={History} label="Histórico de desafios" />
           </Link>
+          <button type="button" onClick={onOpenTutorial} className={rowClass}>
+            <RowContent icon={BookOpen} label="Ver tutorial" />
+          </button>
           <button type="button" onClick={() => void signOut()} className={rowClass}>
             <RowContent icon={LogOut} label="Sair da conta" danger />
           </button>

@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { MASCOT_IMAGES } from '@/components/brand/mascotImages'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { LazyOnboarding } from '@/features/onboarding/LazyOnboarding'
 import { useMyProfile } from '@/hooks/useProfile'
 import { whenIdle } from '@/lib/idle'
 import { preloadImages } from '@/lib/preloadImages'
@@ -23,6 +24,8 @@ export function ProfilePage() {
     setSearchParams(open ? { editar: '1' } : {}, { replace: true })
   }
   const openEditor = () => setEditing(true)
+  // Rever o tutorial: modo revisão, não mexe no registro de "visto".
+  const [showTutorial, setShowTutorial] = useState(false)
   // O mascote do Editar Perfil já fica pronto: ao abrir, ele aparece junto com o resto.
   useEffect(() => whenIdle(() => preloadImages([MASCOT_IMAGES['edit-profile'].src])), [])
 
@@ -33,9 +36,10 @@ export function ProfilePage() {
         <ProfileHeaderCard onEdit={openEditor} />
         <InstallAppCard />
         <NotificationSettingsCard />
-        <AccountLinksCard onEditProfile={openEditor} />
+        <AccountLinksCard onEditProfile={openEditor} onOpenTutorial={() => setShowTutorial(true)} />
       </main>
       {editing && profile && <EditProfileSheet profile={profile} color={me.color} onClose={() => setEditing(false)} />}
+      {showTutorial && <LazyOnboarding mode="review" onClose={() => setShowTutorial(false)} />}
     </>
   )
 }

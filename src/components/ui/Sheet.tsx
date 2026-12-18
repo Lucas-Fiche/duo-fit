@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
 import { useVisualViewport } from '@/hooks/useVisualViewport'
 import { cn } from '@/lib/cn'
 import { IconButton } from './IconButton'
@@ -57,18 +58,8 @@ export function Sheet({
     // cobrindo o modal, e o leitor de tela anuncia o título. preventScroll: o
     // foco não pode rolar o miolo e cortar a ilustração do topo.
     titleRef.current?.focus({ preventScroll: true })
-
-    // Trava a rolagem da página de trás enquanto o modal está aberto (no iPhone,
-    // arrastar até o fim rolava a tela por baixo).
-    const root = document.documentElement
-    const previous = [root.style.overflow, document.body.style.overflow]
-    root.style.overflow = 'hidden'
-    document.body.style.overflow = 'hidden'
-    return () => {
-      root.style.overflow = previous[0]
-      document.body.style.overflow = previous[1]
-    }
   }, [])
+  useBodyScrollLock()
 
   const showHero = Boolean(hero) && !(isCenter && compact)
 

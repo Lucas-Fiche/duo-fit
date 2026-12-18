@@ -268,8 +268,26 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   - **iPhone/iPad:** passo a passo em 3 etapas (Compartilhar → “Adicionar à Tela de Início” → “Adicionar”). No Chrome/Firefox do iPhone o ícone fica “na barra do navegador”; no navegador de dentro do Instagram/Facebook, o card pede para abrir no Safari.
   - **Outros navegadores:** “Abra o menu do navegador e procure ‘Instalar app’…”.
   - **Já instalado:** aberto pelo ícone, o card não aparece; logo depois de instalar pela aba do navegador, ele confirma “DuoFit instalado!”.
+- **Ver tutorial** (em Conta e Desafio): reabre o tutorial desde o 1º slide, em modo revisão (veja Tutorial).
 - O topo é um card branco com foto, nome e e-mail; a cor da pessoa aparece só no anel da foto e no botão de editar. O código do convite só aparece enquanto falta o parceiro. A tela tem um único título principal (“Perfil & Ajustes”); o nome da pessoa é um subtítulo.
 - **Histórico de desafios** (`/historico`, também no Lobby; vindo do Perfil, a navegação inferior continua na tela): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Desafios cancelados (na sala de espera ou em andamento) não aparecem.
+
+## Tutorial (primeiro acesso)
+
+- **Quando abre:** uma única vez por conta, logo depois do primeiro login, em tela cheia por cima da tela em que a pessoa caiu (Lobby, convite ou Home). Nunca por cima da tela de carregamento nem do login. Dá para rever a qualquer momento em **Perfil → Ver tutorial**.
+- **Slides:**
+  1. “Dispute no X1. Vença em dupla.”: cada categoria pontua 1x por dia no placar; treinos extras somam na Meta Cooperativa.
+  2. “Água e Dieta no ritmo do dia”: garrafinhas de 500 ml sem foto, meta pelo peso privado, pontua com 100%; Dieta 100% com foto ou print.
+  3. “Evoluam juntos e desbloqueiem medalhas”: selo “Treino em Casal” no Feed, bônus na meta e o Livro de Conquistas no Diário.
+  4. Instalação do app, **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem 3 slides e o último botão é “Começar” (ou “Fechar” no Perfil).
+- **Slide de instalação**, conforme o aparelho:
+  - navegador de dentro de outro app (WhatsApp, Instagram, Facebook…): explica que por ali não dá para instalar, pede para abrir no Safari (iPhone) ou no Chrome (Android) pelo menu (•••) e oferece **Copiar link** (“Link copiado!”; sem permissão de área de transferência, mostra o link para copiar à mão);
+  - Chrome/Android: **Instalar DuoFit**, que abre o diálogo do navegador. Ao aceitar, aparece “DuoFit instalado!” e o botão “Começar”. Se recusar, o slide passa para a instrução pelo menu;
+  - iPhone/iPad: passo a passo (Compartilhar → “Adicionar à Tela de Início” → “Adicionar”) e o lembrete de abrir pelo ícone;
+  - outros navegadores: “Abra o menu do navegador e procure ‘Instalar app’…”.
+- **Nunca prende:** “Pular” no topo (menos no último slide), Esc e, no slide de instalação, “Continuar no navegador por enquanto” (no iPhone, “Já adicionei, continuar”) sempre fecham o tutorial.
+- **Navegação:** botões Voltar/Próximo, pontos clicáveis, arrastar para os lados e as setas do teclado. Com “reduzir movimento” ativado no aparelho, a troca é instantânea.
+- **Registro de “visto”:** concluir, pular ou continuar no navegador marca o tutorial como visto no banco (`user_settings.onboarding_completed`, que só a própria pessoa lê; o parceiro não vê) e no aparelho, para não reabrir. Rever pelo Perfil não altera esse registro. Sair da conta apaga o registro do aparelho, mas o do banco continua: ao entrar de novo, o tutorial não volta. Sem internet na hora de gravar, o aparelho guarda e o app grava no banco na próxima abertura. Se o banco não responder, o tutorial simplesmente não abre naquela vez: a entrada no app nunca trava.
 
 ## Notificações push
 

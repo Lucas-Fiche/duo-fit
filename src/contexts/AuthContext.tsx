@@ -1,6 +1,7 @@
 import type { Session, User } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { clearLocalOnboarding } from '@/lib/onboardingStorage'
 import { clearPersistedCache } from '@/lib/queryPersistence'
 import { supabase } from '@/lib/supabase'
 
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         queryClient.clear()
         clearPersistedCache()
+        clearLocalOnboarding()
       }
     })
 
