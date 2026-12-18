@@ -1,3 +1,4 @@
+import { Crown } from 'lucide-react'
 import vsGoldUrl from '@/assets/brand/vs-gold.webp'
 import { cardClasses, Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
@@ -25,27 +26,34 @@ export function ScoreboardCard() {
   const diff = myPoints - partnerPoints
   const hasBoth = Boolean(myScore && partnerScore && partner)
 
-  // Pílula à direita do título: quem lidera (na cor dele) ou "Empate" neutro.
+  // Ao lado do título: quem lidera e a vantagem, texto com ícone na cor da pessoa
+  // (mesmo acabamento do "✓ No ritmo" da Meta Cooperativa, sem pílula).
   function renderLeader() {
     if (!hasBoth || !partner) return null
-    if (diff === 0) {
-      return (
-        <span className="rounded-full bg-surface-container-low px-2.5 py-1 font-display font-extrabold text-on-surface-variant">
-          Empate
-        </span>
-      )
-    }
-    const leader = diff > 0 ? me : partner
-    const styles = PARTNER_STYLES[leader.color]
+    const base = 'inline-flex max-w-full items-center gap-1 font-display text-label-lg font-extrabold whitespace-nowrap'
+    if (diff === 0) return <span className={cn(base, 'text-on-surface-variant')}>Empate</span>
+    const meLeads = diff > 0
+    const leader = meLeads ? me : partner
+    const name = meLeads ? 'Você' : firstName(leader.profile.display_name)
+    const lead = formatNumber(Math.abs(diff))
     return (
-      <span className={cn('rounded-full px-2.5 py-1 font-display font-extrabold', styles.softBg, styles.text)}>
-        🔥 {firstName(leader.profile.display_name)} <span className="tabular">+{formatNumber(Math.abs(diff))} pts</span>
+      <span className={cn(base, PARTNER_STYLES[leader.color].text)}>
+        <Crown className="size-4 shrink-0" aria-hidden />
+        {/* Sem "pts": é a vantagem no placar, não pontos ganhos agora. */}
+        {/* Só o nome encolhe (com …) se faltar espaço; ícone e vantagem ficam inteiros. */}
+        <span aria-hidden className="min-w-0 truncate">
+          {name}
+        </span>
+        <span aria-hidden className="tabular shrink-0">{`+${lead}`}</span>
+        <span className="sr-only">
+          {meLeads ? 'Você está' : `${name} está`} na frente por {lead} {Math.abs(diff) === 1 ? 'ponto' : 'pontos'}
+        </span>
       </span>
     )
   }
 
   return (
-    <PageSection title="Placar Competitivo" aside={renderLeader()}>
+    <PageSection title="Placar Competitivo" aside={renderLeader()} alignAside="center">
       {isLoading ? (
         <Skeleton className="h-64 rounded-2xl" />
       ) : (
