@@ -7,6 +7,7 @@ import {
   type CategorySetting,
   type CategorySettings,
 } from '@/constants/activityCatalog'
+import { formatNumber } from '@/constants/activities'
 import { PRESET_REWARDS } from '@/constants/rewards'
 import { DEFAULT_GOAL_INTENSITY, MAX_COOP_GOAL, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
 import { todayIn } from '@/lib/dates'
@@ -19,10 +20,14 @@ export type ChallengeDraft = {
   durationDays: number
   /**
    * Meta cooperativa: uma intensidade (valor calculado na hora a partir da
-   * duração e do catálogo) ou 'custom' (valor digitado em customCoopGoalPts).
+   * duração e do catálogo) ou 'custom' (valor digitado em customCoopGoalInput).
    */
   coopGoalMode: GoalIntensity | 'custom'
-  customCoopGoalPts: number
+  /**
+   * O texto exatamente como foi digitado: "0" ou "999999" continuam no campo
+   * (com o erro embaixo) em vez de virar vazio ou ser cortados sem aviso.
+   */
+  customCoopGoalInput: string
   togetherBonusPts: number
   immunityCards: number
   weeklyWeight: boolean
@@ -66,19 +71,24 @@ function reducer(state: ChallengeDraft, action: Action): ChallengeDraft {
   }
 }
 
+/**
+ * Formulário sempre limpo ao entrar: nome e prêmios em branco (não há
+ * rascunho salvo). Antes o nome "Projeto 60 Dias" e os prêmios Sushi/Massagem
+ * vinham marcados de fábrica e pareciam dados de um desafio antigo.
+ */
 function createInitialDraft(): ChallengeDraft {
   return {
-    name: 'Projeto 60 Dias',
+    name: '',
     startDate: todayIn(),
     durationDays: 60,
     coopGoalMode: DEFAULT_GOAL_INTENSITY,
-    customCoopGoalPts: 0,
+    customCoopGoalInput: '',
     togetherBonusPts: 2,
     immunityCards: 3,
     weeklyWeight: true,
     rewardOptions: PRESET_REWARDS,
-    x1RewardId: 'sushi',
-    coopRewardId: 'massagem',
+    x1RewardId: null,
+    coopRewardId: null,
     categories: defaultCategorySettings(),
   }
 }
@@ -89,12 +99,33 @@ function createInitialDraft(): ChallengeDraft {
  * personalizado não muda sozinho.
  */
 export function getDraftCoopGoal(draft: ChallengeDraft): number {
-  if (draft.coopGoalMode === 'custom') return draft.customCoopGoalPts
+  if (draft.coopGoalMode === 'custom') return parseGoalInput(draft.customCoopGoalInput)
   return suggestCoopGoal(settingsToActivities(draft.categories), draft.durationDays, draft.coopGoalMode)
 }
 
-/** Campos com erro mostrado logo embaixo deles; os demais vão para o rodapé. */
-export type DraftField = 'name' | 'startDate' | 'other'
+/** Número digitado na meta personalizada (inteiro: o banco arredondaria 299,95 → 300). Vazio = 0. */
+function parseGoalInput(text: string): number {
+  const value = Number(text.replace(',', '.'))
+  return Number.isFinite(value) ? Math.round(value) : 0
+}
+
+/**
+ * Erro da meta personalizada. `onSubmit: false` é a checagem ao digitar:
+ * campo vazio ainda não é erro (a pessoa pode estar apagando para reescrever).
+ */
+export function coopGoalInputError(text: string, { onSubmit }: { onSubmit: boolean }): string | undefined {
+  if (!text.trim()) return onSubmit ? 'Informe a meta de pontos do casal.' : undefined
+  const value = parseGoalInput(text)
+  if (!(value > 0)) return 'A meta precisa ser maior que 0.'
+  if (value > MAX_COOP_GOAL) return `A meta máxima é ${formatNumber(MAX_COOP_GOAL)} pontos.`
+  return undefined
+}
+
+/**
+ * Campos com erro mostrado logo embaixo deles, na ordem da tela; "other"
+ * (categorias) vai para o rodapé.
+ */
+export type DraftField = 'name' | 'startDate' | 'x1Reward' | 'coopGoal' | 'coopReward' | 'other'
 
 export type DraftError = { field: DraftField; message: string }
 
@@ -107,11 +138,12 @@ export function validateDraft(draft: ChallengeDraft): DraftError[] {
   if (!draft.startDate || draft.startDate < todayIn()) {
     errors.push({ field: 'startDate', message: 'A data de início não pode estar no passado.' })
   }
-  const goal = getDraftCoopGoal(draft)
-  if (!(goal > 0)) other('Defina a meta de pontos do casal.')
-  else if (goal > MAX_COOP_GOAL) other(`A meta do casal pode ter no máximo ${MAX_COOP_GOAL} pts.`)
-  if (!draft.x1RewardId) other('Escolha o prêmio do vencedor.')
-  if (!draft.coopRewardId) other('Escolha o prêmio conjunto.')
+  if (!draft.x1RewardId) errors.push({ field: 'x1Reward', message: 'Escolha o prêmio do vencedor.' })
+  if (draft.coopGoalMode === 'custom') {
+    const message = coopGoalInputError(draft.customCoopGoalInput, { onSubmit: true })
+    if (message) errors.push({ field: 'coopGoal', message })
+  }
+  if (!draft.coopRewardId) errors.push({ field: 'coopReward', message: 'Escolha o prêmio conjunto.' })
   if (WORKOUT_CATEGORIES.every((category) => !draft.categories[category.key].enabled)) {
     other('Ative ao menos uma categoria de treino.')
   }

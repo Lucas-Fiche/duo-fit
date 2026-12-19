@@ -18,6 +18,9 @@ import { getDraftCoopGoal, useChallengeDraft, validateDraft, type DraftField } f
 const ERROR_TARGET: Record<DraftField, string> = {
   name: 'challenge-name',
   startDate: 'challenge-start-date',
+  x1Reward: 'reward-x1',
+  coopGoal: 'coop-goal',
+  coopReward: 'reward-coop',
   other: 'setup-errors',
 }
 
@@ -57,7 +60,7 @@ export function CreateChallengePage() {
     const findReward = (id: string | null) => draft.rewardOptions.find((reward) => reward.id === id)!
     createChallenge.mutate(
       {
-        name: draft.name,
+        name: draft.name.trim(),
         startDate: draft.startDate,
         durationDays: draft.durationDays,
         coopGoalPts: coopGoal,
@@ -91,12 +94,18 @@ export function CreateChallengePage() {
 
       <main className="flex flex-col gap-7 px-4 pt-5">
         <BasicsSection draft={draft} onChange={patch} errors={validationErrors} />
-        <RewardsSection draft={draft} onChange={patch} onSelectReward={selectReward} onAddReward={addCustomReward} />
+        <RewardsSection
+          draft={draft}
+          onChange={patch}
+          onSelectReward={selectReward}
+          onAddReward={addCustomReward}
+          errors={validationErrors}
+        />
         <CategoryPointsSection settings={draft.categories} onChange={setCategory} />
         <CoupleRulesSection draft={draft} onChange={patch} />
         <DraftSummary draft={draft} coopGoal={coopGoal} />
 
-        {/* Só os erros sem campo próprio; nome e data aparecem embaixo do campo. */}
+        {/* Só os erros sem campo próprio (categorias); os outros aparecem embaixo do campo. */}
         {validationErrors.some((error) => error.field === 'other') && (
           <div id="setup-errors" className="flex flex-col gap-2">
             {validationErrors

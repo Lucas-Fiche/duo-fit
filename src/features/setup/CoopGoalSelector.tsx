@@ -3,11 +3,13 @@ import { formatNumber } from '@/constants/activities'
 import { settingsToActivities } from '@/constants/activityCatalog'
 import { cn } from '@/lib/cn'
 import { GOAL_INTENSITIES, MAX_COOP_GOAL, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
-import { getDraftCoopGoal, type ChallengeDraft } from './useChallengeDraft'
+import { coopGoalInputError, getDraftCoopGoal, type ChallengeDraft } from './useChallengeDraft'
 
 type Props = {
   draft: ChallengeDraft
   onChange: (patch: Partial<ChallengeDraft>) => void
+  /** Erro da tentativa de criar (ex.: meta personalizada vazia). */
+  error?: string
 }
 
 /**
@@ -16,8 +18,13 @@ type Props = {
  * mudam sozinhos quando o casal edita essas partes. "Personalizar" troca
  * para um número digitado, que não é mais recalculado.
  */
-export function CoopGoalSelector({ draft, onChange }: Props) {
+export function CoopGoalSelector({ draft, onChange, error }: Props) {
   const isCustom = draft.coopGoalMode === 'custom'
+  // Ao digitar, 0 e valores acima do teto já mostram o erro embaixo do campo;
+  // o "vazio" só vira erro ao tentar criar (vem em `error`).
+  const inputError = isCustom
+    ? (coopGoalInputError(draft.customCoopGoalInput, { onSubmit: false }) ?? error)
+    : undefined
 
   function selectIntensity(intensity: GoalIntensity) {
     onChange({ coopGoalMode: intensity })
@@ -26,7 +33,7 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
   function openCustom() {
     // Começa do valor que está valendo agora (o da intensidade marcada),
     // e não de um valor personalizado antigo, para o casal só ajustar.
-    onChange({ coopGoalMode: 'custom', customCoopGoalPts: getDraftCoopGoal(draft) })
+    onChange({ coopGoalMode: 'custom', customCoopGoalInput: String(getDraftCoopGoal(draft)) })
   }
 
   return (
@@ -74,7 +81,12 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
 
       {isCustom ? (
         <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-3 rounded-md border-2 border-b-4 border-tertiary bg-tertiary-soft px-3 py-2">
+          <div
+            className={cn(
+              'flex items-center justify-between gap-3 rounded-md border-2 border-b-4 bg-tertiary-soft px-3 py-2',
+              inputError ? 'border-error' : 'border-tertiary',
+            )}
+          >
             <label htmlFor="coop-goal" className="font-display text-title-md tracking-tight text-on-tertiary-container">
               Valor personalizado
             </label>
@@ -87,14 +99,22 @@ export function CoopGoalSelector({ draft, onChange }: Props) {
                 max={MAX_COOP_GOAL}
                 step={1}
                 autoFocus
-                value={draft.customCoopGoalPts || ''}
-                // Inteiro: o banco guarda 1 casa decimal e arredondaria (299,95 → 300).
-                onChange={(e) => onChange({ customCoopGoalPts: Math.round(Number(e.target.value)) || 0 })}
-                className="tabular h-11 w-24 rounded-md border-2 border-tertiary-line bg-surface-container-lowest text-center font-display text-input font-extrabold text-tertiary outline-none focus:border-tertiary"
+                value={draft.customCoopGoalInput}
+                aria-invalid={Boolean(inputError)}
+                aria-describedby="coop-goal-message"
+                onChange={(e) => onChange({ customCoopGoalInput: e.target.value })}
+                className="tabular h-11 w-24 rounded-md border-2 border-tertiary-line bg-surface-container-lowest text-center font-display text-input font-extrabold text-tertiary outline-none focus:border-tertiary aria-[invalid=true]:border-error"
               />
               <span className="text-body-sm text-on-surface-variant">pts</span>
             </div>
           </div>
+          {/* Limite sempre à vista; com erro, a mensagem ocupa o mesmo lugar (ligada ao campo). */}
+          <p
+            id="coop-goal-message"
+            className={cn('text-body-sm', inputError ? 'text-error' : 'text-on-surface-variant')}
+          >
+            {inputError ?? `De 1 a ${formatNumber(MAX_COOP_GOAL)} pontos.`}
+          </p>
           <p className="text-body-sm text-on-surface-variant">
             Toque numa intensidade para voltar ao cálculo automático.
           </p>
