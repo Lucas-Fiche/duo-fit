@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn'
-import { DOT_COLOR, type SlideAccent } from './slides'
+import { ACCENT_STYLES } from './accentStyles'
+import type { SlideAccent } from './slides'
 
 type Props = { accents: SlideAccent[]; index: number; onSelect: (index: number) => void }
 
@@ -20,7 +21,7 @@ export function OnboardingDots({ accents, index, onSelect }: Props) {
           <span
             className={cn(
               'size-2 rounded-full transition-[transform,background-color] duration-300 motion-reduce:transition-none',
-              i === index ? cn(DOT_COLOR[accent], 'scale-150') : 'bg-slate-300',
+              i === index ? cn(ACCENT_STYLES[accent].dot, 'scale-150') : 'bg-slate-300',
             )}
           />
         </button>

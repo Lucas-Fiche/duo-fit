@@ -49,8 +49,9 @@ export default defineConfig(({ mode }) => {
         },
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
-          // Medalhas em alta só para o card de compartilhar: baixam na hora, não entram no cache offline.
-          globIgnores: ['**/share-*.webp'],
+          // Fora do cache offline (baixam na hora): medalhas em alta do card de compartilhar
+          // e as artes do tutorial (vistas uma vez, logo após o 1º login).
+          globIgnores: ['**/share-*.webp', '**/onboarding-*.webp'],
         },
       }),
     ],

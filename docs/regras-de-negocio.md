@@ -275,11 +275,13 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 ## Tutorial (primeiro acesso)
 
 - **Quando abre:** uma única vez por conta, logo depois do primeiro login, em tela cheia por cima da tela em que a pessoa caiu (Lobby, convite ou Home). Nunca por cima da tela de carregamento nem do login. Dá para rever a qualquer momento em **Perfil → Ver tutorial**.
-- **Slides:**
-  1. “Dispute no X1. Vença em dupla.”: cada categoria pontua 1x por dia no placar; treinos extras somam na Meta Cooperativa.
-  2. “Água e Dieta no ritmo do dia”: garrafinhas de 500 ml sem foto, meta pelo peso privado, pontua com 100%; Dieta 100% com foto ou print.
-  3. “Evoluam juntos e desbloqueiem medalhas”: selo “Treino em Casal” no Feed, bônus na meta e o Livro de Conquistas no Diário.
-  4. Instalação do app, **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem 3 slides e o último botão é “Começar” (ou “Fechar” no Perfil).
+- **Slides** (ilustração 3D das capivaras + 3 linhas curtas com ícone e palavra-chave em negrito; o botão principal e o ponto ativo ganham a cor do slide):
+  1. “Dispute ponto a ponto. Vença em dupla.” (coral): modo competitivo (cada categoria pontua 1x por dia no placar individual), Meta Cooperativa (treinos extras no mesmo dia somam para o prêmio) e sequência diária.
+  2. “Check-in rápido para qualquer treino” (coral): botão + com as mais frequentes ou por categoria, foto real tirada na câmera e tudo ajustável nas Regras.
+  3. “Água e Dieta no ritmo do dia” (turquesa): garrafinhas de 500 ml sem foto (pontua com 100%), meta pelo peso privado (editável no Perfil) e Dieta 100% com foto ou print.
+  4. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e bônus na Meta Cooperativa, reações e cutucadas no Diário, 12 medalhas no Livro de Conquistas e gráficos semanais.
+  5. Instalação do app (coral), **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem 4 slides e o último botão é “Começar” (ou “Fechar” no Perfil).
+- **Textos:** o tutorial chama o placar individual de “modo competitivo” / “Placar Competitivo”, nunca pelo nome interno.
 - **Slide de instalação**, conforme o aparelho:
   - navegador de dentro de outro app (WhatsApp, Instagram, Facebook…): explica que por ali não dá para instalar, pede para abrir no Safari (iPhone) ou no Chrome (Android) pelo menu (•••) e oferece **Copiar link** (“Link copiado!”; sem permissão de área de transferência, mostra o link para copiar à mão);
   - Chrome/Android: **Instalar DuoFit**, que abre o diálogo do navegador. Ao aceitar, aparece “DuoFit instalado!” e o botão “Começar”. Se recusar, o slide passa para a instrução pelo menu;

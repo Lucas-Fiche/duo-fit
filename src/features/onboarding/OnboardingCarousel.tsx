@@ -4,11 +4,13 @@ import { Button } from '@/components/ui'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
 import { cn } from '@/lib/cn'
 import { isStandalone } from '@/lib/device'
+import { preloadImages } from '@/lib/preloadImages'
 import { InstallSlideBody } from './InstallSlideBody'
 import { installCopy } from './installScenario'
-import { InstallVisual } from './SlideVisuals'
 import { OnboardingDots } from './OnboardingDots'
-import { INFO_SLIDES, type SlideAccent } from './slides'
+import { SlideIllustration, SlideRows } from './SlideParts'
+import { ACCENT_STYLES } from './accentStyles'
+import { INFO_SLIDES, INSTALL_ART, type SlideAccent, type SlideArt, type SlideRow } from './slides'
 import { useInstallSlide } from './useInstallSlide'
 
 type Props = {
@@ -27,10 +29,19 @@ const BACK_BUTTON =
 const CONTINUE_BUTTON =
   'press-3d min-h-12 w-full rounded-2xl border-2 border-stroke bg-surface-container-lowest px-4 py-2 font-display text-[15px] leading-tight font-extrabold text-on-surface [--press-depth:2px] hover:bg-surface-container-low'
 
-type Slide = { key: string; accent: SlideAccent; visual: ReactNode; title: string; text: string; body?: ReactNode }
+type Slide = {
+  key: string
+  accent: SlideAccent
+  art: SlideArt
+  compactArt?: boolean
+  title: string
+  rows?: SlideRow[]
+  text?: string
+  body?: ReactNode
+}
 
 /**
- * Tutorial em carrossel (tela cheia, por cima do app). Os 3 slides de
+ * Tutorial em carrossel (tela cheia, por cima do app). Os 4 slides de
  * apresentação + o de instalação, que some quando o app já está instalado
  * (aberto pelo ícone). Troca de slide por botões, pontos, arraste ou setas
  * do teclado, sempre com transform/opacity (e sem animação com "reduzir
@@ -55,7 +66,9 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
           {
             key: 'instalar',
             accent: 'coral' as const,
-            visual: <InstallVisual />,
+            art: INSTALL_ART,
+            // Com passos ou aviso abaixo, a arte encolhe para tudo caber sem rolar.
+            compactArt: install.scenario !== 'prompt' && install.scenario !== 'installed',
             ...installInfo,
             body: <InstallSlideBody scenario={install.scenario} showLinkField={install.showLinkField} />,
           },
@@ -65,9 +78,12 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
   const lastIndex = slides.length - 1
   const isLast = index === lastIndex
   const onInstallSlide = withInstall && isLast
+  const primaryVariant = ACCENT_STYLES[slides[index].accent].button
 
   useEffect(() => {
     dialogRef.current?.showModal()
+    // A arte do 1º slide carrega já; as próximas baixam em silêncio para a troca não piscar.
+    preloadImages([...INFO_SLIDES.slice(1).map((slide) => slide.art.src), INSTALL_ART.src])
   }, [])
 
   // A cada troca, o foco vai para o título do slide (o leitor de tela anuncia).
@@ -101,14 +117,14 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
   function renderPrimary() {
     if (!isLast) {
       return (
-        <Button fullWidth onClick={() => goTo(index + 1)}>
+        <Button fullWidth variant={primaryVariant} onClick={() => goTo(index + 1)}>
           Próximo
         </Button>
       )
     }
     if (!onInstallSlide || install.scenario === 'installed') {
       return (
-        <Button fullWidth onClick={onClose}>
+        <Button fullWidth variant={primaryVariant} onClick={onClose}>
           {finishLabel}
         </Button>
       )
@@ -117,6 +133,7 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
       return (
         <Button
           fullWidth
+          variant={primaryVariant}
           isLoading={install.isPrompting}
           leftIcon={<Download className="size-5" />}
           onClick={() => void install.install()}
@@ -127,7 +144,12 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
     }
     if (install.scenario === 'in-app') {
       return (
-        <Button fullWidth leftIcon={<Copy className="size-5" />} onClick={() => void install.copyLink()}>
+        <Button
+          fullWidth
+          variant={primaryVariant}
+          leftIcon={<Copy className="size-5" />}
+          onClick={() => void install.copyLink()}
+        >
           {install.copied ? 'Link copiado!' : 'Copiar link'}
         </Button>
       )
@@ -159,17 +181,21 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-surface p-0 open:flex backdrop:bg-surface"
     >
       <div className="mx-auto flex h-full w-full max-w-md flex-col pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-        {/* Topo: "Pular" discreto (some no último slide, onde o botão principal conclui). */}
-        <div className="flex h-10 shrink-0 items-center justify-end px-4">
-          {!isLast && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-md px-3 py-2 font-display text-label-lg font-extrabold text-on-surface-variant hover:bg-surface-container-low"
-            >
-              Pular
-            </button>
-          )}
+        {/* Topo: pontos no centro e "Pular" discreto (some no último slide, onde o botão principal conclui). */}
+        <div className="grid h-10 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4">
+          <span aria-hidden />
+          <OnboardingDots accents={slides.map((slide) => slide.accent)} index={index} onSelect={goTo} />
+          <div className="flex justify-end">
+            {!isLast && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-md px-3 py-2 font-display text-label-lg font-extrabold text-on-surface-variant hover:bg-surface-container-low"
+              >
+                Pular
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Faixa dos slides: anda com transform; os de fora ficam inertes (sem foco nem leitor de tela). */}
@@ -195,20 +221,21 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
                 )}
               >
                 {/* my-auto: centraliza na altura sem cortar o topo quando o conteúdo precisa rolar. */}
-                <div className="my-auto flex flex-col gap-5">
-                  {slide.visual}
+                <div className="my-auto flex flex-col gap-4">
+                  <SlideIllustration art={slide.art} accent={slide.accent} compact={slide.compactArt} eager={i === 0} />
                   <div className="flex flex-col gap-2">
                     <h2
                       ref={(element) => {
                         headingRefs.current[i] = element
                       }}
                       tabIndex={-1}
-                      className="font-display text-headline-lg font-black tracking-tight text-balance text-on-surface outline-none"
+                      className="font-display text-2xl leading-tight font-black tracking-tight text-balance text-slate-900 outline-none sm:text-[26px]"
                     >
                       {slide.title}
                     </h2>
-                    <p className="text-body-md text-pretty text-on-surface-variant">{slide.text}</p>
+                    {slide.text && <p className="text-body-md text-pretty text-on-surface-variant">{slide.text}</p>}
                   </div>
+                  {slide.rows && <SlideRows rows={slide.rows} accent={slide.accent} />}
                   {slide.body}
                 </div>
               </section>
@@ -216,9 +243,8 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
           </div>
         </div>
 
-        {/* Base: pontos, Voltar e o botão principal. */}
-        <div className="flex shrink-0 flex-col gap-3 px-6 pt-2">
-          <OnboardingDots accents={slides.map((slide) => slide.accent)} index={index} onSelect={goTo} />
+        {/* Base: Voltar e o botão principal (na cor do slide). */}
+        <div className="flex shrink-0 flex-col gap-2 px-6 pt-2">
           <div className="flex items-center gap-2">
             {index > 0 && (
               <button type="button" onClick={() => goTo(index - 1)} className={BACK_BUTTON}>
