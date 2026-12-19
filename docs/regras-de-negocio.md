@@ -16,15 +16,19 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - passou da data final → “Este desafio já terminou”;
   - código que não existe → “Código inválido”;
   - código fora do formato, até com “/” no meio (ex.: `/convite/AB!C/DEF`) → “Código inválido”, mostrando o texto como veio no link, sem consultar o banco.
+- **Convite aberto sem login:** a tela de login abre sempre na aba **Entrar** (quem recebe o convite pode já ter conta; “Criar conta” fica ao lado). Depois de entrar, o app volta ao convite **só se ele ainda vale**; convite inválido, completo, cancelado ou encerrado leva ao início, sem repetir o aviso de erro.
+- **Prévia do convite** (`/convite/CÓDIGO`, antes de “Entrar no desafio”): nome do desafio, primeiro nome de quem criou, início, duração, meta cooperativa, Prêmio do Vencedor e prêmio da meta (`get_invite_preview`, migration `20261228000000_invite_preview_details.sql`). A função só devolve esses metadados, nunca peso, e-mail, fotos ou check-ins, e exige login. Sem essa migration, a tela mostra só nome, criador, início e duração.
 - Quem já está num desafio e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um desafio em andamento”, sem o botão de entrar. Abrir o próprio convite leva ao desafio.
-- Com a dupla completa, o código de convite some do Perfil (só aparece enquanto falta o parceiro, na sala de espera).
+- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparece “Dupla completa com {nome}” no lugar do código (o convite já foi usado e cada desafio é para 2 pessoas).
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
 - **Recompensa personalizada:** o ícone é **exatamente 1 emoji**. Ao tocar no ícone abre uma grade com 30 emojis de recompensa; para outro emoji, há um campo que só aceita 1 emoji (sem letras, números ou espaços; símbolos de texto como © e ™ não valem). Sem escolha, fica 🎁.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
 - Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`). A confirmação é uma janela do app, com o mascote pensativo e os botões “Não, continuar firme” (em destaque) e “Sim, cancelar”, e não o `confirm` do navegador, que alguns navegadores e apps instalados bloqueiam sem avisar. Ao cancelar, a pessoa volta ao Lobby com o aviso “Desafio cancelado. O código de convite não funciona mais.”.
 - A sala de espera tem **Sair da conta** no topo. O desafio continua aguardando o parceiro, e ao entrar de novo a pessoa volta para a sala.
+- **Formulário sempre em branco:** o Setup não guarda rascunho. Nome e os dois prêmios começam vazios (o nome tem o exemplo “Ex.: Projeto 60 Dias” só como dica no campo); duração, intensidade da meta, categorias e regras do casal começam nos valores padrão.
 - **Resumo no fim do Setup:** início, duração, meta do casal, Prêmio do Vencedor e prêmio da meta, logo acima do botão de criar. A meta do resumo é o mesmo número enviado ao banco (ela muda sozinha quando as categorias, os pontos ou a duração mudam, então o card lá em cima podia mostrar um valor antigo). A meta personalizada é sempre um número inteiro.
-- Os erros do Setup aparecem ao tocar em criar e somem assim que o problema é corrigido. Nome e data de início mostram o erro embaixo do próprio campo; os demais (meta, prêmios, categorias) ficam acima do botão. A tela rola até o primeiro problema e, se for um campo, já deixa o cursor nele.
+- Os erros do Setup aparecem ao tocar em criar e somem assim que o problema é corrigido. Nome, data de início, Prêmio do Vencedor, meta personalizada e prêmio da meta mostram o erro embaixo do próprio campo; só “Ative ao menos uma categoria de treino” fica acima do botão. A tela rola suavemente até o primeiro problema e já deixa o foco nele.
+- **Meta personalizada:** o campo mantém o que foi digitado e avisa na hora, embaixo dele: “A meta precisa ser maior que 0.” (0 ou negativo) e “A meta máxima é 99.999 pontos.” (acima do teto). Sem erro, o limite fica à vista (“De 1 a 99.999 pontos.”). Campo vazio só vira erro ao tentar criar (“Informe a meta de pontos do casal.”).
 - **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
   - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão “Sim, cancelar” só libera com o texto certo, e o banco confere o texto de novo. A ação em destaque da janela é “Não, continuar firme”.
   - O desafio vira `cancelled`, com `cancelled_by` e `cancelled_at`. Não há vencedor, prêmio nem tela de resultado; não dá para desfazer. Check-ins e fotos ficam guardados, mas não aparecem mais em lugar nenhum.
@@ -133,7 +137,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - **Rascunho do dia:** as garrafas marcadas ficam salvas no aparelho (localStorage, por desafio e pessoa) até publicar. Dá para marcar ao longo do dia e voltar depois. Quando o dia vira (fuso do desafio), recomeça do zero. Depois de publicar, o rascunho é apagado.
 - **100% ou nada:** só dá para publicar quando o total chega na meta. Antes disso o botão fica travado com “Faltam X,X L para bater sua meta e pontuar hoje 💧”; ao bater, vira “Bati minha meta de água! (+X pts)”. O banco confere de novo no trigger `check_ins_before_insert`: check-in de água sem `water_ml` ou abaixo da meta é recusado com “Bata sua meta de água (X,X L) para registrar o check-in”. Os pontos são os da atividade (não há ponto parcial nem extra por passar da meta).
 - **Sem foto:** o check-in de água não tem a seção Comprovação, e o banco descarta qualquer foto enviada (`photo_path = null`). Nas outras atividades o banco grava `water_ml = null`, mesmo que o app mande um valor; no Day Off também. Quanto pode ser gravado: 500 ml a 10 L (`check_ins_water_range`).
-- **Feed:** card compacto com a gota, “💧 2,5 L concluídos — Meta batida!” e o nome da modalidade; legenda se houver; reações normais.
+- **Feed:** card compacto com a gota, “💧 2,5 L bebidos — Meta batida!” e o nome da modalidade; legenda se houver; reações normais.
 - **Evolução:** o card “Hidratação no Desafio 💧” só aparece se o desafio tem a Meta de Água ativa. Mostra, para cada um: total de litros no desafio, média por dia (total ÷ dias do desafio já corridos, contando hoje) e dias com meta batida (cada check-in de água = 1 dia). Embaixo, gráfico de barras dos **últimos 7 dias** (litros por dia, casal lado a lado nas cores de cada um), com tooltip e “Ver em tabela”.
 - Migration: `20261223000000_water_goal.sql`. Enquanto ela não for aplicada, o app segue funcionando como antes (a água volta a ser um check-in comum com foto).
 
@@ -231,7 +235,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   - de Day Off: “De Day Off hoje”.
 - O botão compacto à direita segue a hierarquia: o meu é o destaque, o do parceiro é neutro (branco), e nenhum leva emoji.
   - Parceiro treinou: **Ver treino** (abre o Diário filtrado no parceiro).
-  - Parceiro não treinou: **Cutucar** (1 por dia, respeitando a preferência “Permitir cutucadas”). Depois de cutucar vira “✓ Cutucado”. Se ele desativou as cutucadas, aparece só o aviso “Cutucadas desativadas”.
+  - Parceiro não treinou: **Cutucar** (1 por dia, respeitando a preferência “Permitir cutucadas”). Depois de cutucar vira “✓ Cutucada enviada” (texto neutro, vale para qualquer pessoa). Se ele desativou as cutucadas, aparece só o aviso “Cutucadas desativadas”.
   - Parceiro de Day Off: sem botão.
   - Eu não treinei: **Fazer check-in** (coral cheio). Já treinei: **Registrar mais** (coral claro). De Day Off: **Treinar** (coral claro; o Day Off volta para o saldo).
 - Quando **os dois** já treinaram, aparece no pé do card a faixa roxa **“Dupla completa hoje”** (“Os dois já garantiram o check-in”), com a dupla de capivaras comemorando. Com um só (ou nenhum) treino, a faixa não aparece.
@@ -248,9 +252,15 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 - Não há aviso quando a mudança acontece com a pessoa na tela (criou, cancelou, o parceiro entrou) nem ao abrir o app pelo início (`/`).
 - Os avisos de uma vez só (como “Check-in publicado!”) não voltam ao recarregar a página.
 
+## Acessibilidade
+
+- Cada tela tem um único `<h1>`. No Login, é a própria marca “DuoFit” (mesmo visual); no Lobby, “Bora começar o desafio?”.
+- **Foco do teclado:** quem navega com Tab vê um anel turquesa de 2 px em volta de botões e links (`:focus-visible`, em `index.css`). No toque do celular o anel não aparece.
+
 ## Conta e senha
 
-- **Cadastro:** senha com **pelo menos 8 caracteres**, com aviso em português antes de enviar. Configure o mesmo mínimo no Supabase Auth para o servidor também garantir (README).
+- **Cadastro:** senha com **pelo menos 8 caracteres**, com aviso em português antes de enviar. O mínimo é uma constante só (`MIN_PASSWORD_LENGTH` em `src/lib/formValidation.ts`), usada no cadastro, na redefinição, na troca de senha e na mensagem de senha fraca do servidor. Configure o mesmo mínimo no Supabase Auth para o servidor também garantir (README).
+- **Validação dos formulários de conta** (login, cadastro, esqueci a senha, redefinir e alterar senha): mensagens em português embaixo de cada campo, no lugar do balão nativo do navegador (que muda de aparelho para aparelho e às vezes nem aparece no app instalado): “Informe seu e-mail.”, “Digite um e-mail válido.”, “Informe sua senha.”, “Informe seu nome.”, “Crie uma senha.”, “As duas senhas não são iguais.”. Aparecem ao tentar enviar, somem ao corrigir, e o foco vai para o primeiro campo com erro.
 - **Depois de entrar** (e-mail, Google ou cadastro), o app sempre abre na **Home**, mesmo que a pessoa tenha saído da conta em outra aba (ex.: Perfil). A única exceção é o link de convite (`/convite/CÓDIGO`): quem o abriu sem estar logado volta para ele depois de entrar. (Sem desafio ativo, a Home leva ao Lobby ou à Sala de espera, como sempre.)
 - **Continuar com o Google:** botão oficial do Google (popup com o endereço do DuoFit, sem passar pelo endereço do Supabase). O ID Token vai direto para o Supabase (`signInWithIdToken`) com um nonce de uso único. Quem veio de um convite volta para ele depois de entrar. Sem `VITE_GOOGLE_CLIENT_ID`, ou se o script do Google não carregar, o botão usa o login antigo por redirecionamento.
 - **Esqueci minha senha** (Login → Entrar): a pessoa informa o e-mail e recebe um link (`resetPasswordForEmail`). Por segurança, a mensagem é a mesma exista ou não uma conta com o e-mail.
@@ -266,7 +276,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 - **Instalar App:** o card se adapta ao aparelho (`src/lib/pwaInstall.ts` guarda o evento de instalação do navegador desde a abertura do app, antes de a pessoa chegar ao Perfil):
   - **Chrome (Android/computador):** botão “Instalar DuoFit agora”, que abre o diálogo do navegador. Se a pessoa recusar, o navegador não deixa abrir de novo na hora: o card passa a mostrar a instrução pelo menu.
   - **iPhone/iPad:** passo a passo em 3 etapas (Compartilhar → “Adicionar à Tela de Início” → “Adicionar”). No Chrome/Firefox do iPhone o ícone fica “na barra do navegador”; no navegador de dentro do Instagram/Facebook, o card pede para abrir no Safari.
-  - **Outros navegadores:** “Abra o menu do navegador e procure ‘Instalar app’…”.
+  - **Outros navegadores** (Firefox, Samsung Internet, Safari do Mac…): instrução pelo menu, conforme o aparelho. No Android: “Abra o menu do navegador (⋮ ou ☰) e toque em ‘Instalar app’ ou ‘Adicionar à tela inicial’”. No computador: “procure ‘Instalar DuoFit’ ou ‘Instalar app’ (no Mac, ‘Adicionar ao Dock’)”. O Safari só é citado no iPhone/iPad (`isIos`); Chrome/Edge/Firefox de computador que se apresentam como Mac com toque não contam como iPad.
   - **Já instalado:** aberto pelo ícone, o card não aparece; logo depois de instalar pela aba do navegador, ele confirma “DuoFit instalado!”.
 - **Ver tutorial** (em Conta e Desafio): reabre o tutorial desde o 1º slide, em modo revisão (veja Tutorial).
 - O topo é um card branco com foto, nome e e-mail; a cor da pessoa aparece só no anel da foto e no botão de editar. O código do convite só aparece enquanto falta o parceiro. A tela tem um único título principal (“Perfil & Ajustes”); o nome da pessoa é um subtítulo.
@@ -286,7 +296,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   - navegador de dentro de outro app (WhatsApp, Instagram, Facebook…): explica que por ali não dá para instalar, pede para abrir no Safari (iPhone) ou no Chrome (Android) pelo menu (•••) e oferece **Copiar link** (“Link copiado!”; sem permissão de área de transferência, mostra o link para copiar à mão);
   - Chrome/Android: **Instalar DuoFit**, que abre o diálogo do navegador. Ao aceitar, aparece “DuoFit instalado!” e o botão “Começar”. Se recusar, o slide passa para a instrução pelo menu;
   - iPhone/iPad: passo a passo (Compartilhar → “Adicionar à Tela de Início” → “Adicionar”) e o lembrete de abrir pelo ícone;
-  - outros navegadores: “Abra o menu do navegador e procure ‘Instalar app’…”.
+  - outros navegadores: a mesma instrução pelo menu do card do Perfil (Android ou computador, sem citar o Safari).
 - **Nunca prende:** “Pular” no topo (menos no último slide), Esc e, no slide de instalação, “Continuar no navegador por enquanto” (no iPhone, “Já adicionei, continuar”) sempre fecham o tutorial.
 - **Navegação:** botões Voltar/Próximo, pontos clicáveis, arrastar para os lados e as setas do teclado. Com “reduzir movimento” ativado no aparelho, a troca é instantânea.
 - **Registro de “visto”:** concluir, pular ou continuar no navegador marca o tutorial como visto no banco (`user_settings.onboarding_completed`, que só a própria pessoa lê; o parceiro não vê) e no aparelho, para não reabrir. Rever pelo Perfil não altera esse registro. Sair da conta apaga o registro do aparelho, mas o do banco continua: ao entrar de novo, o tutorial não volta. Sem internet na hora de gravar, o aparelho guarda e o app grava no banco na próxima abertura. Se o banco não responder, o tutorial simplesmente não abre naquela vez: a entrada no app nunca trava.
