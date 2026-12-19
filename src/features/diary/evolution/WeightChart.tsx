@@ -6,6 +6,7 @@ import { Card, IconButton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
 import type { PartnerColor, WeightLog } from '@/types/domain'
+import { yAxisWidth } from './axisWidth'
 import { ChartTooltip } from './ChartTooltip'
 import { DataTable } from './DataTable'
 
@@ -26,6 +27,13 @@ export const WeightChart = memo(function WeightChart({ logs, color, hideValues, 
   const last = logs.at(-1)
   const delta = first && last && logs.length > 1 ? Math.round((last.weight_kg - first.weight_kg) * 10) / 10 : null
   const formatKg = (value: number) => (hideValues ? HIDDEN : `${formatNumber(value)} kg`)
+
+  // Mesmo domínio do eixo (1 kg de folga). Os rótulos podem ter ",5" quando a
+  // faixa é estreita, então o maior possível é o topo menos meio quilo (ex.: "101,5").
+  const weights = logs.map((log) => log.weight_kg)
+  const axisMin = Math.floor(Math.min(...weights) - 1)
+  const axisMax = Math.ceil(Math.max(...weights) + 1)
+  const axisWidth = yAxisWidth([axisMin, axisMax, axisMax - 0.5].map(formatNumber))
 
   return (
     <PageSection title="Evolução do Peso">
@@ -76,10 +84,10 @@ export const WeightChart = memo(function WeightChart({ logs, color, hideValues, 
                   />
                   <YAxis
                     // Margem de 1 kg acima e abaixo para a linha não encostar nas bordas.
-                    domain={[(min: number) => Math.floor(min - 1), (max: number) => Math.ceil(max + 1)]}
+                    domain={[axisMin, axisMax]}
                     tickLine={false}
                     axisLine={false}
-                    width={hideValues ? 8 : 32}
+                    width={hideValues ? 8 : axisWidth}
                     tick={hideValues ? false : { fill: CHART_COLORS.axisText, fontSize: 11 }}
                     tickFormatter={(value: number) => formatNumber(value)}
                   />
