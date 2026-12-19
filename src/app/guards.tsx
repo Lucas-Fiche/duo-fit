@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { SplashScreen } from '@/components/brand/SplashScreen'
@@ -5,10 +6,13 @@ import type { FlashState } from '@/components/layout/FlashMessage'
 import { ErrorMessage } from '@/components/ui'
 import { ChallengeProvider } from '@/contexts/ChallengeContext'
 import { useAuth, useRequiredUser } from '@/contexts/AuthContext'
+import { inviteCodeFromPath, postLoginPath } from '@/features/auth/inviteRedirect'
 import { OnboardingGate } from '@/features/onboarding/OnboardingGate'
 import { useChallengeRealtime } from '@/hooks/useChallengeData'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
+import { queryKeys } from '@/lib/queryKeys'
+import type { InviteStatus } from '@/services/challenges.service'
 
 /**
  * Rotas que exigem login. Depois de entrar, a pessoa sempre cai na Home
@@ -34,14 +38,22 @@ export function RequireAuth() {
   )
 }
 
-/** /login: quem já está logado vai direto para onde queria ir. */
+/**
+ * /login: quem já está logado vai direto para onde queria ir (o convite
+ * só se ainda vale; a situação já foi buscada pela própria tela de login).
+ */
 export function PublicOnly() {
   const { session, isLoading } = useAuth()
   const location = useLocation()
+  const queryClient = useQueryClient()
   const from = (location.state as { from?: string } | null)?.from ?? '/'
 
   if (isLoading) return <SplashScreen />
-  if (session) return <Navigate to={from} replace />
+  if (session) {
+    const code = inviteCodeFromPath(from)
+    const status = code ? queryClient.getQueryData<InviteStatus>(queryKeys.inviteStatus(code)) : undefined
+    return <Navigate to={postLoginPath(from, status)} replace />
+  }
   return <Outlet />
 }
 

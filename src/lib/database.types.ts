@@ -543,6 +543,11 @@ export type Database = {
           creator_name: string
           start_date: string
           duration_days: number
+          coop_goal_pts: number
+          x1_reward_emoji: string | null
+          x1_reward_title: string | null
+          coop_reward_emoji: string | null
+          coop_reward_title: string | null
           is_open: boolean
         }[]
       }

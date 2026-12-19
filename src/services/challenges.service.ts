@@ -101,15 +101,26 @@ export function extractCodeFromInviteLink(text: string): string | null {
   }
 }
 
+type PreviewReward = { emoji: string; title: string }
+
 export type InvitePreview = {
   challengeName: string
+  /** Só o primeiro nome de quem criou. */
   creatorName: string
   startDate: string
   durationDays: number
+  /** null = banco ainda sem a migration da prévia completa (20261228). */
+  coopGoalPts: number | null
+  x1Reward: PreviewReward | null
+  coopReward: PreviewReward | null
   isOpen: boolean
 }
 
-/** Mostra de quem é o convite antes de entrar. `null` = código inválido. */
+function previewReward(emoji: string | null | undefined, title: string | null | undefined): PreviewReward | null {
+  return emoji && title ? { emoji, title } : null
+}
+
+/** Prévia do convite antes de entrar (só metadados do desafio). `null` = código inválido. */
 export async function getInvitePreview(code: string): Promise<InvitePreview | null> {
   const { data, error } = await supabase.rpc('get_invite_preview', { p_code: normalizeInviteCode(code) })
   if (error) throw error
@@ -117,9 +128,14 @@ export async function getInvitePreview(code: string): Promise<InvitePreview | nu
   if (!row) return null
   return {
     challengeName: row.challenge_name,
-    creatorName: row.creator_name,
+    // Banco antigo devolvia o nome completo: mostra só o primeiro, igual à função nova.
+    creatorName: row.creator_name.trim().split(/\s+/)[0],
     startDate: row.start_date,
     durationDays: row.duration_days,
+    // Colunas da migration 20261228: ausentes num banco ainda não migrado (a tela só as omite).
+    coopGoalPts: row.coop_goal_pts ?? null,
+    x1Reward: previewReward(row.x1_reward_emoji, row.x1_reward_title),
+    coopReward: previewReward(row.coop_reward_emoji, row.coop_reward_title),
     isOpen: row.is_open,
   }
 }

@@ -55,6 +55,8 @@ diário de treinos com fotos, Days Off e evolução de peso.
        check-in do parceiro, `check_ins.source_check_in_id`, e o push avisa que contou para ele)
    15. `20261227000000_user_settings.sql` (tutorial de primeiro acesso: tabela `user_settings` com
        `onboarding_completed`, que só o dono lê; contas já existentes entram como "tutorial visto")
+   16. `20261228000000_invite_preview_details.sql` (prévia do convite com meta cooperativa e prêmios;
+       devolve só metadados do desafio e o primeiro nome de quem criou)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash

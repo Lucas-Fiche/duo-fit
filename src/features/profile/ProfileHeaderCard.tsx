@@ -1,13 +1,21 @@
-import { Check, Link2, Pencil } from 'lucide-react'
+import { Check, Link2, Pencil, UsersRound } from 'lucide-react'
 import { Avatar, buttonClasses, Card, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useRequiredUser } from '@/contexts/AuthContext'
 import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { useMyProfile } from '@/hooks/useProfile'
 import { cn } from '@/lib/cn'
+import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 
-/** Topo do Perfil: foto, nome e e-mail (e o código do convite, enquanto falta o parceiro). */
+/**
+ * Topo do Perfil: foto, nome, e-mail e a situação da dupla.
+ *
+ * O Perfil só abre com o desafio em andamento, e o desafio só fica em
+ * andamento quando o parceiro entra. Então aqui a dupla está sempre
+ * completa e o convite já foi usado (cada desafio é para 2 pessoas): o
+ * código fica na Sala de espera, que é onde a pessoa está enquanto aguarda.
+ */
 export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
   const user = useRequiredUser()
   const { challenge, me, partner } = useChallenge()
@@ -40,8 +48,19 @@ export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
         <span className="text-body-md text-on-surface-variant">{user.email}</span>
       </div>
 
-      {/* Com a dupla completa o convite já foi usado: o código só aparece enquanto falta o parceiro. */}
-      {!partner && (
+      {partner ? (
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-label-lg font-extrabold',
+            PARTNER_STYLES[partner.color].softBg,
+            PARTNER_STYLES[partner.color].text,
+          )}
+        >
+          <UsersRound className="size-4" aria-hidden />
+          Dupla completa com {firstName(partner.profile.display_name)}
+        </span>
+      ) : (
+        // Segurança: se algum dia o Perfil abrir sem o parceiro, o convite continua à mão.
         <button
           type="button"
           onClick={copyCode}

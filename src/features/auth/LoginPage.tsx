@@ -10,33 +10,27 @@ import { cn } from '@/lib/cn'
 import { isValidInviteCode } from '@/services/challenges.service'
 import { AuthForm, type AuthMode } from './AuthForm'
 import { GoogleButton } from './GoogleButton'
-
-/** O caminho guardado vem codificado (ex.: "%21" no lugar de "!"). */
-function safeDecode(value: string): string {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
+import { inviteCodeFromPath, postLoginPath } from './inviteRedirect'
 
 export function LoginPage() {
   const location = useLocation()
   // Se veio de um link de convite, volta para ele depois do login.
   const from = (location.state as { from?: string } | null)?.from ?? '/'
-  const cameFromInvite = from.startsWith('/convite/')
+  const inviteCode = inviteCodeFromPath(from)
+  const cameFromInvite = inviteCode !== null
   // Antes de dizer "você recebeu um convite", confere se ele ainda vale.
-  const inviteCode = cameFromInvite ? safeDecode(from.slice('/convite/'.length)) : ''
-  const inviteStatus = useInviteStatus(inviteCode)
+  const inviteStatus = useInviteStatus(inviteCode ?? '')
   const unavailable = !cameFromInvite
     ? null
-    : !isValidInviteCode(inviteCode)
+    : !isValidInviteCode(inviteCode ?? '')
       ? INVITE_UNAVAILABLE.badFormat
       : inviteStatus.data && inviteStatus.data !== 'open'
         ? INVITE_UNAVAILABLE[inviteStatus.data]
         : null
 
-  const [mode, setMode] = useState<AuthMode>(cameFromInvite ? 'signup' : 'signin')
+  // "Entrar" é sempre a aba inicial: quem abre um convite pode já ter conta
+  // (e com convite inválido nem há o que aceitar). "Criar conta" fica ao lado.
+  const [mode, setMode] = useState<AuthMode>('signin')
   const [googleError, setGoogleError] = useState<string | null>(null)
 
   // Convite ainda carregando: não afirma nada até saber se ele vale.
@@ -45,7 +39,8 @@ export function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
       <div className="flex flex-col items-center gap-2 text-center">
-        <Logo />
+        {/* A marca é o <h1> da tela (sem mudar o visual): o leitor de tela anuncia "DuoFit". */}
+        <Logo as="h1" />
         {!cameFromInvite && (
           <p className="max-w-72 text-body-md text-on-surface-variant">
             Desafio fitness a dois: placar competitivo, meta do casal e muito treino.
@@ -86,7 +81,7 @@ export function LoginPage() {
             <span className="h-0.5 flex-1 rounded-full bg-stroke" />
           </div>
 
-          <GoogleButton redirectPath={from} onError={setGoogleError} />
+          <GoogleButton redirectPath={postLoginPath(from, inviteStatus.data)} onError={setGoogleError} />
         </Card>
       </div>
     </main>

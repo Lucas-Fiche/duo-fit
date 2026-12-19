@@ -1,8 +1,19 @@
-import { ArrowLeft, CalendarDays, Hourglass, TicketX, UserRound, type LucideIcon } from 'lucide-react'
+import {
+  ArrowLeft,
+  CalendarDays,
+  Gift,
+  Hourglass,
+  Target,
+  TicketX,
+  Trophy,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { LogoMark } from '@/components/brand/Logo'
 import { Button, Card, ErrorMessage, IconButton, Spinner } from '@/components/ui'
 import { useCurrentChallenge, useInvitePreview, useInviteStatus, useJoinChallenge } from '@/hooks/useChallenges'
+import { formatNumber } from '@/constants/activities'
 import { formatDateBR } from '@/lib/dates'
 import { getErrorMessage } from '@/lib/errors'
 import { isValidInviteCode, normalizeInviteCode } from '@/services/challenges.service'
@@ -90,6 +101,24 @@ export function JoinChallengePage() {
               <DetailRow icon={UserRound} label="Criado por" value={details.creatorName} />
               <DetailRow icon={CalendarDays} label="Começa em" value={formatDateBR(details.startDate)} />
               <DetailRow icon={Hourglass} label="Duração" value={`${details.durationDays} dias de desafio`} />
+              {/* Os 3 abaixo dependem da migration 20261228; sem ela, não aparecem. */}
+              {details.coopGoalPts !== null && (
+                <DetailRow icon={Target} label="Meta cooperativa" value={`${formatNumber(details.coopGoalPts)} pts`} />
+              )}
+              {details.x1Reward && (
+                <DetailRow
+                  icon={Trophy}
+                  label="Prêmio do Vencedor"
+                  value={`${details.x1Reward.emoji} ${details.x1Reward.title}`}
+                />
+              )}
+              {details.coopReward && (
+                <DetailRow
+                  icon={Gift}
+                  label="Prêmio da meta"
+                  value={`${details.coopReward.emoji} ${details.coopReward.title}`}
+                />
+              )}
             </dl>
           </Card>
 
