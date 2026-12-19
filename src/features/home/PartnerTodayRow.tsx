@@ -47,12 +47,14 @@ export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
   function renderAction() {
     if (nudgeSent) {
       // aria-live: o leitor de tela anuncia a confirmação logo após o toque.
+      // Texto neutro: vale para qualquer pessoa ("Cutucado" ficava no masculino).
       return (
         <span
           aria-live="polite"
+          aria-label={`Você cutucou ${name}`}
           className="inline-flex h-9 items-center gap-1 font-display text-[13px] font-extrabold whitespace-nowrap text-success"
         >
-          <Check className="size-4" strokeWidth={3} aria-hidden /> Cutucado
+          <Check className="size-4 max-[359px]:hidden" strokeWidth={3} aria-hidden /> Cutucada enviada
         </span>
       )
     }

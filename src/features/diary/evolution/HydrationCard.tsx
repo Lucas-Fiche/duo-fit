@@ -86,7 +86,7 @@ export const HydrationCard = memo(function HydrationCard() {
                 tickFormatter: (value: number) => `${value} L`,
                 width: 30,
               }}
-              formatValue={(liters) => (liters > 0 ? formatLiters(liters * 1000) : 'sem registro')}
+              formatValue={(liters) => (liters > 0 ? `${formatLiters(liters * 1000)} bebidos` : 'sem registro')}
             />
             <DataTable
               caption="Litros de água por dia"

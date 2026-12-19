@@ -1,5 +1,6 @@
 import { CircleCheck, Share, SquarePlus } from 'lucide-react'
 import { InstallSteps, StepIcon } from '@/features/profile/install/InstallSteps'
+import { MenuInstallHint } from '@/features/profile/install/MenuInstallHint'
 import { isIos } from '@/lib/device'
 import type { InstallScenario } from './installScenario'
 
@@ -67,14 +68,7 @@ export function InstallSlideBody({ scenario, showLinkField }: { scenario: Instal
     )
   }
 
-  if (scenario === 'fallback') {
-    return (
-      <p className={NOTE}>
-        Abra o menu do navegador e procure <strong>“Instalar app”</strong> ou{' '}
-        <strong>“Adicionar à Tela de Início”</strong>.
-      </p>
-    )
-  }
+  if (scenario === 'fallback') return <MenuInstallHint className={NOTE} />
 
   return null // prompt: o botão "Instalar DuoFit" fica na base
 }

@@ -20,7 +20,7 @@ export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, i
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="tabular font-display text-label-lg font-extrabold text-balance text-on-water-container">
-            💧 {formatLiters(item.water_ml ?? 0)} concluídos — Meta batida!
+            💧 {formatLiters(item.water_ml ?? 0)} bebidos — Meta batida!
           </span>
           <span className="inline-flex items-center gap-1 text-body-sm text-on-water-container">
             <ActivityIcon icon={item.activity?.icon ?? 'droplet'} className="size-3.5" />

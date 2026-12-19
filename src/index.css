@@ -103,6 +103,8 @@
   --color-inverse-surface: #2e3132;
   /* Bordas nítidas dos cards e botões claros (equivale a slate-200) */
   --color-stroke: #e2e8f0;
+  /* Anel de foco do teclado: turquesa contrasta com o coral, o roxo e o branco */
+  --color-focus: #0d9488;
 
   /* Tipografia */
   /* Nunito (700/800/900): títulos, números, badges e botões.
@@ -169,6 +171,18 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * Anel de foco para quem navega pelo teclado (Tab). :focus-visible não
+   * aparece no toque, então o visual do celular não muda. :where() deixa a
+   * especificidade zerada: um componente pode trocar a cor com uma classe.
+   * Campos de texto têm a própria borda de foco; tabindex="-1" (títulos que
+   * recebem foco por código) fica de fora.
+   */
+  :where(a[href], button, summary, select, [role='button'], [role='switch'], [tabindex]:not([tabindex='-1'])):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   body {

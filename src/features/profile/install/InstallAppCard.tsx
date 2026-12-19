@@ -2,6 +2,7 @@ import { CircleCheck, Download, Smartphone } from 'lucide-react'
 import { Button, Card } from '@/components/ui'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { IosInstallSteps } from './IosInstallSteps'
+import { MenuInstallHint } from './MenuInstallHint'
 
 /**
  * "Instalar App (PWA)". Se adapta ao aparelho e ao estado da instalação:
@@ -44,18 +45,19 @@ export function InstallAppCard() {
       </div>
 
       {state === 'available' && (
-        <Button fullWidth isLoading={isPrompting} leftIcon={<Download className="size-5" />} onClick={() => void install()}>
+        <Button
+          fullWidth
+          isLoading={isPrompting}
+          leftIcon={<Download className="size-5" />}
+          onClick={() => void install()}
+        >
           Instalar DuoFit agora
         </Button>
       )}
 
       {state === 'ios' && <IosInstallSteps />}
 
-      {state === 'unsupported' && (
-        <p className="rounded-md border-2 border-coral-line bg-surface-container-lowest p-3 text-body-sm text-on-surface">
-          Abra o menu do navegador e procure “Instalar app” ou “Adicionar à tela inicial”.
-        </p>
-      )}
+      {state === 'unsupported' && <MenuInstallHint />}
     </Card>
   )
 }

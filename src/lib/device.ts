@@ -3,11 +3,22 @@
  * pelas notificações push.
  */
 
-/** iPhone, iPod ou iPad. O iPad recente se apresenta como Mac, mas tem tela touch. */
+/**
+ * iPhone, iPod ou iPad. O iPad recente se apresenta como Mac, mas tem tela
+ * touch. Chrome/Edge/Firefox de computador (no Mac com toque simulado pelo
+ * DevTools, por exemplo) também dizem "MacIntel" com toque: o "Chrome/" ou
+ * "Firefox/" no user agent separa esses casos, para não falar de Safari
+ * fora do iPhone/iPad.
+ */
 export function isIos(): boolean {
-  return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  )
+  const ua = navigator.userAgent
+  if (/iPad|iPhone|iPod/.test(ua)) return true
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !/Chrome\/|Firefox\//.test(ua)
+}
+
+/** Android (celular ou tablet). */
+export function isAndroid(): boolean {
+  return /Android/.test(navigator.userAgent)
 }
 
 /** O app foi aberto pelo ícone da tela inicial (instalado), e não numa aba do navegador. */

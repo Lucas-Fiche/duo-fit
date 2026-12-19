@@ -28,10 +28,19 @@ export function LogoMark({ size = 'md', className }: { size?: keyof typeof MARK_
  * `md`: marca ao lado do nome (cabeçalhos). `lg`: marca grande em cima do
  * nome, para a tela de entrada.
  */
-export function Logo({ size = 'md', className }: { size?: 'md' | 'lg'; className?: string }) {
+export function Logo({
+  size = 'md',
+  className,
+  as: Tag = 'div',
+}: {
+  size?: 'md' | 'lg'
+  className?: string
+  /** h1: a marca é o título principal da tela (Login), com o mesmo visual. */
+  as?: 'div' | 'h1'
+}) {
   const isLarge = size === 'lg'
   return (
-    <div className={cn('flex items-center', isLarge ? 'flex-col gap-1' : 'gap-2', className)}>
+    <Tag className={cn('flex items-center', isLarge ? 'flex-col gap-1' : 'gap-2', className)}>
       <LogoMark size={isLarge ? 'lg' : 'md'} />
       <span
         className={cn(
@@ -42,6 +51,6 @@ export function Logo({ size = 'md', className }: { size?: 'md' | 'lg'; className
         <span className="text-primary">Duo</span>
         <span className="text-secondary">Fit</span>
       </span>
-    </div>
+    </Tag>
   )
 }
