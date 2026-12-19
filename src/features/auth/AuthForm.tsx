@@ -1,8 +1,16 @@
 import { MailCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, TextField } from '@/components/ui'
+import { useFieldValidation } from '@/hooks/useFieldValidation'
 import { getErrorMessage } from '@/lib/errors'
-import { MIN_PASSWORD_LENGTH, signInWithEmail, signUpWithEmail } from '@/services/auth.service'
+import {
+  currentPasswordError,
+  emailError,
+  MIN_PASSWORD_LENGTH,
+  newPasswordError,
+  PASSWORD_HINT,
+} from '@/lib/formValidation'
+import { signInWithEmail, signUpWithEmail } from '@/services/auth.service'
 import { ForgotPasswordForm } from './ForgotPasswordForm'
 
 export type AuthMode = 'signin' | 'signup'
@@ -25,13 +33,20 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
 
   const isSignUp = mode === 'signup'
 
+  // Mensagens nossas, embaixo de cada campo (o balão nativo vem em inglês ou nem aparece no app instalado).
+  const validation = useFieldValidation(
+    () => ({
+      name: isSignUp && !name.trim() ? 'Informe seu nome.' : undefined,
+      email: emailError(email),
+      password: isSignUp ? newPasswordError(password) : currentPasswordError(password),
+    }),
+    { name: 'auth-name', email: 'auth-email', password: 'auth-password' },
+  )
+  const fieldErrors = validation.errors
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    // Mensagem nossa em PT-BR (a validação nativa do navegador pode vir em inglês).
-    if (isSignUp && password.length < MIN_PASSWORD_LENGTH) {
-      setError(`A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`)
-      return
-    }
+    if (!validation.check()) return
     setError(null)
     setIsSubmitting(true)
     try {
@@ -61,17 +76,18 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
         </span>
         <p className="font-display text-headline-md tracking-tight">Confira seu e-mail</p>
         <p className="text-body-md text-on-surface-variant">
-          Enviamos um link de confirmação para <strong className="text-on-surface">{confirmationSentTo}</strong>. Depois é
-          só voltar aqui e entrar.
+          Enviamos um link de confirmação para <strong className="text-on-surface">{confirmationSentTo}</strong>. Depois
+          é só voltar aqui e entrar.
         </p>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
       {isSignUp && (
         <TextField
+          id="auth-name"
           label="Seu nome"
           placeholder="Como seu parceiro vai te ver"
           autoComplete="given-name"
@@ -79,9 +95,11 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
           maxLength={40}
           value={name}
           onChange={(e) => setName(e.target.value)}
+          error={fieldErrors.name}
         />
       )}
       <TextField
+        id="auth-email"
         label="E-mail"
         type="email"
         placeholder="voce@email.com"
@@ -89,8 +107,10 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+        error={fieldErrors.email}
       />
       <TextField
+        id="auth-password"
         label="Senha"
         type="password"
         placeholder={isSignUp ? `Mínimo de ${MIN_PASSWORD_LENGTH} caracteres` : 'Sua senha'}
@@ -98,7 +118,8 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
         required
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        hint={isSignUp ? `Use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` : undefined}
+        hint={isSignUp ? PASSWORD_HINT : undefined}
+        error={fieldErrors.password}
       />
       {!isSignUp && (
         <button

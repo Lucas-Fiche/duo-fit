@@ -1,4 +1,5 @@
 import { AuthError, type PostgrestError } from '@supabase/supabase-js'
+import { MIN_PASSWORD_LENGTH } from './formValidation'
 
 /** Violações de UNIQUE do schema traduzidas para mensagens amigáveis. */
 const UNIQUE_MESSAGES: Record<string, string> = {
@@ -6,7 +7,7 @@ const UNIQUE_MESSAGES: Record<string, string> = {
   check_ins_one_modality_per_day: 'Você já registrou essa modalidade hoje.',
   activities_one_category_per_challenge: 'Cada categoria só pode aparecer uma vez no desafio.',
   check_ins_one_day_off_per_day: 'Você já usou um Day Off hoje.',
-  nudges_challenge_id_from_user_local_date_key: 'Você já cutucou seu parceiro hoje.',
+  nudges_challenge_id_from_user_local_date_key: 'Você já mandou uma cutucada hoje.',
   reactions_pkey: 'Você já reagiu com esse emoji.',
   activities_one_water_per_challenge: 'O desafio só pode ter uma Meta de Água (ícone gota).',
 }
@@ -26,7 +27,7 @@ const AUTH_MESSAGES: Record<string, string> = {
   user_already_exists: 'Este e-mail já está cadastrado. Tente entrar.',
   email_exists: 'Este e-mail já está cadastrado. Tente entrar.',
   email_not_confirmed: 'Confirme seu e-mail pelo link que enviamos antes de entrar.',
-  weak_password: 'Senha fraca: use pelo menos 8 caracteres.',
+  weak_password: `Senha fraca: use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`,
   same_password: 'A nova senha precisa ser diferente da atual.',
   reauthentication_needed: 'Por segurança, saia da conta e entre de novo antes de trocar a senha.',
   over_email_send_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',

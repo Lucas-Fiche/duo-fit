@@ -28,9 +28,6 @@ export async function signUpWithEmail(name: string, email: string, password: str
   return { needsConfirmation: !data.session }
 }
 
-/** Senha mínima no cadastro e na troca de senha (igual à configurada no Supabase Auth). */
-export const MIN_PASSWORD_LENGTH = 8
-
 /** Rota que recebe o link do e-mail de "Esqueci minha senha". */
 export const RESET_PASSWORD_PATH = '/redefinir-senha'
 

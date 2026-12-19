@@ -1,7 +1,9 @@
 import { MailCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, TextField } from '@/components/ui'
+import { useFieldValidation } from '@/hooks/useFieldValidation'
 import { getErrorMessage } from '@/lib/errors'
+import { emailError } from '@/lib/formValidation'
 import { sendPasswordReset } from '@/services/auth.service'
 
 type Props = {
@@ -15,9 +17,11 @@ export function ForgotPasswordForm({ initialEmail, onBack }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
+  const validation = useFieldValidation(() => ({ email: emailError(email) }), { email: 'forgot-email' })
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (!validation.check()) return
     setError(null)
     setIsSubmitting(true)
     try {
@@ -49,7 +53,7 @@ export function ForgotPasswordForm({ initialEmail, onBack }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <p className="font-display text-headline-md tracking-tight">Esqueceu a senha?</p>
         <p className="text-body-sm text-on-surface-variant">
@@ -57,6 +61,7 @@ export function ForgotPasswordForm({ initialEmail, onBack }: Props) {
         </p>
       </div>
       <TextField
+        id="forgot-email"
         label="E-mail"
         type="email"
         placeholder="voce@email.com"
@@ -64,6 +69,7 @@ export function ForgotPasswordForm({ initialEmail, onBack }: Props) {
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+        error={validation.errors.email}
       />
       <ErrorMessage message={error} />
       <div className="flex flex-col gap-2">

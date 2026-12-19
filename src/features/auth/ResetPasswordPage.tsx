@@ -6,7 +6,9 @@ import { Logo } from '@/components/brand/Logo'
 import { Button, buttonClasses, Card, ErrorMessage, TextField } from '@/components/ui'
 import { useAuth } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/lib/errors'
-import { MIN_PASSWORD_LENGTH, updatePassword } from '@/services/auth.service'
+import { useFieldValidation } from '@/hooks/useFieldValidation'
+import { confirmationError, newPasswordError, PASSWORD_HINT } from '@/lib/formValidation'
+import { updatePassword } from '@/services/auth.service'
 
 /**
  * O Supabase devolve o erro na URL quando o link expirou ou já foi usado.
@@ -28,16 +30,14 @@ export function ResetPasswordPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [done, setDone] = useState(false)
 
+  const validation = useFieldValidation(
+    () => ({ password: newPasswordError(password), confirmation: confirmationError(password, confirmation) }),
+    { password: 'reset-password', confirmation: 'reset-confirmation' },
+  )
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`)
-      return
-    }
-    if (password !== confirmation) {
-      setError('As duas senhas não são iguais.')
-      return
-    }
+    if (!validation.check()) return
     setError(null)
     setIsSubmitting(true)
     try {
@@ -84,27 +84,31 @@ export function ResetPasswordPage() {
             </Button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <h1 className="font-display text-headline-md tracking-tight">Crie uma senha nova</h1>
               <p className="text-body-sm text-on-surface-variant">Para a conta {session.user.email}.</p>
             </div>
             <TextField
+              id="reset-password"
               label="Nova senha"
               type="password"
               autoComplete="new-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              hint={`Use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`}
+              hint={PASSWORD_HINT}
+              error={validation.errors.password}
             />
             <TextField
+              id="reset-confirmation"
               label="Confirme a nova senha"
               type="password"
               autoComplete="new-password"
               required
               value={confirmation}
               onChange={(e) => setConfirmation(e.target.value)}
+              error={validation.errors.confirmation}
             />
             <ErrorMessage message={error} />
             <Button type="submit" fullWidth isLoading={isSubmitting}>

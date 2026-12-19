@@ -7,7 +7,7 @@
 -- (example.com é um domínio reservado para testes: nenhum e-mail é enviado.)
 --
 -- Como usar:
---   1. Troque a senha na linha marcada com <<< (mínimo 6 caracteres).
+--   1. Troque a senha na linha marcada com <<< (mínimo 8 caracteres, igual ao Supabase Auth).
 --   2. Cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo quando quiser: as contas não são duplicadas, só a
 -- senha é atualizada.
@@ -27,7 +27,7 @@ declare
   v_user_id uuid;
 begin
   if v_password = 'TROQUE-ESTA-SENHA' or length(v_password) < 6 then
-    raise exception 'Troque a senha na linha marcada com <<< antes de rodar (mínimo 6 caracteres).';
+    raise exception 'Troque a senha na linha marcada com <<< antes de rodar (mínimo 8 caracteres, igual ao Supabase Auth).';
   end if;
 
   for v_account in select * from jsonb_array_elements(v_accounts) loop

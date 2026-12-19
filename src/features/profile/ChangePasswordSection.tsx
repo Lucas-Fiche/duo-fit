@@ -5,7 +5,9 @@ import { Button, ErrorMessage, TextField } from '@/components/ui'
 import { useRequiredUser } from '@/contexts/AuthContext'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
-import { changePassword, hasPasswordLogin, MIN_PASSWORD_LENGTH } from '@/services/auth.service'
+import { useFieldValidation } from '@/hooks/useFieldValidation'
+import { confirmationError, currentPasswordError, newPasswordError, PASSWORD_HINT } from '@/lib/formValidation'
+import { changePassword, hasPasswordLogin } from '@/services/auth.service'
 
 /**
  * "Alterar senha" dentro do Editar perfil. Começa recolhida e tem o próprio
@@ -20,7 +22,6 @@ export function ChangePasswordSection() {
   const [current, setCurrent] = useState('')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
-  const [formError, setFormError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
   const save = useMutation({
@@ -36,24 +37,25 @@ export function ChangePasswordSection() {
     },
   })
 
+  const validation = useFieldValidation(
+    () => ({
+      current: hasPassword ? currentPasswordError(current) : undefined,
+      password: newPasswordError(password),
+      confirmation: confirmationError(password, confirmation),
+    }),
+    { current: 'change-current', password: 'change-password', confirmation: 'change-confirmation' },
+  )
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setFormError(`A nova senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`)
-      return
-    }
-    if (password !== confirmation) {
-      setFormError('As duas senhas novas não são iguais.')
-      return
-    }
-    setFormError(null)
+    if (!validation.check()) return
     save.mutate()
   }
 
   function toggle() {
     setIsOpen((open) => !open)
     setSaved(false)
-    setFormError(null)
+    validation.reset()
     save.reset()
   }
 
@@ -94,37 +96,43 @@ export function ChangePasswordSection() {
       )}
 
       {isOpen && (
-        <form id="change-password-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form id="change-password-form" noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
           {/* Ajuda o gerenciador de senhas a saber de qual conta é a senha. */}
           <input type="email" autoComplete="username" value={user.email ?? ''} readOnly hidden />
           {hasPassword && (
             <TextField
+              id="change-current"
               label="Senha atual"
               type="password"
               autoComplete="current-password"
               required
               value={current}
               onChange={(event) => setCurrent(event.target.value)}
+              error={validation.errors.current}
             />
           )}
           <TextField
+            id="change-password"
             label="Nova senha"
             type="password"
             autoComplete="new-password"
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            hint={`Use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`}
+            hint={PASSWORD_HINT}
+            error={validation.errors.password}
           />
           <TextField
+            id="change-confirmation"
             label="Confirme a nova senha"
             type="password"
             autoComplete="new-password"
             required
             value={confirmation}
             onChange={(event) => setConfirmation(event.target.value)}
+            error={validation.errors.confirmation}
           />
-          <ErrorMessage message={formError ?? (save.error ? getErrorMessage(save.error) : null)} />
+          <ErrorMessage message={save.error ? getErrorMessage(save.error) : null} />
           <Button type="submit" variant="outline" fullWidth isLoading={save.isPending}>
             {hasPassword ? 'Salvar nova senha' : 'Criar senha'}
           </Button>
