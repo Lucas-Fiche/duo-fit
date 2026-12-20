@@ -57,6 +57,9 @@ diário de treinos com fotos, Days Off e evolução de peso.
        `onboarding_completed`, que só o dono lê; contas já existentes entram como "tutorial visto")
    16. `20261228000000_invite_preview_details.sql` (prévia do convite com meta cooperativa e prêmios;
        devolve só metadados do desafio e o primeiro nome de quem criou)
+   17. `20261229000000_private_avatars_and_invite_preview.sql` (bucket `avatars` vira privado: a foto de
+       perfil só abre para a própria pessoa e o parceiro, por link temporário; a prévia do convite só
+       responde com o convite aberto)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash
@@ -252,7 +255,8 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   (`src/lib/queryPersistence.ts`, chave `duofit:cache`, validade de 24 h, descartado a cada versão
   publicada). Do 2º acesso em diante, Home, Diário, Evolução e Perfil aparecem na hora com o último dado
   salvo e tudo recarrega em segundo plano logo após abrir. Só entram consultas que deram certo; a prévia
-  de convite fica de fora. Sair da conta apaga esse cache (`AuthContext`).
+  de convite e os links temporários das fotos de perfil ficam de fora. Sair da conta apaga esse cache
+  e os demais dados da conta no aparelho (`AuthContext`, `src/lib/accountStorage.ts`).
 - **Pré-carga das abas:** com a Home aberta e o navegador ocioso, `usePrefetchTabData` baixa o código
   das abas (inclusive os gráficos) e já busca os dados do Feed, do Perfil e da Evolução. O Perfil também
   aparece na hora com o nome e a foto que já vieram com o desafio.

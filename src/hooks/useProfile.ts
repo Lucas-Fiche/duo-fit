@@ -3,7 +3,7 @@ import { useRequiredUser } from '@/contexts/AuthContext'
 import { compressImage } from '@/lib/image'
 import { queryKeys } from '@/lib/queryKeys'
 import { getProfile, updateProfile, type ProfilePatch } from '@/services/profiles.service'
-import { removeAvatarByUrl, uploadAvatar } from '@/services/storage.service'
+import { removeAvatar, uploadAvatar } from '@/services/storage.service'
 import type { ChallengeDetails, Profile } from '@/types/domain'
 
 /** Opções da consulta do meu perfil (usadas também no pré-carregamento das abas). */
@@ -72,7 +72,7 @@ export function useEditProfile() {
       }
       await updateProfile(user.id, patch)
       // Só apaga a foto antiga depois que a nova já está salva no perfil.
-      if (avatarFile) await removeAvatarByUrl(previousAvatarUrl).catch(() => undefined)
+      if (avatarFile) await removeAvatar(previousAvatarUrl).catch(() => undefined)
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.profile(user.id) })

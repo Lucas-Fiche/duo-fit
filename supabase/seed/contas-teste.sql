@@ -26,7 +26,7 @@ declare
   v_account jsonb;
   v_user_id uuid;
 begin
-  if v_password = 'TROQUE-ESTA-SENHA' or length(v_password) < 6 then
+  if v_password = 'TROQUE-ESTA-SENHA' or length(v_password) < 8 then
     raise exception 'Troque a senha na linha marcada com <<< antes de rodar (mínimo 8 caracteres, igual ao Supabase Auth).';
   end if;
 

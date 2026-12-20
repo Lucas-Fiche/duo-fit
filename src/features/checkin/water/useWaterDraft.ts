@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
+import { waterDraftKey } from '@/lib/accountStorage'
 
 type StoredDraft = { date: string; ml: number }
-
-function storageKey(challengeId: string, userId: string) {
-  return `duofit:agua:${challengeId}:${userId}`
-}
 
 /** Lê o rascunho salvo; de outro dia (ou corrompido) vale 0. */
 function readDraft(key: string, today: string): number {
@@ -23,7 +20,7 @@ function readDraft(key: string, today: string): number {
  * dia, fechar o app e voltar depois. Quando o dia vira, recomeça do zero.
  */
 export function useWaterDraft(challengeId: string, userId: string, today: string) {
-  const key = storageKey(challengeId, userId)
+  const key = waterDraftKey(challengeId, userId)
   const [draft, setDraft] = useState<StoredDraft>(() => ({ date: today, ml: readDraft(key, today) }))
 
   // Virou o dia com a tela aberta: ajusta durante o render (sem efeito).

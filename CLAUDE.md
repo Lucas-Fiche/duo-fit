@@ -54,15 +54,16 @@ Não existe rota `/admin`.
 2. **Gráficos:** sempre recharts. Barras verticais usam `GlossyBar` (`src/features/diary/evolution/GlossyBar.tsx`)
    via `shape`. Barras horizontais da Home usam a trilha + `ProgressGloss`. Não troque de biblioteca.
 3. **Privacidade:** `weight_kg` só o próprio usuário vê; `user_settings.onboarding_completed` é só do dono;
-   e-mails nunca aparecem para o parceiro nem no preview de convite; fotos de check-in ficam em bucket privado
-   com URL assinada. Não crie consulta, RPC ou tela que exponha isso ao parceiro.
+   e-mails nunca aparecem para o parceiro nem no preview de convite; fotos de check-in e de perfil ficam em
+   buckets privados com URL assinada. Não crie consulta, RPC ou tela que exponha isso ao parceiro.
 4. **Senha:** mínimo único em `MIN_PASSWORD_LENGTH` (`src/lib/formValidation.ts`, hoje 8). Nunca repita o número.
 5. **Instalação PWA:** o Safari só é citado quando `isIos` (`src/lib/device.ts`) é verdadeiro.
 6. **Design System:** títulos em Nunito, corpo em DM Sans; cards táteis (`cardClasses`, borda 2px + base 4px);
    modais com altura em `dvh` e `safe-area`; foco visível via `:focus-visible` global; sem emojis do sistema em
-   botões e badges novos (use ícones lucide). Detalhes em `docs/design-system.md`.
+   botões e badges (use ícones lucide). Detalhes em `docs/design-system.md`.
 7. **Segurança:** nunca `service_role`, senha do banco, VAPID privada, segredo do webhook ou client secret do
-   Google no front, em `.env*` versionado, em código ou no chat. O repositório é **público**.
+   Google no front, em `.env*` versionado, em código ou no chat. O repositório é **público**. Nova origem externa
+   exige atualizar a CSP do `vercel.json`; nova chave de `localStorage` da conta entra em `src/lib/accountStorage.ts`.
 8. **Qualidade por commit:** rode `npm run build` (inclui `tsc -b`) e `npm run lint` antes de commitar, e atualize
    os arquivos de `docs/` afetados **no mesmo commit** da mudança de código.
 

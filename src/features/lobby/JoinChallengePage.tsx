@@ -49,11 +49,15 @@ export function JoinChallengePage() {
   // Código fora do formato não é consultado (isLoading fica false).
   const isLoading = current.isLoading || status.isLoading || preview.isLoading
   const error = status.error ?? preview.error
+  // Aberto no status mas sem prévia: o parceiro entrou entre as duas consultas
+  // (o banco só devolve a prévia de convite aberto).
   const unavailable = !isValidFormat
     ? INVITE_UNAVAILABLE.badFormat
     : status.data && status.data !== 'open'
       ? INVITE_UNAVAILABLE[status.data]
-      : null
+      : status.data === 'open' && preview.isSuccess && preview.data === null
+        ? INVITE_UNAVAILABLE.full
+        : null
   const details = status.data === 'open' ? preview.data : null
 
   return (

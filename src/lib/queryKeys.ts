@@ -15,6 +15,8 @@ export const queryKeys = {
   unseenResult: (userId: string) => ['unseen-result', userId] as const,
   invitePreview: (code: string) => ['invite-preview', code] as const,
   inviteStatus: (code: string) => ['invite-status', code] as const,
+  /** Link temporário da foto de perfil (bucket privado). */
+  avatarUrl: (path: string) => ['avatar-url', path] as const,
 
   challengeData: (challengeId: string) => ['challenge', challengeId] as const,
   scoreboard: (challengeId: string) => ['challenge', challengeId, 'scoreboard'] as const,

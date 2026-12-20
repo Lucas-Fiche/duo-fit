@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAvatarSrc } from '@/hooks/useAvatarSrc'
 import { cn } from '@/lib/cn'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import { isStoragePhotoSrc } from '@/lib/photoCache'
@@ -6,6 +7,7 @@ import type { PartnerColor } from '@/types/domain'
 
 type AvatarProps = {
   name: string
+  /** Caminho no bucket de avatares, URL externa (Google) ou prévia local (blob:). */
   src?: string | null
   color?: PartnerColor
   size?: 'sm' | 'md' | 'lg' | 'score' | 'xl'
@@ -37,7 +39,9 @@ function getInitials(name: string) {
  * se ela falhar, ou não existir), aparecem as iniciais na cor da pessoa:
  * nunca fica um círculo vazio. A foto entra por cima com um fade curto.
  */
-export function Avatar({ name, src, color, size = 'md', thickRing, className }: AvatarProps) {
+export function Avatar({ name, src: storedSrc, color, size = 'md', thickRing, className }: AvatarProps) {
+  // Foto do bucket privado vira link temporário; até ele chegar, ficam as iniciais.
+  const src = useAvatarSrc(storedSrc)
   const ring = color
     ? cn(
         thickRing ? 'ring-[3px]' : 'ring-2',

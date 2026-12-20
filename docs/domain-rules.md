@@ -69,7 +69,8 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
 - Código de 6 caracteres em `challenges.invite_code`, normalizado no banco (`normalize_invite_code`). Link `/convite/<código>`.
 - `get_invite_status` (anon e autenticado) devolve só `open` | `full` | `cancelled` | `ended` | `invalid`.
 - `get_invite_preview` (apenas autenticado) devolve uma projeção fechada: nome do desafio, **primeiro nome** do criador,
-  datas, duração, meta e os títulos/emojis dos prêmios (`20261228000000_invite_preview_details.sql`).
+  datas, duração, meta e os títulos/emojis dos prêmios, **só com o convite aberto**
+  (`20261228000000_invite_preview_details.sql`, `20261229000000_private_avatars_and_invite_preview.sql`).
 - Sem login, o convite abre o Login na aba **Entrar** e volta ao convite depois do login (`src/features/auth/inviteRedirect.ts`).
   Convite inválido ou completo leva ao Lobby.
 - O código fica na Sala de espera enquanto falta o parceiro. Com a dupla completa, o Perfil mostra "Dupla completa com {nome}".

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useAchievementBook } from '@/hooks/useAchievements'
+import { seenAchievementsKey } from '@/lib/accountStorage'
 import { unlockedItems } from '@/lib/achievements'
 import { whenIdle } from '@/lib/idle'
 
@@ -35,7 +36,7 @@ function writeSeen(storageKey: string, keys: string[]) {
  */
 export function useAchievementCelebration() {
   const { challenge, me } = useChallenge()
-  const storageKey = `duofit:conquistas-vistas:${me.user_id}:${challenge.id}`
+  const storageKey = seenAchievementsKey(me.user_id, challenge.id)
   const [ready, setReady] = useState(false)
   // null = ainda não existe registro neste aparelho.
   const [seen, setSeen] = useState<ReadonlySet<string> | null>(() => {

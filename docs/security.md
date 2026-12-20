@@ -19,23 +19,27 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
   2. chama `supabase.auth.signOut`;
   3. apaga o cache de fotos do service worker;
   4. limpa o React Query em memória e o cache persistido (`duofit:cache`);
-  5. apaga o registro local do tutorial (`duofit:onboarding_completed:<user_id>`).
+  5. apaga o registro local do tutorial (`duofit:onboarding_completed:<user_id>`);
+  6. apaga rascunho de água, conquistas já comemoradas e "esconder peso" (`clearAccountStorage`, `src/lib/accountStorage.ts`).
+     Toda chave nova de `localStorage` ligada à conta deve usar um prefixo registrado nesse arquivo.
 - O cache persistido (`src/lib/queryPersistence.ts`) dura 24 h e é descartado a cada build (`__BUILD_ID__`).
-  Prévia/status de convite e onboarding nunca são persistidos.
+  Prévia/status de convite, links temporários de avatar e onboarding nunca são persistidos.
 
 ## Classificação dos dados
 
 | Classe | Exemplos | Quem vê |
 |---|---|---|
-| Público no convite | nome do desafio, primeiro nome do criador, datas, duração, meta, títulos/emojis dos prêmios, status do convite | quem tem o código (status: inclusive anônimo; prévia: só logado) |
+| Público no convite | nome do desafio, primeiro nome do criador, datas, duração, meta, títulos/emojis dos prêmios, status do convite | quem tem o código (status: inclusive anônimo; prévia: só logado e só com o convite aberto) |
 | Compartilhado no casal | `display_name`, avatar, check-ins (modalidade, pontos, foto, legenda, esforço, `water_ml`), reações, cutucadas, placar, Days Off, conquistas | o usuário atual e o parceiro do desafio |
 | Privado | `weight_kg` e pesagens, `user_settings` (inclui `onboarding_completed`), e-mail, inscrições de push, preferências locais | só o próprio usuário |
 
-O avatar fica num bucket **público**: a URL abre para quem a tiver.
+O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o app gera um link de 1 h
+(`useAvatarSrc`, `src/services/storage.service.ts`). Fotos da conta Google continuam como URL externa.
 
 ## Superfícies sensíveis
 
-- **Prévia de convite:** RPC SECURITY DEFINER com projeção fechada. Nunca devolva e-mail, avatar, peso, check-ins ou o nome completo.
+- **Prévia de convite:** RPC SECURITY DEFINER com projeção fechada, que só responde com o convite aberto.
+  Nunca devolva e-mail, avatar, peso, check-ins ou o nome completo.
   Qualquer coluna nova exige revisão.
 - **Upload de foto:** compressão e recodificação em JPEG no cliente (remove EXIF/GPS, `src/lib/image.ts`).
   O caminho é `{challenge_id}/{user_id}/...` e as policies do Storage conferem a pasta do próprio usuário.
@@ -49,12 +53,15 @@ O avatar fica num bucket **público**: a URL abre para quem a tiver.
   O cliente não consegue enviar outros valores.
 - **Push:** a Edge Function `send-push` é chamada pelo banco e protegida por `PUSH_WEBHOOK_SECRET`
   **[Verificar no painel do Supabase: segredos da função e Vault]**.
-- **Headers** (`vercel.json`): `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `no-cache` em `sw.js`/manifest.
-  Não há CSP definida.
+- **Headers** (`vercel.json`): `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy`, `no-cache` em `sw.js`/manifest. A CSP libera só o próprio app, `*.supabase.co` (HTTPS e WSS),
+  o Google Identity Services (`accounts.google.com/gsi/`), Google Fonts, fotos `*.googleusercontent.com` e workers `blob:`
+  (compressão de foto). `style-src` tem `'unsafe-inline'` por causa dos atributos `style` do React.
+  Nova origem externa (CDN, analytics, outro domínio do Supabase) exige atualizar a CSP no mesmo commit.
 
 ## RLS, Storage e migrations
 
-Versionado em `supabase/migrations/` (16 arquivos, de `20261213000000_init.sql` a `20261228000000_invite_preview_details.sql`):
+Versionado em `supabase/migrations/` (17 arquivos, de `20261213000000_init.sql` a `20261229000000_private_avatars_and_invite_preview.sql`):
 
 - RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
 - `profiles`: leitura própria ou de quem divide desafio (`shares_challenge_with`). UPDATE só em colunas permitidas.
@@ -65,11 +72,12 @@ Versionado em `supabase/migrations/` (16 arquivos, de `20261213000000_init.sql` 
 - `weight_logs`: SELECT/INSERT/UPDATE só do dono (UPDATE só em `weight_kg`).
 - `nudges`: remetente/destinatário leem. Insere como remetente. Só o destinatário marca `seen_at`.
 - `push_subscriptions`, `user_settings`: só o dono.
-- Storage: `checkin-photos` privado (membros leem, dono escreve/apaga na própria pasta). `avatars` público (dono escreve na própria pasta).
+- Storage: `checkin-photos` privado (membros leem, dono escreve/apaga na própria pasta). `avatars` privado
+  (dono e quem divide desafio leem via `shares_challenge_with_text`; dono escreve/apaga na própria pasta).
 
 O que **não** está no repositório e precisa ser conferido:
 
-- **[Verificar no painel do Supabase]** se todas as 16 migrations foram aplicadas, na ordem, no projeto de produção.
+- **[Verificar no painel do Supabase]** se todas as 17 migrations foram aplicadas, na ordem, no projeto de produção.
 - **[Verificar no painel do Supabase]** provedores de Auth, URLs de redirecionamento permitidas, confirmação de e-mail,
   "Secure password change" e proteção contra senha vazada.
 - **[Verificar no painel do Supabase]** configuração dos buckets (privado/público, limites), conferindo se bate com as migrations.

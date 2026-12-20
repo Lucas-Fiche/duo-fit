@@ -120,7 +120,10 @@ function previewReward(emoji: string | null | undefined, title: string | null | 
   return emoji && title ? { emoji, title } : null
 }
 
-/** Prévia do convite antes de entrar (só metadados do desafio). `null` = código inválido. */
+/**
+ * Prévia do convite antes de entrar (só metadados do desafio). `null` = código
+ * inválido ou convite que não está mais aberto (migration 20261229).
+ */
 export async function getInvitePreview(code: string): Promise<InvitePreview | null> {
   const { data, error } = await supabase.rpc('get_invite_preview', { p_code: normalizeInviteCode(code) })
   if (error) throw error

@@ -1,16 +1,15 @@
 import { useCallback, useState } from 'react'
-
-const STORAGE_KEY = 'duofit:ocultar-peso'
+import { HIDDEN_WEIGHT_KEY } from '@/lib/accountStorage'
 
 /** Preferência "esconder peso" (botão de olho), lembrada neste aparelho. */
 export function useHiddenWeight() {
-  const [hidden, setHidden] = useState(() => localStorage.getItem(STORAGE_KEY) === '1')
+  const [hidden, setHidden] = useState(() => localStorage.getItem(HIDDEN_WEIGHT_KEY) === '1')
 
   // Função estável: o gráfico de peso (memo) não redesenha à toa.
   const toggle = useCallback(() => {
     setHidden((current) => {
       const next = !current
-      localStorage.setItem(STORAGE_KEY, next ? '1' : '0')
+      localStorage.setItem(HIDDEN_WEIGHT_KEY, next ? '1' : '0')
       return next
     })
   }, [])

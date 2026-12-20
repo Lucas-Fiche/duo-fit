@@ -16,11 +16,12 @@ export const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000
 const STORAGE_KEY = 'duofit:cache'
 
 /**
- * Fora do cache salvo: respostas de passagem (convites) e o "tutorial visto"
- * (um false guardado faria o tutorial piscar antes de o banco responder; o
+ * Fora do cache salvo: respostas de passagem (convites), links temporários
+ * das fotos de perfil (venceriam antes do cache) e o "tutorial visto" (um
+ * false guardado faria o tutorial piscar antes de o banco responder; o
  * registro local em onboardingStorage já deixa a abertura instantânea).
  */
-const NOT_PERSISTED = new Set(['invite-preview', 'invite-status', 'onboarding'])
+const NOT_PERSISTED = new Set(['invite-preview', 'invite-status', 'avatar-url', 'onboarding'])
 
 /** localStorage pode estar bloqueado (Safari em modo privado antigo): sem ele, o app só não guarda. */
 function getStorage(): Storage | undefined {

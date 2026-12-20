@@ -36,7 +36,10 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 
 ## Cache, privacidade e acessibilidade
 
-- [ ] Sair da conta e entrar com outra no mesmo navegador: nenhum dado ou foto da conta anterior aparece.
+- [ ] Sair da conta e entrar com outra no mesmo navegador: nenhum dado ou foto da conta anterior aparece, e o
+  `localStorage` não guarda mais rascunho de água, conquistas vistas nem "esconder peso".
+- [ ] Fotos de perfil abrem por link assinado (`/object/sign/avatars/`) e o console não mostra violação de CSP
+  (Home, Check-in, Login com o botão do Google, Perfil).
 - [ ] O parceiro não vê peso, e-mail nem configurações do usuário atual (conferir Feed, Evolução, Resultado e prévia de convite).
 - [ ] Cada tela tem um único `<h1>`. Na 404, o Tab mostra o anel turquesa de foco.
 - [ ] Com "reduzir movimento" ativo: carrossel, cabo de guerra e confete sem animação.

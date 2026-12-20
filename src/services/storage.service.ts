@@ -59,36 +59,68 @@ export async function getSignedPhotoUrls(paths: string[]): Promise<Map<string, s
 }
 
 // ---------------------------------------------------------------------
-// Avatares (bucket público)
+// Avatares (bucket privado: só a própria pessoa e quem divide desafio com
+// ela conseguem gerar o link). O perfil guarda o CAMINHO no Storage
+// ({usuário}/avatar-{data}.jpg); fotos de fora (conta Google) ficam com a URL.
 // ---------------------------------------------------------------------
 const AVATAR_BUCKET = 'avatars'
 
+/** URL antiga, de quando o bucket era público: ".../object/public/avatars/{caminho}". */
+const LEGACY_AVATAR_MARKER = `/object/public/${AVATAR_BUCKET}/`
+
 /**
- * Envia a nova foto de perfil e devolve a URL pública.
- * Cada envio usa um nome novo ({usuário}/avatar-{data}.jpg) para o
- * navegador e a CDN não continuarem mostrando a foto antiga do cache.
+ * Caminho no bucket de avatares, ou null se a foto não é nossa (Google,
+ * prévia local blob:/data:). Aceita também a URL pública antiga.
+ */
+export function avatarStoragePath(value: string | null | undefined): string | null {
+  if (!value) return null
+  if (value.includes(LEGACY_AVATAR_MARKER)) {
+    return decodeURIComponent(value.split(LEGACY_AVATAR_MARKER)[1]?.split('?')[0] ?? '') || null
+  }
+  return /^(https?:|blob:|data:)/.test(value) ? null : value
+}
+
+const avatarUrlCache = new Map<string, { url: string; expiresAt: number }>()
+
+/**
+ * Link temporário (1 h) para a foto de perfil, guardado em memória. Se o
+ * banco ainda não tiver a migration que fecha o bucket, a policy antiga só
+ * deixa assinar a própria foto: aí cai na URL pública, que ainda funciona.
+ */
+export async function getAvatarUrl(path: string): Promise<string> {
+  const now = Date.now()
+  const cached = avatarUrlCache.get(path)
+  if (cached && cached.expiresAt - now > 5 * 60 * 1000) return cached.url
+
+  const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, SIGNED_URL_TTL_SECONDS)
+  if (error || !data?.signedUrl) return supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl
+  avatarUrlCache.set(path, { url: data.signedUrl, expiresAt: now + SIGNED_URL_TTL_SECONDS * 1000 })
+  return data.signedUrl
+}
+
+/**
+ * Envia a nova foto de perfil e devolve o caminho no Storage (é o que vai
+ * para profiles.avatar_url). Cada envio usa um nome novo para o navegador
+ * não continuar mostrando a foto antiga do cache.
  */
 export async function uploadAvatar(userId: string, file: File): Promise<string> {
   const path = `${userId}/avatar-${Date.now()}.jpg`
   const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
     contentType: 'image/jpeg',
-    // O nome nunca se repete, então o navegador pode guardar a foto por 1 ano
-    // (o padrão do Supabase é 1 hora, o que obrigava a checar de novo).
+    // O nome nunca se repete, então o navegador pode guardar a foto por 1 ano.
     cacheControl: '31536000',
     upsert: false,
   })
   if (error) throw new AppError('Não foi possível enviar a foto. Verifique sua conexão e tente de novo.')
-  return supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl
+  return path
 }
 
 /**
  * Apaga a foto anterior (melhor esforço: se falhar, só sobra um arquivo
- * pequeno no Storage). Ignora URLs que não são do nosso bucket, como a
- * foto que vem da conta Google.
+ * pequeno no Storage). Ignora fotos que não são do nosso bucket, como a da
+ * conta Google.
  */
-export async function removeAvatarByUrl(publicUrl: string | null): Promise<void> {
-  const marker = `/object/public/${AVATAR_BUCKET}/`
-  if (!publicUrl?.includes(marker)) return
-  const path = decodeURIComponent(publicUrl.split(marker)[1]?.split('?')[0] ?? '')
+export async function removeAvatar(value: string | null): Promise<void> {
+  const path = avatarStoragePath(value)
   if (path) await supabase.storage.from(AVATAR_BUCKET).remove([path])
 }
