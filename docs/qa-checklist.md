@@ -1,0 +1,48 @@
+# Checklist de QA (antes de cada release)
+
+Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas de teste
+(usuário atual e parceiro, seeds em `supabase/seed/`) e nunca dados de produção.
+
+## Build
+
+- [ ] `npm run lint` sem erros.
+- [ ] `npm run build` OK (`tsc -b` + Vite + service worker). Sem aviso novo de chunk gigante.
+- [ ] Mudou o schema? Migration nova aplicada no projeto de teste, `database.types.ts` e README atualizados.
+- [ ] `docs/` atualizado no mesmo commit.
+
+## Formulários
+
+- [ ] Login/cadastro/esqueci/redefinir/alterar senha: erros em PT-BR embaixo do campo, sem balão nativo, e o foco vai ao primeiro erro.
+- [ ] A senha curta mostra a mensagem com o mínimo de `MIN_PASSWORD_LENGTH`.
+- [ ] Setup: `/desafio/novo` abre em branco. A meta manual recusa 0, vazio e valores acima de 99.999, com erro embaixo do campo.
+- [ ] Botões de envio não disparam duas vezes (duplo toque).
+
+## Convites
+
+- [ ] Convite aberto sem login → Login na aba **Entrar** → depois do login volta ao convite com a prévia completa (nome, criador, datas, meta, prêmios).
+- [ ] Convite inválido, cancelado, encerrado ou completo → mensagem certa, sem alerta preso depois do login.
+- [ ] Sala de espera mostra o código. Depois que o parceiro entra, o Perfil mostra "Dupla completa com {nome}".
+
+## Mobile, PWA e gráficos
+
+- [ ] Evolução: rótulos do eixo Y como "100,5" não cortam. Barras com valor 0, 1 e estreitas desenham sem deformar.
+- [ ] Status de Hoje nos 4 estados: ninguém treinou, só o parceiro, só você, os dois (faixa "Dupla completa hoje").
+  Day Off também.
+- [ ] Placar Competitivo nos 3 estados: você lidera, o parceiro lidera, empate (inclusive 0 a 0). O título não quebra linha.
+- [ ] Onboarding no navegador (5 slides, com instalação) e em modo standalone (4 slides). Pular, Esc e "Continuar no navegador" fecham.
+- [ ] Instalação: o Safari aparece **só** no iPhone/iPad. Android e desktop mostram a instrução pelo menu.
+- [ ] Modais com teclado aberto (peso, editar perfil) ficam acima do teclado. Folhas respeitam a safe-area.
+- [ ] Nenhum texto visível com "X1".
+
+## Cache, privacidade e acessibilidade
+
+- [ ] Sair da conta e entrar com outra no mesmo navegador: nenhum dado ou foto da conta anterior aparece.
+- [ ] O parceiro não vê peso, e-mail nem configurações do usuário atual (conferir Feed, Evolução, Resultado e prévia de convite).
+- [ ] Cada tela tem um único `<h1>`. Na 404, o Tab mostra o anel turquesa de foco.
+- [ ] Com "reduzir movimento" ativo: carrossel, cabo de guerra e confete sem animação.
+
+## Assets e service worker
+
+- [ ] Imagens novas são WebP em `src/assets/` com `width`/`height`/`decoding="async"`.
+- [ ] Arte pesada (`share-*`, `onboarding-*`) continua fora do precache (conferir a contagem de entradas no build).
+- [ ] Depois do deploy, o app atualiza sozinho (`autoUpdate`) e o cache persistido antigo é descartado.

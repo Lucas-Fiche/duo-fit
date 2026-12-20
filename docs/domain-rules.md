@@ -1,0 +1,97 @@
+# Regras de domínio (resumo técnico)
+
+Resumo das regras com os arquivos que as implementam. O detalhe completo e os textos de tela estão em
+`docs/regras-de-negocio.md`. Quando o banco garante uma regra, o app só espelha para dar feedback antes de enviar.
+
+## Desafio, dupla e fases
+
+- Status gravado: `waiting` | `active` | `cancelled` (`challenge_status`). "Encerrado" não é gravado: vale `hoje > end_date`.
+- 2 membros no máximo: quem cria fica com a cor coral e quem entra, com turquesa. `join_challenge` + trigger `challenge_members_limit`
+  (`supabase/migrations/20261221000000_security_hardening.sql`).
+- Um desafio em andamento por pessoa (`has_ongoing_challenge`).
+- Gate de rotas por fase: `src/app/guards.tsx` (`ChallengeGate`). Na fase errada, redireciona com aviso (`src/lib/lobbyNotice.ts`).
+
+## Pontuação: modo competitivo × Meta Cooperativa
+
+- **Placar Competitivo** (nome interno `x1`/`competitive_points`): cada categoria pontua **1x por dia por pessoa**.
+  O 2º check-in da mesma categoria no dia (extra) vale 0 no placar, mas soma inteiro na Meta Cooperativa.
+  Quem decide é o banco (trigger `check_ins_before_insert`, `20261225000000_activity_categories.sql`).
+- Placar = pontos competitivos + streak (`get_scoreboard`, `src/services/scoreboard.service.ts`).
+- Vencedor: mais pontos. Desempate pelo maior melhor streak. Empate nos dois casos é empate real (`src/lib/challengeResult.ts`).
+- **Meta Cooperativa:** todos os pontos dos dois + bônus de Treino em Casal, 1x por dia para o casal (`get_coop_progress`).
+  O ritmo fica em `src/lib/coopPace.ts`.
+- **Treino em Casal:** um check-in com "Treinamos juntos hoje?" cria a cópia do parceiro no banco (`source_check_in_id`).
+  A cópia pontua pelas regras do dia do parceiro (`20261226000000_together_counts_for_both.sql`).
+  A mesma modalidade não pode ser solo para um e junto para o outro no mesmo dia (`src/features/checkin/togetherRules.ts`).
+- **Streak:** dia com treino ou com Day Off não estornado. A sequência atual termina hoje ou ontem. Exibido como `Xd` (ex.: "3d").
+- **"Dupla completa hoje":** faixa do Status de Hoje quando os dois treinaram no dia
+  (`src/features/home/DuoCompleteBanner.tsx`, `src/hooks/useTodayStatus.ts`).
+
+## Categorias, hábitos e limites do Setup
+
+- Catálogo fixo: 4 categorias de treino + 2 hábitos (Água, Dieta 100%) em `src/constants/activityCatalog.ts`.
+  Pelo menos 1 categoria de treino precisa estar ativa (`create_challenge`).
+- Pontos de 0,5 a 100, de 0,5 em 0,5 (`activities_points_range`). Não podem ser editados depois da criação: não há UPDATE em `activities`.
+- Comprovação fixa por categoria: treino = foto na hora (`live_photo`), Dieta = foto/print (`photo_or_print`), Água = sem foto (`none`).
+- Cada modalidade vale 1x por dia por pessoa, comparada sem acento e sem diferença de maiúsculas (`check_ins_one_modality_per_day`).
+- **Meta Cooperativa no Setup:** cálculo automático por intensidade (50/70/85%) ou valor manual
+  (`src/lib/coopGoal.ts`, `src/features/setup/CoopGoalSelector.tsx`). `MAX_COOP_GOAL = 99_999`.
+  O valor manual precisa ser > 0 e ≤ 99.999, e o erro aparece embaixo do campo.
+- **Rascunho do Setup:** só existe em memória (`useReducer` em `src/features/setup/useChallengeDraft.ts`).
+  Começa sempre em branco (sem nome, sem prêmios) e não é persistido.
+- Check-in publicado é definitivo: não há UPDATE nem DELETE em `check_ins`. Não existe check-in retroativo.
+
+## Meta de Água
+
+- Constantes em `src/constants/water.ts`: garrafa de 500 ml, 35 ml/kg, faixa de 1 a 6 L, 2 garrafas bônus, padrão de 2 L.
+- A meta vem do **último peso do próprio usuário**, calculada no cliente só com as pesagens dele.
+  No banco, `water_goal_ml` é interna (SECURITY DEFINER, sem permissão de execução para os papéis do app)
+  e serve para validar no trigger. O peso do parceiro nunca é lido.
+- Pontua só com 100% da meta (o trigger recusa se `water_ml` < meta). Não tem foto: o banco zera `photo_path`. Faixa gravável: 500 ml a 10 L.
+- Rascunho do dia no aparelho (`duofit:agua:<challengeId>:<user_id>`, `src/features/checkin/water/useWaterDraft.ts`).
+  É apagado ao publicar e ao virar o dia.
+
+## Dieta 100%
+
+- Hábito diário, 1x por dia. Comprovação foto **ou** print da galeria (`photo_or_print`). Não tem nível de esforço (`effort = null`).
+
+## Datas, dias restantes e fuso
+
+- Cada desafio tem `timezone` (padrão `America/Sao_Paulo`). "Hoje" = `todayIn(timezone)` (`src/lib/dates.ts`, `Intl` `en-CA`).
+  Datas ISO são lidas ao meio-dia UTC para não escorregar de dia.
+- `end_date = start_date + duration_days - 1` (coluna gerada).
+- **Dias restantes** = `max(0, daysBetween(hoje, end_date))`, sem contar hoje (`src/lib/challengeTiming.ts`).
+  Exemplo: 30 dias criado hoje → "29 dias restantes". No último dia: "Último dia!". Antes do início: "Começa amanhã" ou "Começa em N dias".
+- O ritmo da Meta Cooperativa usa os dias restantes **incluindo hoje** (`daysBetween + 1`, `src/lib/coopPace.ts`).
+
+## Convites
+
+- Código de 6 caracteres em `challenges.invite_code`, normalizado no banco (`normalize_invite_code`). Link `/convite/<código>`.
+- `get_invite_status` (anon e autenticado) devolve só `open` | `full` | `cancelled` | `ended` | `invalid`.
+- `get_invite_preview` (apenas autenticado) devolve uma projeção fechada: nome do desafio, **primeiro nome** do criador,
+  datas, duração, meta e os títulos/emojis dos prêmios (`20261228000000_invite_preview_details.sql`).
+- Sem login, o convite abre o Login na aba **Entrar** e volta ao convite depois do login (`src/features/auth/inviteRedirect.ts`).
+  Convite inválido ou completo leva ao Lobby.
+- O código fica na Sala de espera enquanto falta o parceiro. Com a dupla completa, o Perfil mostra "Dupla completa com {nome}".
+
+## Onboarding e instalação PWA
+
+- Abre uma vez por conta. O visto fica em `user_settings.onboarding_completed` (só o dono lê) e no aparelho
+  (`src/lib/onboardingStorage.ts`, `src/services/onboarding.service.ts`, `src/hooks/useOnboarding.ts`).
+- **5 slides** no navegador. **4 slides** quando o app já roda em modo standalone (sem o slide de instalação) (`src/features/onboarding/slides.tsx`).
+- Cenários do slide de instalação (`src/features/onboarding/installScenario.ts`): `in-app` (navegador embutido),
+  `prompt` (Chrome/Android), `installed`, `ios`, `fallback` (instrução pelo menu).
+- Detecção em `src/lib/pwaInstall.ts` (`getInstallState`) e `src/hooks/useInstallPrompt.ts`. iOS em `src/lib/device.ts`.
+- Nunca bloqueia: Pular, Esc e "Continuar no navegador" sempre fecham. Se o banco falhar, o tutorial não abre.
+
+## Conquistas, Diário e cutucadas
+
+- 12 conquistas por desafio (4 do casal + 8 individuais), calculadas sob demanda por `get_achievements`, sem nada gravado.
+  Arquivos: `src/lib/achievements.ts`, `src/constants/achievements.ts`.
+  As já comemoradas ficam no aparelho (`duofit:conquistas-vistas:<user_id>:<challengeId>`).
+- Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`).
+  Treino em Casal = 1 card com degradê. A cópia do parceiro não aparece. Conquistas entram como postagens.
+- Reações: só em check-in do parceiro, 🔥 👏 💪 ❤️ (`src/constants/reactions.ts`).
+- Cutucada: 1 por dia por remetente, respeitando `allow_nudges` do parceiro (`src/services/nudges.service.ts`, índice único no banco).
+- Day Off: uso manual, máximo 1 por dia, estorno automático se a pessoa treinar no mesmo dia (`refund_day_off_on_workout`).
+- Push: o banco decide texto e destinatário. A Edge Function `send-push` só cifra e entrega.

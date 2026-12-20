@@ -1,0 +1,86 @@
+# Design System (estado real)
+
+Tokens em `src/index.css` (Tailwind v4: cada `--color-*`, `--font-*` e `--text-*` vira utilitário).
+A referência visual original está em `docs/stitch/duofit_design_system.md`. Em caso de conflito, valem o código e este arquivo.
+
+## Tipografia
+
+- `font-display` = **Nunito** (títulos, números de destaque, botões) e `font-body` = **DM Sans** (texto corrido).
+  `font-mono` = Red Hat Mono (códigos de convite). As fontes vêm do Google Fonts em `index.html`.
+- Escala: `display-lg` 36, `display-md` 30, `headline-lg` 24, `headline-md` 20, `title-md` 16, `body-md` 14,
+  `body-sm` 12, `label-lg` 14, `label-sm` 11, `input` 16 (16 px evita o zoom do iOS ao focar), `mono-md` 13.
+- Números que mudam (placar, pontos, litros, contadores) usam `tabular-nums` para não "pular" de largura.
+
+## Cores
+
+| Papel | Tokens principais |
+|---|---|
+| Criador do desafio (coral) | `coral-accent #f26444`, `coral-shade`, `coral-line`, `primary #c94629`, `primary-soft` |
+| Quem entrou (turquesa) | `teal-accent #0d9488`, `teal-shade`, `teal-line`, `secondary #006a61`, `secondary-soft` |
+| Cooperativo / casal (roxo) | `tertiary #732ee4`, `tertiary-shade`, `tertiary-soft`, `tertiary-line` |
+| Liderança / prêmio | `gold #f2a900`, `gold-shade`, `gold-soft`, `gold-line` |
+| Hábitos | `water*` (azul) para Água e `diet*` (verde) para Dieta |
+| Estados | `success`, `warning`, `error` (+ `-container`, `-line`) |
+| Superfície e texto | `surface #f7f8fa`, `surface-container-lowest #fff`, `on-surface`, `on-surface-variant`, `stroke` |
+| Foco | `--color-focus #0d9488` |
+
+A cor acompanha a **pessoa** (`challenge_members.color`, `src/lib/partnerStyles.ts`), nunca a posição no placar.
+Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
+
+## Componentes-chave
+
+- **Card tátil:** `cardClasses({ tone })` em `src/components/ui/cardStyles.ts`, com `rounded-2xl border-2 border-b-4`.
+  Tons: `default`, `coral`, `teal`, `cooperative`, `danger`. Botões usam `press-3d` (sombra de base que afunda no toque),
+  com variantes em `src/components/ui/buttonStyles.ts`.
+- **Card Treino em Casal (Feed):** degradê coral → magenta → roxo, borda branca translúcida e base roxa funda
+  (`src/features/diary/feed/CheckInCard.tsx`). Por cima vai o selo 3D `src/assets/brand/selo-treino-casal.webp`. O texto sobre o degradê fica branco ou em pílula.
+- **Barras horizontais brilhantes (Home):** trilha + `ProgressGloss` (`src/components/ui/ProgressGloss.tsx`,
+  `progressStyles.ts`). É um fio branco a 35% no topo do trecho preenchido, que some em trechos curtos.
+  Usado na Meta Cooperativa e no cabo de guerra (`TugOfWarBar.tsx`).
+- **GlossyBar vertical (recharts):** `src/features/diary/evolution/GlossyBar.tsx`, aplicado via `shape` em `MemberBarChart`.
+  - Não desenha nada com largura ou altura ≤ 0 (valor 0 = sem barra).
+  - Raio do topo = `min(w/2, h/2, 10)`, para barras de valor 1 ou estreitas não deformarem.
+  - O brilho só aparece com w ≥ 8 e h ≥ 14.
+  - `clipPath` com ID único via `useId()`, para dois gráficos na mesma tela não compartilharem recorte.
+- **Eixo Y:** largura calculada pelo maior rótulo (`src/features/diary/evolution/axisWidth.ts`), para "100,5" não cortar.
+- **Indicador do Placar Competitivo:** ao lado do título, em texto, com coroa na cor de quem lidera ("Você +2" / "{nome} +2").
+  Em cinza quando dá "Empate". Sem pílula e sem "pts" (`src/features/home/ScoreboardCard.tsx`).
+- **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com círculo de status,
+  nome truncado, subtítulo e botão compacto. Quando os dois treinaram, aparece a faixa roxa "Dupla completa hoje"
+  (`src/features/home/TodayStatusCard.tsx`, `TodayRow.tsx`, `todayRowStatus.ts`, `DuoCompleteBanner.tsx`).
+- **Modais:** `src/components/ui/Sheet.tsx`.
+  - `variant="sheet"` (sem campo de texto): sobe de baixo, `max-h-[90dvh]`, com `safe-area-inset-bottom`.
+  - `variant="center"` (com campo de texto): presa ao `visualViewport` (`useVisualViewport`), fica acima do teclado e fecha por "X" ou Esc.
+  - Os dois travam a rolagem do fundo (`useBodyScrollLock`). As telas cheias usam `min-h-dvh`.
+
+## Imagens (WebP em `src/assets/`)
+
+| Pasta | Conteúdo |
+|---|---|
+| `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting |
+| `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
+| `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
+| `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |
+
+- Toda `<img>` nova leva `width`, `height` (evita salto de layout), `decoding="async"` e `alt` (vazio + `aria-hidden` se for decorativa).
+  Fora da primeira dobra, use também `loading="lazy"`.
+- `share-*.webp` e `onboarding-*.webp` ficam **fora do precache** do service worker (`globIgnores` em `vite.config.ts`).
+- `public/` tem só favicon e ícones do PWA.
+
+## Textos e acessibilidade
+
+| Use | Evite |
+|---|---|
+| "modo competitivo", "Placar Competitivo", "Prêmio do Vencedor" | "X1" |
+| "Meta Cooperativa", "Meta do Casal", "Treino em Casal" | — |
+| "Day Off" / "Days Off" | "carta de imunidade" |
+| "Cutucada enviada" (neutro) | formas com gênero ("Cutucado/Cutucada" conforme a pessoa) |
+| "2,5 L bebidos" / "registrados" | "L concluídos" |
+| Safari só no iPhone/iPad (`isIos`) | citar Safari em Android ou desktop |
+
+- Sem emojis do sistema em botões e badges novos: use ícones `lucide-react`. Emoji é aceitável em texto corrido e em reações.
+- Um único `<h1>` por tela (no Login é a marca, via `<Logo as="h1" />`).
+- Foco: anel turquesa de 2 px via `:where(...):focus-visible` global em `index.css`. Não remova `outline` sem substituto.
+- `prefers-reduced-motion`: animações (carrossel, cabo de guerra, confete) têm versão sem movimento.
+- Erros de formulário: texto embaixo do campo com `aria-invalid`/`aria-describedby`. O foco vai ao primeiro erro (`useFieldValidation`).
+- Gráficos têm alternativa "Ver em tabela".

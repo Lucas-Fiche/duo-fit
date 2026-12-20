@@ -1,0 +1,91 @@
+# DuoFit — guia rápido para agentes
+
+PWA mobile-first de desafio fitness para casais: placar competitivo individual + Meta Cooperativa do casal,
+check-ins com foto, hábitos diários (Água, Dieta), conquistas, feed e push. **Toda a interface é em PT-BR.**
+
+## Stack real
+
+- React 19 + TypeScript (strict) + Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`, tokens em `src/index.css`).
+- react-router 8 (rotas lazy), TanStack Query 5 com cache persistido em `localStorage`.
+- Supabase (Auth, Postgres com RLS, Storage, Realtime, Edge Function `send-push`).
+- recharts 3 (gráficos), lucide-react (ícones), browser-image-compression (fotos em Web Worker).
+- vite-plugin-pwa (`injectManifest`, service worker próprio em `src/sw.ts`), deploy na Vercel (`vercel.json`).
+- Node >= 22.12. **Não há framework de testes**: a validação é typecheck + lint + build + QA manual.
+
+## Comandos
+
+```bash
+npm install
+npm run dev        # Vite em modo dev
+npm run build      # tsc -b && vite build (typecheck + bundle + service worker)
+npm run lint       # oxlint (.oxlintrc.json)
+npm run preview    # serve o build local
+```
+
+Variáveis (veja `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
+`VITE_VAPID_PUBLIC_KEY` (alias `VT_VAPID_PUBLIC_KEY` na Vercel), `VITE_GOOGLE_CLIENT_ID`.
+Só chaves **públicas** com prefixo `VITE_*`. Migrations em `supabase/migrations/` são aplicadas à mão no SQL Editor.
+
+## Mapa da arquitetura
+
+| Pasta | O que tem |
+|---|---|
+| `src/app/` | `router.tsx`, guards (`RequireAuth`, `PublicOnly`, `ChallengeGate`), layout raiz, 404 |
+| `src/features/<tela>/` | telas e componentes por funcionalidade (home, checkin, diary, setup, lobby, profile, onboarding…) |
+| `src/components/ui/` | kit base (Button, Card, Sheet, TextField, ProgressBar, SegmentedControl…) |
+| `src/components/{brand,layout,coop}/` | marca/mascotes, AppShell + navegação, peças da Meta Cooperativa |
+| `src/hooks/` | hooks de dados (React Query) e de UI |
+| `src/services/` | **única camada que fala com o Supabase** (`*.service.ts`) |
+| `src/lib/` | regras puras e utilitários (datas, timing, coopGoal, formValidation, pwaInstall…) |
+| `src/constants/` | catálogo de atividades, água, conquistas, cores de gráfico |
+| `src/contexts/` | `AuthContext`, `ChallengeContext` |
+| `src/assets/` | **todas as imagens WebP** (mascots, brand, achievements, onboarding) |
+| `public/` | só favicon e ícones do PWA |
+| `supabase/` | migrations, Edge Function `send-push`, seeds de teste |
+
+Fluxo de rotas: `/login` → `ChallengeGate` decide entre `/lobby` (sem desafio), `/sala-de-espera`
+(aguardando parceiro) e o AppShell (`/`, `/diario`, `/regras`, `/perfil`) + `/check-in`.
+Não existe rota `/admin`.
+
+## Travas obrigatórias
+
+1. **Nomenclatura:** na UI o placar individual é **"modo competitivo"** / **"Placar Competitivo"** e o prêmio,
+   **"Prêmio do Vencedor"**. Nunca escreva "X1" em texto visível (o termo só sobrevive em nomes internos de código/banco).
+2. **Gráficos:** sempre recharts. Barras verticais usam `GlossyBar` (`src/features/diary/evolution/GlossyBar.tsx`)
+   via `shape`. Barras horizontais da Home usam a trilha + `ProgressGloss`. Não troque de biblioteca.
+3. **Privacidade:** `weight_kg` só o próprio usuário vê; `user_settings.onboarding_completed` é só do dono;
+   e-mails nunca aparecem para o parceiro nem no preview de convite; fotos de check-in ficam em bucket privado
+   com URL assinada. Não crie consulta, RPC ou tela que exponha isso ao parceiro.
+4. **Senha:** mínimo único em `MIN_PASSWORD_LENGTH` (`src/lib/formValidation.ts`, hoje 8). Nunca repita o número.
+5. **Instalação PWA:** o Safari só é citado quando `isIos` (`src/lib/device.ts`) é verdadeiro.
+6. **Design System:** títulos em Nunito, corpo em DM Sans; cards táteis (`cardClasses`, borda 2px + base 4px);
+   modais com altura em `dvh` e `safe-area`; foco visível via `:focus-visible` global; sem emojis do sistema em
+   botões e badges novos (use ícones lucide). Detalhes em `docs/design-system.md`.
+7. **Segurança:** nunca `service_role`, senha do banco, VAPID privada, segredo do webhook ou client secret do
+   Google no front, em `.env*` versionado, em código ou no chat. O repositório é **público**.
+8. **Qualidade por commit:** rode `npm run build` (inclui `tsc -b`) e `npm run lint` antes de commitar, e atualize
+   os arquivos de `docs/` afetados **no mesmo commit** da mudança de código.
+
+## Convenções
+
+- Componentes pequenos; comentários curtos em PT-BR só onde a lógica é complexa.
+- Imports com alias `@/` → `src/`. `cn()` (`src/lib/cn.ts`) concatena classes, **sem** tailwind-merge.
+- Erros do Supabase viram mensagens PT-BR em `src/lib/errors.ts`.
+- Datas do desafio sempre no fuso do desafio (`todayIn`, `src/lib/dates.ts`); nunca `new Date()` cru para "hoje".
+- Novas imagens: WebP em `src/assets/`, com `width`, `height` e `decoding="async"`.
+- Mudança de schema = nova migration datada em `supabase/migrations/` + `src/lib/database.types.ts` + README.
+
+## Documentação (`docs/`)
+
+| Arquivo | Leia quando |
+|---|---|
+| `docs/domain-rules.md` | mexer em pontuação, metas, check-in, água, datas, convites, onboarding, conquistas |
+| `docs/regras-de-negocio.md` | precisar do detalhe completo de uma regra (documento longo, fonte histórica) |
+| `docs/security.md` | tocar em auth, RLS, Storage, RPCs, cache local, variáveis de ambiente |
+| `docs/design-system.md` | criar/alterar UI, cores, gráficos, modais, imagens ou textos |
+| `docs/qa-checklist.md` | antes de cada release ou ao validar uma mudança visual/fluxo |
+| `docs/decisions/` | entender por que algo é assim (ADRs) ou registrar uma decisão nova |
+| `docs/stitch/` | referências visuais originais (parte do conteúdo está desatualizada) |
+| `README.md` | setup do Supabase, ordem das migrations, configuração do push e da Vercel |
+
+Em caso de conflito, **o código atual prevalece**: corrija o documento no mesmo commit.

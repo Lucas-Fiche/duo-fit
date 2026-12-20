@@ -1,0 +1,95 @@
+# Segurança
+
+O repositório é **público**. Este documento descreve o estado real do código. Itens que só existem na configuração
+do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**.
+
+## Autenticação e sessão
+
+- **Google:** Google Identity Services em popup + `supabase.auth.signInWithIdToken`, com nonce de uso único:
+  o hash SHA-256 vai ao Google e o nonce bruto vai ao Supabase (`src/lib/googleIdentity.ts`,
+  `src/features/auth/GoogleButton.tsx`, `src/services/auth.service.ts`). Sem `VITE_GOOGLE_CLIENT_ID`, ou se o script
+  não carregar, o app cai no `signInWithOAuth` por redirecionamento. O client secret do Google fica **só** no Supabase.
+- **E-mail/senha:** mínimo em `MIN_PASSWORD_LENGTH` (`src/lib/formValidation.ts`, hoje 8), usado em cadastro, redefinição,
+  troca de senha e na mensagem `weak_password` (`src/lib/errors.ts`). O servidor precisa do mesmo mínimo
+  **[Verificar no painel do Supabase: Auth → mínimo de senha = 8]**.
+- **Troca de senha:** o app confere a senha atual (novo login) antes de `updateUser`, porque o Supabase aceita trocar sem ela.
+- **Esqueci a senha:** mostra a mesma mensagem com ou sem conta cadastrada (não revela se o e-mail existe).
+- **Logout** (`signOut` em `auth.service.ts` + `AuthContext` em `SIGNED_OUT`):
+  1. remove a inscrição de push do aparelho;
+  2. chama `supabase.auth.signOut`;
+  3. apaga o cache de fotos do service worker;
+  4. limpa o React Query em memória e o cache persistido (`duofit:cache`);
+  5. apaga o registro local do tutorial (`duofit:onboarding_completed:<user_id>`).
+- O cache persistido (`src/lib/queryPersistence.ts`) dura 24 h e é descartado a cada build (`__BUILD_ID__`).
+  Prévia/status de convite e onboarding nunca são persistidos.
+
+## Classificação dos dados
+
+| Classe | Exemplos | Quem vê |
+|---|---|---|
+| Público no convite | nome do desafio, primeiro nome do criador, datas, duração, meta, títulos/emojis dos prêmios, status do convite | quem tem o código (status: inclusive anônimo; prévia: só logado) |
+| Compartilhado no casal | `display_name`, avatar, check-ins (modalidade, pontos, foto, legenda, esforço, `water_ml`), reações, cutucadas, placar, Days Off, conquistas | o usuário atual e o parceiro do desafio |
+| Privado | `weight_kg` e pesagens, `user_settings` (inclui `onboarding_completed`), e-mail, inscrições de push, preferências locais | só o próprio usuário |
+
+O avatar fica num bucket **público**: a URL abre para quem a tiver.
+
+## Superfícies sensíveis
+
+- **Prévia de convite:** RPC SECURITY DEFINER com projeção fechada. Nunca devolva e-mail, avatar, peso, check-ins ou o nome completo.
+  Qualquer coluna nova exige revisão.
+- **Upload de foto:** compressão e recodificação em JPEG no cliente (remove EXIF/GPS, `src/lib/image.ts`).
+  O caminho é `{challenge_id}/{user_id}/...` e as policies do Storage conferem a pasta do próprio usuário.
+  O bucket limita tamanho e tipo (3 MB no check-in, 1 MB no avatar; JPEG/PNG/WebP).
+- **Envio duplo:** botões de envio ficam travados durante a mutation. As regras críticas (1 modalidade por dia,
+  1 cutucada por dia, 1 Day Off por dia, limite de 2 membros, treino junto) têm índice único ou trava no banco.
+- **Cliente:** só a chave publicável do Supabase. **Nunca** `service_role`, senha do banco, VAPID privada,
+  `PUSH_WEBHOOK_SECRET` ou client secret do Google no front, em `.env*`, na Vercel, no Git ou no chat.
+  Tudo que tem prefixo `VITE_*` vai para o bundle e é público por definição.
+- **Pontos e regras:** pontos, comprovação, `competitive_points` e meta de água são decididos no servidor.
+  O cliente não consegue enviar outros valores.
+- **Push:** a Edge Function `send-push` é chamada pelo banco e protegida por `PUSH_WEBHOOK_SECRET`
+  **[Verificar no painel do Supabase: segredos da função e Vault]**.
+- **Headers** (`vercel.json`): `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `no-cache` em `sw.js`/manifest.
+  Não há CSP definida.
+
+## RLS, Storage e migrations
+
+Versionado em `supabase/migrations/` (16 arquivos, de `20261213000000_init.sql` a `20261228000000_invite_preview_details.sql`):
+
+- RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
+- `profiles`: leitura própria ou de quem divide desafio (`shares_challenge_with`). UPDATE só em colunas permitidas.
+- `challenges`, `challenge_members`, `challenge_rewards`, `activities`: leitura só para membros.
+  Escrita apenas por RPCs SECURITY DEFINER com `search_path = ''`.
+- `check_ins`: membros leem e cada um insere só o seu. Sem UPDATE e sem DELETE.
+- `reactions`: só no check-in do parceiro. Cada um apaga só as próprias.
+- `weight_logs`: SELECT/INSERT/UPDATE só do dono (UPDATE só em `weight_kg`).
+- `nudges`: remetente/destinatário leem. Insere como remetente. Só o destinatário marca `seen_at`.
+- `push_subscriptions`, `user_settings`: só o dono.
+- Storage: `checkin-photos` privado (membros leem, dono escreve/apaga na própria pasta). `avatars` público (dono escreve na própria pasta).
+
+O que **não** está no repositório e precisa ser conferido:
+
+- **[Verificar no painel do Supabase]** se todas as 16 migrations foram aplicadas, na ordem, no projeto de produção.
+- **[Verificar no painel do Supabase]** provedores de Auth, URLs de redirecionamento permitidas, confirmação de e-mail,
+  "Secure password change" e proteção contra senha vazada.
+- **[Verificar no painel do Supabase]** configuração dos buckets (privado/público, limites), conferindo se bate com as migrations.
+- **[Verificar no painel do Supabase]** segredos da Edge Function, Vault e jobs agendados (lembrete de pesagem, fim do desafio).
+- **[Verificar no painel do Supabase]** que não há policies criadas à mão fora das migrations.
+
+## Checklists
+
+**Ao criar tabela, coluna ou RPC**
+
+- [ ] Migration nova e datada. Nunca editar migration já aplicada.
+- [ ] `enable row level security` + `revoke all` + grants explícitos (por coluna, quando houver UPDATE).
+- [ ] RPC SECURITY DEFINER com `set search_path = ''`, checagem de `auth.uid()` e de participação no desafio.
+- [ ] `revoke execute ... from public, anon` e grant só para quem precisa.
+- [ ] Nenhum dado privado (peso, e-mail, settings) visível ao parceiro.
+- [ ] `src/lib/database.types.ts` e README atualizados.
+
+**Ao mexer no front**
+
+- [ ] Só a chave publicável. Nenhum segredo em código, `.env.example`, logs ou mensagens de erro.
+- [ ] Nova chave em `localStorage`: avaliar se precisa ser limpa no logout.
+- [ ] Upload passa por `src/lib/image.ts` e respeita o caminho `{challenge_id}/{user_id}/`.
+- [ ] Exemplos e seeds usam dados genéricos (`usuário atual`, `parceiro`, `<user_id>`), sem senha fixa.
