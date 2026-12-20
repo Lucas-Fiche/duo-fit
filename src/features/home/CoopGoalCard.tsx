@@ -98,7 +98,7 @@ export function CoopGoalCard() {
         {/* Meta batida: o marco do casal vira um card para os Stories. */}
         {!isLoading && reached && (
           <ShareButton
-            label="Compartilhar marco 📤"
+            label="Compartilhar marco"
             content={coopShareContent(reward?.title)}
             totalLine={`Juntos: ${formatNumber(total)} / ${formatNumber(goal)} pts`}
             shareText="Batemos a meta cooperativa no DuoFit! 🏆"

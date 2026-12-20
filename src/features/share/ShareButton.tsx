@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, Share2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui'
 import type { ButtonVariant } from '@/components/ui/buttonStyles'
@@ -43,7 +43,7 @@ function useShareInput(content: ShareCardContent, totalLine?: string): ShareCard
 }
 
 /**
- * "Compartilhar conquista 📤": gera o card 9:16 e abre o compartilhar do
+ * "Compartilhar conquista" (ícone de compartilhar): gera o card 9:16 e abre o compartilhar do
  * celular; sem suporte a arquivos (computador), baixa o PNG.
  */
 export function ShareButton({
@@ -105,7 +105,9 @@ export function ShareButton({
             <Check className="size-4" aria-hidden /> Imagem salva!
           </>
         ) : (
-          <>{label}</>
+          <>
+            <Share2 className="size-4" aria-hidden /> {label}
+          </>
         )}
       </Button>
       {status === 'error' && (

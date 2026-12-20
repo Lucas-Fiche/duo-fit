@@ -55,7 +55,7 @@ export function AchievementDetailSheet({ item, partnerName, timezone, onClose }:
           {/* Só a medalha desbloqueada (do casal ou minha) vira card para compartilhar. */}
           {unlocked && (
             <ShareButton
-              label="Compartilhar conquista 📤"
+              label="Compartilhar conquista"
               content={achievementShareContent(definition, firstName(me.profile.display_name))}
               shareText={achievementShareText(definition)}
               prepareOnMount

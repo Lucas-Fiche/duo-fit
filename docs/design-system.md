@@ -78,7 +78,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | "2,5 L bebidos" / "registrados" | "L concluídos" |
 | Safari só no iPhone/iPad (`isIos`) | citar Safari em Android ou desktop |
 
-- Sem emojis do sistema em botões e badges novos: use ícones `lucide-react`. Emoji é aceitável em texto corrido e em reações.
+- Sem emojis do sistema em botões e badges: use ícones `lucide-react` (ex.: `Share2` em Compartilhar, `Droplet` no botão da água).
+  Emoji é aceitável em texto corrido, títulos de comemoração, reações e no emoji escolhido para o prêmio (conteúdo do usuário).
 - Um único `<h1>` por tela (no Login é a marca, via `<Logo as="h1" />`).
 - Foco: anel turquesa de 2 px via `:where(...):focus-visible` global em `index.css`. Não remova `outline` sem substituto.
 - `prefers-reduced-motion`: animações (carrossel, cabo de guerra, confete) têm versão sem movimento.

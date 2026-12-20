@@ -29,16 +29,15 @@ export function PublishButton({
   function label() {
     if (isWater && activity) {
       return waterMissingMl > 0
-        ? `Faltam ${formatLiters(waterMissingMl)} para bater sua meta e pontuar hoje 💧`
+        ? `Faltam ${formatLiters(waterMissingMl)} para bater sua meta e pontuar hoje`
         : `Bati minha meta de água! (${formatPoints(activity.points)})`
     }
     return missingPhoto ? 'Adicione a foto para publicar' : 'Publicar Check-in'
   }
 
-  // Na água, o "Faltam…" já traz o 💧: sem ícone, para a frase caber melhor.
+  // Ícone do lucide (nunca emoji no botão): gota na Meta de Água, avião de papel nos demais.
   function icon() {
-    if (!isWater) return <Send className="size-4" />
-    return waterMissingMl === 0 ? <Droplet className="size-4" /> : undefined
+    return isWater ? <Droplet className="size-4 shrink-0" aria-hidden /> : <Send className="size-4" aria-hidden />
   }
 
   return (

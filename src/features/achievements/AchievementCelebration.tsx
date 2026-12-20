@@ -50,7 +50,7 @@ function CelebrationQueue() {
       footer={
         <div className="flex flex-col gap-2">
           <ShareButton
-            label="Compartilhar conquista 📤"
+            label="Compartilhar conquista"
             content={achievementShareContent(definition, firstName(me.profile.display_name))}
             shareText={achievementShareText(definition)}
             prepareOnMount
