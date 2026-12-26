@@ -19,7 +19,7 @@ A referência visual original está em `docs/stitch/duofit_design_system.md`. Em
 | Casal do Duelo entre Casais (azul) | `blue-accent #2563eb`, `blue-shade`, `blue-line`, `blue-soft` |
 | Quem entrou (turquesa) | `teal-accent #0d9488`, `teal-shade`, `teal-line`, `secondary #006a61`, `secondary-soft` |
 | Cooperativo / casal (roxo) | `tertiary #732ee4`, `tertiary-shade`, `tertiary-soft`, `tertiary-line` |
-| Liderança / prêmio | `gold #f2a900`, `gold-shade`, `gold-soft`, `gold-line` |
+| Liderança / prêmio | `gold #f2a900`, `gold-shade`, `gold-soft`, `gold-tint`, `gold-line` |
 | Hábitos | `water*` (azul) para Água e `diet*` (verde) para Dieta |
 | Estados | `success`, `warning`, `error` (+ `-container`, `-line`) |
 | Superfície e texto | `surface #f7f8fa`, `surface-container-lowest #fff`, `on-surface`, `on-surface-variant`, `stroke` |
@@ -54,6 +54,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma
   com uma linha por pessoa, mais a do bônus quando houver (`TeamBreakdown`, também no Resultado). O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
+- **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo que dá a volta na borda e um
+  halo que respira (`.prize-shine` / `.prize-glow`; param com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.
 - **Cabo de guerra entre casais** (`TugOfWarTeams`): o único componente para as duas duplas, usado na Home, na Sala de espera (`right={null}`
   mostra o quadro "?") e na Etapa 1 da criação (`longRope`). As duplas não trazem a corda que sai da mão: uma corda só (`TugRope`,
   `tug-rope.webp`) passa por trás das duas, então não há emenda nem diferença de espessura, em qualquer par e com espelhamento.

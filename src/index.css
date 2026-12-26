@@ -50,6 +50,7 @@
   --color-gold: #f2a900;
   --color-gold-shade: #b37a00;
   --color-gold-soft: #fff8e6;
+  --color-gold-tint: #ffeebd;
   --color-gold-line: #fbe2a4;
 
   /* Água: Meta de Hidratação (azul, distinto do teal do parceiro).
@@ -423,6 +424,62 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tug-pull {
+    animation: none;
+  }
+}
+
+/* Prêmio do Duelo: um reflexo dá a volta na borda (.prize-shine) e um halo
+   dourado respira em volta do card (.prize-glow). Só transform e opacity: leve. */
+@keyframes prize-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+
+@keyframes prize-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.prize-shine::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    transparent 0 12%,
+    var(--color-gold) 20%,
+    #ffe9a8 25%,
+    var(--color-gold) 30%,
+    transparent 38% 62%,
+    var(--color-gold) 70%,
+    #ffe9a8 75%,
+    var(--color-gold) 80%,
+    transparent 88%
+  );
+  animation: prize-spin 5s linear infinite;
+}
+
+.prize-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 16px 2px rgb(242 169 0 / 0.38);
+  animation: prize-breathe 2.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prize-shine::before,
+  .prize-glow::before {
     animation: none;
   }
 }
