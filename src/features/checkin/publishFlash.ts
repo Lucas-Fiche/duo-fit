@@ -8,10 +8,16 @@ type PublishedCheckIn = {
   repeatedCategory: boolean
   /** Duelo entre Casais: sem Meta do Casal, a categoria repetida não soma nada. */
   isDuel: boolean
+  /** Publicado também no outro desafio (cada um com os próprios pontos). */
+  inBoth: boolean
 }
 
 /** Mensagem que aparece na Home depois de publicar o check-in. */
-export function publishFlash({ points, isWater, together, repeatedCategory, isDuel }: PublishedCheckIn): string {
+export function publishFlash({ points, isWater, together, repeatedCategory, isDuel, inBoth }: PublishedCheckIn): string {
+  if (inBoth) {
+    if (isWater) return 'Meta de água batida nos dois desafios! 💧'
+    return together ? 'Treino de vocês dois publicado nos dois desafios! 🤝' : 'Check-in publicado nos dois desafios!'
+  }
   const pts = formatPoints(points)
   if (isWater) return `Meta de água batida! 💧 ${pts}`
   if (repeatedCategory && isDuel) return together ? 'Treino de vocês dois publicado! 🤝' : 'Check-in publicado!'

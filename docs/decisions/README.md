@@ -35,3 +35,4 @@ Para mudar uma decisão, crie um ADR novo e marque o antigo como "Substituída p
 | [0005](0005-sem-admin-no-beta.md) | Sem painel `/admin` no beta |
 | [0006](0006-ambientes-dev-e-producao.md) | Ambientes de dev e produção separados (`develop`/`main`, dois projetos Supabase, CLI) |
 | [0007](0007-duelo-entre-casais.md) | Duelo entre Casais como modalidade do mesmo desafio (`team_id` define o casal) |
+| [0008](0008-dois-desafios-ao-mesmo-tempo.md) | Um desafio de cada modalidade ao mesmo tempo, com check-in nos dois |

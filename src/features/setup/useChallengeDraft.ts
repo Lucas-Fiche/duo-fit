@@ -80,9 +80,9 @@ function reducer(state: ChallengeDraft, action: Action): ChallengeDraft {
  * rascunho salvo). Antes o nome "Projeto 60 Dias" e os prêmios Sushi/Massagem
  * vinham marcados de fábrica e pareciam dados de um desafio antigo.
  */
-function createInitialDraft(): ChallengeDraft {
+function createInitialDraft(mode: ChallengeMode): ChallengeDraft {
   return {
-    mode: 'couple',
+    mode,
     team: newTeamDraft(),
     name: '',
     startDate: todayIn(),
@@ -144,8 +144,8 @@ export function toCreateInput(draft: ChallengeDraft): CreateChallengeInput {
  * Estado do formulário de criação com useReducer: todas as regras de
  * alteração ficam no reducer acima, e os componentes só disparam ações.
  */
-export function useChallengeDraft() {
-  const [draft, dispatch] = useReducer(reducer, undefined, createInitialDraft)
+export function useChallengeDraft(initialMode: ChallengeMode) {
+  const [draft, dispatch] = useReducer(reducer, initialMode, createInitialDraft)
 
   return {
     draft,

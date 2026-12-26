@@ -41,6 +41,18 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Cancelar: um casal pede, o outro vê e concorda; dá para desistir antes. Resultado e Histórico mostram o casal vencedor e o Prêmio do Duelo.
 - [ ] Build de produção: enquanto `COUPLES_DUEL_ENABLED` for só de dev, "Criar Novo Desafio" abre direto nas regras, sem a Etapa 1.
 
+## Dois desafios ao mesmo tempo
+
+- [ ] Com um desafio, a pílula abre "Seus desafios" e oferece a outra modalidade; com dois, trocar muda Home, Diário e Regras, e a escolha continua ao reabrir o app.
+- [ ] Um desafio na sala de espera aparece como "Aguardando" e o outro segue funcionando.
+- [ ] "Vale também em…" publica nos dois com os pontos de cada um; desligada, continua desligada no próximo check-in.
+- [ ] Chave travada com o motivo: categoria fora do catálogo, já registrado lá, meta de água maior lá, outro desafio sem começar.
+- [ ] Do casal para o Duelo entre Casais, aparece o aviso de que o adversário verá a foto e a legenda.
+- [ ] Day Off nos dois gasta uma carta em cada. Peso salvo em um aparece no outro, e o botão roxo some nos dois.
+- [ ] Remover um check-in que vale nos dois pergunta "Remover dos dois" ou "Só deste desafio".
+- [ ] Notificação de um desafio abre esse desafio, mesmo com o outro na tela.
+- [ ] Cancelar ou terminar um passa para o outro, sem cair no Lobby.
+
 ## Mobile, PWA e gráficos
 
 - [ ] Evolução: rótulos do eixo Y como "100,5" não cortam. Barras com valor 0, 1 e estreitas desenham sem deformar.

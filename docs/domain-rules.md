@@ -9,8 +9,23 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
 - **Modalidade** (`challenges.mode`, textos em `src/constants/challengeModes.ts`): `couple` = **Duelo no Casal** (2 pessoas) e
   `teams` = **Duelo entre Casais** (4 pessoas; veja a seção própria). O restante deste documento vale para as duas, salvo aviso.
 - Duelo no Casal: 2 membros no máximo; quem cria fica com a cor coral e quem entra, com turquesa. `join_challenge` + trigger `challenge_members_limit`.
-- Um desafio em andamento por pessoa (`has_ongoing_challenge`).
+- Até um desafio em andamento **de cada modalidade** por pessoa (`private.assert_can_start`; veja "Dois desafios ao mesmo tempo").
 - Gate de rotas por fase: `src/app/guards.tsx` (`ChallengeGate`). Na fase errada, redireciona com aviso (`src/lib/lobbyNotice.ts`).
+
+## Dois desafios ao mesmo tempo
+
+Migration `20261231030000_two_challenges.sql`. Decisão em `docs/decisions/0008-dois-desafios-ao-mesmo-tempo.md`.
+
+- **Desafio na tela:** `useCurrentChallenge` = o escolhido em "Seus desafios" (`src/lib/selectedChallenge.ts`), senão o que começou
+  primeiro. `useChallenge()` devolve ele e `other` (o outro em andamento, ou nulo). `?desafio=<id>` (notificações) troca a escolha.
+- **Check-in nos dois:** `publish_check_in_twice(p_main, p_twin)`, tudo ou nada. Cada linha passa pelo trigger do próprio desafio.
+  Os motivos para não valer lá ficam em `src/features/checkin/shareRules.ts` (espelho do banco). Uma foto por desafio no Storage.
+- **Vínculo:** `check_in_details.twin_check_in_id` / `twin_challenge_id` (só o casal lê). Remover dos dois: `delete_check_in_twice`.
+- **Treino em Casal** só vai "junto" se o par é o mesmo; senão, entra lá como individual.
+- **Day Off nos dois:** mesma RPC; gasta uma carta em cada um.
+- **Peso:** o trigger `private.share_weight_log` repete a pesagem no outro desafio ativo com pesagem semanal. O botão roxo e o
+  lembrete esperam 7 dias desde a última pesagem quando há dois.
+- **Cache:** tudo de um desafio fica em `['challenge', id]`; ações que valem nos dois invalidam os dois.
 
 ## Duelo entre Casais (2 × 2)
 

@@ -14,7 +14,7 @@ export function useChallengeResult(challengeId: string) {
   })
 }
 
-/** Resultado ainda não visto (usado pelo Lobby para abrir a tela de resultado). */
+/** Resultado ainda não visto (a Home e o Lobby abrem a tela de resultado antes de tudo). */
 export function useUnseenResult() {
   const user = useRequiredUser()
   return useQuery({
@@ -25,7 +25,7 @@ export function useUnseenResult() {
 
 /**
  * Sai da tela de resultado marcando-o como visto. Limpa o cache antes de
- * navegar, senão o Lobby redirecionaria de volta. Se a marcação falhar
+ * navegar, senão a Home ou o Lobby redirecionaria de volta. Se a marcação falhar
  * (ex.: sem internet), segue mesmo assim: a tela só volta na próxima abertura.
  */
 export function useLeaveResult() {
@@ -37,6 +37,8 @@ export function useLeaveResult() {
     async (challengeId: string, to: string) => {
       await markResultSeen(challengeId).catch(() => undefined)
       queryClient.setQueryData(queryKeys.unseenResult(user.id), null)
+      // Os dois desafios podem acabar juntos: confere se falta ver o outro.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.unseenResult(user.id) })
       navigate(to)
     },
     [navigate, queryClient, user.id],

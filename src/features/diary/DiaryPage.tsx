@@ -1,6 +1,7 @@
 import { lazy, startTransition, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { loadEvolutionTab } from '@/app/lazyPages'
+import { ChallengeSwitcher } from '@/components/challenge/ChallengeSwitcher'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SegmentedControl } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -67,7 +68,7 @@ export function DiaryPage() {
 
   return (
     <>
-      <PageHeader title={duel ? 'Diário do Duelo' : 'Diário do Casal'} />
+      <PageHeader title={duel ? 'Diário do Duelo' : 'Diário do Casal'} subtitle={<ChallengeSwitcher />} />
       {/* pb-16: o fim da lista rola para cima do botão do Livro de Conquistas. */}
       <main className="flex flex-col gap-5 px-4 pt-1 pb-16">
         <SegmentedControl

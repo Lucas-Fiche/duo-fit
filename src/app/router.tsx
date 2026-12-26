@@ -20,7 +20,7 @@ import { RouteErrorPage } from './RouteErrorPage'
  *   ├─ /historico               → em qualquer fase (desafios encerrados)
  *   ├─ /resultado/:challengeId  → tela de fim de um desafio encerrado
  *   ├─ /convite/*               → em qualquer fase (explica se não dá para entrar)
- *   ├─ ChallengeGate "none"     → /lobby, /desafio/novo
+ *   ├─ ChallengeGate "none"     → /lobby, /desafio/novo (enquanto faltar um dos dois tipos de desafio)
  *   ├─ ChallengeGate "waiting"  → /sala-de-espera
  *   └─ ChallengeGate "active"   → abas (/, /diario, /regras, /perfil) e /check-in
  *   *                           → "Página não encontrada" (logado ou não)

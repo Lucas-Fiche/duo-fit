@@ -11,13 +11,13 @@ export function myProfileQuery(queryClient: QueryClient, userId: string) {
   return queryOptions({
     queryKey: queryKeys.profile(userId),
     queryFn: () => getProfile(userId),
-    // O desafio atual já traz o meu perfil completo: o Perfil abre na hora
+    // Os desafios em andamento já trazem o meu perfil completo: o Perfil abre na hora
     // com ele e confere no banco em segundo plano, se estiver velho.
     initialData: () =>
       queryClient
-        .getQueryData<ChallengeDetails | null>(queryKeys.currentChallenge(userId))
+        .getQueryData<ChallengeDetails[]>(queryKeys.ongoingChallenges(userId))?.[0]
         ?.members.find((member) => member.user_id === userId)?.profile,
-    initialDataUpdatedAt: () => queryClient.getQueryState(queryKeys.currentChallenge(userId))?.dataUpdatedAt,
+    initialDataUpdatedAt: () => queryClient.getQueryState(queryKeys.ongoingChallenges(userId))?.dataUpdatedAt,
   })
 }
 
@@ -50,8 +50,8 @@ export function useUpdateProfile() {
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: key })
-      // O desafio atual traz o perfil dos dois (nome, foto, "permitir cutucadas").
-      void queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(user.id) })
+      // Os desafios em andamento trazem o perfil dos dois (nome, foto, "permitir cutucadas").
+      void queryClient.invalidateQueries({ queryKey: queryKeys.ongoingChallenges(user.id) })
     },
   })
 }
@@ -76,7 +76,7 @@ export function useEditProfile() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.profile(user.id) })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(user.id) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.ongoingChallenges(user.id) })
     },
   })
 }

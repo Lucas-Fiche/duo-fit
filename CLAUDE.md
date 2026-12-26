@@ -35,7 +35,7 @@ Migrations em `supabase/migrations/` são aplicadas pela Supabase CLI (`npm run 
 | `src/app/` | `router.tsx`, guards (`RequireAuth`, `PublicOnly`, `ChallengeGate`), layout raiz, 404 |
 | `src/features/<tela>/` | telas e componentes por funcionalidade (home, checkin, diary, setup, lobby, profile, onboarding…) |
 | `src/components/ui/` | kit base (Button, Card, Sheet, TextField, ProgressBar, SegmentedControl…) |
-| `src/components/{brand,layout,coop,duel}/` | marca/mascotes, AppShell + navegação, peças da Meta Cooperativa e do Duelo entre Casais |
+| `src/components/{brand,layout,challenge,coop,duel}/` | marca/mascotes, AppShell + navegação, troca de desafio, peças da Meta Cooperativa e do Duelo entre Casais |
 | `src/hooks/` | hooks de dados (React Query) e de UI |
 | `src/services/` | **única camada que fala com o Supabase** (`*.service.ts`) |
 | `src/lib/` | regras puras e utilitários (datas, timing, standings, coopGoal, formValidation, pwaInstall…) |
@@ -48,6 +48,9 @@ Migrations em `supabase/migrations/` são aplicadas pela Supabase CLI (`npm run 
 Fluxo de rotas: `/login` → `ChallengeGate` decide entre `/lobby` (sem desafio), `/sala-de-espera`
 (aguardando parceiro) e o AppShell (`/`, `/diario`, `/regras`, `/perfil`) + `/check-in`.
 Não existe rota `/admin`.
+
+Cada pessoa pode ter **até um desafio de cada modalidade** ao mesmo tempo. `useChallenge()` devolve o que está na tela e `other`
+(o outro, ou nulo); ações que valem nos dois recarregam o cache dos dois (`docs/decisions/0008-dois-desafios-ao-mesmo-tempo.md`).
 
 ## Travas obrigatórias
 

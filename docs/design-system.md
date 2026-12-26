@@ -68,6 +68,11 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Convites do duelo:** o de parceiro(a) mostra um card único com quem convidou + "Você" na cor do casal (`PartnerInviteCard`); o do casal
   adversário vai do cabeçalho direto aos dados e a "Monte o seu casal". Na Sala de espera, `InviteCard` usa a cor do casal; sem `color`
   (convite do adversário, que ainda não tem cor) fica neutro.
+- **Pílulas do cabeçalho** (`HeaderPill`): a da modalidade (`ChallengeSwitcher`) tem base tátil e seta, porque abre "Seus desafios"
+  (`ChallengesSheet`); a de dias restantes é só informação. As duas cabem numa linha a partir de 375px.
+- **`ModeIcon`:** coração (turquesa) = Duelo no Casal; pessoas (azul) = Duelo entre Casais. Use sempre que os dois desafios aparecem juntos.
+- **Chave "Vale também em…"** (`ShareToggle`): card branco com `ModeIcon`, nome do outro desafio, pontos de lá e `Toggle` turquesa.
+  Travada, mostra o motivo com cadeado no rodapé do card; ligada, pode mostrar o aviso de privacidade com o olho.
 - **Etiqueta DEV** (`EnvBadge`): chapada, âmbar com texto escuro; some com um modal aberto, porque o fundo do `dialog` a borraria.
 - **Barra de ação no rodapé** (`BottomActionBar`): a página usa `pb-action-bar` (`src/index.css`), que soma a área segura do iPhone.
 - **Botões flutuantes (FAB):** redondos de 64px (`size-16`), borda tátil `border-2 border-b-4`, no canto inferior

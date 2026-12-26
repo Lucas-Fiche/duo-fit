@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
+import { ChallengeSwitcher } from '@/components/challenge/ChallengeSwitcher'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PageSection } from '@/components/layout/PageSection'
@@ -9,7 +10,7 @@ import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { formatNumber } from '@/constants/activities'
 import { formatReward, rewardOf } from '@/constants/rewards'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useCurrentChallenge, useWaitingRoomRealtime } from '@/hooks/useChallenges'
+import { useOngoingChallenges } from '@/hooks/useChallenges'
 import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
 import { signOut } from '@/services/auth.service'
@@ -25,9 +26,8 @@ export function WaitingRoomPage() {
   const { challenge, me, duel } = useChallenge()
   const [exiting, setExiting] = useState(false)
 
-  // Atualização ao vivo (Realtime) + consulta a cada 15s como plano B.
-  useWaitingRoomRealtime(challenge.id)
-  useCurrentChallenge({ refetchInterval: 15_000 })
+  // O ChallengeGate já escuta as entradas ao vivo; a consulta a cada 15s é o plano B.
+  useOngoingChallenges({ refetchInterval: 15_000 })
 
   const isCreator = challenge.created_by === me.user_id
   const winnerReward = rewardOf(challenge.rewards, 'x1')
@@ -38,6 +38,7 @@ export function WaitingRoomPage() {
       <PageHeader
         eyebrow="Sala de espera"
         title={challenge.name}
+        subtitle={<ChallengeSwitcher />}
         action={
           // Discreto: o desafio continua aguardando mesmo depois de sair.
           <button

@@ -393,7 +393,14 @@ export type Database = {
       }
       /** Litros de água e motivo do Day Off: a RLS só mostra os do próprio casal. */
       check_in_details: {
-        Row: { check_in_id: string; water_ml: number | null; day_off_reason: string | null }
+        Row: {
+          check_in_id: string
+          water_ml: number | null
+          day_off_reason: string | null
+          /** O mesmo check-in no outro desafio, se foi publicado nos dois (migration 20261231030000). */
+          twin_check_in_id: string | null
+          twin_challenge_id: string | null
+        }
         Insert: never
         Update: never
         Relationships: [
@@ -700,6 +707,16 @@ export type Database = {
       delete_check_in: {
         Args: { p_check_in_id: string }
         Returns: string | null
+      }
+      /** Remove dos dois desafios. Devolve os caminhos das fotos a apagar. */
+      delete_check_in_twice: {
+        Args: { p_check_in_id: string }
+        Returns: string[]
+      }
+      /** O mesmo check-in (ou Day Off) em dois desafios: tudo ou nada. */
+      publish_check_in_twice: {
+        Args: { p_main: Json; p_twin: Json }
+        Returns: Database['public']['Tables']['check_ins']['Row'][]
       }
       get_scoreboard: {
         Args: { p_challenge_id: string }

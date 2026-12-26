@@ -1,5 +1,6 @@
 import { PageSection } from '@/components/layout/PageSection'
-import { useChallenge, type Duel } from '@/contexts/ChallengeContext'
+import { useChallenge } from '@/contexts/ChallengeContext'
+import type { Duel } from '@/lib/challengeView'
 import { InviteCard } from './InviteCard'
 
 /** Os convites que ainda faltam aceitar: um no Duelo no Casal, até dois no Duelo entre Casais. */

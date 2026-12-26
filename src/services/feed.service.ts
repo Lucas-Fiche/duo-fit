@@ -17,7 +17,7 @@ function buildFeedQuery({ challengeId, filter, myUserId, partnerUserId, offset }
   let query = supabase
     .from('check_ins')
     .select(
-      '*, activity:activities(name, icon, category_key, is_water), reactions(*), details:check_in_details(water_ml, day_off_reason)',
+      '*, activity:activities(name, icon, category_key, is_water), reactions(*), details:check_in_details(water_ml, day_off_reason, twin_challenge_id)',
     )
     .eq('challenge_id', challengeId)
     // Treino junto: a cópia do parceiro não aparece (um card só para os dois).

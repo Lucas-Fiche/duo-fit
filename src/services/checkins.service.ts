@@ -51,36 +51,58 @@ export type ActivityCheckInInput = {
   waterMl?: number | null
 }
 
-/**
- * Publica um check-in de atividade.
- * 1) sobe a foto; 2) grava o check-in. Pontos, data e validações (limite
- * diário, foto obrigatória) são decididos pelo trigger no banco.
- * Se o passo 2 falhar, apaga a foto para não deixar arquivo órfão.
- */
-export async function createActivityCheckIn(input: ActivityCheckInInput): Promise<CheckIn> {
-  const photoPath = input.photo ? await uploadCheckInPhoto(input.challengeId, input.userId, input.photo) : null
+/** Linha enviada ao banco. Pontos, data e validações são decididos pelo trigger. */
+function toActivityRow(input: ActivityCheckInInput, photoPath: string | null) {
+  return {
+    challenge_id: input.challengeId,
+    user_id: input.userId,
+    kind: 'activity' as const,
+    activity_id: input.activityId,
+    // Só manda a modalidade nas categorias: nos hábitos o banco usa o nome da atividade.
+    ...(input.modalityName && { modality_name: input.modalityName.trim() }),
+    effort: input.effort,
+    caption: input.caption.trim() || null,
+    trained_together: input.trainedTogether,
+    photo_path: photoPath,
+    // Só manda a coluna na água: o banco já zera water_ml nas outras atividades.
+    ...(input.waterMl != null && { water_ml: input.waterMl }),
+  }
+}
 
-  const { data, error } = await supabase
-    .from('check_ins')
-    .insert({
-      challenge_id: input.challengeId,
-      user_id: input.userId,
-      kind: 'activity',
-      activity_id: input.activityId,
-      // Só manda a modalidade nas categorias: nos hábitos o banco usa o nome da atividade.
-      ...(input.modalityName && { modality_name: input.modalityName.trim() }),
-      effort: input.effort,
-      caption: input.caption.trim() || null,
-      trained_together: input.trainedTogether,
-      photo_path: photoPath,
-      // Só manda a coluna na água: o banco já zera water_ml nas outras atividades.
-      ...(input.waterMl != null && { water_ml: input.waterMl }),
-    })
-    .select()
-    .single()
+/** O mesmo check-in no outro desafio: só muda o que é próprio de lá. */
+export type SharedIn = Pick<ActivityCheckInInput, 'challengeId' | 'activityId' | 'trainedTogether'>
+
+/**
+ * Publica um check-in de atividade, num desafio ou nos dois (`sharedIn`).
+ * 1) sobe a foto (uma cópia na pasta de cada desafio: só os membros dele a
+ * leem); 2) grava. Nos dois, o banco grava tudo ou nada. Se algo falhar, apaga
+ * as fotos para não deixar arquivo órfão. Devolve um check-in por desafio.
+ */
+export async function createActivityCheckIn(
+  input: ActivityCheckInInput,
+  sharedIn: SharedIn | null = null,
+): Promise<CheckIn[]> {
+  const inputs = sharedIn ? [input, { ...input, ...sharedIn }] : [input]
+  const { photo } = input
+  const uploads = await Promise.allSettled(
+    inputs.map(({ challengeId, userId }) => (photo ? uploadCheckInPhoto(challengeId, userId, photo) : null)),
+  )
+  const paths = uploads.map((upload) => (upload.status === 'fulfilled' ? upload.value : null))
+  const removePhotos = () => Promise.all(paths.map((path) => path && removeCheckInPhoto(path)))
+
+  const failed = uploads.find((upload) => upload.status === 'rejected')
+  if (failed) {
+    await removePhotos()
+    throw failed.reason
+  }
+
+  const [main, twin] = inputs.map((item, index) => toActivityRow(item, paths[index]))
+  const { data, error } = twin
+    ? await supabase.rpc('publish_check_in_twice', { p_main: main, p_twin: twin })
+    : await supabase.from('check_ins').insert(main).select()
 
   if (error) {
-    if (photoPath) await removeCheckInPhoto(photoPath)
+    await removePhotos()
     throw error
   }
   return data
@@ -97,18 +119,26 @@ export async function deleteCheckIn(checkInId: string): Promise<void> {
   if (photoPath) await removeCheckInPhoto(photoPath).catch(() => undefined)
 }
 
-/** Ativa um Day Off (sempre por ação manual do usuário). */
-export async function activateDayOff(input: { challengeId: string; userId: string; reason: string }): Promise<CheckIn> {
-  const { data, error } = await supabase
-    .from('check_ins')
-    .insert({
-      challenge_id: input.challengeId,
-      user_id: input.userId,
-      kind: 'day_off',
-      day_off_reason: input.reason.trim() || null,
-    })
-    .select()
-    .single()
+/** Remove o check-in dos dois desafios em que foi publicado (tudo ou nada). */
+export async function deleteCheckInTwice(checkInId: string): Promise<void> {
+  const { data: photoPaths, error } = await supabase.rpc('delete_check_in_twice', { p_check_in_id: checkInId })
+  if (error) throw error
+  await Promise.all(photoPaths.map((path) => removeCheckInPhoto(path).catch(() => undefined)))
+}
+
+type DayOffInput = { challengeId: string; userId: string; reason: string; /** Usa um Day Off lá também. */ alsoIn: string | null }
+
+/** Ativa um Day Off (sempre por ação manual do usuário), num desafio ou nos dois. */
+export async function activateDayOff({ challengeId, userId, reason, alsoIn }: DayOffInput): Promise<CheckIn[]> {
+  const row = {
+    challenge_id: challengeId,
+    user_id: userId,
+    kind: 'day_off' as const,
+    day_off_reason: reason.trim() || null,
+  }
+  const { data, error } = alsoIn
+    ? await supabase.rpc('publish_check_in_twice', { p_main: row, p_twin: { ...row, challenge_id: alsoIn } })
+    : await supabase.from('check_ins').insert(row).select()
   if (error) throw error
   return data
 }

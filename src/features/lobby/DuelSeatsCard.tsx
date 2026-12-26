@@ -2,7 +2,7 @@ import { UserPlus } from 'lucide-react'
 import { TeamBadge } from '@/components/duel/TeamBadge'
 import { TugOfWarTeams } from '@/components/duel/TugOfWarTeams'
 import { Avatar, Card } from '@/components/ui'
-import type { Duel } from '@/contexts/ChallengeContext'
+import type { Duel } from '@/lib/challengeView'
 import { firstName } from '@/lib/names'
 import type { ChallengeTeam } from '@/types/domain'
 

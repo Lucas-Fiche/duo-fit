@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
 import { Button, ErrorMessage } from '@/components/ui'
+import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useActivateDayOff, useCreateCheckIn } from '@/hooks/useCheckInMutations'
 import { useScoreboard } from '@/hooks/useChallengeData'
@@ -27,8 +28,13 @@ import { ActivitySelector } from './picker/ActivitySelector'
 import { RepeatedCategoryNotice } from './picker/RepeatedCategoryNotice'
 import { choiceName, scoresToday, summarizeMyDay, type CheckInChoice } from './selection'
 import { getPartnerTogetherLock, togetherLockMessage } from './togetherRules'
+import { getShareOption } from './shareRules'
+import { ShareToggle } from './ShareToggle'
 import { TogetherToggle } from './TogetherToggle'
+import { useOtherChallengeDay } from './useOtherChallengeDay'
+import { useSharePreference } from './useSharePreference'
 import { useWaterCheckIn } from './water/useWaterCheckIn'
+import { clearWaterDraft } from './water/useWaterDraft'
 import { WaterCheckInSection } from './water/WaterCheckInSection'
 
 type Mode = 'activity' | 'day_off'
@@ -37,7 +43,7 @@ type Mode = 'activity' | 'day_off'
 export function NewCheckInPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { challenge, me, partner, duel } = useChallenge()
+  const { challenge, me, partner, duel, other } = useChallenge()
   const timing = useChallengeTiming()
   const today = useTodayStatus()
   const { data: scores } = useScoreboard()
@@ -54,6 +60,10 @@ export function NewCheckInPage() {
   const [effort, setEffort] = useState(3)
   const [caption, setCaption] = useState('')
   const [dayOffReason, setDayOffReason] = useState('')
+  // Com dois desafios: este check-in (ou Day Off) vale também no outro?
+  const otherDay = useOtherChallengeDay()
+  const [wantsShare, setWantsShare] = useSharePreference(me.user_id)
+  const [wantsDayOffInOther, setWantsDayOffInOther] = useState(true)
 
   const cardsLeft = scores?.find((score) => score.userId === me.user_id)?.cardsLeft
   const dayOffBlockedReason = getDayOffBlockedReason(today.me, cardsLeft)
@@ -105,7 +115,26 @@ export function NewCheckInPage() {
     (!needsPhoto || photo !== null) &&
     water.missingMl === 0 &&
     !(isWater && water.isGoalLoading) &&
+    !(wantsShare && otherDay?.isLoading) &&
     !isCompressing
+
+  // "Vale também em…": só com a atividade escolhida e o dia do outro desafio em mãos.
+  const share =
+    choice && otherDay && !otherDay.isLoading
+      ? getShareOption(otherDay, {
+          choice,
+          together: effectiveTogether,
+          partnerId: partner?.user_id ?? null,
+          asksPhoto: needsPhoto,
+          // Com a meta daqui por bater, o botão já explica o que falta: não trava a chave antes.
+          waterMl: water.missingMl > 0 ? Infinity : water.draft.ml,
+        })
+      : null
+  const sharedIn =
+    other && share && share.blockedReason === null && wantsShare
+      ? { challengeId: other.challenge.id, activityId: share.activityId, trainedTogether: share.together }
+      : null
+  const dayOffInOther = other && wantsDayOffInOther && !otherDay?.dayOffBlockedReason ? other.challenge.id : null
 
   function handlePublish() {
     if (!activity || !canPublish) return
@@ -119,10 +148,12 @@ export function NewCheckInPage() {
         trainedTogether: effectiveTogether,
         photo: isWater ? null : photo,
         waterMl: isWater ? water.draft.ml : null,
+        sharedIn,
       },
       {
         onSuccess: () => {
           if (isWater) water.draft.clear()
+          if (isWater && sharedIn) clearWaterDraft(sharedIn.challengeId, me.user_id)
           finish(
             publishFlash({
               points: activity.points,
@@ -130,6 +161,7 @@ export function NewCheckInPage() {
               together: effectiveTogether,
               repeatedCategory,
               isDuel: duel !== null,
+              inBoth: sharedIn !== null,
             }),
           )
         },
@@ -138,9 +170,13 @@ export function NewCheckInPage() {
   }
 
   function handleActivateDayOff() {
-    activateDayOff.mutate(dayOffReason, {
-      onSuccess: () => finish('Day Off ativado. Seu streak está protegido! 🛡️'),
-    })
+    activateDayOff.mutate(
+      { reason: dayOffReason, alsoIn: dayOffInOther },
+      {
+        onSuccess: () =>
+          finish(`Day Off ativado${dayOffInOther ? ' nos dois desafios' : ''}. Seu streak está protegido! 🛡️`),
+      },
+    )
   }
 
   const mutationError = mode === 'activity' ? createCheckIn.error : activateDayOff.error
@@ -158,6 +194,19 @@ export function NewCheckInPage() {
             reason={dayOffReason}
             onReasonChange={setDayOffReason}
             onCancel={() => setMode('activity')}
+            shareToggle={
+              other &&
+              otherDay && (
+                <ShareToggle
+                  title={`Usar também em ${other.challenge.name}`}
+                  detail={`Gasta 1 Day Off de lá (${otherDay.cardsLeft === 1 ? 'resta 1' : `restam ${otherDay.cardsLeft}`})`}
+                  mode={other.challenge.mode}
+                  checked={wantsDayOffInOther}
+                  onChange={setWantsDayOffInOther}
+                  blockedReason={otherDay.dayOffBlockedReason}
+                />
+              )
+            }
           />
         ) : (
           <>
@@ -184,6 +233,21 @@ export function NewCheckInPage() {
 
             {repeatedCategory && activity && (
               <RepeatedCategoryNotice categoryName={activity.name} points={Number(activity.points)} />
+            )}
+
+            {other && share && (
+              <ShareToggle
+                title={`Vale também em ${other.challenge.name}`}
+                detail={[CHALLENGE_MODES[other.challenge.mode].label, share.detail].filter(Boolean).join(' · ')}
+                mode={other.challenge.mode}
+                checked={wantsShare}
+                onChange={setWantsShare}
+                blockedReason={share.blockedReason}
+                notice={
+                  other.duel &&
+                  `O casal adversário também verá ${needsPhoto ? 'a foto e a legenda' : 'este check-in e a legenda'}.`
+                }
+              />
             )}
 
             {activity?.counts_as_workout && (

@@ -111,8 +111,8 @@ export type WeightLog = Tables<'weight_logs'>
 /** Item do Feed: check-in + atividade + reações + URL temporária da foto. */
 export type FeedItem = CheckIn & {
   activity: Pick<Activity, 'name' | 'icon' | 'category_key' | 'is_water'> | null
-  /** Litros de água e motivo do Day Off. null nos check-ins do casal adversário (a RLS esconde). */
-  details: Pick<Tables<'check_in_details'>, 'water_ml' | 'day_off_reason'> | null
+  /** Litros de água, motivo do Day Off e o outro desafio em que foi publicado. null nos check-ins do casal adversário (a RLS esconde). */
+  details: Pick<Tables<'check_in_details'>, 'water_ml' | 'day_off_reason' | 'twin_challenge_id'> | null
   reactions: Reaction[]
   photoUrl: string | null
 }

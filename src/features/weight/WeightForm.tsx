@@ -33,7 +33,7 @@ export function WeightForm({ existingLog = null, onSaved, intro, renderSecondary
       {
         onSuccess: () => {
           onSaved()
-          showToast('Peso salvo')
+          showToast(saveWeight.alsoInOther ? 'Peso salvo nos dois desafios' : 'Peso salvo')
         },
       },
     )

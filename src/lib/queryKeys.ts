@@ -9,7 +9,8 @@
 export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
   onboarding: (userId: string) => ['onboarding', userId] as const,
-  currentChallenge: (userId: string) => ['current-challenge', userId] as const,
+  /** Desafios em andamento (até um de cada modalidade). */
+  ongoingChallenges: (userId: string) => ['ongoing-challenges', userId] as const,
   challengeHistory: (userId: string) => ['challenge-history', userId] as const,
   challengeResult: (challengeId: string) => ['challenge-result', challengeId] as const,
   unseenResult: (userId: string) => ['unseen-result', userId] as const,

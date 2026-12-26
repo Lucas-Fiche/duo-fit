@@ -205,7 +205,7 @@ O modo está pronto, mas a criação só aparece em dev. O histórico de versõe
 para a `main` junto com o lançamento:
 
 1. Troque `COUPLES_DUEL_ENABLED` para `true` em `src/lib/env.ts` e confira a data da 1.1.0 em `src/constants/changelog.ts`.
-2. Aplique em produção as migrations `20261231000000`, `20261231010000` e `20261231020000` (comando da tabela acima) **antes** do merge:
+2. Aplique em produção as migrations `20261231000000`, `20261231010000`, `20261231020000` e `20261231030000` (comando da tabela acima) **antes** do merge:
    a versão 1.0 do app continua funcionando com elas, mas a 1.1 não funciona sem elas.
 3. Faça o merge `develop` → `main` e confira um Duelo no Casal já em andamento.
 

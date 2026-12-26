@@ -7,9 +7,11 @@ type RemoveCheckInSheetProps = {
   partnerName: string | null
   /** Só no Duelo no Casal: a remoção também muda a Meta Cooperativa. */
   hasCoopGoal: boolean
+  /** Nome do outro desafio, se este check-in vale lá também. */
+  otherChallengeName: string | null
   isPending: boolean
   error: unknown
-  onConfirm: () => void
+  onConfirm: (fromBoth: boolean) => void
   onCancel: () => void
 }
 
@@ -18,6 +20,7 @@ export function RemoveCheckInSheet({
   item,
   partnerName,
   hasCoopGoal,
+  otherChallengeName,
   isPending,
   error,
   onConfirm,
@@ -39,9 +42,23 @@ export function RemoveCheckInSheet({
     >
       <div className="flex flex-col gap-2">
         <ErrorMessage message={error ? getErrorMessage(error) : null} />
-        <Button variant="danger" fullWidth isLoading={isPending} onClick={onConfirm}>
-          Sim, remover
-        </Button>
+        {otherChallengeName ? (
+          <>
+            <p className="pb-1 text-body-md text-on-surface">
+              Ele também vale em <strong>{otherChallengeName}</strong>. Remover de lá também?
+            </p>
+            <Button variant="danger" fullWidth isLoading={isPending} onClick={() => onConfirm(true)}>
+              Remover dos dois
+            </Button>
+            <Button variant="danger-outline" fullWidth disabled={isPending} onClick={() => onConfirm(false)}>
+              Só deste desafio
+            </Button>
+          </>
+        ) : (
+          <Button variant="danger" fullWidth isLoading={isPending} onClick={() => onConfirm(false)}>
+            Sim, remover
+          </Button>
+        )}
         <Button variant="tonal" fullWidth disabled={isPending} onClick={onCancel}>
           Cancelar
         </Button>

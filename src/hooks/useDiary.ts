@@ -9,7 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import type { ReactionEmoji } from '@/constants/reactions'
-import { DEFAULT_WATER_GOAL_ML, waterGoalFromWeight } from '@/constants/water'
+import { waterGoalFromLogs } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { queryKeys } from '@/lib/queryKeys'
 import { FEED_PAGE_SIZE, getFeedPage } from '@/services/feed.service'
@@ -99,7 +99,7 @@ export function useToggleReaction() {
 
 // Consultas da aba Evolução. Ficam como "opções" para serem usadas tanto
 // pelos hooks quanto pelo pré-carregamento (usePrefetchEvolution).
-const weightLogsQuery = (challengeId: string, userId: string) =>
+export const weightLogsQuery = (challengeId: string, userId: string) =>
   queryOptions({
     queryKey: queryKeys.weightLogs(challengeId, userId),
     queryFn: () => getMyWeightLogs(challengeId, userId),
@@ -141,21 +141,30 @@ export function useMyWaterGoal() {
   const weightLogs = useMyWeightLogs()
   const lastLog = challenge.weekly_weight_enabled ? (weightLogs.data?.at(-1) ?? null) : null
   return {
-    goalMl: lastLog ? waterGoalFromWeight(lastLog.weight_kg) : DEFAULT_WATER_GOAL_ML,
+    goalMl: waterGoalFromLogs(challenge.weekly_weight_enabled ? weightLogs.data : undefined),
     /** Pesagem que definiu a meta (null = meta padrão). */
     lastLog,
     isLoading: challenge.weekly_weight_enabled && weightLogs.isLoading,
   }
 }
 
+/**
+ * Salva o peso da semana. Com dois desafios, o banco leva o mesmo valor para o
+ * outro (se já começou e tem pesagem semanal); `alsoInOther` diz se isso vale agora.
+ */
 export function useSaveWeight() {
-  const { challenge, me } = useChallenge()
+  const { challenge, me, other } = useChallenge()
+  const alsoInOther = other?.challenge.status === 'active' && other.challenge.weekly_weight_enabled
   const queryClient = useQueryClient()
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({ weightKg, existingLogId }: { weightKg: number; existingLogId: string | null }) =>
       saveWeeklyWeight({ challengeId: challenge.id, userId: me.user_id, weightKg, existingLogId }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.weightLogs(challenge.id, me.user_id) }),
+    onSuccess: () => {
+      if (other) void queryClient.invalidateQueries({ queryKey: queryKeys.weightLogs(other.challenge.id, me.user_id) })
+      return queryClient.invalidateQueries({ queryKey: queryKeys.weightLogs(challenge.id, me.user_id) })
+    },
   })
+  return { ...mutation, alsoInOther }
 }
 
 export function useChallengeStats() {

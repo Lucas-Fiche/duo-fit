@@ -19,7 +19,7 @@ export function PageHeader({ eyebrow, title, subtitle, action }: PageHeaderProps
         <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-balance text-on-surface">
           {title}
         </h1>
-        {subtitle && <div className="mt-1 flex">{subtitle}</div>}
+        {subtitle && <div className="mt-1 flex empty:hidden">{subtitle}</div>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </header>

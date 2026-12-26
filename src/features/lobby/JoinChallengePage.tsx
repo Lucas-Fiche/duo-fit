@@ -4,9 +4,10 @@ import { LogoMark } from '@/components/brand/Logo'
 import { DuelPrivacyNote } from '@/components/duel/DuelPrivacyNote'
 import { Button, ErrorMessage, IconButton, Spinner } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
-import { useCurrentChallenge, useInvitePreview, useInviteStatus } from '@/hooks/useChallenges'
+import { useInvitePreview, useInviteStatus, useOngoingChallenges } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
 import { isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
+import { challengePath } from '@/lib/selectedChallenge'
 import type { ChallengeDetails } from '@/types/domain'
 import { InviteDetails } from './InviteDetails'
 import { INVITE_UNAVAILABLE } from './inviteMessages'
@@ -21,8 +22,8 @@ function isOwnInvite(challenge: ChallengeDetails, code: string) {
 
 /**
  * /convite/:code — mostra de quem é o convite e confirma a entrada.
- * Fica fora do ChallengeGate: quem já está num desafio também vê por que
- * não pode entrar, em vez de ser levado embora sem explicação.
+ * Fica fora do ChallengeGate: quem já está num desafio do mesmo tipo vê por
+ * que não pode entrar, em vez de ser levado embora sem explicação.
  */
 export function JoinChallengePage() {
   // Rota "/convite/*": pega tudo depois de /convite/, até com "/" no meio
@@ -31,15 +32,16 @@ export function JoinChallengePage() {
   const code = normalizeInviteCode(rawCode)
   const isValidFormat = isValidInviteCode(code)
   const navigate = useNavigate()
-  const current = useCurrentChallenge()
+  const { data: ongoing = [], isLoading: isLoadingOngoing } = useOngoingChallenges()
   const status = useInviteStatus(code)
   const preview = useInvitePreview(code)
 
   // Abriu o próprio convite (ou o do desafio em que já está): vai para ele.
-  if (current.data && isOwnInvite(current.data, code)) return <Navigate to="/" replace />
+  const own = ongoing.find((challenge) => isOwnInvite(challenge, code))
+  if (own) return <Navigate to={challengePath(own.id)} replace />
 
   // Código fora do formato não é consultado (isLoading fica false).
-  const isLoading = current.isLoading || status.isLoading || preview.isLoading
+  const isLoading = isLoadingOngoing || status.isLoading || preview.isLoading
   const error = status.error ?? preview.error
   // Aberto no status mas sem prévia: alguém entrou entre as duas consultas
   // (o banco só devolve a prévia de convite aberto).
@@ -51,6 +53,8 @@ export function JoinChallengePage() {
         ? INVITE_UNAVAILABLE.full
         : null
   const invite = status.data === 'open' ? preview.data : null
+  // Dá para ter um desafio de cada tipo: só o do mesmo tipo impede de entrar.
+  const sameMode = invite && ongoing.find((challenge) => challenge.mode === invite.mode)
   // Só quem vai completar um casal do duelo tem "o seu" casal na prévia.
   const joiningTeam = invite?.teams.find((team) => team.isYours)
 
@@ -72,7 +76,7 @@ export function JoinChallengePage() {
         <InviteUnavailableCard
           {...unavailable}
           code={rawCode}
-          actionLabel={current.data ? 'Voltar ao meu desafio' : 'Ir para o início'}
+          actionLabel={ongoing.length > 0 ? 'Voltar ao meu desafio' : 'Ir para o início'}
           onAction={() => navigate('/')}
         />
       )}
@@ -93,11 +97,13 @@ export function JoinChallengePage() {
           <InviteDetails invite={invite} />
           {invite.mode === 'teams' && <DuelPrivacyNote />}
 
-          {current.data ? (
-            // Já está em outro desafio: o banco recusaria, então explica antes.
+          {sameMode ? (
+            // O banco recusaria: explica antes.
             <div className="flex flex-col gap-3">
-              <ErrorMessage message="Você já participa de um desafio em andamento. Termine ou cancele o atual para entrar neste." />
-              <Button variant="tonal" fullWidth onClick={() => navigate('/')}>
+              <ErrorMessage
+                message={`Você já participa de um ${CHALLENGE_MODES[sameMode.mode].label} em andamento. Termine ou cancele o atual para entrar neste.`}
+              />
+              <Button variant="tonal" fullWidth onClick={() => navigate(challengePath(sameMode.id))}>
                 Voltar ao meu desafio
               </Button>
             </div>

@@ -80,7 +80,7 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 
 ## RLS, Storage e migrations
 
-Versionado em `supabase/migrations/` (20 arquivos, de `20261213000000_init.sql` a `20261231010000_couples_duel_rules.sql`):
+Versionado em `supabase/migrations/` (22 arquivos, de `20261213000000_init.sql` a `20261231030000_two_challenges.sql`):
 
 - RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
 - `profiles`: leitura própria ou de quem divide desafio (`shares_challenge_with`). UPDATE só em colunas permitidas.
@@ -88,6 +88,8 @@ Versionado em `supabase/migrations/` (20 arquivos, de `20261213000000_init.sql` 
   Escrita apenas por RPCs SECURITY DEFINER com `search_path = ''`.
 - `check_ins`: membros leem e cada um insere só o seu. Sem UPDATE e sem DELETE direto: remover é só pela RPC
   `delete_check_in` (SECURITY DEFINER), que confere `auth.uid() = user_id`, tipo atividade e desafio em andamento.
+  `publish_check_in_twice` e `delete_check_in_twice` agem em dois desafios e conferem as mesmas regras em cada um.
+  O vínculo entre os dois check-ins fica em `check_in_details`: o adversário não sabe que existe outro desafio.
 - `challenge_teams`: leitura só para membros do desafio. `team_invites` e `check_in_details`: só o próprio casal
   (`is_my_couple`). Nenhuma tem escrita direta: só por RPC ou trigger.
 - `reactions`: só no check-in de outro participante. Cada um apaga só as próprias.

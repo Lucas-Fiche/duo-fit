@@ -1,9 +1,10 @@
 import { ArrowLeft, ArrowRight, Share2 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { BottomActionBar } from '@/components/layout/BottomActionBar'
 import { Button, ErrorMessage, IconButton } from '@/components/ui'
-import { useCreateChallenge } from '@/hooks/useChallenges'
+import { creatableModes } from '@/constants/challengeModes'
+import { useCreateChallenge, useOngoingChallenges } from '@/hooks/useChallenges'
 import { COUPLES_DUEL_ENABLED } from '@/lib/env'
 import { getErrorMessage } from '@/lib/errors'
 import { ModeStep } from './ModeStep'
@@ -45,7 +46,10 @@ function revealError({ field }: DraftError) {
 export function CreateChallengePage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { draft, patch, selectReward, addCustomReward, setCategory } = useChallengeDraft()
+  // Já está em um desafio? Só dá para criar do outro tipo.
+  const { data: ongoing = [] } = useOngoingChallenges()
+  const available = creatableModes(ongoing)
+  const { draft, patch, selectReward, addCustomReward, setCategory } = useChallengeDraft(available[0] ?? 'couple')
   const createChallenge = useCreateChallenge()
   // Trava síncrona contra duplo toque: isPending só muda na próxima renderização.
   const submitting = useRef(false)
@@ -88,6 +92,10 @@ export function CreateChallengePage() {
     else navigate('/lobby')
   }
 
+  // Não há mais o que criar (nesta versão, ou já tem um de cada tipo). Logo depois de
+  // criar, a lista também fica cheia: aí quem decide a tela é o onSuccess acima.
+  if (available.length === 0 && createChallenge.isIdle) return <Navigate to="/lobby" replace />
+
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-action-bar">
       <header className="sticky top-0 z-10 flex flex-col gap-3 border-b-2 border-stroke bg-surface px-4 pt-4 pb-3">
@@ -109,7 +117,7 @@ export function CreateChallengePage() {
 
       <main className="flex flex-col gap-7 px-4 pt-5">
         {step === 1 ? (
-          <ModeStep draft={draft} onChange={patch} errors={errors} />
+          <ModeStep draft={draft} onChange={patch} errors={errors} available={available} />
         ) : (
           <RulesStep
             draft={draft}

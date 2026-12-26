@@ -30,10 +30,29 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Cancelar em andamento:** precisa do “sim” dos dois casais. Qualquer pessoa pede (digitando “cancelar desafio”), o outro casal recebe um push e vê “Concordar e cancelar” em Regras. Quem pediu pode desistir enquanto o outro não responde.
 - **Resultado e Histórico:** o casal vencedor, o placar com o detalhe por pessoa, o Prêmio do Duelo e a comparação dos dois casais.
 
+## Dois desafios ao mesmo tempo
+
+- **Limite:** até um desafio de cada modalidade (um Duelo no Casal e um Duelo entre Casais), contando os que ainda esperam gente entrar. O segundo da mesma modalidade é recusado com “Você já participa de um Duelo no Casal em andamento” (migration `20261231030000_two_challenges.sql`).
+- **Trocar de desafio:** a pílula da modalidade, com uma seta, aparece no topo da Home, do Diário, de Regras e da Sala de espera e abre **“Seus desafios”**. A escolha vale para o app inteiro e fica guardada no aparelho.
+  - Com um desafio só, a janela oferece “Criar ou entrar em um Duelo no Casal” (ou entre Casais). Quem só tem um e não pode criar a outra modalidade não vê a pílula.
+  - Um desafio na sala de espera aparece como “Aguardando” e não trava o outro.
+  - Criar ou entrar num desafio já abre o novo. Sem escolha feita, abre o que começou primeiro.
+  - Tocar numa notificação abre o desafio dela.
+  - Se um termina ou é cancelado, o app passa para o outro. A tela de resultado aparece mesmo com outro em andamento.
+- **“Vale também em {nome}”** (Novo Check-in, depois de escolher a atividade): publica o mesmo check-in nos dois, com os pontos de cada um. Vem ligada e lembra a última escolha neste aparelho. Entra nos dois ou em nenhum: se um recusar, nada é gravado e o erro diz em qual foi.
+  - Desliga e explica o motivo quando não dá: o outro ainda não começou, a categoria não existe lá, a atividade já foi registrada lá hoje, a meta de água de lá é maior, ou o parceiro registrou o mesmo treino lá de outro jeito (individual ou junto).
+  - **Treino em Casal** vale como “junto” nos dois se o par for o mesmo; com pares diferentes, entra no outro como individual.
+  - Do Duelo no Casal para o Duelo entre Casais, avisa: “O casal adversário também verá a foto e a legenda”.
+  - Com o mesmo par nos dois, ele recebe uma notificação só.
+- **Day Off:** a chave “Usar também em {nome}” vem ligada, gasta 1 Day Off de cada desafio e mostra quantos restam lá.
+- **Peso:** a pesagem vale nos dois (se os dois têm pesagem semanal), e corrigir em um corrige no outro. Com dois desafios, quem se pesou há menos de 7 dias não vê o botão roxo nem recebe o lembrete. Continua privado.
+- **Remover check-in:** se ele vale nos dois, a confirmação pergunta: “Remover dos dois” ou “Só deste desafio”.
+- **Reações, cutucadas e conquistas** são de cada desafio.
+
 ## Desafio e dupla
 
 - No Duelo no Casal, cada desafio tem **exatamente 2 pessoas**. Quem cria é **Coral**; quem entra pelo convite é **Turquesa** (`UNIQUE (challenge_id, color)`).
-- Cada pessoa participa de **um desafio por vez** (aguardando parceiro ou em andamento) (`has_ongoing_challenge`).
+- Cada pessoa participa de **até um desafio de cada modalidade** por vez (aguardando ou em andamento). Veja “Dois desafios ao mesmo tempo”.
 - Fluxo: Login → Lobby → *Criar Novo Desafio* (Setup) → Sala de espera com código/link → parceiro entra → desafio fica `active`.
 - O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`). No Lobby, o campo mostra o que foi digitado e avisa embaixo quando há símbolo, espaço ou barra (“O código tem só letras e números”) ou mais de 6 caracteres; o botão Entrar só libera com um código válido. Um “#” no começo é aceito. Colar o link inteiro também funciona: o app usa o código do link e avisa.
 - **Entrar pelo convite** (`join_challenge`, migration `20261221000000_security_hardening.sql`): o desafio precisa estar aguardando parceiro, ter só 1 membro e não ter passado da data final. A linha do desafio é travada, então dois convidados ao mesmo tempo não entram os dois. Um trigger em `challenge_members` também recusa um 3º membro, venha de onde vier.
@@ -45,7 +64,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
   - código fora do formato, até com “/” no meio (ex.: `/convite/AB!C/DEF`) → “Código inválido”, mostrando o texto como veio no link, sem consultar o banco.
 - **Convite aberto sem login:** a tela de login abre sempre na aba **Entrar** (quem recebe o convite pode já ter conta; “Criar conta” fica ao lado). Depois de entrar, o app volta ao convite **só se ele ainda vale**; convite inválido, completo, cancelado ou encerrado leva ao início, sem repetir o aviso de erro.
 - **Prévia do convite** (`/convite/CÓDIGO`, antes de “Entrar no desafio”): nome do desafio, primeiro nome de quem criou, início, duração, meta cooperativa, Prêmio do Vencedor e prêmio da meta (`get_invite_preview`, migrations `20261228000000_invite_preview_details.sql` e `20261229000000_private_avatars_and_invite_preview.sql`). A função só devolve esses metadados, nunca peso, e-mail, fotos ou check-ins, exige login e só responde enquanto o convite está aberto (desafio completo, cancelado ou encerrado não mostra mais nada além do aviso). Sem essa migration, a tela mostra só nome, criador, início e duração.
-- Quem já está num desafio e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um desafio em andamento”, sem o botão de entrar. Abrir o próprio convite leva ao desafio.
+- Quem já está num desafio da mesma modalidade e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um Duelo no Casal em andamento”, sem o botão de entrar. Convite da outra modalidade funciona normalmente. Abrir o próprio convite leva ao desafio.
 - O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparece “Dupla completa com {nome}” no lugar do código (o convite já foi usado).
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
 - **Recompensa personalizada:** o ícone é **exatamente 1 emoji**. Ao tocar no ícone abre uma grade com 30 emojis de recompensa; para outro emoji, há um campo que só aceita 1 emoji (sem letras, números ou espaços; símbolos de texto como © e ™ não valem). Sem escolha, fica 🎁.
@@ -59,7 +78,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
   - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão “Sim, cancelar” só libera com o texto certo, e o banco confere o texto de novo. A ação em destaque da janela é “Não, continuar firme”.
   - O desafio vira `cancelled`, com `cancelled_by` e `cancelled_at`. Não há vencedor, prêmio nem tela de resultado; não dá para desfazer. Check-ins e fotos ficam guardados, mas não aparecem mais em lugar nenhum.
-  - Os dois voltam ao Lobby e podem criar ou entrar em outro desafio na hora. O parceiro recebe um push (“❌ Fulano cancelou o desafio”) e, com o app aberto, é levado ao Lobby na hora.
+  - Os dois voltam ao Lobby (ou ao outro desafio, se tiverem um em andamento) e podem criar ou entrar em outro desafio na hora. O parceiro recebe um push (“❌ Fulano cancelou o desafio”) e, com o app aberto, é levado ao Lobby na hora.
   - Check-in em desafio cancelado é recusado com “Este desafio foi cancelado”.
 
 ## Pontuação
@@ -279,7 +298,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - **Rota que não existe:** “Página não encontrada”, mostrando o endereço e com o botão “Ir para o início” (logado ou não).
 - **Tela da fase errada:** quem abre uma tela que não combina com o momento (ex.: `/desafio/novo` já tendo um desafio ativo) é levado à tela certa com um aviso explicando o motivo:
-  - desafio ativo → Home: “Você já está num desafio em andamento. Para criar ou entrar em outro, cancele o atual em Regras.”;
+  - sem vaga para mais um desafio → Home, com o aviso de que já existe um desafio de cada tipo;
   - aguardando parceiro → Sala de espera: “Seu desafio ainda aguarda o parceiro…”;
   - sem desafio → Lobby: “Você não está em nenhum desafio agora…”.
 - Não há aviso quando a mudança acontece com a pessoa na tela (criou, cancelou, o parceiro entrou) nem ao abrir o app pelo início (`/`).

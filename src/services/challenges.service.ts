@@ -4,11 +4,11 @@ import type { ActivityDraft, Challenge, ChallengeDetails, RewardOption, TeamInpu
 import { PEOPLE_SELECT, toChallengePeople, toTeamJson } from './challengePeople'
 
 /**
- * Busca o desafio em andamento do usuário logado (na sala de espera ou
- * ativo), com pessoas, casais, recompensas e catálogo. A RLS garante que só voltam
- * desafios dos quais o usuário participa.
+ * Busca os desafios em andamento do usuário logado (na sala de espera ou
+ * ativos; até um de cada modalidade, o mais novo primeiro), com pessoas, casais,
+ * recompensas e catálogo. A RLS garante que só voltam desafios dos quais ele participa.
  */
-export async function getCurrentChallenge(): Promise<ChallengeDetails | null> {
+export async function getOngoingChallenges(): Promise<ChallengeDetails[]> {
   const { data, error } = await supabase
     .from('challenges')
     .select(`*, ${PEOPLE_SELECT}, rewards:challenge_rewards(*), activities(*)`)
@@ -19,8 +19,9 @@ export async function getCurrentChallenge(): Promise<ChallengeDetails | null> {
   if (error) throw error
 
   // Desafio que já passou da data final não está mais "em andamento".
-  const ongoing = data.find((challenge) => challenge.end_date >= todayIn(challenge.timezone))
-  return ongoing ? { ...ongoing, ...toChallengePeople(ongoing) } : null
+  return data
+    .filter((challenge) => challenge.end_date >= todayIn(challenge.timezone))
+    .map((challenge) => ({ ...challenge, ...toChallengePeople(challenge) }))
 }
 
 /** Dados preenchidos em "Criar Novo Desafio". O prêmio de quem vence existe nas duas modalidades. */

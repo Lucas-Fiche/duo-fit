@@ -16,10 +16,12 @@ type Props = {
   onChange: (patch: Partial<ChallengeDraft>) => void
   /** Aparecem depois do 1º toque em "Continuar". */
   errors: DraftError[]
+  /** Modalidades livres: a do desafio em andamento aparece, mas não pode ser escolhida. */
+  available: ChallengeMode[]
 }
 
 /** Etapa 1 de "Criar Novo Desafio": a modalidade e, entre casais, a identidade do meu casal. */
-export function ModeStep({ draft, onChange, errors }: Props) {
+export function ModeStep({ draft, onChange, errors, available }: Props) {
   const isTeams = draft.mode === 'teams'
   const teamSection = useRef<HTMLDivElement>(null)
 
@@ -35,6 +37,7 @@ export function ModeStep({ draft, onChange, errors }: Props) {
       <div role="radiogroup" aria-label="Modalidade do desafio" className="flex flex-col gap-3">
         <ModeCard
           mode="couple"
+          taken={!available.includes('couple')}
           selected={!isTeams}
           onSelect={selectMode}
           people="2 pessoas"
@@ -43,6 +46,7 @@ export function ModeStep({ draft, onChange, errors }: Props) {
         />
         <ModeCard
           mode="teams"
+          taken={!available.includes('teams')}
           selected={isTeams}
           onSelect={selectMode}
           people="4 pessoas"
@@ -77,6 +81,8 @@ export function ModeStep({ draft, onChange, errors }: Props) {
 
 type ModeCardProps = {
   mode: ChallengeMode
+  /** Já tem um deste tipo em andamento. */
+  taken: boolean
   selected: boolean
   onSelect: (mode: ChallengeMode) => void
   people: string
@@ -85,16 +91,17 @@ type ModeCardProps = {
 }
 
 /** Card tátil de uma modalidade: ilustração em cima, nome e explicação embaixo. */
-function ModeCard({ mode, selected, onSelect, people, description, art }: ModeCardProps) {
+function ModeCard({ mode, taken, selected, onSelect, people, description, art }: ModeCardProps) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
+      disabled={taken}
       onClick={() => onSelect(mode)}
       className={cn(
         cardClasses({ tone: selected ? 'coral' : 'default' }),
-        'relative flex flex-col gap-3 p-4 text-left transition-transform duration-[120ms] active:scale-[0.99]',
+        'relative flex flex-col gap-3 p-4 text-left transition-transform duration-[120ms] active:scale-[0.99] disabled:opacity-60',
       )}
     >
       {selected && <CircleCheck className="absolute top-3 right-3 size-6 text-primary" aria-hidden />}
@@ -106,7 +113,9 @@ function ModeCard({ mode, selected, onSelect, people, description, art }: ModeCa
           </span>
           <span className="font-display text-label-lg font-extrabold text-primary">{people}</span>
         </span>
-        <span className="text-body-md text-on-surface-variant">{description}</span>
+        <span className="text-body-md text-on-surface-variant">
+          {taken ? 'Você já tem um deste em andamento.' : description}
+        </span>
       </span>
     </button>
   )

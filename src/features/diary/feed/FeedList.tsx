@@ -37,7 +37,7 @@ type FeedListProps = {
  * conquistas desbloqueadas aparecem juntos, na ordem em que aconteceram.
  */
 export function FeedList({ filter, onOpenBook }: FeedListProps) {
-  const { challenge, me, partner } = useChallenge()
+  const { challenge, me, partner, other } = useChallenge()
   const feed = useFeed(filter)
   const timing = useChallengeTiming()
   const remove = useDeleteCheckIn()
@@ -48,13 +48,16 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
   // Trava síncrona contra duplo toque: isPending só muda na próxima renderização.
   const removingRef = useRef(false)
 
-  function confirmRemove() {
+  // Publicado nos dois e o outro ainda em andamento: pergunta se sai de lá também.
+  const twinChallenge = toRemove?.details?.twin_challenge_id === other?.challenge.id ? other?.challenge : undefined
+
+  function confirmRemove(fromBoth: boolean) {
     if (!toRemove || removingRef.current) return
     removingRef.current = true
-    remove.mutate(toRemove, {
+    remove.mutate({ item: toRemove, fromBoth }, {
       onSuccess: () => {
         setToRemove(null)
-        showToast('Check-in removido')
+        showToast(fromBoth ? 'Check-in removido dos dois desafios' : 'Check-in removido')
       },
       onSettled: () => {
         removingRef.current = false
@@ -91,6 +94,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
           item={toRemove}
           partnerName={partner ? firstName(partner.profile.display_name) : null}
           hasCoopGoal={challenge.mode === 'couple'}
+          otherChallengeName={twinChallenge?.name ?? null}
           isPending={remove.isPending}
           error={remove.error}
           onConfirm={confirmRemove}

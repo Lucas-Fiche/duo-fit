@@ -15,6 +15,15 @@ function readDraft(key: string, today: string): number {
   }
 }
 
+/** Apaga o rascunho do dia (depois de publicar). */
+export function clearWaterDraft(challengeId: string, userId: string) {
+  try {
+    localStorage.removeItem(waterDraftKey(challengeId, userId))
+  } catch {
+    // Sem localStorage: não havia rascunho.
+  }
+}
+
 /**
  * Garrafinhas bebidas hoje, salvas no celular: dá para marcar ao longo do
  * dia, fechar o app e voltar depois. Quando o dia vira, recomeça do zero.
@@ -44,11 +53,7 @@ export function useWaterDraft(challengeId: string, userId: string, today: string
   /** Depois do check-in publicado: limpa o rascunho do dia. */
   const clear = () => {
     setDraft({ date: today, ml: 0 })
-    try {
-      localStorage.removeItem(key)
-    } catch {
-      // ignore
-    }
+    clearWaterDraft(challengeId, userId)
   }
 
   return { ml: current.ml, setMl, clear }

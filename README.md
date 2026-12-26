@@ -75,6 +75,8 @@ Configuração dos painéis, uso da Supabase CLI e fluxo de release: [`docs/ambi
    20. `20261231010000_couples_duel_rules.sql` (Duelo entre Casais, parte 2: `check_in_details` com o que
        só o casal vê, placar por casal em `get_team_scoreboard`, cutucada, Treino em Casal e avisos só com o par)
    21. `20261231020000_more_team_mascots.sql` (Duelo entre Casais: aceita onças-pintadas e ariranhas como mascotes)
+   22. `20261231030000_two_challenges.sql` (um desafio de cada modalidade ao mesmo tempo: check-in e Day Off
+       nos dois com `publish_check_in_twice`, remoção nos dois, peso compartilhado e avisos que abrem o desafio certo)
    - **Pela CLI (padrão do projeto):** `npm run db:login`, `npm run db:link -- --project-ref <ref>` e
      `npm run db:push`. A CLI guarda no banco quais migrations já rodaram e aplica só as que faltam.
      Passo a passo e comandos de produção em [`docs/ambientes.md`](docs/ambientes.md) (seção F).
@@ -242,7 +244,7 @@ src/
 ├─ lib/                Cliente Supabase, tipos do banco, datas, erros, compressão de imagem
 ├─ constants/          Recompensas, ícones, Categorias e modalidades, conquistas, emojis de reação
 ├─ types/              Tipos de domínio
-├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio atual, eu, parceiro e os casais do duelo)
+├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio na tela, o outro em andamento, eu, parceiro e os casais do duelo)
 ├─ services/           Funções que conversam com o Supabase (uma por domínio)
 ├─ hooks/              Hooks do React Query que usam os services
 ├─ components/

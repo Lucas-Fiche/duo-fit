@@ -14,7 +14,8 @@ export type PersonDayStatus = {
   dayOff: CheckIn | null
 }
 
-function summarize(checkIns: CheckIn[]): PersonDayStatus {
+/** Resume os check-ins de uma pessoa num dia. */
+export function summarizeDay(checkIns: CheckIn[]): PersonDayStatus {
   const workouts = checkIns.filter((checkIn) => checkIn.kind === 'activity' && checkIn.is_workout)
   return {
     checkIns,
@@ -33,7 +34,7 @@ export function useTodayStatus() {
   const { me, partner } = useChallenge()
   const query = useTodayCheckIns()
   const all = query.data ?? []
-  const statusOf = (userId: string) => summarize(all.filter((checkIn) => checkIn.user_id === userId))
+  const statusOf = (userId: string) => summarizeDay(all.filter((checkIn) => checkIn.user_id === userId))
 
   return {
     isLoading: query.isLoading,

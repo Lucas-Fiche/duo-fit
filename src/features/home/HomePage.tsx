@@ -1,9 +1,12 @@
-import { CalendarDays, Users, type LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { CalendarDays } from 'lucide-react'
+import { useState } from 'react'
+import { Navigate } from 'react-router'
+import { ChallengeSwitcher } from '@/components/challenge/ChallengeSwitcher'
 import { FlashMessage } from '@/components/layout/FlashMessage'
+import { HeaderPill } from '@/components/layout/HeaderPill'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { cn } from '@/lib/cn'
 import { getTimingLabel } from '@/lib/challengeTiming'
@@ -24,6 +27,10 @@ export function HomePage() {
   const timing = useChallengeTiming()
   const weightPrompt = useWeeklyWeightPrompt()
   const [weightOpen, setWeightOpen] = useState(false)
+  const unseenResult = useUnseenResult()
+
+  // O outro desafio acabou e a pessoa ainda não viu quem venceu: mostra antes de tudo, como no Lobby.
+  if (unseenResult.data) return <Navigate to={`/resultado/${unseenResult.data}`} replace />
 
   return (
     <>
@@ -33,7 +40,7 @@ export function HomePage() {
           // Pílulas discretas logo abaixo do título: com nome longo (2 linhas),
           // o tempo não fica solto no meio da direita.
           <span className="flex flex-wrap gap-2">
-            {duel && <HeaderPill icon={Users}>{CHALLENGE_MODES.teams.label}</HeaderPill>}
+            <ChallengeSwitcher />
             <HeaderPill icon={CalendarDays}>{getTimingLabel(timing)}</HeaderPill>
           </span>
         }
@@ -67,14 +74,5 @@ export function HomePage() {
         />
       )}
     </>
-  )
-}
-
-function HeaderPill({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-stroke bg-surface-container-lowest px-2.5 py-1 font-display text-label-lg font-extrabold text-on-surface-variant">
-      <Icon className="size-4 text-primary" aria-hidden />
-      <span className="tabular">{children}</span>
-    </span>
   )
 }

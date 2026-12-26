@@ -41,20 +41,23 @@ export async function getChallengeResult(challengeId: string): Promise<Challenge
 
 /**
  * Id do desafio cujo resultado o usuário ainda não viu (ou null).
- * Só olha o desafio encerrado mais recente: resultados antigos não
- * "furam a fila" depois que um novo desafio termina.
+ * Só olha o desafio encerrado mais recente de cada modalidade: resultados
+ * antigos não "furam a fila" depois que um novo desafio termina.
  */
 export async function getUnseenResultId(userId: string): Promise<string | null> {
   const { data, error } = await supabase
     .from('challenges')
-    .select('id, end_date, timezone, members:challenge_members(user_id, result_seen_at)')
+    .select('id, mode, end_date, timezone, members:challenge_members(user_id, result_seen_at)')
     .eq('status', 'active')
     .order('end_date', { ascending: false })
   if (error) throw error
 
-  const latest = data.find(hasEnded)
-  const me = latest?.members.find((member) => member.user_id === userId)
-  return latest && me && !me.result_seen_at ? latest.id : null
+  const ended = data.filter(hasEnded)
+  const latestOfEachMode = ended.filter((challenge, index) => ended.findIndex((c) => c.mode === challenge.mode) === index)
+  const unseen = latestOfEachMode.find((challenge) =>
+    challenge.members.some((member) => member.user_id === userId && !member.result_seen_at),
+  )
+  return unseen?.id ?? null
 }
 
 /** Marca o resultado como visto (só vale para o próprio usuário). */
