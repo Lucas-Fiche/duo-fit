@@ -437,17 +437,18 @@
   }
 }
 
-/* Prêmio do Duelo: quando aparece na tela, um reflexo dá 3 voltas na borda e some
-   (.prize-shine); o halo dourado continua respirando de leve (.prize-glow).
-   Só transform e opacity: leve. */
+/* Prêmio do Duelo: quando aparece na tela, um reflexo dá 3 voltas lentas na
+   borda (7 s cada) e some (.prize-shine); o halo dourado continua respirando de
+   leve (.prize-glow). Só transform e opacity: leve. */
 @keyframes prize-spin {
-  0% {
+  from {
+    opacity: 0;
+  }
+  4%,
+  92% {
     opacity: 1;
   }
-  85% {
-    opacity: 1;
-  }
-  100% {
+  to {
     opacity: 0;
     transform: translate(-50%, -50%) rotate(3turn);
   }
@@ -477,16 +478,12 @@
     var(--color-gold) 20%,
     #ffe9a8 25%,
     var(--color-gold) 30%,
-    transparent 38% 62%,
-    var(--color-gold) 70%,
-    #ffe9a8 75%,
-    var(--color-gold) 80%,
-    transparent 88%
+    transparent 38%
   );
 }
 
 .prize-shine.is-running::before {
-  animation: prize-spin 10s cubic-bezier(0.3, 0.2, 0.4, 1);
+  animation: prize-spin 21s linear;
 }
 
 .prize-glow::before {
@@ -505,37 +502,23 @@
   }
 }
 
-/* Treino em Casal: dois corações correm pela borda do card, um para cada lado,
-   dão 3 voltas e param juntos no topo (--rest). A distância conta a partir do
-   fim do canto superior esquerdo; 100% = uma volta inteira. Navegador sem
-   offset-path e "reduzir movimento": já aparecem parados no topo.
-   Quem anda é uma camada do tamanho do card, com o coração na ponta dela: assim
-   o caminho tem a medida certa em qualquer navegador. */
+/* Treino em Casal: corações sobem pelo card uma vez. Os pequenos somem no
+   caminho; os dois maiores vêm um de cada lado, balançando, e param cruzados no
+   centro do topo. A subida é da camada (span) e o balanço é do coração (svg).
+   O estado sem animação é o final, usado também com "reduzir movimento". */
 .couple-hearts {
   position: absolute;
-  inset: -1px -1px -3px;
+  inset: -2px -2px -5px;
   container-type: size;
-  /* As camadas que andam saem do card: sem isto, a página cresceria e rolaria sozinha. */
+  /* O que sair do card não pode aumentar a página, senão ela rola sozinha. */
   contain: layout;
+  /* Na frente da foto; atrás do selo (z-10) e do menu (z-30). */
+  z-index: 1;
   pointer-events: none;
 }
 
-.couple-heart {
-  --side: -9px;
-  --turns: -300%;
-  --tilt: -10deg;
+.couple-hearts svg {
   position: absolute;
-  inset: 0;
-  translate: calc(50% + var(--side));
-}
-
-.couple-heart > svg {
-  position: absolute;
-  top: -9px;
-  left: -9px;
-  width: 18px;
-  height: 18px;
-  rotate: var(--tilt);
   color: var(--color-pink-accent);
   fill: currentColor;
   stroke: #fff;
@@ -543,51 +526,117 @@
   paint-order: stroke;
 }
 
+.couple-heart {
+  --side: -1;
+  position: absolute;
+  top: -10px;
+  left: 50%;
+}
+
 .couple-heart:last-child {
-  --side: 9px;
-  --turns: 300%;
-  --tilt: 10deg;
+  --side: 1;
 }
 
-@keyframes couple-lap {
+.couple-heart > svg {
+  width: 22px;
+  height: 22px;
+  left: -11px;
+  translate: calc(var(--side) * 6px);
+  rotate: calc(var(--side) * 16deg);
+}
+
+.couple-heart-small {
+  --x: 24cqw;
+  --delay: 0s;
+  bottom: 0;
+  left: var(--x);
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+}
+
+.couple-heart-small:nth-child(2) {
+  --x: 70cqw;
+  --delay: 0.5s;
+}
+
+.couple-heart-small:nth-child(3) {
+  --x: 42cqw;
+  --delay: 1.1s;
+}
+
+.couple-heart-small:nth-child(4) {
+  --x: 84cqw;
+  --delay: 1.6s;
+}
+
+@keyframes couple-rise {
   from {
-    offset-distance: calc(var(--rest) + var(--turns));
+    opacity: 0;
+    transform: translateY(96cqh);
   }
-  to {
-    offset-distance: var(--rest);
+  12% {
+    opacity: 1;
   }
 }
 
-/* "Batidinha" quando os dois se encontram. */
+@keyframes couple-sway {
+  from {
+    translate: calc(var(--side) * 26cqw);
+    rotate: calc(var(--side) * -14deg);
+  }
+  35% {
+    translate: calc(var(--side) * 38cqw);
+    rotate: calc(var(--side) * 14deg);
+  }
+  65% {
+    translate: calc(var(--side) * 16cqw);
+    rotate: calc(var(--side) * -14deg);
+  }
+}
+
+/* "Batidinha" quando os dois se cruzam. */
 @keyframes couple-meet {
   50% {
-    scale: 1.35;
+    scale: 1.3;
   }
 }
 
-@supports (offset-path: inset(0 round 24px)) {
-  .couple-heart {
-    --rest: calc(50cqw - 24px + var(--side));
-    translate: none;
-    offset-anchor: 0 0;
-    offset-path: inset(0 round 24px);
-    offset-rotate: 0deg;
-    offset-distance: var(--rest);
+@keyframes couple-float {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(10px, -38cqh) rotate(12deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-6px, -76cqh) rotate(-12deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Antes de o card aparecer na tela: escondidos, para não pularem do topo para baixo. */
+  .couple-hearts:not(.is-running) .couple-heart {
+    opacity: 0;
   }
 
   .is-running .couple-heart {
-    animation: couple-lap 10s cubic-bezier(0.3, 0.2, 0.4, 1);
+    animation: couple-rise 5s cubic-bezier(0.4, 0.2, 0.3, 1) 0.8s backwards;
   }
 
   .is-running .couple-heart > svg {
-    animation: couple-meet 450ms ease-in-out 9.8s;
+    animation:
+      couple-sway 5s ease-in-out 0.8s backwards,
+      couple-meet 450ms ease-in-out 5.7s;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .is-running .couple-heart,
-  .is-running .couple-heart > svg {
-    animation: none;
+  .is-running .couple-heart-small {
+    animation: couple-float 3.6s ease-out var(--delay);
   }
 }
 

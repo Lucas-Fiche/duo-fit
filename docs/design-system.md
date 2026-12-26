@@ -37,10 +37,10 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   com variantes em `src/components/ui/buttonStyles.ts`.
 - **Card Treino em Casal (Feed):** rosa claro (`pink-soft` → `pink-tint`), borda `pink-accent` e base `pink-shade`
   (`src/features/diary/feed/CheckInCard.tsx`), com os textos nas cores normais e o selo 3D `src/assets/brand/selo-treino-casal.webp`.
-  `CoupleHearts`: dois corações dão 3 voltas na borda, um para cada lado, e param juntos no topo.
-- **Animação de destaque tem fim:** dá algumas voltas (10 s) e para; nada gira sem parar. Começa quando o elemento aparece na tela
-  (`useSeen` + classe `is-running`) e o estado sem animação é o final, usado também com `prefers-reduced-motion`. O que anda por
-  fora do card fica num pai com `contain: layout`, senão a página muda de altura e rola sozinha.
+  `CoupleHearts`: corações sobem pelo card uma vez (cerca de 6 s) e os dois maiores param cruzados no centro do topo.
+- **Animação de destaque tem fim:** toca uma vez e para; nada gira sem parar. Começa quando o elemento aparece na tela
+  (`useSeen` + classe `is-running`) e o estado sem animação é o final, usado também com `prefers-reduced-motion`. O que pode
+  sair do card fica num pai com `contain: layout`, senão a página muda de altura e rola sozinha.
 - **Barras horizontais brilhantes (Home):** trilha + `ProgressGloss` (`src/components/ui/ProgressGloss.tsx`,
   `progressStyles.ts`). É um fio branco a 35% no topo do trecho preenchido, que some em trechos curtos.
   Usado na Meta Cooperativa e no cabo de guerra (`TugOfWarBar.tsx`).
@@ -58,7 +58,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma
   com uma linha por pessoa, mais a do bônus quando houver (`TeamBreakdown`, também no Resultado). O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
-- **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo que dá 3 voltas na borda e some
+- **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo só, que dá 3 voltas lentas (7 s cada) na borda e some
   (`.prize-shine`); depois fica só o halo, que respira de leve (`.prize-glow`; parado com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.
 - **Cabo de guerra entre casais** (`TugOfWarTeams`): o único componente para as duas duplas, usado na Home, na Sala de espera (`right={null}`
   mostra o quadro "?") e na Etapa 1 da criação (`longRope`). As duplas não trazem a corda que sai da mão: uma corda só (`TugRope`,
