@@ -20,7 +20,7 @@ Decisão registrada em [ADR 0006](decisions/0006-ambientes-dev-e-producao.md).
 2. Se a mudança tem migration nova: **aplique em dev** (`npm run db:push`, veja abaixo) antes de testar.
 3. Teste no domínio de dev (celular de verdade, 375px, fluxos afetados, `docs/qa-checklist.md`).
 4. Aprovado: suba a versão e o changelog (veja `CLAUDE.md` → "Versão e changelog").
-5. Se houver migration: aplique **em produção** (`npm run db:push -- --remote=<ref-de-producao>`).
+5. Se houver migration: aplique **em produção** (`npx -y supabase@3.8.0 db push --remote=<ref-de-producao>`).
    Migrations são escritas para funcionar com a versão anterior do app, então rode antes do merge.
 6. Faça o merge `develop` → `main` (pull request no GitHub). A produção atualiza sozinha.
 
@@ -158,16 +158,16 @@ select
 Tudo `true`? Então marque as 18 como aplicadas (troque `<ref-de-producao>`):
 
 ```bash
-npm run db:repair -- --status applied 20261213000000 20261214000000 20261215000000 20261216000000 20261217000000 20261218000000 20261219000000 20261220000000 20261221000000 20261222000000 20261223000000 20261224000000 20261225000000 20261226000000 20261227000000 20261228000000 20261229000000 20261230000000 --remote=<ref-de-producao>
+npx -y supabase@3.8.0 migration repair --status applied 20261213000000 20261214000000 20261215000000 20261216000000 20261217000000 20261218000000 20261219000000 20261220000000 20261221000000 20261222000000 20261223000000 20261224000000 20261225000000 20261226000000 20261227000000 20261228000000 20261229000000 20261230000000 --remote=<ref-de-producao>
 ```
 
 Ele só escreve no histórico da CLI (não roda SQL nenhum). Confira:
 
 ```bash
-npm run db:status -- --remote=<ref-de-producao>
+npx -y supabase@3.8.0 migration list --remote=<ref-de-producao>
 ```
 
-Se algum `m1x` vier `false`, pare e rode só as que faltam com `npm run db:push -- --remote=<ref-de-producao>`
+Se algum `m1x` vier `false`, pare e rode só as que faltam com `npx -y supabase@3.8.0 db push --remote=<ref-de-producao>`
 depois de marcar como aplicadas apenas as anteriores.
 
 ### Comandos do dia a dia
@@ -176,20 +176,23 @@ depois de marcar como aplicadas apenas as anteriores.
 |---|---|---|
 | ver o que falta aplicar em dev | `npm run db:status` | dev (vinculado) |
 | aplicar migrations em dev | `npm run db:push` | dev |
-| ver o que falta em produção | `npm run db:status -- --remote=<ref-de-producao>` | produção |
-| aplicar em produção | `npm run db:push -- --remote=<ref-de-producao>` | produção |
-| simular sem aplicar | acrescente `--dry-run` ao `db:push` | — |
+| ver o que falta em produção | `npx -y supabase@3.8.0 migration list --remote=<ref-de-producao>` | produção |
+| aplicar em produção | `npx -y supabase@3.8.0 db push --remote=<ref-de-producao>` | produção |
+| simular sem aplicar em dev | `npm run db:push -- --dry-run` | — |
 | criar o arquivo de uma migration nova | `npm run db:new -- nome_curto` | só cria o arquivo |
 | publicar a Edge Function em dev | `npm run functions:deploy` | dev |
-| publicar a Edge Function em produção | `npm run functions:deploy -- --remote=<ref-de-producao>` | produção |
+| publicar a Edge Function em produção | `npx -y supabase@3.8.0 functions deploy send-push --no-verify-jwt --use-api --remote=<ref-de-producao>` | produção |
 
-O `--` depois do nome do script passa o resto para a CLI. Sem `--remote`, os comandos agem **sempre
-no projeto vinculado (dev)**: produção só muda quando você digita o ref dela.
+Os scripts `npm run db:*` agem **sempre no projeto vinculado (dev)**: eles já passam `--remote` (sem valor)
+para a CLI, que na versão 3 usaria um banco local (Docker) sem ele. Produção não tem script de propósito:
+o comando é digitado inteiro, com o ref dela em `--remote=<ref>`. O `--` depois do nome de um script passa
+o resto para a CLI (ex.: `npm run db:push -- --dry-run`). Não acrescente `--remote=<ref>` a um script
+`db:*`: a CLI recusa `--remote` repetido.
 
 ### Cuidados
 
 - Nunca edite uma migration que já foi aplicada: crie outra com data nova.
-- Antes de qualquer `db:push` em produção, rode o `db:status` dela e leia a lista.
+- Antes de qualquer `db push` em produção, rode o `migration list` dela e leia a lista.
 - Não rode `supabase config push` nem `supabase db reset --linked`: o primeiro sobrescreve as
   configurações de Auth do projeto; o segundo apaga o banco.
 - Não passe senha na linha de comando (`--password`, URL com senha): deixe a CLI perguntar.
@@ -203,4 +206,6 @@ no projeto vinculado (dev)**: produção só muda quando você digita o ref dela
 - **Botão do Google não aparece em dev:** o domínio não está nas origens autorizadas (D.1), ou é um
   preview de commit (sem Google, use e-mail).
 - **`db:push` diz "Remote database is up to date":** não há migration nova; está tudo certo.
-- **`db:push` em produção quer reaplicar tudo:** o passo F.4 (repair) ainda não foi feito.
+- **`db push` em produção quer reaplicar tudo:** o passo F.4 (repair) ainda não foi feito.
+- **"Make sure Docker is running" / `127.0.0.1:54322`:** o comando foi sem `--remote` e tentou um banco
+  local. Use os scripts `npm run db:*` (que já passam `--remote`) ou acrescente `--remote`.

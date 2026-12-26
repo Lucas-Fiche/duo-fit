@@ -68,7 +68,7 @@ Passo a passo completo em `docs/ambientes.md`.
 
 - [ ] Tudo acima conferido no domínio de dev.
 - [ ] `version` do `package.json` subida e bloco novo no topo de `src/constants/changelog.ts`.
-- [ ] Migration nova? `npm run db:status -- --remote=<ref-de-producao>` mostra só as esperadas; então
-  `npm run db:push -- --remote=<ref-de-producao>` **antes** do merge.
-- [ ] Edge Function mudou? `npm run functions:deploy -- --remote=<ref-de-producao>`.
+- [ ] Migration nova? `npx -y supabase@3.8.0 migration list --remote=<ref-de-producao>` mostra só as esperadas; então
+  `npx -y supabase@3.8.0 db push --remote=<ref-de-producao>` **antes** do merge.
+- [ ] Edge Function mudou? `npx -y supabase@3.8.0 functions deploy send-push --no-verify-jwt --use-api --remote=<ref-de-producao>`.
 - [ ] Pull request `develop` → `main` aprovado e mergeado; produção conferida no celular (sem etiqueta "DEV").

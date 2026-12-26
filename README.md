@@ -73,7 +73,7 @@ Configuração dos painéis, uso da Supabase CLI e fluxo de release: [`docs/ambi
      `npm run db:push`. A CLI guarda no banco quais migrations já rodaram e aplica só as que faltam.
      Passo a passo e comandos de produção em [`docs/ambientes.md`](docs/ambientes.md) (seção F).
    - **Pelo SQL Editor** (só em emergência): cole cada arquivo, em ordem. Depois registre na CLI com
-     `npm run db:repair -- --status applied <versão> --remote=<ref>`, senão ela tenta aplicar de novo.
+     `npx -y supabase@3.8.0 migration repair --status applied <versão> --remote=<ref>`, senão ela tenta aplicar de novo.
 3. **Authentication → URL Configuration:**
    - *Site URL:* `http://localhost:5173` (troque pela URL de produção depois).
    - *Redirect URLs:* adicione `http://localhost:5173/**` (e a URL de produção com `/**`). O `/**` cobre também
@@ -133,9 +133,9 @@ Para não precisar de e-mails reais, rode no SQL Editor do Supabase:
 | `npm run build` | Checagem de tipos + build de produção (gera o service worker) |
 | `npm run preview` | Serve o build (use para testar a instalação do PWA) |
 | `npm run lint` | Lint com oxlint |
-| `npm run db:status` / `db:push` | Migrations no projeto vinculado (dev); produção com `-- --remote=<ref>` |
-| `npm run db:login` / `db:link` / `db:new` / `db:repair` | Supabase CLI (versão fixa 3.8.0, veja `docs/ambientes.md`) |
-| `npm run functions:deploy` | Publica a Edge Function `send-push` (dev; produção com `-- --remote=<ref>`) |
+| `npm run db:status` / `db:push` | Migrations no projeto vinculado (dev); produção só com o comando completo (veja `docs/ambientes.md`) |
+| `npm run db:login` / `db:link` / `db:new` | Supabase CLI (versão fixa 3.8.0, veja `docs/ambientes.md`) |
+| `npm run functions:deploy` | Publica a Edge Function `send-push` no projeto vinculado (dev) |
 
 ### Tipos do banco
 

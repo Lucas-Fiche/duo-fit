@@ -86,7 +86,8 @@ Não existe rota `/admin`.
   **`main`** = produção. Todo trabalho vai para a `develop` (ou branch que parte dela). **Nunca** faça push ou merge
   na `main` sem pedido explícito do dono: produção só muda pelo merge aprovado por ele.
 - Migrations: aplicadas pela Supabase CLI (`npm run db:push` age no projeto vinculado, o dev; produção só com
-  `-- --remote=<ref>`, feito pelo dono). Nunca rode a CLI contra produção nem `config push`/`db reset --linked`.
+  o comando completo `npx -y supabase@3.8.0 db push --remote=<ref>`, feito pelo dono). Na CLI 3, sem `--remote`
+  os comandos de banco miram um stack local (Docker). Nunca rode a CLI contra produção nem `config push`/`db reset --linked`.
 - Em dev o app mostra a etiqueta "DEV" e instala como "DuoFit Dev" (`EnvBadge`, `vite.config.ts`, ícones em
   `public/icons/dev/`). Guia completo: `docs/ambientes.md`.
 
