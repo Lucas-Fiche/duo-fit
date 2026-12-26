@@ -10,9 +10,9 @@ import { isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
 import type { ChallengeDetails } from '@/types/domain'
 import { InviteDetails } from './InviteDetails'
 import { INVITE_UNAVAILABLE } from './inviteMessages'
-import { InviteTeams } from './InviteTeams'
 import { InviteUnavailableCard } from './InviteUnavailableCard'
 import { JoinPartnerAction, JoinRivalForm } from './JoinActions'
+import { PartnerInviteCard } from './PartnerInviteCard'
 
 /** O código é de um convite do desafio em que a pessoa já está? */
 function isOwnInvite(challenge: ChallengeDetails, code: string) {
@@ -51,6 +51,8 @@ export function JoinChallengePage() {
         ? INVITE_UNAVAILABLE.full
         : null
   const invite = status.data === 'open' ? preview.data : null
+  // Só quem vai completar um casal do duelo tem "o seu" casal na prévia.
+  const joiningTeam = invite?.teams.find((team) => team.isYours)
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 pt-6 pb-10">
@@ -87,7 +89,7 @@ export function JoinChallengePage() {
             </h1>
           </div>
 
-          {invite.mode === 'teams' && <InviteTeams invite={invite} />}
+          {joiningTeam && <PartnerInviteCard team={joiningTeam} />}
           <InviteDetails invite={invite} />
           {invite.mode === 'teams' && <DuelPrivacyNote />}
 

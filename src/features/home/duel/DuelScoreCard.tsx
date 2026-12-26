@@ -1,11 +1,10 @@
-import { TeamArt } from '@/components/duel/TeamArt'
+import { TugOfWarTeams } from '@/components/duel/TugOfWarTeams'
 import { PageSection } from '@/components/layout/PageSection'
 import { cardClasses, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useDuelScore } from '@/hooks/useChallengeData'
 import { LeadLabel } from '../LeadLabel'
 import { TugBar } from '../TugBar'
-import { TugPuller } from '../TugPuller'
 import { VersusMark } from '../VersusMark'
 import { TeamScoreTile } from './TeamScoreTile'
 
@@ -34,22 +33,21 @@ export function DuelScoreCard() {
         <Skeleton className="h-80 rounded-2xl" />
       ) : (
         <div className={cardClasses({ className: 'flex flex-col gap-4 px-3 py-4 sm:px-5' })}>
-          {/* As duas imagens se encostam no meio: a corda de uma continua na da outra. */}
-          <div className="relative flex">
-            <TugPuller side="left" pulling={diff > 0} className="w-1/2">
-              <TeamArt mascot={myTeam.mascot} side="left" />
-            </TugPuller>
-            <TugPuller side="right" pulling={diff < 0} className="w-1/2">
-              <TeamArt mascot={rivalTeam.mascot} side="right" />
-            </TugPuller>
+          <div className="relative">
+            <TugOfWarTeams
+              left={myTeam.mascot}
+              right={rivalTeam.mascot}
+              leading={diff === 0 ? null : diff > 0 ? 'left' : 'right'}
+            />
             {/* No vão entre as cabeças, acima da corda: não cobre orelhas nem mãos. */}
-            <VersusMark className="absolute -top-2 left-1/2 size-14 -translate-x-1/2 sm:size-16" />
+            <VersusMark className="absolute -top-2 left-1/2 aspect-square h-auto w-[17%] -translate-x-1/2" />
           </div>
           <TugBar
             left={{ color: myTeam.color, points: myPoints }}
             right={{ color: rivalTeam.color, points: rivalPoints }}
           />
-          <div className="grid grid-cols-2 gap-3">
+          {/* 4 linhas compartilhadas (fotos, nome, pontos, detalhe): um nome maior não desalinha o outro lado. */}
+          <div className="grid grid-cols-2 grid-rows-[repeat(4,auto)] gap-x-5 gap-y-1.5">
             <TeamScoreTile team={myTeam} score={mine} />
             <TeamScoreTile team={rivalTeam} score={rival} />
           </div>

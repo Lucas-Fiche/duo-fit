@@ -16,21 +16,19 @@ export const TEAM_COLORS: { value: PartnerColor; label: string }[] = [
 
 type MascotArt = {
   label: string
-  /** A dupla puxando a corda, já cortada sem sobra (a corda vai até a borda de dentro). */
+  /** A dupla puxando para a esquerda, sem a corda que sai da mão (quem desenha é o TugRope). */
   image: string
-  /** Lado em que a dupla foi desenhada: do outro lado, a imagem é espelhada. */
-  naturalSide: 'left' | 'right'
 }
 
 /** Na ordem em que aparecem para escolher. Mascote novo exige migration (CHECK em challenge_teams.mascot). */
 export const TEAM_MASCOTS: Record<TeamMascot, MascotArt> = {
-  capivara: { label: 'Capivaras', image: tugCapivaraUrl, naturalSide: 'left' },
-  'lobo-guara': { label: 'Lobos-guará', image: tugLoboGuaraUrl, naturalSide: 'right' },
-  'onca-pintada': { label: 'Onças-pintadas', image: tugOncaPintadaUrl, naturalSide: 'right' },
-  ariranha: { label: 'Ariranhas', image: tugAriranhaUrl, naturalSide: 'left' },
+  capivara: { label: 'Capivaras', image: tugCapivaraUrl },
+  'lobo-guara': { label: 'Lobos-guará', image: tugLoboGuaraUrl },
+  'onca-pintada': { label: 'Onças-pintadas', image: tugOncaPintadaUrl },
+  ariranha: { label: 'Ariranhas', image: tugAriranhaUrl },
 }
 
-/** Tamanho dos arquivos: todos têm o mesmo quadro, com a corda e os pés na mesma altura. */
+/** Tamanho dos arquivos: todos têm o mesmo quadro, com a corda centrada na mesma altura (52%). */
 export const TEAM_ART_SIZE = { width: 400, height: 331 }
 
 export const TEAM_MASCOT_KEYS = Object.keys(TEAM_MASCOTS) as TeamMascot[]

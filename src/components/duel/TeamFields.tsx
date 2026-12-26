@@ -80,7 +80,7 @@ export function TeamFields({ value, onChange, nameError, taken }: Props) {
                   : 'border-stroke bg-surface-container-lowest',
               )}
             >
-              <TeamArt mascot={mascot} side="left" />
+              <TeamArt mascot={mascot} />
               <span className="inline-flex items-center gap-1 font-display text-label-lg font-extrabold text-on-surface">
                 {selected && (
                   <Check className={cn('size-4', PARTNER_STYLES[value.color].text)} strokeWidth={3} aria-hidden />

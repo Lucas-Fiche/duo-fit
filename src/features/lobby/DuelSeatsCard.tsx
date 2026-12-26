@@ -1,6 +1,6 @@
 import { UserPlus } from 'lucide-react'
-import { TeamArt } from '@/components/duel/TeamArt'
 import { TeamBadge } from '@/components/duel/TeamBadge'
+import { TugOfWarTeams } from '@/components/duel/TugOfWarTeams'
 import { Avatar, Card } from '@/components/ui'
 import type { Duel } from '@/contexts/ChallengeContext'
 import { firstName } from '@/lib/names'
@@ -16,26 +16,18 @@ export function DuelSeatsCard({ duel: { myTeam, rivalTeam } }: { duel: Duel }) {
         Seu casal: {myTeam.members.length}/{COUPLE_SIZE} · Casal adversário: {rivalTeam?.members.length ?? 0}/
         {COUPLE_SIZE}
       </p>
+      <TugOfWarTeams left={myTeam.mascot} right={rivalTeam?.mascot ?? null} />
       <div className="grid grid-cols-2 gap-3">
-        <TeamSeats label="Seu casal" team={myTeam} side="left" />
-        <TeamSeats label="Adversário" team={rivalTeam} side="right" />
+        <TeamSeats label="Seu casal" team={myTeam} />
+        <TeamSeats label="Adversário" team={rivalTeam} />
       </div>
     </Card>
   )
 }
 
-function TeamSeats({ label, team, side }: { label: string; team: ChallengeTeam | null; side: 'left' | 'right' }) {
+function TeamSeats({ label, team }: { label: string; team: ChallengeTeam | null }) {
   return (
     <section aria-label={label} className="flex min-w-0 flex-col items-center gap-2">
-      <div className="flex aspect-[400/331] w-full items-center justify-center">
-        {team ? (
-          <TeamArt mascot={team.mascot} side={side} />
-        ) : (
-          <span className="flex size-full items-center justify-center rounded-2xl border-2 border-dashed border-stroke font-display text-display-lg text-outline-variant">
-            ?
-          </span>
-        )}
-      </div>
       {team ? (
         <TeamBadge team={team} />
       ) : (

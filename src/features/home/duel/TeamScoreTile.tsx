@@ -7,13 +7,13 @@ import { cn } from '@/lib/cn'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { ChallengeTeam, TeamScore } from '@/types/domain'
 
-/** Um lado do placar: fotos do casal, nome, soma e de onde ela vem ("Ana 60 · Você 55"). */
+/** Um lado do placar: fotos do casal, nome, soma e de onde ela vem (uma linha por pessoa). */
 export function TeamScoreTile({ team, score }: { team: ChallengeTeam; score: TeamScore | undefined }) {
   const { me } = useChallenge()
   const { data: scores } = useScoreboard()
 
   return (
-    <section aria-label={team.name} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+    <section aria-label={team.name} className="row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid justify-items-center text-center">
       <AvatarPair members={team.members} size="md" />
       <h3 className="line-clamp-2 w-full font-display text-label-lg font-extrabold break-words text-on-surface">
         {team.name}
@@ -25,6 +25,7 @@ export function TeamScoreTile({ team, score }: { team: ChallengeTeam; score: Tea
         <span className="font-display text-[10px] font-extrabold tracking-wide uppercase opacity-80">pts</span>
       </p>
       <TeamBreakdown
+        color={team.color}
         members={team.members}
         scores={scores}
         bonusPoints={score?.bonusPoints ?? 0}

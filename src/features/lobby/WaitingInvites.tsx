@@ -10,6 +10,7 @@ export function WaitingInvites() {
   return (
     <PageSection title="Código de convite" aside="Toque para copiar">
       <InviteCard
+        color="coral"
         code={challenge.invite_code}
         label="Compartilhar convite"
         message={`Bora fazer o desafio "${challenge.name}" comigo no DuoFit?`}
@@ -26,6 +27,7 @@ function DuelInvites({ duel: { myTeam, rivalTeam } }: { duel: Duel }) {
       {!partner && myTeam.inviteCode && (
         <PageSection title="Seu casal" aside="Toque para copiar">
           <InviteCard
+            color={myTeam.color}
             code={myTeam.inviteCode}
             description={`Só para a pessoa que faz dupla com você no casal ${myTeam.name}.`}
             label="Convidar parceiro/a"
@@ -40,7 +42,6 @@ function DuelInvites({ duel: { myTeam, rivalTeam } }: { duel: Duel }) {
             description="Mande para uma pessoa do outro casal. Ela escolhe nome, cor e mascotes e convida o par dela."
             label="Convidar casal adversário"
             message={`O casal ${myTeam.name} desafia vocês no "${challenge.name}"! Topam um Duelo entre Casais no DuoFit?`}
-            variant="secondary"
           />
         </PageSection>
       ) : (

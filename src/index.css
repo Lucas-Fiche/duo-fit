@@ -412,7 +412,7 @@
     transform: translateX(0) rotate(0deg);
   }
   50% {
-    transform: translateX(calc(var(--tug-dir, 1) * 3px)) rotate(calc(var(--tug-dir, 1) * 3deg));
+    transform: translateX(calc(var(--tug-dir, 1) * 3px)) rotate(calc(var(--tug-dir, 1) * var(--tug-tilt, 3deg)));
   }
 }
 

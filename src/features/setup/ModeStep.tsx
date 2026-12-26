@@ -2,7 +2,7 @@ import { CircleCheck } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
 import { TeamFields } from '@/components/duel/TeamFields'
-import { TeamsTug } from '@/components/duel/TeamsTug'
+import { TugOfWarTeams } from '@/components/duel/TugOfWarTeams'
 import { cardClasses } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { cn } from '@/lib/cn'
@@ -50,7 +50,7 @@ export function ModeStep({ draft, onChange, errors }: Props) {
           art={
             // Largura com folga: o selo de escolhido, no canto, não toca nas orelhas do lobo.
             <span className="flex w-5/6 max-w-64">
-              <TeamsTug />
+              <TugOfWarTeams left="capivara" right="lobo-guara" longRope />
             </span>
           }
         />

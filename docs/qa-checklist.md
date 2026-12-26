@@ -27,9 +27,10 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 ## Duelo entre Casais (4 contas)
 
 - [ ] Etapa 1 mostra as duas modalidades; "Voltar" mantém o que foi preenchido; nenhum convite existe antes de "Criar Desafio e Gerar Convite".
-- [ ] Os 4 mascotes aparecem em grade 2 × 2; em qualquer par, a corda fica contínua no Placar do Duelo, dos dois lados.
+- [ ] Os 4 mascotes aparecem em grade 2 × 2; em qualquer par, a corda fica contínua e com a mesma espessura dos dois lados, no Placar do Duelo e na Sala de espera.
 - [ ] Tocar em "Duelo entre Casais" rola a tela até "Seu casal"; no iPhone, o último card não encosta na barra do botão "Continuar".
-- [ ] Os convites são diferentes; o do adversário avisa "Você vai entrar como casal adversário" e mostra cor e mascotes "Em uso" bloqueados.
+- [ ] Os convites são diferentes; o do adversário vai direto aos dados do desafio e a "Monte o seu casal", com cor e mascotes "Em uso" bloqueados; o de parceiro(a) diz "Fazer dupla com {nome}" na cor do casal.
+- [ ] Sala de espera: código e "Convidar parceiro/a" na cor do casal (coral, turquesa e azul); o convite do adversário fica neutro.
 - [ ] Sala de espera: 4 lugares, cada casal vê só o próprio código, quem entrou tem "Sair do desafio" e só quem criou cancela. Com a 4ª pessoa, abre a Home.
 - [ ] Home com capivaras à esquerda × lobos à direita e o inverso (cada conta vê o próprio casal à esquerda), sem cortar orelhas nem tênis.
 - [ ] Sem Meta Cooperativa. "Cutucar" só no parceiro. Adversário: "Ver treino" ou relógio.

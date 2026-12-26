@@ -60,6 +60,7 @@ export function FinalScoreCard({ result, standings, userId }: Props) {
               </span>
               {isTeams && (
                 <TeamBreakdown
+                  color={side.color}
                   members={side.members}
                   scores={result.scores}
                   bonusPoints={result.teamScores.find((score) => score.teamId === side.id)?.bonusPoints ?? 0}

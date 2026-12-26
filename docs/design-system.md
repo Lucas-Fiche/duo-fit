@@ -51,13 +51,22 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com círculo de status,
   nome truncado, subtítulo e botão compacto. Quando os dois treinaram, aparece a faixa roxa "Dupla completa hoje"
   (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima; adversário só tem "Ver treino" ou relógio.
-- **Placar do Duelo** (`src/features/home/duel/`): mascotes dos casais puxando a corda (`TeamArt`, espelhado conforme o lado), VS dourado,
-  barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma com o detalhe por pessoa (`TeamBreakdown`). O meu casal fica sempre à esquerda.
+- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma
+  com uma linha por pessoa, mais a do bônus quando houver (`TeamBreakdown`, também no Resultado). O meu casal fica sempre à esquerda; as
+  linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
+- **Cabo de guerra entre casais** (`TugOfWarTeams`): o único componente para as duas duplas, usado na Home, na Sala de espera (`right={null}`
+  mostra o quadro "?") e na Etapa 1 da criação (`longRope`). As duplas não trazem a corda que sai da mão: uma corda só (`TugRope`,
+  `tug-rope.webp`) passa por trás das duas, então não há emenda nem diferença de espessura, em qualquer par e com espelhamento.
+  `TeamArt` é a dupla sozinha, para escolher os mascotes.
 - **Peças do duelo** (`src/components/duel/`): `TeamBadge` (selo com o nome do casal), `TeamFields` (nome, cor e mascotes; o que o outro casal
-  usa aparece "Em uso"), `TeamsTug` (as duas duplas com um trecho de corda, `tug-rope.webp`, entre elas; Etapa 1 da criação),
-  `TeamsComparison` (tabela lado a lado, sobre `ComparisonTable`).
-- **Mascote de casal novo:** WebP 400×331 com a corda centrada em y ≈ 172 e os pés em y ≈ 324, a corda indo até a borda de dentro;
-  entrada em `TEAM_MASCOTS` (`src/constants/teams.ts`), tipo `TeamMascot` e migration ampliando o CHECK de `challenge_teams.mascot`.
+  usa aparece "Em uso"), `TeamsComparison` (tabela lado a lado, sobre `ComparisonTable`).
+- **Mascote de casal novo:** WebP 400×331 com a dupla puxando para a esquerda (à direita, o app espelha), corda centrada em y = 172, pés em
+  y ≈ 320 e corda **apagada** da mão da frente até a borda direita (a `TugRope` entra 48px e some atrás dessa mão). Entrada em `TEAM_MASCOTS`
+  (`src/constants/teams.ts`), tipo `TeamMascot` e migration ampliando o CHECK de `challenge_teams.mascot`.
+- **Convites do duelo:** o de parceiro(a) mostra um card único com quem convidou + "Você" na cor do casal (`PartnerInviteCard`); o do casal
+  adversário vai do cabeçalho direto aos dados e a "Monte o seu casal". Na Sala de espera, `InviteCard` usa a cor do casal; sem `color`
+  (convite do adversário, que ainda não tem cor) fica neutro.
+- **Etiqueta DEV** (`EnvBadge`): chapada, âmbar com texto escuro; some com um modal aberto, porque o fundo do `dialog` a borraria.
 - **Barra de ação no rodapé** (`BottomActionBar`): a página usa `pb-action-bar` (`src/index.css`), que soma a área segura do iPhone.
 - **Botões flutuantes (FAB):** redondos de 64px (`size-16`), borda tátil `border-2 border-b-4`, no canto inferior
   direito acima da navegação (`bottom-[calc(var(--nav-height)+var(--nav-safe)+1rem)]`, acompanhando a coluna `max-w-md`).

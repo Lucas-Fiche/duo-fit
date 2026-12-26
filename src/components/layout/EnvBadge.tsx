@@ -10,7 +10,8 @@ export function EnvBadge() {
     <span
       aria-label="Ambiente de testes"
       role="note"
-      className="pointer-events-none fixed top-[calc(env(safe-area-inset-top)+6px)] right-2 z-[55] rounded-full border-2 border-b-[3px] border-gold-shade bg-gold px-2 py-px font-display text-[10px] leading-4 font-black tracking-wider text-white select-none"
+      // Com um modal aberto (dialog nativo, sempre por cima de tudo), a etiqueta sairia borrada pelo fundo: some.
+      className="pointer-events-none fixed top-[calc(env(safe-area-inset-top)+6px)] right-2 z-[55] rounded-[6px] border border-amber-500/70 bg-amber-400 px-2 py-0.5 font-display text-[10px] leading-none font-extrabold tracking-widest text-amber-950 uppercase shadow-sm select-none [:root:has(dialog[open])_&]:invisible"
     >
       DEV
     </span>
