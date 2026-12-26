@@ -36,9 +36,12 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Perfil → "Versões e novidades" com o selo da versão de `package.json`; o modal lista as versões
   agrupadas (Novidades/Melhorias/Correções, sem pílula por item), marca a atual com "• Atual" e mostra a data local certa.
 - [ ] Meta Cooperativa atrás do ritmo mostra "Ritmo: X pts/dia" (sem til, cabe em 375px); batida mostra "Meta batida".
-- [ ] Remover check-in: botão só nos meus cards (nunca no do parceiro, nunca com o desafio encerrado); confirmação com
-  "Cancelar"/"Sim, remover"; duplo toque manda uma remoção só; aviso "Check-in removido"; placar, meta, Status de Hoje e
-  Evolução atualizam. Treino em Casal: o treino do parceiro continua e o bônus do dia sai.
+- [ ] Remover check-in: "⋮" só nos meus cards (nunca no do parceiro, nunca com o desafio encerrado), alinhado aos pontos,
+  legível no card de Treino em Casal e sem encostar no selo; o menu fecha ao tocar fora e com Esc; card sem linha extra
+  embaixo quando não há reações; confirmação com "Cancelar"/"Sim, remover"; duplo toque manda uma remoção só; placar,
+  meta, Status de Hoje e Evolução atualizam.
+- [ ] Avisos ("Check-in removido", "Peso salvo") aparecem inteiros no topo, abaixo do notch, sem nada por cima (nem o "+",
+  nem os botões flutuantes). Treino em Casal: o treino do parceiro continua e o bônus do dia sai.
 - [ ] Botão roxo de peso na Home: aparece só com lembrete ligado e sem peso na semana do desafio; some depois de salvar
   ou de "Ignorar peso desta semana" (inclusive após recarregar) e volta na semana seguinte; não cobre os botões do Status de Hoje.
 

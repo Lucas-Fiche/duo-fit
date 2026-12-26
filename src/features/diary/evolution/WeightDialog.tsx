@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
 import { useSaveWeight } from '@/hooks/useDiary'
 import { getErrorMessage } from '@/lib/errors'
+import { showToast } from '@/lib/toast'
 import { parseWeight, WEIGHT_RANGE_ERROR } from '@/lib/weight'
 import type { WeightLog } from '@/types/domain'
 
@@ -23,7 +24,15 @@ export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogP
     event.preventDefault()
     setTouched(true)
     if (weight === null) return
-    saveWeight.mutate({ weightKg: weight, existingLogId: existingLog?.id ?? null }, { onSuccess: onClose })
+    saveWeight.mutate(
+      { weightKg: weight, existingLogId: existingLog?.id ?? null },
+      {
+        onSuccess: () => {
+          onClose()
+          showToast('Peso salvo')
+        },
+      },
+    )
   }
 
   return (

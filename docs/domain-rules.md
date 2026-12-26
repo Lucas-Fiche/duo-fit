@@ -25,8 +25,8 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
   A cópia pontua pelas regras do dia do parceiro (`20261226000000_together_counts_for_both.sql`).
   A mesma modalidade não pode ser solo para um e junto para o outro no mesmo dia (`src/features/checkin/togetherRules.ts`).
 - **Remover check-in** (`delete_check_in`, `20261230000000_delete_own_check_in.sql`): só o autor, só check-in de
-  atividade (Day Off não), só com o desafio ativo e hoje ≤ `end_date`. Botão "Remover" discreto no card do Feed
-  (`FeedCardFooter`) + confirmação (`RemoveCheckInSheet`). O banco, na mesma transação:
+  atividade (Day Off não), só com o desafio ativo e hoje ≤ `end_date`. Menu "⋮" no cabeçalho do card do Feed
+  (`CheckInMenu` → "Remover check-in") + confirmação (`RemoveCheckInSheet`). O banco, na mesma transação:
   apaga as reações (cascade); se o removido valia no placar, o próximo check-in da mesma categoria no dia herda
   os pontos; sem outro treino no dia, devolve o Day Off estornado (se ainda couber no limite).
   **Treino em Casal:** removendo o original, a cópia do parceiro continua como treino individual (sem foto,

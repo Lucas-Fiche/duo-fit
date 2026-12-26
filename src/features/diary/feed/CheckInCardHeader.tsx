@@ -7,6 +7,7 @@ import { formatRelativeDateTime } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
+import { CheckInMenu } from './CheckInMenu'
 
 /**
  * Check-in extra na mesma categoria no mesmo dia: vale 0 no X1 e os pontos
@@ -26,10 +27,12 @@ type CheckInCardHeaderProps = {
    * (ou pílula sólida/translúcida) para nada ficar apagado sobre o fundo.
    */
   together?: boolean
+  /** Só nos meus check-ins com o desafio em andamento: mostra o "⋮" com "Remover check-in". */
+  onRemove?: () => void
 }
 
 /** Topo dos cards de check-in: quem fez, quando e os pontos na cor da pessoa. */
-export function CheckInCardHeader({ item, author, isMine, together = false }: CheckInCardHeaderProps) {
+export function CheckInCardHeader({ item, author, isMine, together = false, onRemove }: CheckInCardHeaderProps) {
   const { challenge } = useChallenge()
   const name = firstName(author.profile.display_name)
   const styles = PARTNER_STYLES[author.color]
@@ -91,6 +94,7 @@ export function CheckInCardHeader({ item, author, isMine, together = false }: Ch
           {item.points >= 2 ? 'pts' : 'pt'}
         </span>
       </p>
+      {onRemove && <CheckInMenu onRemove={onRemove} onColor={together} />}
     </header>
   )
 }

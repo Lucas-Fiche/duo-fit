@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration, useNavigation } from 'react-router'
+import { ToastHost } from '@/components/layout/ToastHost'
 
 /**
  * Rota raiz, por fora de todas as outras. O ScrollRestoration (issue #4)
@@ -21,6 +22,8 @@ export function RootLayout() {
         />
       )}
       <Outlet />
+      {/* Avisos curtos de showToast(), por cima de qualquer tela. */}
+      <ToastHost />
       <ScrollRestoration />
     </>
   )

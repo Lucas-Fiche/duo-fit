@@ -4,7 +4,7 @@ import { ActivityIcon, Card } from '@/components/ui'
 import { formatLiters } from '@/constants/water'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { CheckInCardHeader } from './CheckInCardHeader'
-import { FeedCardFooter } from './FeedCardFooter'
+import { ReactionBar } from './ReactionBar'
 
 type WaterCheckInCardProps = {
   item: FeedItem
@@ -17,7 +17,7 @@ type WaterCheckInCardProps = {
 export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, isMine, onRemove }: WaterCheckInCardProps) {
   return (
     <Card className="flex flex-col gap-3">
-      <CheckInCardHeader item={item} author={author} isMine={isMine} />
+      <CheckInCardHeader item={item} author={author} isMine={isMine} onRemove={onRemove && (() => onRemove(item))} />
 
       <div className="flex items-center gap-3 rounded-md border-2 border-water-line bg-water-container px-3 py-2.5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-water-shade text-white">
@@ -37,7 +37,7 @@ export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, i
       {item.caption && <p className="text-body-md text-pretty text-on-surface">{item.caption}</p>}
 
       <div className="border-t-2 border-stroke pt-3 empty:hidden">
-        <FeedCardFooter item={item} isMine={isMine} onRemove={onRemove} />
+        <ReactionBar checkInId={item.id} reactions={item.reactions} isMine={isMine} />
       </div>
     </Card>
   )

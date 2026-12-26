@@ -486,3 +486,25 @@
     animation: none;
   }
 }
+
+/* Aviso do topo (ToastHost): desce um pouquinho e aparece. Só transform/opacity. */
+@keyframes toast-in {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.toast-in {
+  animation: toast-in 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-in {
+    animation: none;
+  }
+}

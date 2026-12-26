@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
 import { useSaveWeight } from '@/hooks/useDiary'
 import { getErrorMessage } from '@/lib/errors'
+import { showToast } from '@/lib/toast'
 import { parseWeight, WEIGHT_RANGE_ERROR } from '@/lib/weight'
 
 type WeeklyWeightSheetProps = {
@@ -25,7 +26,15 @@ export function WeeklyWeightSheet({ onClose, onIgnore }: WeeklyWeightSheetProps)
     setTouched(true)
     if (weight === null || saveWeight.isPending) return
     // O cache das pesagens recarrega: a meta de água e o botão se atualizam sozinhos.
-    saveWeight.mutate({ weightKg: weight, existingLogId: null }, { onSuccess: onClose })
+    saveWeight.mutate(
+      { weightKg: weight, existingLogId: null },
+      {
+        onSuccess: () => {
+          onClose()
+          showToast('Peso salvo')
+        },
+      },
+    )
   }
 
   return (

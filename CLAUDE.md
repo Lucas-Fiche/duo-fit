@@ -76,7 +76,8 @@ Não existe rota `/admin`.
 - Datas do desafio sempre no fuso do desafio (`todayIn`, `src/lib/dates.ts`); nunca `new Date()` cru para "hoje".
 - Novas imagens: WebP em `src/assets/`, com `width`, `height` e `decoding="async"`.
 - Mudança de schema = nova migration datada em `supabase/migrations/` + `src/lib/database.types.ts` + README.
-- Avisos rápidos de sucesso usam `Toast` (`src/components/ui/Toast.tsx`); ações destrutivas pedem confirmação em `Sheet`.
+- Avisos rápidos de sucesso usam `showToast()` (`src/lib/toast.ts`, desenhado no topo pelo `ToastHost`); ações destrutivas
+  ficam num menu "⋮" e pedem confirmação em `Sheet`.
 
 ## Versão e changelog
 

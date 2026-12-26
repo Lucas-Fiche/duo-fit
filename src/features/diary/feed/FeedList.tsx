@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
-import { Button, Card, ErrorMessage, Toast } from '@/components/ui'
+import { Button, Card, ErrorMessage } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useAchievementBook } from '@/hooks/useAchievements'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
@@ -8,6 +8,7 @@ import { useDeleteCheckIn } from '@/hooks/useCheckInMutations'
 import { useFeed } from '@/hooks/useDiary'
 import { getErrorMessage } from '@/lib/errors'
 import { firstName } from '@/lib/names'
+import { showToast } from '@/lib/toast'
 import type { FeedFilter, FeedItem } from '@/types/domain'
 import { AchievementPostCard } from './AchievementPostCard'
 import { buildAchievementPosts, filterAchievementPosts, mergeFeed } from './achievementPosts'
@@ -40,8 +41,6 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
   const timing = useChallengeTiming()
   const remove = useDeleteCheckIn()
   const [toRemove, setToRemove] = useState<FeedItem | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
-  const hideToast = useCallback(() => setToast(null), [])
   // Remover só com o desafio em andamento: encerrado, o resultado fica como está.
   const canRemove = challenge.status === 'active' && timing.hasStarted && timing.today <= challenge.end_date
 
@@ -54,7 +53,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
     remove.mutate(toRemove, {
       onSuccess: () => {
         setToRemove(null)
-        setToast('Check-in removido')
+        showToast('Check-in removido')
       },
       onSettled: () => {
         removingRef.current = false
@@ -83,7 +82,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
     : []
   const entries = mergeFeed(items, posts, feed.hasNextPage)
 
-  // Confirmação e aviso ficam fora da lista: removendo o último check-in, o Feed vira o estado vazio.
+  // A confirmação fica fora da lista: removendo o último check-in, o Feed vira o estado vazio.
   const overlays = (
     <>
       {toRemove && (
@@ -96,7 +95,6 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
           onCancel={closeRemove}
         />
       )}
-      {toast && <Toast message={toast} onDone={hideToast} />}
     </>
   )
 

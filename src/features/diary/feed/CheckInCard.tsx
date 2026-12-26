@@ -7,8 +7,8 @@ import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { CheckInCardHeader } from './CheckInCardHeader'
 import { CoupleWorkoutBadge } from './CoupleWorkoutBadge'
 import { EffortDots } from './EffortDots'
-import { FeedCardFooter } from './FeedCardFooter'
 import { FeedPhoto } from './FeedPhoto'
+import { ReactionBar } from './ReactionBar'
 
 type CheckInCardProps = {
   item: FeedItem
@@ -16,7 +16,7 @@ type CheckInCardProps = {
   isMine: boolean
   /** Primeiro card do Feed: a foto carrega com prioridade. */
   priority?: boolean
-  /** Só nos meus check-ins com o desafio em andamento: mostra "Remover". */
+  /** Só nos meus check-ins com o desafio em andamento: mostra o menu "⋮". */
   onRemove?: (item: FeedItem) => void
 }
 
@@ -83,7 +83,13 @@ export const CheckInCard = memo(function CheckInCard({
 
   const body = (
     <>
-      <CheckInCardHeader item={item} author={author} isMine={isMine} together={together} />
+      <CheckInCardHeader
+        item={item}
+        author={author}
+        isMine={isMine}
+        together={together}
+        onRemove={onRemove && (() => onRemove(item))}
+      />
 
       {item.photoUrl && (
         // key: se o link da foto for renovado, o quadro volta ao estado "carregando".
@@ -115,11 +121,11 @@ export const CheckInCard = memo(function CheckInCard({
       {together ? (
         // Reações num bloco branco na base: os botões e textos ficam no padrão normal, legíveis.
         <div className="rounded-2xl bg-white p-3 shadow-sm empty:hidden">
-          <FeedCardFooter item={item} isMine={isMine} onRemove={onRemove} />
+          <ReactionBar checkInId={item.id} reactions={item.reactions} isMine={isMine} />
         </div>
       ) : (
         <div className="border-t-2 border-stroke pt-3 empty:hidden">
-          <FeedCardFooter item={item} isMine={isMine} onRemove={onRemove} />
+          <ReactionBar checkInId={item.id} reactions={item.reactions} isMine={isMine} />
         </div>
       )}
     </>

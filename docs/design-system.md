@@ -53,9 +53,15 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   Diário: Livro de Conquistas (`AchievementsFab`, branco). Home: pesagem semanal (`WeightFab`, roxo `bg-tertiary` +
   base `tertiary-shade`, ícone `Scale`, entra com `medal-pop`, desligado com movimento reduzido). A tela com FAB ganha
   padding inferior (`pb-16`/`pb-20`) para o último botão rolar acima dele.
-- **Ações destrutivas:** botão discreto (texto cinza + ícone `Trash2`, vermelho no hover) e confirmação em `Sheet`
-  com `danger` ("Sim, remover", `isLoading`, trava contra duplo toque) + `tonal` ("Cancelar") (`RemoveCheckInSheet`).
-- **Aviso curto:** `Toast` (`src/components/ui/Toast.tsx`), pílula verde acima da navegação que some em 3 s.
+- **Ações destrutivas:** escondidas num menu "⋮" (`MoreVertical`, 36px, `CheckInMenu`) no canto do cabeçalho do card,
+  ao lado dos pontos: cinza (`text-outline`) no card branco, `text-white/80` + `hover:bg-black/20` no degradê do Treino
+  em Casal. O menu é um card tátil pequeno (`z-30`, `min-w-[180px]`) com o item vermelho "Remover check-in" (`Trash2`);
+  fecha ao tocar fora, com Esc, ao rolar ou ao escolher. A ação passa por confirmação em `Sheet` com `danger`
+  ("Sim, remover", `isLoading`, trava contra duplo toque) + `tonal` ("Cancelar") (`RemoveCheckInSheet`). Sem botão fixo no rodapé.
+- **Aviso curto:** `showToast(texto)` (`src/lib/toast.ts`) + `ToastHost` (montado uma vez no `RootLayout`). Pílula verde no
+  **topo**, centralizada, abaixo da área segura (`top-[calc(env(safe-area-inset-top)+12px)]`), `z-[60]` acima da navegação,
+  do "+" e dos FABs, `pointer-events-none`, some em 3 s; entra com `toast-in` (só transform/opacity, desligado com
+  movimento reduzido). Modais nativos (`<dialog>`) ficam por cima de tudo, então mostre o aviso depois de fechar o modal.
 - **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
   selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet`: um card neutro por versão (mais nova primeiro), sem pílula
   por item. A atual tem só um filete roxo no topo e "• Atual" em texto roxo. Os itens ficam agrupados em Novidades,
