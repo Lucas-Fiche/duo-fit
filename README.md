@@ -1,7 +1,7 @@
 # DuoFit
 
-PWA mobile-first de desafio fitness para **casais**: placar competitivo (X1), meta cooperativa,
-diário de treinos com fotos, Days Off e evolução de peso.
+PWA mobile-first de desafio fitness para **casais**: um contra o outro (placar competitivo + meta cooperativa)
+ou casal contra casal (Duelo entre Casais), com diário de treinos com fotos, Days Off e evolução de peso.
 
 > Regras de negócio detalhadas: [`docs/regras-de-negocio.md`](docs/regras-de-negocio.md)
 > Referência visual (Stitch): [`docs/stitch/`](docs/stitch/). Os HTMLs são de uma versão antiga e
@@ -69,6 +69,11 @@ Configuração dos painéis, uso da Supabase CLI e fluxo de release: [`docs/ambi
    18. `20261230000000_delete_own_check_in.sql` (remover o próprio check-in de atividade com o desafio em
        andamento, pela RPC `delete_check_in`: ajusta placar, Treino em Casal e Day Off; o DELETE direto
        continua bloqueado)
+   19. `20261231000000_couples_duel.sql` (Duelo entre Casais, parte 1: `challenges.mode`, equipes em
+       `challenge_teams`, código de cada casal em `team_invites`, criação, convites, sair e cancelar com o
+       sim dos dois casais; os desafios existentes viram `couple` e não mudam)
+   20. `20261231010000_couples_duel_rules.sql` (Duelo entre Casais, parte 2: `check_in_details` com o que
+       só o casal vê, placar por casal em `get_team_scoreboard`, cutucada, Treino em Casal e avisos só com o par)
    - **Pela CLI (padrão do projeto):** `npm run db:login`, `npm run db:link -- --project-ref <ref>` e
      `npm run db:push`. A CLI guarda no banco quais migrations já rodaram e aplica só as que faltam.
      Passo a passo e comandos de produção em [`docs/ambientes.md`](docs/ambientes.md) (seção F).
@@ -236,7 +241,7 @@ src/
 ├─ lib/                Cliente Supabase, tipos do banco, datas, erros, compressão de imagem
 ├─ constants/          Recompensas, ícones, Categorias e modalidades, conquistas, emojis de reação
 ├─ types/              Tipos de domínio
-├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio atual, eu × parceiro)
+├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio atual, eu, parceiro e os casais do duelo)
 ├─ services/           Funções que conversam com o Supabase (uma por domínio)
 ├─ hooks/              Hooks do React Query que usam os services
 ├─ components/
@@ -316,7 +321,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Barras de progresso de destaque (Meta Cooperativa, cabo de guerra do Placar e Livro de Conquistas) usam o
   mesmo acabamento 3D: trilha e cores em `src/components/ui/progressStyles.ts` (16px, relevo na base) e o fio
   de brilho no topo em `<ProgressGloss>`. As mini barras dos cards de conquista ficam simples, sem brilho. Os gráficos de barras da Evolução
-  (Consistência Semanal e Hidratação) saem do mesmo `<MemberBarChart>` (grade, eixos, tooltip e barras do casal)
+  (Consistência Semanal e Hidratação) saem do mesmo `<SeriesBarChart>` (grade, eixos, tooltip e barras do casal)
   e usam o mesmo acabamento via `<GlossyBar>` na prop `shape` do recharts
   (`src/features/diary/evolution/GlossyBar.tsx`); as cores dos gráficos (`src/constants/chartColors.ts`) são as
   mesmas das barras da Home.

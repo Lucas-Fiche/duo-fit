@@ -1,4 +1,4 @@
-import { CircleCheck, Heart } from 'lucide-react'
+import { AuthorTeamBadge } from '@/components/duel/AuthorTeamBadge'
 import { Avatar } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -8,14 +8,12 @@ import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { CheckInMenu } from './CheckInMenu'
+import { CountedBadge, type CountedKind } from './CountedBadge'
 
-/**
- * Check-in extra na mesma categoria no mesmo dia: vale 0 no X1 e os pontos
- * inteiros na meta. (=== 0 de propósito: check-ins de antes da migration
- * de categorias não trazem o campo.)
- */
-function isCoopOnly(item: FeedItem): boolean {
-  return item.kind === 'activity' && item.points > 0 && item.competitive_points === 0
+/** Check-in extra na mesma categoria no mesmo dia: vale 0 no placar e os pontos inteiros na meta. */
+function countedKind(item: FeedItem, isDuel: boolean): CountedKind {
+  if (item.points === 0 || item.competitive_points > 0) return 'counted'
+  return isDuel ? 'repeated' : 'coopOnly'
 }
 
 type CheckInCardHeaderProps = {
@@ -33,7 +31,9 @@ type CheckInCardHeaderProps = {
 
 /** Topo dos cards de check-in: quem fez, quando e os pontos na cor da pessoa. */
 export function CheckInCardHeader({ item, author, isMine, together = false, onRemove }: CheckInCardHeaderProps) {
-  const { challenge } = useChallenge()
+  const { challenge, duel } = useChallenge()
+  // Entre casais só existe o placar; no casal, o número é o que o check-in soma na meta.
+  const points = duel ? item.competitive_points : item.points
   const name = firstName(author.profile.display_name)
   const styles = PARTNER_STYLES[author.color]
   // Sombra curtinha: separa o texto branco do degradê sem parecer "brilho".
@@ -70,8 +70,8 @@ export function CheckInCardHeader({ item, author, isMine, together = false, onRe
           >
             {formatRelativeDateTime(item.created_at, challenge.timezone)}
           </time>
-          {!together && <span aria-hidden>·</span>}
-          <CountedBadge coopOnly={isCoopOnly(item)} together={together} />
+          <CountedBadge kind={countedKind(item, duel !== null)} onColor={together} />
+          <AuthorTeamBadge userId={author.user_id} />
         </span>
       </div>
       <p
@@ -83,7 +83,7 @@ export function CheckInCardHeader({ item, author, isMine, together = false, onRe
         <span
           className={cn('tabular font-display text-[26px] leading-[28px]', together ? 'font-black' : 'font-extrabold')}
         >
-          {`+${formatNumber(item.points)}`}
+          {`+${formatNumber(points)}`}
         </span>
         <span
           className={cn(
@@ -91,36 +91,10 @@ export function CheckInCardHeader({ item, author, isMine, together = false, onRe
             together ? 'font-bold text-white/85' : 'font-extrabold opacity-80',
           )}
         >
-          {item.points >= 2 ? 'pts' : 'pt'}
+          {points >= 2 ? 'pts' : 'pt'}
         </span>
       </p>
       {onRemove && <CheckInMenu onRemove={onRemove} onColor={together} />}
     </header>
-  )
-}
-
-/** "Contabilizado" ou "Só Meta do Casal". No card colorido vira pílula escura translúcida (contraste > 5:1). */
-function CountedBadge({ coopOnly, together }: { coopOnly: boolean; together: boolean }) {
-  const Icon = coopOnly ? Heart : CircleCheck
-  const text = coopOnly ? 'Só Meta do Casal' : 'Contabilizado'
-  if (together) {
-    return (
-      <span
-        className={cn(
-          'inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-2 py-0.5 text-[11px] font-bold',
-          coopOnly ? 'text-pink-100' : 'text-emerald-100',
-        )}
-      >
-        <Icon className={cn('size-3', coopOnly ? 'text-pink-200' : 'text-emerald-200')} aria-hidden />
-        {text}
-      </span>
-    )
-  }
-  // A categoria já tinha pontuado no X1 neste dia: soma só para a Meta do Casal.
-  return (
-    <span className={cn('inline-flex items-center gap-1 font-medium', coopOnly ? 'text-tertiary' : 'text-success')}>
-      <Icon className="size-3.5" aria-hidden />
-      {text}
-    </span>
   )
 }

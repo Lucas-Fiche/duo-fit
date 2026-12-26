@@ -6,15 +6,15 @@ import { useScoreboard } from '@/hooks/useChallengeData'
 import { MemberCardsRow } from './MemberCardsRow'
 
 /**
- * "Days Off": saldo de cada um. O saldo vem do
- * banco (get_scoreboard), que já desconta os Days Off usados e devolve os
- * estornados.
+ * "Days Off": saldo de cada um. Vem do banco (get_scoreboard), que já
+ * desconta os Days Off usados e devolve os estornados.
  */
 export function ImmunityCardsCard() {
-  const { challenge, me, partner } = useChallenge()
+  const { challenge, me, partner, duel } = useChallenge()
   const { data: scores, isLoading } = useScoreboard()
   const totalCards = challenge.immunity_cards_per_person
-  const members = partner ? [me, partner] : [me]
+  // Meu casal primeiro (eu no topo) e, no Duelo entre Casais, os adversários depois.
+  const members = [me, ...(partner ? [partner] : []), ...(duel?.rivalTeam?.members ?? [])]
 
   return (
     <PageSection

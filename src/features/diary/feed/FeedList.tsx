@@ -23,6 +23,7 @@ const EMPTY_MESSAGES: Record<FeedFilter, string> = {
   meus: 'Você ainda não fez nenhum check-in.',
   parceiro: 'Seu parceiro ainda não fez nenhum check-in.',
   juntos: 'Nenhum treino junto registrado ainda.',
+  casal: 'Seu casal ainda não fez nenhum check-in.',
 }
 
 type FeedListProps = {
@@ -89,6 +90,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
         <RemoveCheckInSheet
           item={toRemove}
           partnerName={partner ? firstName(partner.profile.display_name) : null}
+          hasCoopGoal={challenge.mode === 'couple'}
           isPending={remove.isPending}
           error={remove.error}
           onConfirm={confirmRemove}
@@ -120,14 +122,14 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
         }
         const { item } = entry
         const isMine = item.user_id === me.user_id
-        const author = isMine ? me : partner
+        const author = challenge.members.find((member) => member.user_id === item.user_id)
         if (!author) return null
         if (item.kind === 'day_off') return <DayOffCard key={item.id} item={item} author={author} isMine={isMine} />
         const priority = item.id === firstPhotoId
-        // Nunca no check-in do parceiro. setToRemove é estável: o memo dos cards continua valendo.
+        // Nunca no check-in dos outros. setToRemove é estável: o memo dos cards continua valendo.
         const onRemove = isMine && canRemove ? setToRemove : undefined
-        // Meta de Água: card compacto com os litros (water_ml só existe na água).
-        return item.water_ml != null ? (
+        // Meta de Água: card compacto, sem foto.
+        return item.activity?.is_water ? (
           <WaterCheckInCard key={item.id} item={item} author={author} isMine={isMine} onRemove={onRemove} />
         ) : (
           <CheckInCard

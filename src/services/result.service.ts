@@ -1,15 +1,15 @@
 import { AppError } from '@/lib/errors'
 import { todayIn } from '@/lib/dates'
+import { sumWorkoutDays } from '@/lib/standings'
 import { supabase } from '@/lib/supabase'
-import type { ChallengeReward, ChallengeStats, CoopProgress, MemberWithProfile, ScoreboardEntry, Challenge } from '@/types/domain'
-import { getCoopProgress, getScoreboard } from './scoreboard.service'
+import type { Challenge, ChallengePeople, ChallengeReward, ChallengeStats } from '@/types/domain'
+import { PEOPLE_SELECT, toChallengePeople } from './challengePeople'
+import { getFinalScores, type FinalScores } from './scoreboard.service'
 import { getChallengeStats, getWeeklyConsistency } from './stats.service'
 
-export type ChallengeResult = Challenge & {
-  members: MemberWithProfile[]
+export type ChallengeResult = Challenge & ChallengePeople & FinalScores & {
   rewards: ChallengeReward[]
-  scores: ScoreboardEntry[]
-  coop: CoopProgress
+  /** Números do meu casal. */
   stats: ChallengeStats
   /** Dias com treino no desafio inteiro, por pessoa (userId → dias). */
   workoutDays: Record<string, number>
@@ -22,26 +22,21 @@ const hasEnded = (challenge: Pick<Challenge, 'end_date' | 'timezone'>) =>
 export async function getChallengeResult(challengeId: string): Promise<ChallengeResult> {
   const { data: challenge, error } = await supabase
     .from('challenges')
-    .select('*, members:challenge_members(*, profile:profiles(*)), rewards:challenge_rewards(*)')
+    .select(`*, ${PEOPLE_SELECT}, rewards:challenge_rewards(*)`)
     .eq('id', challengeId)
-    .order('joined_at', { referencedTable: 'challenge_members' })
     .maybeSingle()
   if (error) throw error
   // A RLS esconde desafios de outras pessoas: para o app, "não existe".
   if (!challenge || challenge.status !== 'active') throw new AppError('Desafio não encontrado.')
   if (!hasEnded(challenge)) throw new AppError('Este desafio ainda não terminou.')
 
-  const [scores, coop, stats, consistency] = await Promise.all([
-    getScoreboard(challengeId),
-    getCoopProgress(challengeId),
+  const [finalScores, stats, consistency] = await Promise.all([
+    getFinalScores(challenge),
     getChallengeStats(challengeId),
     getWeeklyConsistency(challengeId),
   ])
 
-  const workoutDays: Record<string, number> = {}
-  for (const week of consistency) workoutDays[week.userId] = (workoutDays[week.userId] ?? 0) + week.activeDays
-
-  return { ...challenge, scores, coop, stats, workoutDays }
+  return { ...challenge, ...toChallengePeople(challenge), ...finalScores, stats, workoutDays: sumWorkoutDays(consistency) }
 }
 
 /**

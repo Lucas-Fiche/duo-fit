@@ -30,7 +30,8 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
 | Classe | Exemplos | Quem vê |
 |---|---|---|
 | Público no convite | nome do desafio, primeiro nome do criador, datas, duração, meta, títulos/emojis dos prêmios, status do convite | quem tem o código (status: inclusive anônimo; prévia: só logado e só com o convite aberto) |
-| Compartilhado no casal | `display_name`, avatar, check-ins (modalidade, pontos, foto, legenda, esforço, `water_ml`), reações, cutucadas, placar, Days Off, conquistas | o usuário atual e o parceiro do desafio |
+| Compartilhado no desafio | `display_name`, avatar, check-ins (modalidade, pontos, foto, legenda, esforço), reações, placar, saldo de Days Off, nome/cor/mascotes dos casais | todos os participantes (2 no Duelo no Casal, 4 no Duelo entre Casais) |
+| Só do casal | litros de água e motivo do Day Off (`check_in_details`), conquistas, cutucadas, código de convite do casal (`team_invites`) | o usuário atual e o próprio parceiro, nunca o casal adversário |
 | Privado | `weight_kg` e pesagens, `user_settings` (inclui `onboarding_completed`), e-mail, inscrições de push, preferências locais | só o próprio usuário |
 
 O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o app gera um link de 1 h
@@ -39,17 +40,20 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 ## Superfícies sensíveis
 
 - **Prévia de convite:** RPC SECURITY DEFINER com projeção fechada, que só responde com o convite aberto.
+  No Duelo entre Casais devolve também nome, cor, mascotes e primeiros nomes dos casais que já entraram.
   Nunca devolva e-mail, avatar, peso, check-ins ou o nome completo.
   Qualquer coluna nova exige revisão.
 - **Upload de foto:** compressão e recodificação em JPEG no cliente (remove EXIF/GPS, `src/lib/image.ts`).
   O caminho é `{challenge_id}/{user_id}/...` e as policies do Storage conferem a pasta do próprio usuário.
   O bucket limita tamanho e tipo (3 MB no check-in, 1 MB no avatar; JPEG/PNG/WebP).
+- **Duelo entre Casais:** a tela do convite avisa o que os 4 participantes veem (`DuelPrivacyNote`). Litros de água são
+  tratados como dado do casal porque a meta deriva do peso (ADR 0004). Front novo lê litros e motivo do Day Off só de `check_in_details`.
 - **Pesagem semanal:** o botão roxo da Home lê só as pesagens do próprio usuário. "Ignorar a semana" fica no
   aparelho como `1` (sem peso nem data) e sai no logout. Nada de peso vai para Feed, placar, convite ou consulta do parceiro.
 - **Remover check-in:** o Storage só deixa apagar foto da própria pasta. Fotos já baixadas pelo aparelho do parceiro
   podem ficar no cache dele até o logout (o link assinado expira em 1 h).
 - **Envio duplo:** botões de envio ficam travados durante a mutation. As regras críticas (1 modalidade por dia,
-  1 cutucada por dia, 1 Day Off por dia, limite de 2 membros, treino junto) têm índice único ou trava no banco.
+  1 cutucada por dia, 1 Day Off por dia, limite de pessoas por desafio e por casal, treino junto) têm índice único ou trava no banco.
 - **Cliente:** só a chave publicável do Supabase. **Nunca** `service_role`, senha do banco, VAPID privada,
   `PUSH_WEBHOOK_SECRET` ou client secret do Google no front, em `.env*`, na Vercel, no Git ou no chat.
   Tudo que tem prefixo `VITE_*` vai para o bundle e é público por definição.
@@ -76,7 +80,7 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 
 ## RLS, Storage e migrations
 
-Versionado em `supabase/migrations/` (18 arquivos, de `20261213000000_init.sql` a `20261230000000_delete_own_check_in.sql`):
+Versionado em `supabase/migrations/` (20 arquivos, de `20261213000000_init.sql` a `20261231010000_couples_duel_rules.sql`):
 
 - RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
 - `profiles`: leitura própria ou de quem divide desafio (`shares_challenge_with`). UPDATE só em colunas permitidas.
@@ -84,16 +88,18 @@ Versionado em `supabase/migrations/` (18 arquivos, de `20261213000000_init.sql` 
   Escrita apenas por RPCs SECURITY DEFINER com `search_path = ''`.
 - `check_ins`: membros leem e cada um insere só o seu. Sem UPDATE e sem DELETE direto: remover é só pela RPC
   `delete_check_in` (SECURITY DEFINER), que confere `auth.uid() = user_id`, tipo atividade e desafio em andamento.
-- `reactions`: só no check-in do parceiro. Cada um apaga só as próprias.
+- `challenge_teams`: leitura só para membros do desafio. `team_invites` e `check_in_details`: só o próprio casal
+  (`is_my_couple`). Nenhuma tem escrita direta: só por RPC ou trigger.
+- `reactions`: só no check-in de outro participante. Cada um apaga só as próprias.
 - `weight_logs`: SELECT/INSERT/UPDATE só do dono (UPDATE só em `weight_kg`).
-- `nudges`: remetente/destinatário leem. Insere como remetente. Só o destinatário marca `seen_at`.
+- `nudges`: remetente/destinatário leem. Insere como remetente, só para o próprio parceiro (trigger `nudges_before_insert`). Só o destinatário marca `seen_at`.
 - `push_subscriptions`, `user_settings`: só o dono.
 - Storage: `checkin-photos` privado (membros leem, dono escreve/apaga na própria pasta). `avatars` privado
   (dono e quem divide desafio leem via `shares_challenge_with_text`; dono escreve/apaga na própria pasta).
 
 O que **não** está no repositório e precisa ser conferido:
 
-- Histórico da CLI alinhado nos dois projetos desde 2026-12-26 (18 migrations; produção registrada com
+- Histórico da CLI alinhado nos dois projetos desde 2026-12-26 (as 18 primeiras; produção registrada com
   `migration repair`). Confira antes de cada release com `npm run db:status` (dev) e
   `npx -y supabase@3.8.0 migration list --remote=<ref>` (produção).
 - **[Verificar no painel do Supabase]** provedores de Auth, URLs de redirecionamento permitidas, confirmação de e-mail,

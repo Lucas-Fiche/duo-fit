@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ActivityIcon, Button, Sheet, TextField } from '@/components/ui'
 import { formatPoints } from '@/constants/activities'
 import { findWorkoutCategory, searchModalities } from '@/constants/activityCatalog'
+import { useChallenge } from '@/contexts/ChallengeContext'
 import { cn } from '@/lib/cn'
 import type { Activity } from '@/types/domain'
 import { ModalitySearch } from '../ModalitySearch'
@@ -24,6 +25,7 @@ type Props = {
  * Modalidade já registrada hoje fica bloqueada (1x por dia).
  */
 export function ModalitySheet({ activity, day, onSelect, onClose }: Props) {
+  const { duel } = useChallenge()
   const category = findWorkoutCategory(activity.category_key)
   const [query, setQuery] = useState('')
   const [customOpen, setCustomOpen] = useState(false)
@@ -52,7 +54,7 @@ export function ModalitySheet({ activity, day, onSelect, onClose }: Props) {
       title={activity.name}
       description={
         scored
-          ? `Você já pontuou nesta categoria hoje no Placar Competitivo. Outra modalidade soma ${points} para a Meta do Casal 💜`
+          ? `Você já pontuou nesta categoria hoje no Placar Competitivo. ${duel ? 'Outra modalidade aparece no Diário, sem somar pontos.' : `Outra modalidade soma ${points} para a Meta do Casal 💜`}`
           : `Escolha a modalidade • ${points} no Placar Competitivo`
       }
       onClose={onClose}

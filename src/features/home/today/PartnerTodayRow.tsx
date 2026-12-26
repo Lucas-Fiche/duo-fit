@@ -1,11 +1,11 @@
-import { Check, Eye, Hand } from 'lucide-react'
-import { Link } from 'react-router'
+import { Check, Hand } from 'lucide-react'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useSendNudge } from '@/hooks/useCheckInMutations'
 import { useTodayNudges } from '@/hooks/useChallengeData'
 import type { PersonDayStatus } from '@/hooks/useTodayStatus'
 import { getErrorMessage } from '@/lib/errors'
 import { firstName } from '@/lib/names'
+import { SeeWorkoutLink } from './SeeWorkoutLink'
 import { TodayRow } from './TodayRow'
 import { rowNeutralAction } from './todayRowActions'
 import { DAY_OFF_ICON, DONE_ICON, PENDING_ICON } from './todayRowIcons'
@@ -18,7 +18,7 @@ import { trainedSubtitle } from './todayRowStatus'
  *  - não treinou → "Cutucar" (1 por dia, se ele permitir cutucadas)
  */
 export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
-  const { challenge, me, partner } = useChallenge()
+  const { challenge, me, partner, duel } = useChallenge()
   const { data: nudges } = useTodayNudges()
   const sendNudge = useSendNudge()
 
@@ -31,11 +31,7 @@ export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
         {...DONE_ICON}
         title={name}
         subtitle={trainedSubtitle(status, challenge.timezone)}
-        action={
-          <Link to="/diario?filtro=parceiro" className={rowNeutralAction} aria-label={`Ver o treino de ${name}`}>
-            <Eye className="size-4 max-[359px]:hidden" aria-hidden /> Ver treino
-          </Link>
-        }
+        action={<SeeWorkoutLink name={name} filter={duel ? 'casal' : 'parceiro'} />}
       />
     )
   }

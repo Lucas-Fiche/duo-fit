@@ -4,6 +4,7 @@ import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
 import { cardClasses, Skeleton } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
+import { rewardOf } from '@/constants/rewards'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCoopProgress, useScoreboard } from '@/hooks/useChallengeData'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
@@ -17,17 +18,17 @@ import { coopShareContent } from '@/features/share/shareContent'
 const ALMOST_THERE_PERCENT = 80
 
 /** Seção "Meta Cooperativa": soma dos dois + bônus de Treino Junto, rumo ao prêmio. */
-export function CoopGoalCard() {
+export function CoopGoalCard({ goalPts }: { goalPts: number }) {
   const { challenge } = useChallenge()
   const { data: coop, isLoading } = useCoopProgress()
   const { data: scores } = useScoreboard()
   const { today } = useChallengeTiming()
-  const reward = challenge.rewards.find((item) => item.kind === 'coop')
+  const reward = rewardOf(challenge.rewards, 'coop')
 
   const total = coop?.totalPoints ?? 0
   // A meta nunca é 0 (regra do banco): se a consulta vier vazia, usa a do desafio
   // em vez de "comemorar" com 0 pontos.
-  const goal = coop?.goalPoints || challenge.coop_goal_pts
+  const goal = coop?.goalPoints || goalPts
   const reached = goal > 0 && total >= goal
   const percent = goal > 0 ? Math.floor((total / goal) * 100) : 0
   // Reta final: um selo discreto de "quase lá" antes da comemoração dos 100%.

@@ -13,7 +13,11 @@ type Props = {
   color: PartnerColor
 }
 
-const FILL: Record<PartnerColor, string> = { coral: 'fill-coral-accent', teal: 'fill-teal-accent' }
+const FILL: Record<PartnerColor, string> = {
+  coral: 'fill-coral-accent',
+  teal: 'fill-teal-accent',
+  blue: 'fill-blue-accent',
+}
 /** A cor fica mais forte a cada nível: a rampa também "mostra" a intensidade. */
 const LEVEL_OPACITY = [0.35, 0.5, 0.65, 0.82, 1]
 

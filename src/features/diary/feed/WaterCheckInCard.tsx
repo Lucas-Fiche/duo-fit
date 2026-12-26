@@ -13,8 +13,13 @@ type WaterCheckInCardProps = {
   onRemove?: (item: FeedItem) => void
 }
 
-/** Card compacto da Meta de Água no Feed: litros bebidos em destaque (a água não tem foto). */
+/**
+ * Card compacto da Meta de Água no Feed (a água não tem foto): litros bebidos em
+ * destaque. Do casal adversário, só que a meta foi batida.
+ */
 export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, isMine, onRemove }: WaterCheckInCardProps) {
+  const waterMl = item.details?.water_ml
+
   return (
     <Card className="flex flex-col gap-3">
       <CheckInCardHeader item={item} author={author} isMine={isMine} onRemove={onRemove && (() => onRemove(item))} />
@@ -25,7 +30,7 @@ export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, i
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="tabular font-display text-label-lg font-extrabold text-balance text-on-water-container">
-            💧 {formatLiters(item.water_ml ?? 0)} bebidos — Meta batida!
+            💧 {waterMl != null && `${formatLiters(waterMl)} bebidos — `}Meta batida!
           </span>
           <span className="inline-flex items-center gap-1 text-body-sm text-on-water-container">
             <ActivityIcon icon={item.activity?.icon ?? 'droplet'} className="size-3.5" />

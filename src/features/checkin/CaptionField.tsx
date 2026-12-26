@@ -18,11 +18,7 @@ export function CaptionField({ value, onChange, isWorkout }: CaptionFieldProps) 
       <Card>
         <TextArea
           aria-label="Legenda para o diário"
-          placeholder={
-            isWorkout
-              ? 'Como foi o treino de hoje? Conta para o seu parceiro…'
-              : 'Quer contar algo para o seu parceiro?'
-          }
+          placeholder={isWorkout ? 'Como foi o treino de hoje?' : 'Quer contar algo sobre hoje?'}
           maxLength={CAPTION_MAX}
           value={value}
           onChange={(e) => onChange(e.target.value)}

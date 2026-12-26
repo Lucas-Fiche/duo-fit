@@ -1,4 +1,6 @@
 import { CalendarClock } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { TeamBadge } from '@/components/duel/TeamBadge'
 import { Card, ErrorMessage, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
@@ -9,11 +11,12 @@ import { PageSection } from '@/components/layout/PageSection'
 import { MyTodayRow } from './MyTodayRow'
 import { DuoCompleteBanner } from './DuoCompleteBanner'
 import { PartnerTodayRow } from './PartnerTodayRow'
+import { RivalTodayRow } from './RivalTodayRow'
 import { TodayRow } from './TodayRow'
 
-/** Card "Status de Hoje": quem já treinou e o que falta. */
+/** Card "Status de Hoje": quem já treinou e o que falta. Entre casais, um grupo para cada casal. */
 export function TodayStatusCard() {
-  const { challenge } = useChallenge()
+  const { challenge, duel } = useChallenge()
   const timing = useChallengeTiming()
   const today = useTodayStatus()
 
@@ -38,15 +41,38 @@ export function TodayStatusCard() {
       )
     }
     if (today.error) return <ErrorMessage message={getErrorMessage(today.error)} />
-    return (
+    const myCouple = (
       <>
-        {/* Duas linhas espelhadas separadas por um fio fino. */}
-        <div className="flex flex-col divide-y divide-slate-100">
+        <Rows>
           {today.partner && <PartnerTodayRow status={today.partner} />}
           <MyTodayRow status={today.me} />
-        </div>
+        </Rows>
         {today.me.trainedToday && today.partner?.trainedToday && <DuoCompleteBanner />}
       </>
+    )
+    if (!duel) return myCouple
+    return (
+      <div className="flex flex-col gap-4">
+        <section aria-label="Seu casal" className="flex flex-col items-start gap-3">
+          <TeamBadge team={duel.myTeam} />
+          <div className="w-full">{myCouple}</div>
+        </section>
+        {duel.rivalTeam && (
+          <section
+            aria-label="Casal adversário"
+            className="flex flex-col items-start gap-3 border-t-2 border-stroke pt-4"
+          >
+            <TeamBadge team={duel.rivalTeam} />
+            <div className="w-full">
+              <Rows>
+                {duel.rivalTeam.members.map((member) => (
+                  <RivalTodayRow key={member.user_id} member={member} status={today.statusOf(member.user_id)} />
+                ))}
+              </Rows>
+            </div>
+          </section>
+        )}
+      </div>
     )
   }
 
@@ -55,4 +81,9 @@ export function TodayStatusCard() {
       <Card className="flex flex-col">{renderContent()}</Card>
     </PageSection>
   )
+}
+
+/** Linhas espelhadas separadas por um fio fino. */
+function Rows({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col divide-y divide-slate-100">{children}</div>
 }

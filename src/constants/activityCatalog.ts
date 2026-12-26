@@ -6,7 +6,7 @@ import type { ActivityDraft, ProofType } from '@/types/domain'
  *
  * - Categorias de treino: o casal liga/desliga cada uma no Setup e escolhe
  *   quantos pontos ela vale. Todas as modalidades de uma categoria ligada
- *   ficam disponíveis no check-in. No X1, cada categoria pontua 1x por dia
+ *   ficam disponíveis no check-in. No placar, cada categoria pontua 1x por dia
  *   por pessoa; check-ins extras na mesma categoria somam só para a Meta do
  *   Casal.
  * - Hábitos diários (Meta de Água e Dieta 100%): fora das categorias, 1x por

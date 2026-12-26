@@ -1,5 +1,4 @@
-/** Ambiente de testes? Vem do build (VITE_APP_ENV); em produção é sempre falso. */
-const IS_DEV_ENV = import.meta.env.VITE_APP_ENV === 'development'
+import { IS_DEV_ENV } from '@/lib/env'
 
 /**
  * Etiqueta "DEV" fixa no canto superior direito, só no ambiente de testes:

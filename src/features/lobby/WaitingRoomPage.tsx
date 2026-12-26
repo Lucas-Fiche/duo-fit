@@ -1,48 +1,37 @@
-import { Check, Copy, LogOut, Share2 } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PageSection } from '@/components/layout/PageSection'
 import { Button, Card, cardClasses } from '@/components/ui'
-import { useChallenge } from '@/contexts/ChallengeContext'
-import { useCurrentChallenge, useWaitForPartner } from '@/hooks/useChallenges'
-import { useCopyFeedback } from '@/hooks/useCopyFeedback'
+import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { formatNumber } from '@/constants/activities'
+import { formatReward, rewardOf } from '@/constants/rewards'
+import { useChallenge } from '@/contexts/ChallengeContext'
+import { useCurrentChallenge, useWaitingRoomRealtime } from '@/hooks/useChallenges'
 import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
 import { signOut } from '@/services/auth.service'
-import { buildInviteLink } from '@/services/challenges.service'
-import { CancelWaitingSheet } from './CancelWaitingSheet'
+import { DuelSeatsCard } from './DuelSeatsCard'
+import { ExitWaitingSheet } from './ExitWaitingSheet'
+import { WaitingInvites } from './WaitingInvites'
 
-/** Tela de quem criou o desafio enquanto o parceiro não entra. */
+/**
+ * Sala de espera: convites e quem já entrou. Quando a última pessoa entra, o
+ * desafio fica ativo e o ChallengeGate abre a Home sozinho.
+ */
 export function WaitingRoomPage() {
-  const { challenge } = useChallenge()
-  const { copied, copy } = useCopyFeedback()
-  const [confirmingCancel, setConfirmingCancel] = useState(false)
+  const { challenge, me, duel } = useChallenge()
+  const [exiting, setExiting] = useState(false)
 
   // Atualização ao vivo (Realtime) + consulta a cada 15s como plano B.
-  useWaitForPartner(challenge.id)
+  useWaitingRoomRealtime(challenge.id)
   useCurrentChallenge({ refetchInterval: 15_000 })
 
-  const inviteLink = buildInviteLink(challenge.invite_code)
-  const x1Reward = challenge.rewards.find((reward) => reward.kind === 'x1')
-  const coopReward = challenge.rewards.find((reward) => reward.kind === 'coop')
-
-  async function handleShare() {
-    const text = `Bora fazer o desafio "${challenge.name}" comigo no DuoFit? Código: ${challenge.invite_code}`
-    // Web Share API abre o menu nativo (WhatsApp etc.) no celular.
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Convite DuoFit', text, url: inviteLink })
-        return
-      } catch {
-        // Usuário fechou o menu: segue para copiar o link.
-      }
-    }
-    // Sem permissão de área de transferência: o link continua visível na tela.
-    await copy(inviteLink)
-  }
+  const isCreator = challenge.created_by === me.user_id
+  const winnerReward = rewardOf(challenge.rewards, 'x1')
+  const coopReward = rewardOf(challenge.rewards, 'coop')
 
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-10">
@@ -65,41 +54,29 @@ export function WaitingRoomPage() {
       <main className="flex flex-col gap-7 px-4 pt-1">
         {/* Aviso de redirecionamento (ex.: tentou criar outro desafio). */}
         <FlashMessage />
-        {/* Status da dupla: a capivara esperando no banco, logo acima do código. */}
-        <Card className="flex flex-col items-center gap-3 pt-5 pb-6 text-center">
-          <Mascot pose="waiting" className="w-40" />
-          <div className="flex flex-col gap-1">
-            <p className="flex items-center justify-center gap-2 font-display text-headline-md tracking-tight text-on-surface">
-              <span className="relative flex size-2.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-teal-accent opacity-75" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-teal-accent" />
-              </span>
-              Aguardando seu parceiro…
-            </p>
-            <p className="text-body-md text-on-surface-variant">
-              Tudo pronto! Só falta seu parceiro entrar com o código abaixo para começarmos…
-            </p>
-          </div>
-        </Card>
 
-        {/* Código de convite */}
-        <PageSection title="Código de convite" aside="Toque para copiar">
-          <Card className="flex flex-col gap-4">
-            {/* Borda tracejada: lembra um "ingresso" para entregar ao parceiro. */}
-            <button
-              type="button"
-              onClick={() => void copy(challenge.invite_code)}
-              className="flex items-center justify-center gap-3 rounded-md border-2 border-dashed border-coral bg-primary-soft py-4 transition-transform duration-[120ms] active:scale-[0.98]"
-              aria-label="Copiar código de convite"
-            >
-              <span className="font-mono text-display-md tracking-[0.2em] text-primary">#{challenge.invite_code}</span>
-              {copied ? <Check className="size-5 text-success" /> : <Copy className="size-5 text-primary" />}
-            </button>
-            <Button fullWidth onClick={() => void handleShare()} leftIcon={<Share2 className="size-4" />}>
-              {copied ? 'Copiado!' : 'Compartilhar convite'}
-            </Button>
+        {duel ? (
+          <DuelSeatsCard duel={duel} />
+        ) : (
+          // A capivara esperando no banco, logo acima do código.
+          <Card className="flex flex-col items-center gap-3 pt-5 pb-6 text-center">
+            <Mascot pose="waiting" className="w-40" />
+            <div className="flex flex-col gap-1">
+              <p className="flex items-center justify-center gap-2 font-display text-headline-md tracking-tight text-on-surface">
+                <span className="relative flex size-2.5">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-teal-accent opacity-75" />
+                  <span className="relative inline-flex size-2.5 rounded-full bg-teal-accent" />
+                </span>
+                Aguardando seu parceiro…
+              </p>
+              <p className="text-body-md text-on-surface-variant">
+                Tudo pronto! Só falta seu parceiro entrar com o código abaixo para começarmos…
+              </p>
+            </div>
           </Card>
-        </PageSection>
+        )}
+
+        <WaitingInvites />
 
         {/* Resumo */}
         <PageSection title="Resumo do desafio">
@@ -108,29 +85,31 @@ export function WaitingRoomPage() {
             <SummaryTile label="Duração" value={`${challenge.duration_days} dias`} />
             <SummaryTile
               tone="coral"
-              label="Prêmio do Vencedor"
-              value={x1Reward ? `${x1Reward.emoji} ${x1Reward.title}` : '—'}
+              label={CHALLENGE_MODES[challenge.mode].winnerPrize}
+              value={formatReward(winnerReward)}
+              wide={duel !== null}
             />
-            <SummaryTile
-              tone="cooperative"
-              label={`Meta ${formatNumber(challenge.coop_goal_pts)} pts`}
-              value={coopReward ? `${coopReward.emoji} ${coopReward.title}` : '—'}
-            />
+            {challenge.coop_goal_pts !== null && (
+              <SummaryTile
+                tone="cooperative"
+                label={`Meta ${formatNumber(challenge.coop_goal_pts)} pts`}
+                value={formatReward(coopReward)}
+              />
+            )}
           </dl>
+          {duel && (
+            <p className="px-1 text-body-sm text-on-surface-variant">
+              Se alguém entrar depois da data de início, o desafio começa nesse dia, com a duração completa.
+            </p>
+          )}
         </PageSection>
 
-        <Button variant="ghost" onClick={() => setConfirmingCancel(true)}>
-          Cancelar desafio
+        <Button variant="ghost" onClick={() => setExiting(true)}>
+          {isCreator ? 'Cancelar desafio' : 'Sair do desafio'}
         </Button>
       </main>
 
-      {confirmingCancel && (
-        <CancelWaitingSheet
-          challengeId={challenge.id}
-          challengeName={challenge.name}
-          onClose={() => setConfirmingCancel(false)}
-        />
-      )}
+      {exiting && <ExitWaitingSheet onClose={() => setExiting(false)} />}
     </div>
   )
 }
@@ -142,13 +121,16 @@ function SummaryTile({
   label,
   value,
   tone = 'default',
+  wide = false,
 }: {
   label: string
   value: string
   tone?: 'default' | 'coral' | 'cooperative'
+  /** Ocupa a linha inteira. */
+  wide?: boolean
 }) {
   return (
-    <div className={cardClasses({ tone, className: 'flex flex-col gap-1 p-3.5' })}>
+    <div className={cardClasses({ tone, className: cn('flex flex-col gap-1 p-3.5', wide && 'col-span-2') })}>
       <dt className={cn('font-display text-label-sm font-extrabold tracking-wide uppercase', TILE_LABEL[tone])}>
         {label}
       </dt>

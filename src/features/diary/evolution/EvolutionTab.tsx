@@ -10,6 +10,7 @@ import { ConsistencyChart } from './ConsistencyChart'
 import { HydrationCard } from './HydrationCard'
 import { ConsistencyChartSkeleton, WeightBannerSkeleton, WeightChartSkeleton } from './EvolutionSkeletons'
 import { StatsGrid } from './StatsGrid'
+import { TeamsComparisonCard } from './TeamsComparisonCard'
 import { useHiddenWeight } from './useHiddenWeight'
 import { WeightBanner } from './WeightBanner'
 import { WeightChart } from './WeightChart'
@@ -34,7 +35,7 @@ function useAfterFirstPaint() {
  * traz a biblioteca de gráficos, que é pesada.
  */
 export default function EvolutionTab() {
-  const { challenge, me } = useChallenge()
+  const { challenge, me, duel } = useChallenge()
   const [hideValues, toggleHide] = useHiddenWeight()
   // Pesagem aberta fica na URL (?peso=1): o Perfil e o check-in de água abrem direto nela.
   const [searchParams, setSearchParams] = useSearchParams()
@@ -107,7 +108,10 @@ export default function EvolutionTab() {
       ) : consistency.error ? (
         <ErrorMessage message={getErrorMessage(consistency.error)} />
       ) : (
-        <ConsistencyChart rows={consistency.data ?? []} currentWeek={timing.hasStarted ? currentWeek : 1} />
+        <>
+          {duel && <TeamsComparisonCard teams={duel.teams} rows={consistency.data ?? []} />}
+          <ConsistencyChart rows={consistency.data ?? []} currentWeek={timing.hasStarted ? currentWeek : 1} />
+        </>
       )}
 
       {showWater && (chartsReady ? <HydrationCard /> : <Skeleton className="h-96 rounded-2xl" />)}

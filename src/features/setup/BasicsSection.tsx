@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Chip, TextField } from '@/components/ui'
 import { todayIn } from '@/lib/dates'
 import { SetupSection } from './SetupSection'
-import { fieldError, type ChallengeDraft, type DraftError } from './useChallengeDraft'
+import { fieldError, type DraftError } from './draftValidation'
+import type { ChallengeDraft } from './useChallengeDraft'
 
 const DURATIONS = [30, 60, 90]
 

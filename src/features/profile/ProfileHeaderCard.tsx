@@ -12,9 +12,9 @@ import { PARTNER_STYLES } from '@/lib/partnerStyles'
  * Topo do Perfil: foto, nome, e-mail e a situação da dupla.
  *
  * O Perfil só abre com o desafio em andamento, e o desafio só fica em
- * andamento quando o parceiro entra. Então aqui a dupla está sempre
- * completa e o convite já foi usado (cada desafio é para 2 pessoas): o
- * código fica na Sala de espera, que é onde a pessoa está enquanto aguarda.
+ * andamento quando todos entram. Então aqui a dupla está sempre completa e
+ * os convites já foram usados: os códigos ficam na Sala de espera, que é
+ * onde a pessoa está enquanto aguarda.
  */
 export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
   const user = useRequiredUser()

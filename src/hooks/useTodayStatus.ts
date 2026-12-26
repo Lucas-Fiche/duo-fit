@@ -26,20 +26,21 @@ function summarize(checkIns: CheckIn[]): PersonDayStatus {
 }
 
 /**
- * Resume o dia de hoje para mim e para o parceiro a partir dos check-ins
- * do dia. Usado no Status de Hoje (Home) e no Novo Check-in.
+ * Resume o dia de hoje de cada pessoa a partir dos check-ins do dia. Usado no
+ * Status de Hoje (Home) e no Novo Check-in.
  */
 export function useTodayStatus() {
   const { me, partner } = useChallenge()
   const query = useTodayCheckIns()
   const all = query.data ?? []
-
-  const mine = all.filter((checkIn) => checkIn.user_id === me.user_id)
+  const statusOf = (userId: string) => summarize(all.filter((checkIn) => checkIn.user_id === userId))
 
   return {
     isLoading: query.isLoading,
     error: query.error,
-    me: summarize(mine),
-    partner: partner ? summarize(all.filter((checkIn) => checkIn.user_id === partner.user_id)) : null,
+    me: statusOf(me.user_id),
+    partner: partner ? statusOf(partner.user_id) : null,
+    /** De qualquer participante (ex.: os adversários do Duelo entre Casais). */
+    statusOf,
   }
 }

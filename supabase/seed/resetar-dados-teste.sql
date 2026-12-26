@@ -15,14 +15,14 @@ where exists (
   from public.challenge_members m
   join auth.users u on u.id = m.user_id
   where m.challenge_id = c.id
-    and u.email in ('lucas.teste@example.com', 'ana.teste@example.com')
+    and u.email in ('lucas.teste@example.com', 'ana.teste@example.com', 'bruno.teste@example.com', 'carla.teste@example.com')
 );
 
 -- Também apaga desafios criados por elas que ficaram sem membros (por segurança).
 delete from public.challenges c
 using auth.users u
 where u.id = c.created_by
-  and u.email in ('lucas.teste@example.com', 'ana.teste@example.com');
+  and u.email in ('lucas.teste@example.com', 'ana.teste@example.com', 'bruno.teste@example.com', 'carla.teste@example.com');
 
 
 -- ---------------------------------------------------------------------
@@ -30,4 +30,4 @@ where u.id = c.created_by
 -- linhas abaixo e rode. Perfis e dados vão junto em cascata.
 -- ---------------------------------------------------------------------
 -- delete from auth.users
--- where email in ('lucas.teste@example.com', 'ana.teste@example.com');
+-- where email in ('lucas.teste@example.com', 'ana.teste@example.com', 'bruno.teste@example.com', 'carla.teste@example.com');

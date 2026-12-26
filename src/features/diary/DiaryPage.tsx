@@ -23,17 +23,17 @@ const EvolutionTab = lazy(loadEvolutionTab)
 type Tab = 'feed' | 'evolucao'
 
 /**
- * Diário do Casal (prints 2 e 2b). Aba e filtro ficam na URL
+ * Diário do Casal (ou do Duelo). Aba e filtro ficam na URL
  * (?aba=evolucao, ?filtro=parceiro), então o botão "voltar" e os links
  * da Home funcionam direitinho.
  */
 export function DiaryPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tab: Tab = searchParams.get('aba') === 'evolucao' ? 'evolucao' : 'feed'
-  const filter = parseFeedFilter(searchParams.get('filtro'))
+  const { challenge, duel } = useChallenge()
+  const filter = parseFeedFilter(searchParams.get('filtro'), duel !== null)
   // Livro de Conquistas aberto? Também fica na URL (a comemoração abre com ?livro=1).
   const bookOpen = searchParams.get('livro') === '1'
-  const { challenge } = useChallenge()
   const prefetchEvolution = usePrefetchEvolution()
   const isOver = useChallengeTiming().today > challenge.end_date
   // Abas já abertas nesta visita ao Diário (a atual entra na hora).
@@ -67,7 +67,7 @@ export function DiaryPage() {
 
   return (
     <>
-      <PageHeader title="Diário do Casal" />
+      <PageHeader title={duel ? 'Diário do Duelo' : 'Diário do Casal'} />
       {/* pb-16: o fim da lista rola para cima do botão do Livro de Conquistas. */}
       <main className="flex flex-col gap-5 px-4 pt-1 pb-16">
         <SegmentedControl

@@ -32,6 +32,17 @@ export type ChangelogEntry = {
 /** Da mais recente para a mais antiga. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.0',
+    date: '2026-12-26',
+    title: 'Duelo entre Casais',
+    changes: [
+      { kind: 'Novidade', text: 'Duelo entre Casais: chame outro casal e disputem quem soma mais pontos, com nome, cor e mascotes para cada dupla.' },
+      { kind: 'Novidade', text: 'Diário e Evolução do duelo, com filtro “Meu Casal” e gráficos por casal ou por pessoa.' },
+      { kind: 'Melhoria', text: 'Criar desafio ficou em duas etapas: primeiro a modalidade, depois as regras.' },
+      { kind: 'Melhoria', text: 'Litros de água e motivo do Day Off continuam só entre você e seu par, mesmo jogando contra outro casal.' },
+    ],
+  },
+  {
     version: '1.0.0',
     date: '2026-12-25',
     title: 'Lançamento inicial do DuoFit',

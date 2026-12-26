@@ -3,9 +3,36 @@
 Documento de referência das regras implementadas. Onde a regra é garantida
 pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
+## Modalidades
+
+Na **Etapa 1 de 2** do Criar Novo Desafio a pessoa escolhe a modalidade; a **Etapa 2** define as regras:
+
+- **Duelo no Casal** (2 pessoas): uma contra a outra no Placar Competitivo e as duas juntas na Meta Cooperativa. É o que as demais seções descrevem.
+- **Duelo entre Casais** (4 pessoas): seu casal contra outro casal, pela maior soma. As diferenças estão na próxima seção.
+
+Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente de desenvolvimento; em produção o formulário abre direto nas regras.
+
+## Duelo entre Casais
+
+- **Criação:** quem cria dá um nome ao casal (até 30 letras) e escolhe cor (coral, turquesa ou azul) e mascotes (capivaras ou lobos-guará). Só há um prêmio, o **Prêmio do Duelo**, pago pelo casal que ficar em 2º. Não há Meta Cooperativa.
+- **Convites:** só existem depois de tocar em “Criar Desafio e Gerar Convite”. São três: o do parceiro de quem criou, o do casal adversário e, quando ele entra, o do par dele. Cada casal só vê o próprio código.
+  - O convite do adversário diz “Você vai entrar como casal adversário”, mostra contra quem e pede nome, cor e mascotes. O que o outro casal escolheu aparece “Em uso” e não pode ser repetido (o banco também recusa).
+  - O convite do parceiro diz com quem e em qual casal a pessoa vai jogar.
+  - Os dois avisam o que cada um vê: os 4 veem nome, foto de perfil, check-ins, pontos, sequência e quem tirou Day Off; só o casal vê litros de água, motivo do Day Off e conquistas; o peso é só da própria pessoa.
+- **Sala de espera:** 4 lugares, os códigos que cabem a cada um e o resumo. Quem criou pode cancelar; os outros podem **sair do desafio** (`leave_challenge`) se entraram por engano. O desafio só começa quando os 4 entram.
+- **Data de início:** a escolhida. Se a 4ª pessoa entrar depois dela, o desafio começa nesse dia, com a duração completa.
+- **Placar:** pontos dos dois (com as sequências) + bônus de Treino em Casal, 1x por dia (`get_team_scoreboard`). Um treino extra na mesma categoria do dia aparece no Diário com “Categoria já pontuada”, mas não soma.
+- **Vencedor:** a maior soma. Empate: mais dias em que os dois do casal treinaram. Empate nos dois = empate de verdade.
+- **Home:** Placar do Duelo com o meu casal sempre à esquerda, os mascotes puxando a corda, a vantagem (“Seu casal +9”) e a soma detalhada (“Beto 6 · Você 8 · bônus 5”); depois o Prêmio do Duelo e o Status de Hoje, com um grupo por casal. Do adversário dá para “Ver treino”, nunca cutucar.
+- **Diário:** filtros Todos e Meu Casal, com o nome do casal em cada postagem. Dá para reagir aos 3 outros participantes. Dos adversários, a água mostra só “Meta batida!”. Conquistas são só do meu casal.
+- **Evolução:** Casais Frente a Frente (pontos, bônus, dias treinados e dias com os dois treinando), Consistência Semanal por casal ou por pessoa e Hidratação só do meu casal.
+- **Notificações:** novo check-in só do parceiro; reação, de qualquer participante.
+- **Cancelar em andamento:** precisa do “sim” dos dois casais. Qualquer pessoa pede (digitando “cancelar desafio”), o outro casal recebe um push e vê “Concordar e cancelar” em Regras. Quem pediu pode desistir enquanto o outro não responde.
+- **Resultado e Histórico:** o casal vencedor, o placar com o detalhe por pessoa, o Prêmio do Duelo e a comparação dos dois casais.
+
 ## Desafio e dupla
 
-- Cada desafio tem **exatamente 2 pessoas**. Quem cria é **Coral**; quem entra pelo convite é **Turquesa** (`UNIQUE (challenge_id, color)`).
+- No Duelo no Casal, cada desafio tem **exatamente 2 pessoas**. Quem cria é **Coral**; quem entra pelo convite é **Turquesa** (`UNIQUE (challenge_id, color)`).
 - Cada pessoa participa de **um desafio por vez** (aguardando parceiro ou em andamento) (`has_ongoing_challenge`).
 - Fluxo: Login → Lobby → *Criar Novo Desafio* (Setup) → Sala de espera com código/link → parceiro entra → desafio fica `active`.
 - O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`). No Lobby, o campo mostra o que foi digitado e avisa embaixo quando há símbolo, espaço ou barra (“O código tem só letras e números”) ou mais de 6 caracteres; o botão Entrar só libera com um código válido. Um “#” no começo é aceito. Colar o link inteiro também funciona: o app usa o código do link e avisa.
@@ -19,7 +46,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Convite aberto sem login:** a tela de login abre sempre na aba **Entrar** (quem recebe o convite pode já ter conta; “Criar conta” fica ao lado). Depois de entrar, o app volta ao convite **só se ele ainda vale**; convite inválido, completo, cancelado ou encerrado leva ao início, sem repetir o aviso de erro.
 - **Prévia do convite** (`/convite/CÓDIGO`, antes de “Entrar no desafio”): nome do desafio, primeiro nome de quem criou, início, duração, meta cooperativa, Prêmio do Vencedor e prêmio da meta (`get_invite_preview`, migrations `20261228000000_invite_preview_details.sql` e `20261229000000_private_avatars_and_invite_preview.sql`). A função só devolve esses metadados, nunca peso, e-mail, fotos ou check-ins, exige login e só responde enquanto o convite está aberto (desafio completo, cancelado ou encerrado não mostra mais nada além do aviso). Sem essa migration, a tela mostra só nome, criador, início e duração.
 - Quem já está num desafio e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um desafio em andamento”, sem o botão de entrar. Abrir o próprio convite leva ao desafio.
-- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparece “Dupla completa com {nome}” no lugar do código (o convite já foi usado e cada desafio é para 2 pessoas).
+- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparece “Dupla completa com {nome}” no lugar do código (o convite já foi usado).
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
 - **Recompensa personalizada:** o ícone é **exatamente 1 emoji**. Ao tocar no ícone abre uma grade com 30 emojis de recompensa; para outro emoji, há um campo que só aceita 1 emoji (sem letras, números ou espaços; símbolos de texto como © e ™ não valem). Sem escolha, fica 🎁.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
@@ -41,8 +68,8 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
 - **Competitivo (X1):** soma dos pontos X1 dos check-ins de cada pessoa (`check_ins.competitive_points`) + **streak** (dias seguidos ativos) (`get_scoreboard`).
 - **X1 vale 1 check-in por categoria por dia, por pessoa.** O 1º treino de Força & Academia do dia pontua no X1; um 2º treino da mesma categoria (ex.: Musculação de manhã e Funcional à noite) fica com **0 no X1**, mas soma os pontos inteiros na **Meta do Casal** e aparece no Diário. Categorias diferentes no mesmo dia pontuam cada uma no X1. Meta de Água e Dieta 100% valem 1x por dia cada. Quem decide é o banco (trigger `check_ins_before_insert`, migration `20261225000000_activity_categories.sql`), com uma trava por pessoa e dia para dois check-ins ao mesmo tempo não pontuarem os dois.
-- **Aviso antes de publicar:** se a categoria já pontuou hoje, o Novo Check-in mostra “Você já pontuou em [Categoria] hoje no X1. Este check-in vai somar +X pts para a Meta do Casal! 💜”. Depois de publicar, o aviso é “Check-in publicado! +X pts para a Meta do Casal 💜”, e o card do Diário mostra o selo “Só Meta do Casal” no lugar de “Contabilizado”.
-- **Quem vence o X1:** mais pontos. **Empate nos pontos:** vence quem teve o **maior melhor streak** do desafio. Empate nos dois = empate de verdade, e o prêmio do X1 fica para a revanche (`src/lib/challengeResult.ts`, usado na tela de resultado, no Histórico e no aviso de último dia).
+- **Aviso antes de publicar:** se a categoria já pontuou hoje, o Novo Check-in mostra “Você já pontuou em [Categoria] hoje no Placar Competitivo. Este check-in vai somar +X pts para a Meta do Casal! 💜”. Depois de publicar, o aviso é “Check-in publicado! +X pts para a Meta do Casal 💜”, e o card do Diário mostra o selo “Só Meta do Casal” no lugar de “Contabilizado”.
+- **Quem vence o X1:** mais pontos. **Empate nos pontos:** vence quem teve o **maior melhor streak** do desafio. Empate nos dois = empate de verdade, e o prêmio do X1 fica para a revanche (`src/lib/standings.ts`, usado na tela de resultado, no Histórico e no aviso de último dia).
 - **Card na Home (Placar Competitivo):** você sempre à esquerda e o parceiro à direita, cada um na sua cor (coral para quem criou o desafio, turquesa para quem entrou). Cada lado tem foto com anel, nome, pontos e streak (“🔥 3d”); no meio, o VS dourado. Ao lado do título, quem lidera e a vantagem, em texto com ícone de coroa na cor da pessoa (“Você +2” ou “Ana +2”, sem pílula e sem “pts”, no mesmo estilo do “✓ No ritmo” da Meta Cooperativa) ou “Empate” em cinza. O título nunca quebra linha: se faltar espaço, o nome do parceiro encurta com reticências. Quem lidera ganha uma coroa 👑 e um brilho dourado atrás da foto.
   - **Cabo de guerra** na base do card: a barra é dividida nas cores dos dois e o nó dourado marca a parte de cada um. 50/50 no empate (inclusive 0 a 0); senão, a sua parte é `seus pontos ÷ total`, limitada entre **15% e 85%** para ninguém sumir da barra. A capivara de quem lidera dá puxões curtos na corda (desligado com “reduzir movimento”).
 - **Cooperativo:** soma dos pontos de **todos** os check-ins dos dois (inclusive os extras que ficaram com 0 no X1) + bônus de Treino Junto, rumo à meta definida no Setup (`get_coop_progress`).

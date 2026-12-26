@@ -34,3 +34,4 @@ Para mudar uma decisão, crie um ADR novo e marque o antigo como "Substituída p
 | [0004](0004-peso-privado-meta-agua.md) | Peso privado mesmo com a meta de água derivada dele |
 | [0005](0005-sem-admin-no-beta.md) | Sem painel `/admin` no beta |
 | [0006](0006-ambientes-dev-e-producao.md) | Ambientes de dev e produção separados (`develop`/`main`, dois projetos Supabase, CLI) |
+| [0007](0007-duelo-entre-casais.md) | Duelo entre Casais como modalidade do mesmo desafio (`team_id` define o casal) |

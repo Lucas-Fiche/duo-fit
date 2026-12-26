@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui'
 import type { ButtonVariant } from '@/components/ui/buttonStyles'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useScoreboard } from '@/hooks/useChallengeData'
-import { firstName } from '@/lib/names'
+import { useStandings } from '@/hooks/useStandings'
+import { standingSides } from '@/lib/standings'
 import type { ShareCardContent, ShareCardInput } from './shareCardTypes'
 
 type ShareButtonProps = {
@@ -27,18 +27,13 @@ type ShareButtonProps = {
 /** O módulo do desenho (canvas) só é baixado na primeira vez que alguém compartilha. */
 const loadRenderer = () => import('./renderShareCard')
 
-/** Monta o card com o nome do desafio e o placar dos dois (eu primeiro). */
+/** Monta o card com o nome do desafio e o placar dos dois lados (o meu primeiro). */
 function useShareInput(content: ShareCardContent, totalLine?: string): ShareCardInput {
-  const { challenge, me, partner } = useChallenge()
-  const { data: scores } = useScoreboard()
-  const pointsOf = (userId: string) => scores?.find((entry) => entry.userId === userId)?.points ?? 0
-  const players = [me, partner]
-    .filter((member) => member !== null)
-    .map((member) => ({
-      name: firstName(member.profile.display_name),
-      points: pointsOf(member.user_id),
-      color: member.color,
-    }))
+  const { challenge } = useChallenge()
+  const standings = useStandings()
+  const players = [...(standings ? standingSides(standings) : [])]
+    .sort((a, b) => Number(b.isMine) - Number(a.isMine))
+    .map(({ name, points, color }) => ({ name, points, color }))
   return { ...content, challengeName: challenge.name, players, totalLine }
 }
 

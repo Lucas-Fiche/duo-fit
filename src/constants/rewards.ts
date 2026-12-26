@@ -1,4 +1,14 @@
-import type { RewardOption } from '@/types/domain'
+import type { ChallengeReward, RewardKind, RewardOption } from '@/types/domain'
+
+/** O prêmio de quem vence ('x1' é o nome interno) ou o da Meta Cooperativa ('coop'). */
+export function rewardOf(rewards: ChallengeReward[], kind: RewardKind): ChallengeReward | undefined {
+  return rewards.find((reward) => reward.kind === kind)
+}
+
+/** "🍣 Jantar Sushi", ou um traço quando não há prêmio. */
+export function formatReward(reward: Pick<RewardOption, 'emoji' | 'title'> | null | undefined): string {
+  return reward ? `${reward.emoji} ${reward.title}` : '—'
+}
 
 /** Cards de recompensa oferecidos na criação do desafio. */
 export const PRESET_REWARDS: RewardOption[] = [

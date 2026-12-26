@@ -1,9 +1,12 @@
 -- =====================================================================
 -- DuoFit — Contas de teste (só para desenvolvimento)
 -- ---------------------------------------------------------------------
--- Cria duas contas já confirmadas, sem precisar de e-mail real:
+-- Cria quatro contas já confirmadas, sem precisar de e-mail real (duas
+-- bastam para o Duelo no Casal; o Duelo entre Casais precisa das quatro):
 --     lucas.teste@example.com  →  "Lucas Teste"
 --     ana.teste@example.com    →  "Ana Teste"
+--     bruno.teste@example.com  →  "Bruno Teste"
+--     carla.teste@example.com  →  "Carla Teste"
 -- (example.com é um domínio reservado para testes: nenhum e-mail é enviado.)
 --
 -- Como usar:
@@ -18,10 +21,12 @@
 -- =====================================================================
 do $$
 declare
-  v_password constant text := 'TROQUE-ESTA-SENHA';   -- <<< escreva aqui a senha das duas contas
+  v_password constant text := 'TROQUE-ESTA-SENHA';   -- <<< escreva aqui a senha das contas
   v_accounts constant jsonb := '[
     {"email": "lucas.teste@example.com", "name": "Lucas Teste"},
-    {"email": "ana.teste@example.com",   "name": "Ana Teste"}
+    {"email": "ana.teste@example.com",   "name": "Ana Teste"},
+    {"email": "bruno.teste@example.com", "name": "Bruno Teste"},
+    {"email": "carla.teste@example.com", "name": "Carla Teste"}
   ]';
   v_account jsonb;
   v_user_id uuid;
@@ -74,9 +79,9 @@ begin
   end loop;
 end $$;
 
--- Confere o resultado (devem aparecer 2 linhas com confirmado = true).
+-- Confere o resultado (devem aparecer 4 linhas com confirmado = true).
 select u.email, p.display_name, u.email_confirmed_at is not null as confirmado
 from auth.users u
 join public.profiles p on p.id = u.id
-where u.email in ('lucas.teste@example.com', 'ana.teste@example.com')
+where u.email in ('lucas.teste@example.com', 'ana.teste@example.com', 'bruno.teste@example.com', 'carla.teste@example.com')
 order by u.email;

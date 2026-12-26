@@ -1,7 +1,7 @@
 # Checklist de QA (antes de cada release)
 
 Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas de teste
-(usuário atual e parceiro, seeds em `supabase/seed/`) e nunca dados de produção.
+(quatro no Duelo entre Casais; seeds em `supabase/seed/`) e nunca dados de produção.
 
 ## Build
 
@@ -23,6 +23,19 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Convite aberto sem login → Login na aba **Entrar** → depois do login volta ao convite com a prévia completa (nome, criador, datas, meta, prêmios).
 - [ ] Convite inválido, cancelado, encerrado ou completo → mensagem certa, sem alerta preso depois do login.
 - [ ] Sala de espera mostra o código. Depois que o parceiro entra, o Perfil mostra "Dupla completa com {nome}".
+
+## Duelo entre Casais (4 contas)
+
+- [ ] Etapa 1 mostra as duas modalidades; "Voltar" mantém o que foi preenchido; nenhum convite existe antes de "Criar Desafio e Gerar Convite".
+- [ ] Os convites são diferentes; o do adversário avisa "Você vai entrar como casal adversário" e mostra cor e mascotes "Em uso" bloqueados.
+- [ ] Sala de espera: 4 lugares, cada casal vê só o próprio código, quem entrou tem "Sair do desafio" e só quem criou cancela. Com a 4ª pessoa, abre a Home.
+- [ ] Home com capivaras à esquerda × lobos à direita e o inverso (cada conta vê o próprio casal à esquerda), sem cortar orelhas nem tênis.
+- [ ] Sem Meta Cooperativa. "Cutucar" só no parceiro. Adversário: "Ver treino" ou relógio.
+- [ ] Diário: "Todos" e "Meu Casal", selo do casal em cada post; adversário não vê litros nem motivo do Day Off.
+- [ ] Evolução: "Por casal" e "Por pessoa", meu casal primeiro, eixo Y inteiro. Hidratação só do meu casal.
+- [ ] Extra na mesma categoria: selo "Categoria já pontuada" e nenhum ponto a mais. Treino em Casal soma o bônus 1x por dia.
+- [ ] Cancelar: um casal pede, o outro vê e concorda; dá para desistir antes. Resultado e Histórico mostram o casal vencedor e o Prêmio do Duelo.
+- [ ] Build de produção: enquanto `COUPLES_DUEL_ENABLED` for só de dev, "Criar Novo Desafio" abre direto nas regras, sem a Etapa 1.
 
 ## Mobile, PWA e gráficos
 

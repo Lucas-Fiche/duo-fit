@@ -5,12 +5,13 @@ import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
+import { rewardOf } from '@/constants/rewards'
 import type { ChallengeResult } from '@/services/result.service'
+import type { CoopProgress } from '@/types/domain'
 
 /** Meta cooperativa: batida ou quanto faltou, com o prêmio do casal. */
-export function CoopResultCard({ result }: { result: ChallengeResult }) {
-  const { coop } = result
-  const reward = result.rewards.find((item) => item.kind === 'coop')
+export function CoopResultCard({ result, coop }: { result: ChallengeResult; coop: CoopProgress }) {
+  const reward = rewardOf(result.rewards, 'coop')
   const reached = coop.totalPoints >= coop.goalPoints
   const missing = coop.goalPoints - coop.totalPoints
 

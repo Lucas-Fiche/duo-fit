@@ -10,10 +10,12 @@ import {
 } from '@/constants/activityCatalog'
 import { SetupSection } from '../SetupSection'
 import type { CategoryTone } from '@/lib/categoryTone'
+import type { ChallengeMode } from '@/types/domain'
 import { CategoryModalitiesSheet } from './CategoryModalitiesSheet'
 import { CategoryPointsCard } from './CategoryPointsCard'
 
 type Props = {
+  mode: ChallengeMode
   settings: CategorySettings
   onChange: (key: CategoryKey, setting: CategorySetting) => void
 }
@@ -36,7 +38,7 @@ function BlockTitle({ title, description }: { title: string; description: string
  * Dieta). Os pontos só podem ser definidos aqui: depois de criado, o desafio
  * não muda mais as regras.
  */
-export function CategoryPointsSection({ settings, onChange }: Props) {
+export function CategoryPointsSection({ mode, settings, onChange }: Props) {
   const [viewing, setViewing] = useState<WorkoutCategory | null>(null)
   const noWorkout = WORKOUT_CATEGORIES.every((category) => !settings[category.key].enabled)
 
@@ -44,7 +46,7 @@ export function CategoryPointsSection({ settings, onChange }: Props) {
     <SetupSection step={3} title="Definir pontos das categorias">
       <BlockTitle
         title="Categorias de Treino"
-        description="Todas as modalidades das categorias ativas ficam disponíveis no check-in. No Placar Competitivo, cada categoria pontua 1x por dia; treinos extras na mesma categoria somam para a Meta do Casal."
+        description={`Todas as modalidades das categorias ativas ficam disponíveis no check-in. No Placar Competitivo, cada categoria pontua 1x por dia${mode === 'couple' ? '; treinos extras na mesma categoria somam para a Meta do Casal' : ''}.`}
       />
       <ul className="flex flex-col gap-2.5">
         {WORKOUT_CATEGORIES.map((category) => (

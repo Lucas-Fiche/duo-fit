@@ -14,7 +14,7 @@ type Props = {
   onSelect: () => void
 }
 
-/** Opção tátil de recompensa (emoji + texto). Marcada: coral no X1, roxo no Cooperativo. */
+/** Opção tátil de recompensa (emoji + texto). Marcada: coral no prêmio de quem vence, roxo no cooperativo. */
 export function RewardCard({ reward, kind, selected, onSelect }: Props) {
   return (
     <button

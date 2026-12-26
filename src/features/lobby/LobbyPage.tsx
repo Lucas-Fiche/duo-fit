@@ -18,12 +18,7 @@ import { Button, Card, cardClasses, TextField } from '@/components/ui'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { cn } from '@/lib/cn'
 import { clearLobbyNotice, readLobbyNotice } from '@/lib/lobbyNotice'
-import {
-  extractCodeFromInviteLink,
-  INVITE_CODE_LENGTH,
-  isValidInviteCode,
-  normalizeInviteCode,
-} from '@/services/challenges.service'
+import { extractCodeFromInviteLink, INVITE_CODE_LENGTH, isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
 import { signOut } from '@/services/auth.service'
 
 /** Primeira tela após o login, para quem ainda não está em um desafio. */
@@ -104,7 +99,7 @@ export function LobbyPage() {
           icon={Trophy}
           iconClass="bg-coral text-white"
           title="Criar novo desafio"
-          body="Defina duração, recompensas e o catálogo de pontos. Depois é só mandar o convite para o seu parceiro."
+          body="Defina duração, recompensas e o catálogo de pontos. Depois é só mandar o convite."
         />
         <Button fullWidth onClick={() => navigate('/desafio/novo')} leftIcon={<ArrowRight className="size-4" />}>
           Criar desafio
@@ -117,7 +112,7 @@ export function LobbyPage() {
           icon={Ticket}
           iconClass="bg-teal-accent text-white"
           title="Entrar com código de convite"
-          body="Seu parceiro já criou? Digite o código que você recebeu."
+          body="Alguém já criou? Digite o código que você recebeu."
         />
         <form onSubmit={handleJoin} className="flex flex-col gap-1.5">
           <div className="flex items-end gap-2">

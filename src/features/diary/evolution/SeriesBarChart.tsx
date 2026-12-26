@@ -11,19 +11,18 @@ import {
   type XAxisProps,
   type YAxisProps,
 } from 'recharts'
-import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
-import type { MemberWithProfile } from '@/types/domain'
+import { CHART_COLORS } from '@/constants/chartColors'
+import type { ChartSeries } from './chartSeries'
 import { ChartTooltip, SeriesDot } from './ChartTooltip'
 import { GlossyBar } from './GlossyBar'
-import { memberName } from './chartMembers'
 
-/** Uma linha do gráfico: rótulo do eixo X + um valor por user_id. */
-export type MemberBarRow = { label: string } & Record<string, number | string>
+/** Uma linha do gráfico: rótulo do eixo X + um valor por série (pela chave dela). */
+export type BarChartRow = { label: string } & Record<string, number | string>
 
-type MemberBarChartProps = {
-  data: MemberBarRow[]
-  /** Já na ordem por cor (ver membersByColor). */
-  members: MemberWithProfile[]
+type SeriesBarChartProps = {
+  data: BarChartRow[]
+  /** Pessoas ou casais, já na ordem por cor (ver chartSeries.ts). */
+  series: ChartSeries[]
   ariaLabel: string
   maxBarSize: number
   barCategoryGap: string
@@ -37,19 +36,19 @@ type MemberBarChartProps = {
 const TICK = { fill: CHART_COLORS.axisText, fontSize: 11 }
 
 /**
- * Barras do casal lado a lado (Consistência Semanal, Hidratação): grade,
+ * Barras lado a lado, uma por pessoa ou casal (Consistência Semanal, Hidratação): grade,
  * eixos e tooltip iguais e o acabamento 3D das barras da Home.
  */
-export function MemberBarChart({
+export function SeriesBarChart({
   data,
-  members,
+  series,
   ariaLabel,
   maxBarSize,
   barCategoryGap,
   xAxis,
   yAxis,
   formatValue,
-}: MemberBarChartProps) {
+}: SeriesBarChartProps) {
   return (
     <div className="h-44" role="img" aria-label={ariaLabel}>
       <ResponsiveContainer width="100%" height="100%">
@@ -67,24 +66,24 @@ export function MemberBarChart({
             cursor={{ fill: CHART_COLORS.grid, fillOpacity: 0.4 }}
             content={({ active, payload }) => {
               const item = payload?.[0]
-              const member = members.find((m) => m.user_id === item?.dataKey)
-              if (!active || !item || !member) return null
+              const hovered = series.find((entry) => entry.key === item?.dataKey)
+              if (!active || !item || !hovered) return null
               return (
                 <ChartTooltip title={String(item.payload?.label ?? '')}>
                   <span className="inline-flex items-center gap-1.5">
-                    <SeriesDot color={SERIES_COLORS[member.color]} />
-                    {memberName(member)}: {formatValue(Number(item.value))}
+                    <SeriesDot color={hovered.color} />
+                    {hovered.name}: {formatValue(Number(item.value))}
                   </span>
                 </ChartTooltip>
               )
             }}
           />
-          {members.map((member) => (
+          {series.map((entry) => (
             <Bar
-              key={member.user_id}
-              dataKey={member.user_id}
-              name={memberName(member)}
-              fill={SERIES_COLORS[member.color]}
+              key={entry.key}
+              dataKey={entry.key}
+              name={entry.name}
+              fill={entry.color}
               maxBarSize={maxBarSize}
               // Acabamento 3D das barras da Home (topo em cápsula, relevo e brilho).
               shape={(props: BarShapeProps) => <GlossyBar {...props} />}

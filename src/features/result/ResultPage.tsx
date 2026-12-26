@@ -4,11 +4,12 @@ import { buttonClasses, ErrorMessage, IconButton, Skeleton } from '@/components/
 import { useRequiredUser } from '@/contexts/AuthContext'
 import { useChallengeResult } from '@/hooks/useChallengeResult'
 import { getErrorMessage } from '@/lib/errors'
+import { getStandings } from '@/lib/standings'
 import { CoopResultCard } from './CoopResultCard'
+import { FinalScoreCard } from './FinalScoreCard'
 import { ResultActions } from './ResultActions'
 import { ResultHero } from './ResultHero'
 import { RetrospectiveCard } from './RetrospectiveCard'
-import { X1ResultCard } from './X1ResultCard'
 
 /**
  * Tela de fim do desafio (/resultado/:challengeId). Aparece sozinha uma vez
@@ -20,6 +21,7 @@ export function ResultPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { data: result, isLoading, error } = useChallengeResult(challengeId)
+  const standings = result && getStandings(result, user.id)
 
   // Aberta pelo Histórico? Mostra a seta de voltar para a lista.
   const cameFromHistory = (location.state as { fromHistory?: boolean } | null)?.fromHistory === true
@@ -38,7 +40,7 @@ export function ResultPage() {
           <Skeleton className="h-80 rounded-2xl" />
           <Skeleton className="h-40 rounded-2xl" />
         </>
-      ) : error || !result ? (
+      ) : error || !result || !standings ? (
         <div className="flex flex-col gap-3 pt-10">
           <ErrorMessage message={getErrorMessage(error)} />
           <button type="button" onClick={() => navigate('/')} className={buttonClasses({ variant: 'outline' })}>
@@ -48,10 +50,10 @@ export function ResultPage() {
       ) : (
         <>
           <ResultHero result={result} />
-          <X1ResultCard result={result} userId={user.id} />
-          <CoopResultCard result={result} />
+          <FinalScoreCard result={result} standings={standings} userId={user.id} />
+          {result.coop && <CoopResultCard result={result} coop={result.coop} />}
           <RetrospectiveCard result={result} userId={user.id} />
-          <ResultActions result={result} />
+          <ResultActions result={result} standings={standings} />
         </>
       )}
     </main>

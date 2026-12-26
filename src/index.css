@@ -38,6 +38,14 @@
   --color-teal-shade: #0a6f66;
   --color-teal-line: #bfe7e1;
 
+  /* Azul: terceira cor de casal do Duelo entre Casais (validada com o coral
+     e o turquesa para daltonismo). blue → texto e ícones; accent → barras */
+  --color-blue: #1d4ed8;
+  --color-blue-accent: #2563eb;
+  --color-blue-shade: #1e40af;
+  --color-blue-soft: #eff4ff;
+  --color-blue-line: #c3d4fd;
+
   /* Ouro: medalhas do Livro de Conquistas */
   --color-gold: #f2a900;
   --color-gold-shade: #b37a00;
@@ -390,7 +398,7 @@
   }
 }
 
-/* Placar da Home: a capivara de quem lidera dá puxões curtos na corda,
+/* Placar da Home: o mascote de quem lidera dá puxões curtos na corda,
    para fora (--tug-dir: -1 à esquerda, 1 à direita). Só transform: leve. */
 @keyframes tug-pull {
   0%,

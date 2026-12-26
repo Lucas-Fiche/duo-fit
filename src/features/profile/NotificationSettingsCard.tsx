@@ -41,7 +41,7 @@ export function NotificationSettingsCard() {
             />
             <SettingRow
               title="Reações nos meus treinos"
-              description="Avisar quando seu parceiro reagir a um check-in seu"
+              description="Avisar quando alguém do desafio reagir a um check-in seu"
               control={
                 <Toggle
                   label="Reações nos meus treinos"

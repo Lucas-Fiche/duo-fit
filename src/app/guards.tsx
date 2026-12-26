@@ -12,7 +12,7 @@ import { useChallengeRealtime } from '@/hooks/useChallengeData'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
 import { queryKeys } from '@/lib/queryKeys'
-import type { InviteStatus } from '@/services/challenges.service'
+import type { InviteStatus } from '@/services/invites.service'
 
 /**
  * Rotas que exigem login. Depois de entrar, a pessoa sempre cai na Home
@@ -72,11 +72,11 @@ const HOME_BY_PHASE: Record<ChallengePhase, string> = {
 const REDIRECT_NOTICES: Record<ChallengePhase, Partial<Record<ChallengePhase, string>>> = {
   active: {
     none: 'Você já está num desafio em andamento. Para criar ou entrar em outro, cancele o atual em Regras.',
-    waiting: 'Seu parceiro já entrou: o desafio está em andamento.',
+    waiting: 'Todo mundo já entrou: o desafio está em andamento.',
   },
   waiting: {
-    none: 'Seu desafio ainda aguarda o parceiro. Para criar outro, cancele este primeiro.',
-    active: 'Seu desafio ainda aguarda o parceiro. As abas liberam quando ele entrar.',
+    none: 'Seu desafio ainda está na sala de espera. Para criar outro, saia dele primeiro.',
+    active: 'Seu desafio ainda está na sala de espera. As abas liberam quando todos entrarem.',
   },
   none: {
     waiting: 'Você não está em nenhum desafio agora. Crie um ou entre com um código.',
@@ -92,7 +92,7 @@ function phaseOf(challenge: { status: string } | null | undefined): ChallengePha
 /**
  * Decide para onde o usuário pode ir de acordo com o desafio atual:
  *   sem desafio        → Lobby / Criar desafio / Convite
- *   aguardando parceiro → Sala de espera
+ *   falta alguém entrar → Sala de espera
  *   desafio ativo      → Abas principais
  * Se a rota não combina com a fase, redireciona para a tela certa.
  */

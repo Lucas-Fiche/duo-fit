@@ -20,6 +20,7 @@ export const queryKeys = {
 
   challengeData: (challengeId: string) => ['challenge', challengeId] as const,
   scoreboard: (challengeId: string) => ['challenge', challengeId, 'scoreboard'] as const,
+  teamScoreboard: (challengeId: string) => ['challenge', challengeId, 'team-scoreboard'] as const,
   coopProgress: (challengeId: string) => ['challenge', challengeId, 'coop'] as const,
   todayCheckIns: (challengeId: string, date: string) => ['challenge', challengeId, 'today-check-ins', date] as const,
   /** Prefixo de todas as cutucadas: elas só afetam o próprio aviso de cutucada. */

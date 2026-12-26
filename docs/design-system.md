@@ -16,6 +16,7 @@ A referência visual original está em `docs/stitch/duofit_design_system.md`. Em
 | Papel | Tokens principais |
 |---|---|
 | Criador do desafio (coral) | `coral-accent #f26444`, `coral-shade`, `coral-line`, `primary #c94629`, `primary-soft` |
+| Casal do Duelo entre Casais (azul) | `blue-accent #2563eb`, `blue-shade`, `blue-line`, `blue-soft` |
 | Quem entrou (turquesa) | `teal-accent #0d9488`, `teal-shade`, `teal-line`, `secondary #006a61`, `secondary-soft` |
 | Cooperativo / casal (roxo) | `tertiary #732ee4`, `tertiary-shade`, `tertiary-soft`, `tertiary-line` |
 | Liderança / prêmio | `gold #f2a900`, `gold-shade`, `gold-soft`, `gold-line` |
@@ -25,19 +26,21 @@ A referência visual original está em `docs/stitch/duofit_design_system.md`. Em
 | Foco | `--color-focus #0d9488` |
 
 A cor acompanha a **pessoa** (`challenge_members.color`, `src/lib/partnerStyles.ts`), nunca a posição no placar.
+No Duelo entre Casais, a cor é a do **casal** e vale para os dois; nos gráficos por pessoa, a segunda usa o tom escuro (`SERIES_SHADES`).
+O roxo segue reservado ao cooperativo e não é opção de cor de casal.
 Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 
 ## Componentes-chave
 
 - **Card tátil:** `cardClasses({ tone })` em `src/components/ui/cardStyles.ts`, com `rounded-2xl border-2 border-b-4`.
-  Tons: `default`, `coral`, `teal`, `cooperative`, `danger`. Botões usam `press-3d` (sombra de base que afunda no toque),
+  Tons: `default`, `coral`, `teal`, `blue`, `cooperative`, `danger`. Botões usam `press-3d` (sombra de base que afunda no toque),
   com variantes em `src/components/ui/buttonStyles.ts`.
 - **Card Treino em Casal (Feed):** degradê coral → magenta → roxo, borda branca translúcida e base roxa funda
   (`src/features/diary/feed/CheckInCard.tsx`). Por cima vai o selo 3D `src/assets/brand/selo-treino-casal.webp`. O texto sobre o degradê fica branco ou em pílula.
 - **Barras horizontais brilhantes (Home):** trilha + `ProgressGloss` (`src/components/ui/ProgressGloss.tsx`,
   `progressStyles.ts`). É um fio branco a 35% no topo do trecho preenchido, que some em trechos curtos.
   Usado na Meta Cooperativa e no cabo de guerra (`TugOfWarBar.tsx`).
-- **GlossyBar vertical (recharts):** `src/features/diary/evolution/GlossyBar.tsx`, aplicado via `shape` em `MemberBarChart`.
+- **GlossyBar vertical (recharts):** `src/features/diary/evolution/GlossyBar.tsx`, aplicado via `shape` em `SeriesBarChart`.
   - Não desenha nada com largura ou altura ≤ 0 (valor 0 = sem barra).
   - Raio do topo = `min(w/2, h/2, 10)`, para barras de valor 1 ou estreitas não deformarem.
   - O brilho só aparece com w ≥ 8 e h ≥ 14.
@@ -47,7 +50,11 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   Em cinza quando dá "Empate". Sem pílula e sem "pts" (`src/features/home/ScoreboardCard.tsx`).
 - **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com círculo de status,
   nome truncado, subtítulo e botão compacto. Quando os dois treinaram, aparece a faixa roxa "Dupla completa hoje"
-  (`src/features/home/TodayStatusCard.tsx`, `TodayRow.tsx`, `todayRowStatus.ts`, `DuoCompleteBanner.tsx`).
+  (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima; adversário só tem "Ver treino" ou relógio.
+- **Placar do Duelo** (`src/features/home/duel/`): mascotes dos casais puxando a corda (`TeamArt`, espelhado conforme o lado), VS dourado,
+  barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma com o detalhe por pessoa (`TeamBreakdown`). O meu casal fica sempre à esquerda.
+- **Peças do duelo** (`src/components/duel/`): `TeamBadge` (selo com o nome do casal), `TeamFields` (nome, cor e mascotes; o que o outro casal
+  usa aparece "Em uso"), `TeamsComparison` (tabela lado a lado, sobre `ComparisonTable`).
 - **Botões flutuantes (FAB):** redondos de 64px (`size-16`), borda tátil `border-2 border-b-4`, no canto inferior
   direito acima da navegação (`bottom-[calc(var(--nav-height)+var(--nav-safe)+1rem)]`, acompanhando a coluna `max-w-md`).
   Diário: Livro de Conquistas (`AchievementsFab`, branco). Home: pesagem semanal (`WeightFab`, roxo `bg-tertiary` +
@@ -76,7 +83,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 
 | Pasta | Conteúdo |
 |---|---|
-| `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting |
+| `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara |
 | `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
 | `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |
@@ -91,6 +98,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | Use | Evite |
 |---|---|
 | "modo competitivo", "Placar Competitivo", "Prêmio do Vencedor" | "X1" |
+| "Duelo no Casal", "Duelo entre Casais", "Prêmio do Duelo", "casal {nome}" | "2v2", "equipe", "time", "O {nome do casal}" |
 | "Meta Cooperativa", "Meta do Casal", "Treino em Casal" | — |
 | "Day Off" / "Days Off" | "carta de imunidade" |
 | "Cutucada enviada" (neutro) | formas com gênero ("Cutucado/Cutucada" conforme a pessoa) |

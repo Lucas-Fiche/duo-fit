@@ -3,7 +3,8 @@ import { formatNumber } from '@/constants/activities'
 import { settingsToActivities } from '@/constants/activityCatalog'
 import { cn } from '@/lib/cn'
 import { GOAL_INTENSITIES, MAX_COOP_GOAL, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
-import { coopGoalInputError, getDraftCoopGoal, type ChallengeDraft } from './useChallengeDraft'
+import { coopGoalInputError } from './draftValidation'
+import { getDraftCoopGoal, type ChallengeDraft } from './useChallengeDraft'
 
 type Props = {
   draft: ChallengeDraft

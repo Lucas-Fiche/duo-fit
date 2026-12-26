@@ -1,32 +1,23 @@
 import { Flame } from 'lucide-react'
-import { useChallenge } from '@/contexts/ChallengeContext'
 import { formatNumber } from '@/constants/activities'
-import { useScoreboard } from '@/hooks/useChallengeData'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
-import { getX1Outcome } from '@/lib/challengeResult'
-import { firstName } from '@/lib/names'
+import { useStandings } from '@/hooks/useStandings'
 
-/** Aviso "Último dia!" na Home, com quem está na frente no X1. */
+/** Aviso "Último dia!" na Home, com quem está na frente no placar. */
 export function LastDayBanner() {
-  const { me, partner } = useChallenge()
-  const { data: scores } = useScoreboard()
+  const standings = useStandings()
   const timing = useChallengeTiming()
 
-  if (!timing.hasStarted || timing.daysLeft > 0 || !partner || !scores) return null
+  if (!timing.hasStarted || timing.daysLeft > 0 || !standings) return null
 
-  const outcome = getX1Outcome(scores)
   let message: string
-  if (outcome.kind === 'tie') {
+  if (standings.kind === 'tie') {
     message = 'Placar empatado: cada check-in de hoje decide!'
   } else {
-    const iAmAhead = outcome.winner.userId === me.user_id
-    const lead =
-      outcome.decidedBy === 'points'
-        ? `por ${formatNumber(outcome.winner.points - outcome.loser.points)} pts`
-        : 'no desempate pelo streak'
-    message = iAmAhead
-      ? `Você está na frente ${lead}. Segura essa liderança!`
-      : `${firstName(partner.profile.display_name)} está na frente ${lead}. Ainda dá para virar!`
+    const { mode, winner, loser, decidedBy } = standings
+    const lead = decidedBy === 'points' ? `por ${formatNumber(winner.points - loser.points)} pts` : 'no desempate'
+    const leader = winner.isMine ? (mode === 'teams' ? 'Seu casal' : 'Você') : winner.name
+    message = `${leader} está na frente ${lead}. ${winner.isMine ? 'Segura essa liderança!' : 'Ainda dá para virar!'}`
   }
 
   return (

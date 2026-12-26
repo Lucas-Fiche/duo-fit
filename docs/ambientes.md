@@ -199,6 +199,16 @@ o comando é digitado inteiro, com o ref dela em `--remote=<ref>`. O `--` depois
 o resto para a CLI (ex.: `npm run db:push -- --dry-run`). Não acrescente `--remote=<ref>` a um script
 `db:*`: a CLI recusa `--remote` repetido.
 
+### Lançar o Duelo entre Casais (versão 1.1.0)
+
+O modo está pronto, mas a criação só aparece em dev. O histórico de versões já anuncia a 1.1.0, então a `develop` só deve ir
+para a `main` junto com o lançamento:
+
+1. Troque `COUPLES_DUEL_ENABLED` para `true` em `src/lib/env.ts` e confira a data da 1.1.0 em `src/constants/changelog.ts`.
+2. Aplique em produção as migrations `20261231000000` e `20261231010000` (comando da tabela acima) **antes** do merge:
+   a versão 1.0 do app continua funcionando com elas, mas a 1.1 não funciona sem elas.
+3. Faça o merge `develop` → `main` e confira um Duelo no Casal já em andamento.
+
 ### Cuidados
 
 - Nunca edite uma migration que já foi aplicada: crie outra com data nova.

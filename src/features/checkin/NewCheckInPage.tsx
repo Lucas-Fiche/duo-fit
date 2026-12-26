@@ -24,8 +24,8 @@ import { ProofPicker } from './ProofPicker'
 import { PublishButton } from './PublishButton'
 import { publishFlash } from './publishFlash'
 import { ActivitySelector } from './picker/ActivitySelector'
-import { CoopOnlyNotice } from './picker/CoopOnlyNotice'
-import { choiceName, scoresInX1, summarizeMyDay, type CheckInChoice } from './selection'
+import { RepeatedCategoryNotice } from './picker/RepeatedCategoryNotice'
+import { choiceName, scoresToday, summarizeMyDay, type CheckInChoice } from './selection'
 import { getPartnerTogetherLock, togetherLockMessage } from './togetherRules'
 import { TogetherToggle } from './TogetherToggle'
 import { useWaterCheckIn } from './water/useWaterCheckIn'
@@ -37,7 +37,7 @@ type Mode = 'activity' | 'day_off'
 export function NewCheckInPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { challenge, me, partner } = useChallenge()
+  const { challenge, me, partner, duel } = useChallenge()
   const timing = useChallengeTiming()
   const today = useTodayStatus()
   const { data: scores } = useScoreboard()
@@ -67,10 +67,10 @@ export function NewCheckInPage() {
   const close = () => (hasDraft ? setConfirmingDiscard(true) : leave())
   const finish = (flash: string) => navigate('/', { replace: true, state: { flash } satisfies FlashState })
 
-  // Meu dia: categorias que já pontuaram no X1 e modalidades já feitas.
+  // Meu dia: categorias que já pontuaram no placar e modalidades já feitas.
   const myDay = summarizeMyDay(today.me.checkIns, challenge.activities)
-  // Categoria que já pontuou hoje: este check-in soma só para a Meta do Casal.
-  const coopOnly = choice !== null && !scoresInX1(choice, myDay)
+  // Categoria que já pontuou hoje: este check-in não soma de novo no placar.
+  const repeatedCategory = choice !== null && !scoresToday(choice, myDay)
 
   function selectChoice(next: CheckInChoice) {
     // A lista some e a tela encolhe: volta ao topo para mostrar o que falta preencher.
@@ -123,7 +123,15 @@ export function NewCheckInPage() {
       {
         onSuccess: () => {
           if (isWater) water.draft.clear()
-          finish(publishFlash({ points: activity.points, isWater, together: effectiveTogether, coopOnly }))
+          finish(
+            publishFlash({
+              points: activity.points,
+              isWater,
+              together: effectiveTogether,
+              repeatedCategory,
+              isDuel: duel !== null,
+            }),
+          )
         },
       },
     )
@@ -174,13 +182,16 @@ export function NewCheckInPage() {
               )}
             </div>
 
-            {coopOnly && activity && <CoopOnlyNotice categoryName={activity.name} points={Number(activity.points)} />}
+            {repeatedCategory && activity && (
+              <RepeatedCategoryNotice categoryName={activity.name} points={Number(activity.points)} />
+            )}
 
             {activity?.counts_as_workout && (
               <TogetherToggle
                 checked={effectiveTogether}
                 bonusPoints={challenge.together_bonus_pts}
                 partnerName={partnerName}
+                bonusTarget={duel ? 'no placar do casal' : 'na meta do casal'}
                 onChange={setTrainedTogether}
                 lockedMessage={togetherLockedMessage}
               />

@@ -3,7 +3,7 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { useToggleReaction } from '@/hooks/useDiary'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
-import { firstName } from '@/lib/names'
+import { firstName, joinNames } from '@/lib/names'
 import type { Reaction } from '@/types/domain'
 
 type ReactionBarProps = {
@@ -15,22 +15,24 @@ type ReactionBarProps = {
 
 /**
  * Sem VAR: o único "julgamento" de um check-in são as reações.
- *  - No check-in do parceiro: os 4 emojis, cada um liga/desliga.
- *  - No meu check-in: mostra o que o parceiro reagiu ("🔥 Ana reagiu").
+ *  - No check-in de outra pessoa: os 4 emojis, cada um liga/desliga.
+ *  - No meu check-in: mostra quem reagiu ("🔥 Ana reagiu").
  */
 export function ReactionBar({ checkInId, reactions, isMine }: ReactionBarProps) {
-  const { me, partner } = useChallenge()
+  const { me, challenge } = useChallenge()
   const toggle = useToggleReaction()
 
   if (isMine) {
     if (reactions.length === 0) return null
-    const partnerName = partner ? firstName(partner.profile.display_name) : 'Parceiro'
+    const names = challenge.members
+      .filter((member) => reactions.some((reaction) => reaction.user_id === member.user_id))
+      .map((member) => firstName(member.profile.display_name))
     return (
       <p className="font-display text-label-lg font-extrabold text-on-surface-variant">
         <span aria-hidden className="mr-1.5 text-[18px]">
-          {reactions.map((reaction) => reaction.emoji).join(' ')}
+          {[...new Set(reactions.map((reaction) => reaction.emoji))].join(' ')}
         </span>
-        {partnerName} reagiu
+        {joinNames(names)} {names.length > 1 ? 'reagiram' : 'reagiu'}
       </p>
     )
   }

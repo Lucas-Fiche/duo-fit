@@ -1,4 +1,5 @@
-import { isValidInviteCode, normalizeInviteCode, type InviteStatus } from '@/services/challenges.service'
+import { isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
+import type { InviteStatus } from '@/services/invites.service'
 
 const INVITE_PREFIX = '/convite/'
 

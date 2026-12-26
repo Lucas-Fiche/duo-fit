@@ -4,15 +4,18 @@ type PublishedCheckIn = {
   points: number
   isWater: boolean
   together: boolean
-  /** A categoria já pontuou no X1 hoje: soma só para a Meta do Casal. */
-  coopOnly: boolean
+  /** A categoria já pontuou no placar hoje. */
+  repeatedCategory: boolean
+  /** Duelo entre Casais: sem Meta do Casal, a categoria repetida não soma nada. */
+  isDuel: boolean
 }
 
 /** Mensagem que aparece na Home depois de publicar o check-in. */
-export function publishFlash({ points, isWater, together, coopOnly }: PublishedCheckIn): string {
+export function publishFlash({ points, isWater, together, repeatedCategory, isDuel }: PublishedCheckIn): string {
   const pts = formatPoints(points)
   if (isWater) return `Meta de água batida! 💧 ${pts}`
+  if (repeatedCategory && isDuel) return together ? 'Treino de vocês dois publicado! 🤝' : 'Check-in publicado!'
   if (together) return `Treino de vocês dois publicado! 🤝 ${pts}`
-  if (coopOnly) return `Check-in publicado! ${pts} para a Meta do Casal 💜`
+  if (repeatedCategory) return `Check-in publicado! ${pts} para a Meta do Casal 💜`
   return `Check-in publicado! ${pts}`
 }

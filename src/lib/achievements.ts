@@ -37,7 +37,9 @@ export function buildAchievementBook(rows: AchievementRow[], myId: string, partn
   const find = (key: AchievementKey, userId: string | null) =>
     rows.find((row) => row.key === key && row.userId === userId)
 
-  const items = ACHIEVEMENTS.map((definition): AchievementItem => {
+  // O banco só devolve as que valem neste desafio (sem Meta Cooperativa não há "Meta Batida").
+  const available = ACHIEVEMENTS.filter((definition) => rows.some((row) => row.key === definition.key))
+  const items = available.map((definition): AchievementItem => {
     if (definition.scope === 'couple') {
       return { definition, mine: toStatus(find(definition.key, null)) ?? EMPTY(1), partner: null }
     }

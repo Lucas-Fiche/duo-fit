@@ -1,6 +1,7 @@
 # DuoFit — guia rápido para agentes
 
-PWA mobile-first de desafio fitness para casais: placar competitivo individual + Meta Cooperativa do casal,
+PWA mobile-first de desafio fitness para casais, em duas modalidades: **Duelo no Casal** (placar competitivo individual +
+Meta Cooperativa) e **Duelo entre Casais** (2 × 2, maior soma vence; criação só em dev, `COUPLES_DUEL_ENABLED`), com
 check-ins com foto, hábitos diários (Água, Dieta), conquistas, feed e push. **Toda a interface é em PT-BR.**
 
 ## Stack real
@@ -34,10 +35,10 @@ Migrations em `supabase/migrations/` são aplicadas pela Supabase CLI (`npm run 
 | `src/app/` | `router.tsx`, guards (`RequireAuth`, `PublicOnly`, `ChallengeGate`), layout raiz, 404 |
 | `src/features/<tela>/` | telas e componentes por funcionalidade (home, checkin, diary, setup, lobby, profile, onboarding…) |
 | `src/components/ui/` | kit base (Button, Card, Sheet, TextField, ProgressBar, SegmentedControl…) |
-| `src/components/{brand,layout,coop}/` | marca/mascotes, AppShell + navegação, peças da Meta Cooperativa |
+| `src/components/{brand,layout,coop,duel}/` | marca/mascotes, AppShell + navegação, peças da Meta Cooperativa e do Duelo entre Casais |
 | `src/hooks/` | hooks de dados (React Query) e de UI |
 | `src/services/` | **única camada que fala com o Supabase** (`*.service.ts`) |
-| `src/lib/` | regras puras e utilitários (datas, timing, coopGoal, formValidation, pwaInstall…) |
+| `src/lib/` | regras puras e utilitários (datas, timing, standings, coopGoal, formValidation, pwaInstall…) |
 | `src/constants/` | catálogo de atividades, água, conquistas, cores de gráfico |
 | `src/contexts/` | `AuthContext`, `ChallengeContext` |
 | `src/assets/` | **todas as imagens WebP** (mascots, brand, achievements, onboarding) |
@@ -51,13 +52,15 @@ Não existe rota `/admin`.
 ## Travas obrigatórias
 
 1. **Nomenclatura:** na UI o placar individual é **"modo competitivo"** / **"Placar Competitivo"** e o prêmio,
-   **"Prêmio do Vencedor"**. Nunca escreva "X1" em texto visível (o termo só sobrevive em nomes internos de código/banco).
+   **"Prêmio do Vencedor"** (entre casais, **"Placar do Duelo"** e **"Prêmio do Duelo"**). Nunca escreva "X1" em texto visível (o termo só sobrevive em nomes internos de código/banco).
 2. **Gráficos:** sempre recharts. Barras verticais usam `GlossyBar` (`src/features/diary/evolution/GlossyBar.tsx`)
    via `shape`. Barras horizontais da Home usam a trilha + `ProgressGloss`. Não troque de biblioteca.
 3. **Privacidade:** `weight_kg` só o próprio usuário vê; `user_settings.onboarding_completed` é só do dono;
    e-mails nunca aparecem para o parceiro nem no preview de convite; fotos de check-in e de perfil ficam em
    buckets privados com URL assinada. Não crie consulta, RPC ou tela que exponha isso ao parceiro
-   (nem o peso, a data da pesagem ou a semana ignorada no botão roxo da Home).
+   (nem o peso, a data da pesagem ou a semana ignorada no botão roxo da Home). No Duelo entre Casais, litros de água,
+   motivo do Day Off e conquistas são **só do casal**: leia litros e motivo de `check_in_details`, nunca de `check_ins`.
+   **O parceiro é quem tem o mesmo `team_id`**, nunca "o outro membro": use `partner`/`duel` (`ChallengeContext`) e, no banco, `private.partner_of`.
 4. **Senha:** mínimo único em `MIN_PASSWORD_LENGTH` (`src/lib/formValidation.ts`, hoje 8). Nunca repita o número.
 5. **Instalação PWA:** o Safari só é citado quando `isIos` (`src/lib/device.ts`) é verdadeiro.
 6. **Design System:** títulos em Nunito, corpo em DM Sans; cards táteis (`cardClasses`, borda 2px + base 4px);

@@ -4,14 +4,17 @@ import { Mascot } from '@/components/brand/Mascot'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { buttonClasses, ErrorMessage, IconButton, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { useRequiredUser } from '@/contexts/AuthContext'
 import { useChallengeHistory } from '@/hooks/useChallengeHistory'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
+import { getStandings } from '@/lib/standings'
 import { PastChallengeCard } from './PastChallengeCard'
 
 /** Histórico de desafios encerrados (acessível pelo Perfil e pelo Lobby). */
 export function HistoryPage() {
   const navigate = useNavigate()
+  const user = useRequiredUser()
   const location = useLocation()
   const { data: challenges, isLoading, error } = useChallengeHistory()
   // Vindo do Perfil (desafio ativo), mantém a navegação inferior das abas.
@@ -72,7 +75,9 @@ export function HistoryPage() {
         ) : error ? (
           <ErrorMessage message={getErrorMessage(error)} />
         ) : (
-          challenges?.map((challenge) => <PastChallengeCard key={challenge.id} challenge={challenge} />)
+          challenges?.map((challenge) => (
+            <PastChallengeCard key={challenge.id} challenge={challenge} standings={getStandings(challenge, user.id)} />
+          ))
         )}
       </main>
       {showNav && <BottomNav />}

@@ -142,7 +142,7 @@ export const INFO_SLIDES: InfoSlide[] = [
         icon: Heart,
         content: (
           <>
-            <K>Treino em Casal:</K> ganha selo especial no feed e bônus na Meta Cooperativa.
+            <K>Treino em Casal:</K> ganha selo especial no feed e pontos de bônus para o casal.
           </>
         ),
       },

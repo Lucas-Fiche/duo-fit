@@ -5,10 +5,10 @@ import { queryKeys } from '@/lib/queryKeys'
 import { supabase } from '@/lib/supabase'
 import { getCheckInsOfDay } from '@/services/checkins.service'
 import { getNudgesOfDay } from '@/services/nudges.service'
-import { getCoopProgress, getScoreboard } from '@/services/scoreboard.service'
+import { getCoopProgress, getScoreboard, getTeamScoreboard } from '@/services/scoreboard.service'
 import { useChallengeToday } from './useChallengeToday'
 
-/** Placar X1 do desafio atual. */
+/** Placar individual do desafio atual (de todos os participantes). */
 export function useScoreboard() {
   const { challenge } = useChallenge()
   return useQuery({
@@ -17,7 +17,25 @@ export function useScoreboard() {
   })
 }
 
-/** Meta cooperativa do desafio atual. */
+/** Placar de cada casal (só busca no Duelo entre Casais). */
+export function useTeamScoreboard() {
+  const { challenge, duel } = useChallenge()
+  return useQuery({
+    queryKey: queryKeys.teamScoreboard(challenge.id),
+    queryFn: () => getTeamScoreboard(challenge.id),
+    enabled: duel !== null,
+  })
+}
+
+/** Placar do meu casal e do adversário. */
+export function useDuelScore() {
+  const { duel } = useChallenge()
+  const query = useTeamScoreboard()
+  const scoreOf = (teamId: string | undefined) => query.data?.find((score) => score.teamId === teamId)
+  return { isLoading: query.isLoading, mine: scoreOf(duel?.myTeam.id), rival: scoreOf(duel?.rivalTeam?.id) }
+}
+
+/** Meta cooperativa do desafio atual (não existe no Duelo entre Casais). */
 export function useCoopProgress() {
   const { challenge } = useChallenge()
   return useQuery({
@@ -26,7 +44,7 @@ export function useCoopProgress() {
   })
 }
 
-/** Check-ins de hoje (dos dois). */
+/** Check-ins de hoje de todos os participantes. */
 export function useTodayCheckIns() {
   const { challenge } = useChallenge()
   const today = useChallengeToday()
@@ -49,8 +67,13 @@ export function useTodayNudges() {
 /** Tempo fora do app a partir do qual recarregamos tudo ao voltar (o Realtime pode ter caído). */
 const RESUME_REFRESH_MS = 30_000
 
+/** Formato do cache de consultas paginadas (Feed). */
+function isPaged(data: unknown): data is { pages: unknown[][] } {
+  return typeof data === 'object' && data !== null && 'pages' in data && Array.isArray(data.pages)
+}
+
 /**
- * Mantém as telas atualizadas ao vivo: quando o parceiro publica um
+ * Mantém as telas atualizadas ao vivo: quando outra pessoa publica um
  * check-in, um Day Off é estornado (UPDATE), alguém reage, chega uma
  * cutucada ou o desafio é cancelado, o Supabase Realtime avisa e
  * recarregamos os dados.
@@ -60,11 +83,6 @@ const RESUME_REFRESH_MS = 30_000
  *    conexão do Realtime costuma cair em segundo plano.
  * Montado uma vez no ChallengeGate (abas + Novo Check-in).
  */
-/** Formato do cache de consultas paginadas (Feed). */
-function isPaged(data: unknown): data is { pages: unknown[][] } {
-  return typeof data === 'object' && data !== null && 'pages' in data && Array.isArray(data.pages)
-}
-
 export function useChallengeRealtime() {
   const { challenge, me } = useChallenge()
   const queryClient = useQueryClient()
@@ -73,9 +91,9 @@ export function useChallengeRealtime() {
     const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
     const refreshFeed = () => queryClient.invalidateQueries({ queryKey: queryKeys.feedAll(challenge.id) })
     const refreshNudges = () => queryClient.invalidateQueries({ queryKey: queryKeys.nudges(challenge.id) })
-    // O desafio mudou (ex.: o parceiro cancelou): recarrega e os guards levam ao Lobby.
+    // O desafio mudou (ex.: foi cancelado): recarrega e os guards levam ao Lobby.
     const refreshChallenge = () => queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(me.user_id) })
-    // No DELETE só vem a chave da linha; sem user_id, o evento conta como do parceiro.
+    // No DELETE só vem a chave da linha; sem user_id, o evento conta como de outra pessoa.
     // O check-in removido está em algum dado deste desafio (lista ou páginas do Feed)?
     const isCachedCheckIn = (id: string) =>
       queryClient.getQueriesData({ queryKey: queryKeys.challengeData(challenge.id) }).some(([, data]) => {

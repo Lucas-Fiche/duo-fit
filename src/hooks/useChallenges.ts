@@ -4,17 +4,16 @@ import { useRequiredUser } from '@/contexts/AuthContext'
 import { setLobbyNotice } from '@/lib/lobbyNotice'
 import { queryKeys } from '@/lib/queryKeys'
 import { supabase } from '@/lib/supabase'
+import { isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
 import {
   cancelActiveChallenge,
   cancelChallenge,
   createChallenge,
   getCurrentChallenge,
-  getInvitePreview,
-  getInviteStatus,
-  isValidInviteCode,
-  joinChallenge,
-  normalizeInviteCode,
+  leaveChallenge,
+  withdrawCancelRequest,
 } from '@/services/challenges.service'
+import { getInvitePreview, getInviteStatus, joinAsRivalTeam, joinChallenge } from '@/services/invites.service'
 
 /** Desafio em andamento do usuário (ou null). */
 export function useCurrentChallenge(options?: { refetchInterval?: number }) {
@@ -46,12 +45,18 @@ export function useJoinChallenge() {
   return useMutation({ mutationFn: joinChallenge, onSuccess: invalidate })
 }
 
+/** Entra como casal adversário num Duelo entre Casais. */
+export function useJoinAsRivalTeam() {
+  const invalidate = useInvalidateCurrentChallenge()
+  return useMutation({ mutationFn: joinAsRivalTeam, onSuccess: invalidate })
+}
+
 /**
- * Depois de cancelar: deixa o aviso para o Lobby e zera o desafio atual no
+ * Depois de cancelar ou sair: deixa o aviso para o Lobby e zera o desafio atual no
  * cache, e os guards levam ao Lobby. Fica no nível do hook (e não no
  * `mutate`) porque a tela que pediu o cancelamento desmonta nesse momento.
  */
-function useLeaveCancelledChallenge(notice: string) {
+function useBackToLobby(notice: string) {
   const user = useRequiredUser()
   const queryClient = useQueryClient()
   return useCallback(() => {
@@ -62,16 +67,36 @@ function useLeaveCancelledChallenge(notice: string) {
   }, [notice, queryClient, user.id])
 }
 
-/** Cancela o desafio que ainda aguarda o parceiro (sala de espera). */
+/** Cancela o desafio que ainda está na sala de espera. */
 export function useCancelChallenge() {
-  const leave = useLeaveCancelledChallenge('Desafio cancelado. O código de convite não funciona mais.')
-  return useMutation({ mutationFn: cancelChallenge, onSuccess: leave })
+  const backToLobby = useBackToLobby('Desafio cancelado. O código de convite não funciona mais.')
+  return useMutation({ mutationFn: cancelChallenge, onSuccess: backToLobby })
 }
 
-/** Cancela o desafio ativo; o parceiro é levado ao Lobby pelo Realtime. */
+/** Sai da sala de espera de um desafio que outra pessoa criou. */
+export function useLeaveChallenge() {
+  const backToLobby = useBackToLobby('Você saiu do desafio. O convite voltou a ficar livre.')
+  return useMutation({ mutationFn: leaveChallenge, onSuccess: backToLobby })
+}
+
+/** Cancela o Duelo no Casal em andamento; o parceiro é levado ao Lobby pelo Realtime. */
 export function useCancelActiveChallenge() {
-  const leave = useLeaveCancelledChallenge('Desafio cancelado. Quando quiserem, é só criar outro.')
-  return useMutation({ mutationFn: cancelActiveChallenge, onSuccess: leave })
+  const backToLobby = useBackToLobby('Desafio cancelado. Quando quiserem, é só criar outro.')
+  return useMutation({ mutationFn: cancelActiveChallenge, onSuccess: backToLobby })
+}
+
+/**
+ * "Sim" do meu casal para cancelar o Duelo entre Casais. Se for o segundo
+ * "sim", o desafio acaba e o ChallengeGate leva ao Lobby na recarga.
+ */
+export function useRequestDuelCancel() {
+  const invalidate = useInvalidateCurrentChallenge()
+  return useMutation({ mutationFn: cancelActiveChallenge, onSuccess: invalidate })
+}
+
+export function useWithdrawDuelCancel() {
+  const invalidate = useInvalidateCurrentChallenge()
+  return useMutation({ mutationFn: withdrawCancelRequest, onSuccess: invalidate })
 }
 
 export function useInvitePreview(code: string) {
@@ -95,10 +120,10 @@ export function useInviteStatus(code: string) {
 }
 
 /**
- * Sala de espera ao vivo: quando o parceiro entra, o status do desafio muda
- * para 'active' e o Supabase Realtime avisa este navegador na hora.
+ * Sala de espera ao vivo: toda entrada ou saída atualiza a linha do desafio
+ * (que vira 'active' quando todos entram) e o Realtime avisa na hora.
  */
-export function useWaitForPartner(challengeId: string) {
+export function useWaitingRoomRealtime(challengeId: string) {
   const invalidate = useInvalidateCurrentChallenge()
 
   useEffect(() => {

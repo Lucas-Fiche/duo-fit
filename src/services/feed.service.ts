@@ -13,34 +13,30 @@ type FeedPageParams = {
   offset: number
 }
 
-/** Postgres: "coluna não existe" (migration do treino junto ainda não rodada). */
-const UNDEFINED_COLUMN = '42703'
-
-function buildFeedQuery({ challengeId, filter, myUserId, partnerUserId, offset }: FeedPageParams, hideCopies: boolean) {
+function buildFeedQuery({ challengeId, filter, myUserId, partnerUserId, offset }: FeedPageParams) {
   let query = supabase
     .from('check_ins')
-    .select('*, activity:activities(name, icon, points, category_key), reactions(*)')
+    .select(
+      '*, activity:activities(name, icon, category_key, is_water), reactions(*), details:check_in_details(water_ml, day_off_reason)',
+    )
     .eq('challenge_id', challengeId)
+    // Treino junto: a cópia do parceiro não aparece (um card só para os dois).
+    .is('source_check_in_id', null)
     .order('created_at', { ascending: false })
     .range(offset, offset + FEED_PAGE_SIZE - 1)
-
-  // Treino junto: a cópia do parceiro não aparece (um card só para os dois).
-  if (hideCopies) query = query.is('source_check_in_id', null)
 
   // Treino junto é dos dois: aparece em "Meus" e em "Parceiro".
   if (filter === 'meus') query = query.or(`user_id.eq.${myUserId},trained_together.is.true`)
   if (filter === 'parceiro' && partnerUserId) query = query.or(`user_id.eq.${partnerUserId},trained_together.is.true`)
+  if (filter === 'casal') query = query.in('user_id', partnerUserId ? [myUserId, partnerUserId] : [myUserId])
   if (filter === 'juntos') query = query.eq('trained_together', true)
   return query
 }
 
 /** Uma página do Feed do Diário, do mais recente para o mais antigo. */
 export async function getFeedPage(params: FeedPageParams): Promise<FeedItem[]> {
-  let { data, error } = await buildFeedQuery(params, true)
-  // Banco sem a migration do treino junto: busca sem o filtro das cópias.
-  if (error?.code === UNDEFINED_COLUMN) ({ data, error } = await buildFeedQuery(params, false))
+  const { data: rows, error } = await buildFeedQuery(params)
   if (error) throw error
-  const rows = data ?? []
 
   // Gera os links temporários das fotos desta página de uma vez.
   const paths = rows.flatMap((item) => (item.photo_path ? [item.photo_path] : []))
