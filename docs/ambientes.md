@@ -57,14 +57,18 @@ Git, para a Vercel (além das chaves públicas `VITE_*`) ou para o chat.
    | `VITE_GOOGLE_CLIENT_ID` | o mesmo | o mesmo |
    | `VITE_APP_ENV` | `production` | `development` |
 
-   Se uma variável hoje está marcada para "All Environments", edite e deixe o valor atual só em
-   Production; depois adicione a mesma variável com o valor de dev só em Preview.
+   Todas são do tipo **Config** (valores públicos, que vão para o navegador). A Vercel recusa salvar uma
+   variável `VITE_*` do tipo *Secret* e não deixa trocar o tipo depois: apague e crie de novo como Config.
+   Para escolher o ambiente, abra *Environments ›* no seletor e marque só Production **ou** só Preview
+   (o seletor vem com Production marcado; *Preview Branches* prenderia o valor a uma branch só).
+   Até o passo E, a chave VAPID pode continuar em todos os ambientes: sem o envio configurado no Dev,
+   nenhuma notificação sai de lá.
 3. *Settings → Domains → Add*: um domínio fixo para dev (sugestão: `duo-fit-dev.vercel.app`, se
    estiver livre) e, na edição dele, ligue ao **Git branch `develop`**. Esse endereço é o que vai
    no Supabase Dev, no Google e no `VAPID_SUBJECT` de dev.
 4. *Settings → Deployment Protection*: no plano gratuito, os previews podem pedir login da Vercel.
    Para você testar sozinho, tudo bem. Para outra pessoa testar o dev, desligue a proteção para os
-   previews. **[Verificar no painel da Vercel: o domínio de dev fica protegido ou não]**
+   previews (feito: a proteção está desligada, para o PWA de dev abrir no iPhone).
 5. Faça um push qualquer na `develop` (ou *Redeploy*) para o build usar as variáveis novas.
 
 ### C. Supabase: projeto DuoFit Dev
@@ -134,7 +138,9 @@ No projeto novo, *Remote* vem vazio. Então:
 npm run db:push
 ```
 
-A CLI lista as migrations que vai aplicar e pede confirmação. Confirme. Rode `npm run db:status`
+A CLI mostra `Target: project DuoFit Dev (…) · production` (esse "production" é o nome que o Supabase dá
+à versão principal de qualquer projeto, não a nossa produção: confira o **nome** do projeto), lista as
+migrations e pergunta `Yes / No` com o cursor em No. Use a seta ← para ir a Yes e aperte Enter. Rode `npm run db:status`
 de novo: as duas colunas devem ficar iguais.
 
 **4. Produção: registrar o que já foi aplicado à mão** (uma vez só).
