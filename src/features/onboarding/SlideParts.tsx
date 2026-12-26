@@ -25,23 +25,29 @@ export function SlideIllustration({ art, accent, compact, eager }: ArtProps) {
         aria-hidden
         className={cn('absolute inset-x-0 inset-y-2 bg-radial to-transparent to-70%', ACCENT_STYLES[accent].halo)}
       />
-      <img
-        src={art.src}
-        alt=""
-        aria-hidden
-        width={art.width}
-        height={art.height}
-        decoding="async"
-        loading={eager ? 'eager' : 'lazy'}
-        draggable={false}
-        className={cn(
-          'relative mx-auto w-full object-contain select-none',
-          compact
-            ? 'h-[150px] max-h-[22dvh] max-w-[240px] [@media(min-height:780px)]:h-[190px] [@media(min-height:780px)]:max-w-[280px]'
-            : // Celular baixo (SE): no máx. 30% da tela; telas altas ganham mais arte.
-              'h-[220px] max-h-[30dvh] max-w-[330px] sm:h-[260px] sm:max-w-[360px] [@media(min-height:780px)]:h-[280px] [@media(min-height:780px)]:max-h-[34dvh]',
-        )}
-      />
+      {'node' in art ? (
+        <span aria-hidden className="relative flex w-full max-w-[330px] py-4 [@media(max-height:600px)]:max-w-[240px] [@media(max-height:600px)]:py-1">
+          {art.node}
+        </span>
+      ) : (
+        <img
+          src={art.src}
+          alt=""
+          aria-hidden
+          width={art.width}
+          height={art.height}
+          decoding="async"
+          loading={eager ? 'eager' : 'lazy'}
+          draggable={false}
+          className={cn(
+            'relative mx-auto w-full object-contain select-none',
+            compact
+              ? 'h-[150px] max-h-[22dvh] max-w-[240px] [@media(min-height:780px)]:h-[190px] [@media(min-height:780px)]:max-w-[280px]'
+              : // Celular baixo (SE): no máx. 30% da tela; telas altas ganham mais arte.
+                'h-[220px] max-h-[30dvh] max-w-[330px] sm:h-[260px] sm:max-w-[360px] [@media(min-height:780px)]:h-[280px] [@media(min-height:780px)]:max-h-[34dvh]',
+          )}
+        />
+      )}
     </div>
   )
 }

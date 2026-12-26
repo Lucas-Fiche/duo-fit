@@ -9,7 +9,7 @@ navegador sem suporte, num navegador embutido de outro app ou sem permissão no 
 
 ## Decisão
 O tutorial tem um último slide de instalação adaptado ao aparelho (`installScenario.ts`: in-app, prompt, installed,
-ios, fallback), que só aparece fora do modo standalone (5 slides no navegador, 4 instalado). Pular, Esc e
+ios, fallback), que só aparece fora do modo standalone (um slide a menos com o app instalado). Pular, Esc e
 "Continuar no navegador" sempre fecham. Se o banco falhar ao ler ou gravar o "visto", o tutorial não abre e a entrada nunca trava.
 
 ## Consequências

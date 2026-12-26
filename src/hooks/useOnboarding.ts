@@ -31,6 +31,9 @@ export function useOnboarding() {
 
   const shouldShow = !localDone && query.isSuccess && query.data !== true
 
+  /** Já viu o tutorial antes (neste aparelho ou em outro). */
+  const alreadySeen = localDone || query.data === true
+
   /** Concluiu ou pulou: marca na hora (local + cache) e grava no banco em segundo plano. */
   function complete() {
     setLocalOnboarding(user.id)
@@ -38,5 +41,5 @@ export function useOnboarding() {
     void saveOnboardingCompleted(user.id).catch(() => undefined)
   }
 
-  return { shouldShow, complete }
+  return { shouldShow, alreadySeen, complete }
 }

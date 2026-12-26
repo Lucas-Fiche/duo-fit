@@ -19,7 +19,7 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
   2. chama `supabase.auth.signOut`;
   3. apaga o cache de fotos do service worker;
   4. limpa o React Query em memória e o cache persistido (`duofit:cache`);
-  5. apaga o registro local do tutorial (`duofit:onboarding_completed:<user_id>`);
+  5. apaga o registro local do tutorial (`duofit:onboarding_completed:<user_id>`); o do aviso de novidade (`duofit:novidade-dois-duelos`) fica, pois não identifica ninguém;
   6. apaga rascunho de água, conquistas já comemoradas e "esconder peso" (`clearAccountStorage`, `src/lib/accountStorage.ts`).
      Toda chave nova de `localStorage` ligada à conta deve usar um prefixo registrado nesse arquivo.
 - O cache persistido (`src/lib/queryPersistence.ts`) dura 24 h e é descartado a cada build (`__BUILD_ID__`).

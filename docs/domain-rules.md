@@ -137,7 +137,9 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. A criação
 
 - Abre uma vez por conta. O visto fica em `user_settings.onboarding_completed` (só o dono lê) e no aparelho
   (`src/lib/onboardingStorage.ts`, `src/services/onboarding.service.ts`, `src/hooks/useOnboarding.ts`).
-- **5 slides** no navegador. **4 slides** quando o app já roda em modo standalone (sem o slide de instalação) (`src/features/onboarding/slides.tsx`).
+- **6 slides** no navegador, **5** em modo standalone (sem o de instalação) (`src/features/onboarding/slides.tsx`). O 1º, “Dois jeitos de competir”, e o que fala de dois desafios só existem com `COUPLES_DUEL_ENABLED`; sem a flag são 5 e 4.
+- Quem já tinha visto o tutorial recebe **um aviso único** com o slide das duas modalidades (`DuelsNews.tsx`), só na Home e no Lobby e só com a flag.
+  O visto do aviso é do aparelho (`duofit:novidade-dois-duelos`), sem dado da conta.
 - Cenários do slide de instalação (`src/features/onboarding/installScenario.ts`): `in-app` (navegador embutido),
   `prompt` (Chrome/Android), `installed`, `ios`, `fallback` (instrução pelo menu).
 - Detecção em `src/lib/pwaInstall.ts` (`getInstallState`) e `src/hooks/useInstallPrompt.ts`. iOS em `src/lib/device.ts`.

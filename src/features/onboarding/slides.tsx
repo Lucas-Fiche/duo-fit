@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Award,
   Camera,
   Droplets,
@@ -19,22 +20,65 @@ import competeUrl from '@/assets/onboarding/onboarding-compete.webp'
 import habitsUrl from '@/assets/onboarding/onboarding-habits.webp'
 import installUrl from '@/assets/onboarding/onboarding-install.webp'
 import socialUrl from '@/assets/onboarding/onboarding-social.webp'
+import { TugOfWarTeams } from '@/components/duel/TugOfWarTeams'
+import { COUPLES_DUEL_ENABLED } from '@/lib/env'
 import { K } from './SlideParts'
 
 export type SlideAccent = 'coral' | 'teal' | 'tertiary'
 
-/** Ilustração do slide, com o tamanho real do arquivo (evita pulo de layout). */
-export type SlideArt = { src: string; width: number; height: number }
+/** Imagem com o tamanho real do arquivo (evita pulo de layout). */
+type ImageArt = { src: string; width: number; height: number }
+
+/** Ilustração do slide: uma imagem ou uma arte montada com peças do app. */
+export type SlideArt = ImageArt | { node: ReactNode }
 
 export type SlideRow = { icon: LucideIcon; content: ReactNode }
 
 export type InfoSlide = { key: string; accent: SlideAccent; art: SlideArt; title: string; rows: SlideRow[] }
 
 /** Arte do slide de instalação (montado à parte, conforme o aparelho). */
-export const INSTALL_ART: SlideArt = { src: installUrl, width: 720, height: 572 }
+export const INSTALL_ART: ImageArt = { src: installUrl, width: 720, height: 572 }
 
-/** Os 4 slides de apresentação (o de instalação é montado à parte, conforme o aparelho). */
+/** As duas modalidades. Também é o aviso único para quem já tinha visto o tutorial (DuelsNews). */
+export const DUELS_SLIDE: InfoSlide = {
+  key: 'modalidades',
+  accent: 'coral',
+  art: { node: <TugOfWarTeams left="capivara" right="lobo-guara" longRope /> },
+  title: 'Dois jeitos de competir',
+  rows: [
+    {
+      icon: Heart,
+      content: (
+        <>
+          <K>Duelo no Casal:</K> você contra seu par no placar, e os dois juntos na Meta Cooperativa.
+        </>
+      ),
+    },
+    {
+      icon: Users,
+      content: (
+        <>
+          <K>Duelo entre Casais:</K> vocês dois contra outro casal. Vence a maior soma.
+        </>
+      ),
+    },
+    {
+      icon: ArrowLeftRight,
+      content: (
+        <>
+          <K>Os dois ao mesmo tempo:</K> troque de desafio pelo botão no topo da tela.
+        </>
+      ),
+    },
+  ],
+}
+
+/**
+ * Slides de apresentação (o de instalação é montado à parte, conforme o aparelho).
+ * O que fala do Duelo entre Casais só entra quando o modo está liberado.
+ */
 export const INFO_SLIDES: InfoSlide[] = [
+  ...(COUPLES_DUEL_ENABLED ? [DUELS_SLIDE] : []),
   {
     key: 'disputa',
     accent: 'coral',
@@ -53,7 +97,10 @@ export const INFO_SLIDES: InfoSlide[] = [
         icon: Users,
         content: (
           <>
-            <K>Meta Cooperativa:</K> treinos extras no mesmo dia continuam somando para o prêmio de vocês.
+            <K>Meta Cooperativa:</K>{' '}
+            {COUPLES_DUEL_ENABLED
+              ? 'no Duelo no Casal, treinos extras no mesmo dia somam para o prêmio de vocês.'
+              : 'treinos extras no mesmo dia continuam somando para o prêmio de vocês.'}
           </>
         ),
       },
@@ -90,14 +137,23 @@ export const INFO_SLIDES: InfoSlide[] = [
           </>
         ),
       },
-      {
-        icon: SlidersHorizontal,
-        content: (
-          <>
-            <K>Tudo flexível:</K> ative categorias, mude pontos e hábitos nas <K>Regras</K>.
-          </>
-        ),
-      },
+      COUPLES_DUEL_ENABLED
+        ? {
+            icon: ArrowLeftRight,
+            content: (
+              <>
+                <K>Vale nos dois:</K> com dois desafios, o mesmo check-in pode contar em ambos.
+              </>
+            ),
+          }
+        : {
+            icon: SlidersHorizontal,
+            content: (
+              <>
+                <K>Do jeito de vocês:</K> escolham as categorias e os pontos ao criar o desafio.
+              </>
+            ),
+          },
     ],
   },
   {
@@ -158,7 +214,7 @@ export const INFO_SLIDES: InfoSlide[] = [
         icon: Award,
         content: (
           <>
-            <K>Conquistas e Evolução:</K> 12 medalhas no botão flutuante do Diário e gráficos semanais.
+            <K>Conquistas e Evolução:</K> até 12 medalhas no botão flutuante do Diário e gráficos semanais.
           </>
         ),
       },

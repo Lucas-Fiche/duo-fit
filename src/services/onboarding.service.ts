@@ -25,9 +25,19 @@ export async function getOnboardingCompleted(userId: string): Promise<boolean | 
   return data?.onboarding_completed ?? false
 }
 
+/**
+ * Marca o tutorial como visto. Sem upsert de propósito: ele também regrava o
+ * user_id quando a linha existe, e o banco só deixa alterar as outras colunas.
+ */
 export async function saveOnboardingCompleted(userId: string): Promise<void> {
-  const { error } = await supabase
-    .from('user_settings')
-    .upsert({ user_id: userId, onboarding_completed: true, updated_at: new Date().toISOString() })
-  if (error && !isMissingTable(error)) throw error
+  const seen = { onboarding_completed: true, updated_at: new Date().toISOString() }
+  const updated = await supabase.from('user_settings').update(seen).eq('user_id', userId).select('user_id')
+  if (updated.error) {
+    if (isMissingTable(updated.error)) return
+    throw updated.error
+  }
+  if (updated.data.length > 0) return
+  // Primeira vez: a conta ainda não tem linha.
+  const { error } = await supabase.from('user_settings').insert({ user_id: userId, ...seen })
+  if (error) throw error
 }

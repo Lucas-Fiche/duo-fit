@@ -60,7 +60,9 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Status de Hoje nos 4 estados: ninguém treinou, só o parceiro, só você, os dois (faixa "Dupla completa hoje").
   Day Off também.
 - [ ] Placar Competitivo nos 3 estados: você lidera, o parceiro lidera, empate (inclusive 0 a 0). O título não quebra linha.
-- [ ] Onboarding no navegador (5 slides, com instalação) e em modo standalone (4 slides). Pular, Esc e "Continuar no navegador" fecham.
+- [ ] Onboarding no navegador (6 slides, com instalação) e em modo standalone (5 slides); com `COUPLES_DUEL_ENABLED` desligada, 5 e 4, sem citar o Duelo entre Casais. Pular, Esc e "Continuar no navegador" fecham.
+- [ ] Conta nova: concluir o tutorial, sair e entrar de novo não o reabre (o visto foi gravado no banco).
+- [ ] Conta que já viu o tutorial: o aviso “Dois jeitos de competir” abre uma vez na Home ou no Lobby; “Entendi” fecha e “Ver tutorial completo” abre o carrossel.
 - [ ] Instalação: o Safari aparece **só** no iPhone/iPad. Android e desktop mostram a instrução pelo menu.
 - [ ] Modais com teclado aberto (peso, editar perfil) ficam acima do teclado. Folhas respeitam a safe-area.
 - [ ] Nenhum texto visível com "X1".

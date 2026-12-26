@@ -339,11 +339,14 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - **Quando abre:** uma única vez por conta, logo depois do primeiro login, em tela cheia por cima da tela em que a pessoa caiu (Lobby, convite ou Home). Nunca por cima da tela de carregamento nem do login. Dá para rever a qualquer momento em **Perfil → Ver tutorial**.
 - **Slides** (ilustração 3D das capivaras + 3 linhas curtas com ícone e palavra-chave em negrito; o botão principal e o ponto ativo ganham a cor do slide):
-  1. “Dispute ponto a ponto. Vença em dupla.” (coral): modo competitivo (cada categoria pontua 1x por dia no placar individual), Meta Cooperativa (treinos extras no mesmo dia somam para o prêmio) e sequência diária.
-  2. “Check-in rápido para qualquer treino” (coral): botão + com as mais frequentes ou por categoria, foto real tirada na câmera e tudo ajustável nas Regras.
-  3. “Água e Dieta no ritmo do dia” (turquesa): garrafinhas de 500 ml sem foto (pontua com 100%), meta pelo peso privado (editável no Perfil) e Dieta 100% com foto ou print.
-  4. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e bônus na Meta Cooperativa, reações e cutucadas no Diário, 12 medalhas no Livro de Conquistas e gráficos semanais.
-  5. Instalação do app (coral), **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem 4 slides e o último botão é “Começar” (ou “Fechar” no Perfil).
+  1. “Dois jeitos de competir” (coral, com o cabo de guerra dos casais): Duelo no Casal, Duelo entre Casais e os dois ao mesmo tempo, trocando pelo botão no topo da tela.
+  2. “Dispute ponto a ponto. Vença em dupla.” (coral): modo competitivo (cada categoria pontua 1x por dia no placar individual), Meta Cooperativa do Duelo no Casal (treinos extras no mesmo dia somam para o prêmio) e sequência diária.
+  3. “Check-in rápido para qualquer treino” (coral): botão + com as mais frequentes ou por categoria, foto real tirada na câmera e o mesmo check-in valendo nos dois desafios.
+  4. “Água e Dieta no ritmo do dia” (turquesa): garrafinhas de 500 ml sem foto (pontua com 100%), meta pelo peso privado (editável no Perfil) e Dieta 100% com foto ou print.
+  5. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e pontos de bônus, reações e cutucadas no Diário, até 12 medalhas no Livro de Conquistas e gráficos semanais.
+  6. Instalação do app (coral), **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem um slide a menos e o último botão é “Começar” (ou “Fechar” no Perfil).
+- **Enquanto o Duelo entre Casais não é lançado em produção**, lá o tutorial não fala dele: sai o slide 1, a linha “Vale nos dois” dá lugar a “Do jeito de vocês” (categorias e pontos são escolhidos ao criar o desafio) e a Meta Cooperativa volta ao texto sem o nome da modalidade.
+- **Aviso para quem já usa o app:** quem já tinha visto o tutorial recebe uma única vez, na Home ou no Lobby, uma folha com o slide “Dois jeitos de competir” e os botões “Entendi” e “Ver tutorial completo”. Não abre por cima de convite, resultado ou check-in. O registro é do aparelho: em outro celular, aparece uma vez de novo. Quem faz o tutorial completo no primeiro acesso não recebe o aviso.
 - **Textos:** o tutorial chama o placar individual de “modo competitivo” / “Placar Competitivo”, nunca pelo nome interno.
 - **Slide de instalação**, conforme o aparelho:
   - navegador de dentro de outro app (WhatsApp, Instagram, Facebook…): explica que por ali não dá para instalar, pede para abrir no Safari (iPhone) ou no Chrome (Android) pelo menu (•••) e oferece **Copiar link** (“Link copiado!”; sem permissão de área de transferência, mostra o link para copiar à mão);

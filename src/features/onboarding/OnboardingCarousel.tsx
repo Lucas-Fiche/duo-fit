@@ -41,7 +41,7 @@ type Slide = {
 }
 
 /**
- * Tutorial em carrossel (tela cheia, por cima do app). Os 4 slides de
+ * Tutorial em carrossel (tela cheia, por cima do app). Os slides de
  * apresentação + o de instalação, que some quando o app já está instalado
  * (aberto pelo ícone). Troca de slide por botões, pontos, arraste ou setas
  * do teclado, sempre com transform/opacity (e sem animação com "reduzir
@@ -83,7 +83,7 @@ export function OnboardingCarousel({ mode, onClose }: Props) {
   useEffect(() => {
     dialogRef.current?.showModal()
     // A arte do 1º slide carrega já; as próximas baixam em silêncio para a troca não piscar.
-    preloadImages([...INFO_SLIDES.slice(1).map((slide) => slide.art.src), INSTALL_ART.src])
+    preloadImages([...INFO_SLIDES.flatMap(({ art }) => ('src' in art ? art.src : [])), INSTALL_ART.src])
   }, [])
 
   // A cada troca, o foco vai para o título do slide (o leitor de tela anuncia).
