@@ -93,8 +93,9 @@ Versionado em `supabase/migrations/` (18 arquivos, de `20261213000000_init.sql` 
 
 O que **não** está no repositório e precisa ser conferido:
 
-- **[Verificar com `npm run db:status` (dev) e `npx -y supabase@3.8.0 migration list --remote=<ref>` (produção)]** se as migrations estão aplicadas em produção e no DuoFit Dev
-  (depois do `migration repair` inicial descrito em `docs/ambientes.md`).
+- Histórico da CLI alinhado nos dois projetos desde 2026-12-26 (18 migrations; produção registrada com
+  `migration repair`). Confira antes de cada release com `npm run db:status` (dev) e
+  `npx -y supabase@3.8.0 migration list --remote=<ref>` (produção).
 - **[Verificar no painel do Supabase]** provedores de Auth, URLs de redirecionamento permitidas, confirmação de e-mail,
   "Secure password change" e proteção contra senha vazada.
 - **[Verificar no painel do Supabase]** configuração dos buckets (privado/público, limites), conferindo se bate com as migrations.

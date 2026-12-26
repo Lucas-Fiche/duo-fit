@@ -143,7 +143,7 @@ A CLI mostra `Target: project DuoFit Dev (…) · production` (esse "production"
 migrations e pergunta `Yes / No` com o cursor em No. Use a seta ← para ir a Yes e aperte Enter. Rode `npm run db:status`
 de novo: as duas colunas devem ficar iguais.
 
-**4. Produção: registrar o que já foi aplicado à mão** (uma vez só).
+**4. Produção: registrar o que já foi aplicado à mão** (uma vez só; feito em 2026-12-26).
 
 A produção recebeu as migrations pelo SQL Editor, então a CLI ainda não sabe disso. Primeiro,
 confirme no SQL Editor **de produção** que as mais recentes estão lá (as anteriores o app já usa):
