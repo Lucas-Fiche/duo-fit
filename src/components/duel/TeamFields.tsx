@@ -29,7 +29,7 @@ export function TeamFields({ value, onChange, nameError, taken }: Props) {
         error={nameError}
       />
 
-      <Choice label="Cor do casal">
+      <Choice label="Cor do casal" className="flex">
         {TEAM_COLORS.map((color) => {
           const inUse = taken?.color === color.value
           const selected = value.color === color.value
@@ -60,7 +60,7 @@ export function TeamFields({ value, onChange, nameError, taken }: Props) {
         })}
       </Choice>
 
-      <Choice label="Mascotes">
+      <Choice label="Mascotes" className="grid grid-cols-2">
         {TEAM_MASCOT_KEYS.map((mascot) => {
           const inUse = taken?.mascot === mascot
           const selected = value.mascot === mascot
@@ -73,7 +73,7 @@ export function TeamFields({ value, onChange, nameError, taken }: Props) {
               disabled={inUse}
               onClick={() => onChange({ mascot })}
               className={cn(
-                'flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl border-2 border-b-4 px-2 pt-3 pb-2',
+                'flex min-w-0 flex-col items-center gap-1 rounded-2xl border-2 border-b-4 px-2 pt-3 pb-2',
                 'transition-[background-color,border-color,transform] duration-[120ms] active:scale-[0.98] disabled:opacity-45',
                 selected
                   ? cn(PARTNER_STYLES[value.color].softBg, PARTNER_STYLES[value.color].border)
@@ -96,12 +96,12 @@ export function TeamFields({ value, onChange, nameError, taken }: Props) {
   )
 }
 
-/** Rótulo + opções lado a lado, das quais se escolhe uma. */
-function Choice({ label, children }: { label: string; children: ReactNode }) {
+/** Rótulo + opções das quais se escolhe uma. `className` define a disposição (linha ou grade). */
+function Choice({ label, className, children }: { label: string; className: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
       <span className="font-display text-label-lg font-extrabold text-on-surface">{label}</span>
-      <div role="radiogroup" aria-label={label} className="flex gap-2.5">
+      <div role="radiogroup" aria-label={label} className={cn('gap-2.5', className)}>
         {children}
       </div>
     </div>

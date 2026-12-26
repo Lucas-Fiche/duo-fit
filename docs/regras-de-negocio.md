@@ -14,7 +14,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 
 ## Duelo entre Casais
 
-- **Criação:** quem cria dá um nome ao casal (até 30 letras) e escolhe cor (coral, turquesa ou azul) e mascotes (capivaras ou lobos-guará). Só há um prêmio, o **Prêmio do Duelo**, pago pelo casal que ficar em 2º. Não há Meta Cooperativa.
+- **Criação:** quem cria dá um nome ao casal (até 30 letras) e escolhe cor (coral, turquesa ou azul) e mascotes (capivaras, lobos-guará, onças-pintadas ou ariranhas). Só há um prêmio, o **Prêmio do Duelo**, pago pelo casal que ficar em 2º. Não há Meta Cooperativa.
 - **Convites:** só existem depois de tocar em “Criar Desafio e Gerar Convite”. São três: o do parceiro de quem criou, o do casal adversário e, quando ele entra, o do par dele. Cada casal só vê o próprio código.
   - O convite do adversário diz “Você vai entrar como casal adversário”, mostra contra quem e pede nome, cor e mascotes. O que o outro casal escolheu aparece “Em uso” e não pode ser repetido (o banco também recusa).
   - O convite do parceiro diz com quem e em qual casal a pessoa vai jogar.

@@ -56,6 +56,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Peças do duelo** (`src/components/duel/`): `TeamBadge` (selo com o nome do casal), `TeamFields` (nome, cor e mascotes; o que o outro casal
   usa aparece "Em uso"), `TeamsTug` (as duas duplas com um trecho de corda, `tug-rope.webp`, entre elas; Etapa 1 da criação),
   `TeamsComparison` (tabela lado a lado, sobre `ComparisonTable`).
+- **Mascote de casal novo:** WebP 400×331 com a corda centrada em y ≈ 172 e os pés em y ≈ 324, a corda indo até a borda de dentro;
+  entrada em `TEAM_MASCOTS` (`src/constants/teams.ts`), tipo `TeamMascot` e migration ampliando o CHECK de `challenge_teams.mascot`.
 - **Barra de ação no rodapé** (`BottomActionBar`): a página usa `pb-action-bar` (`src/index.css`), que soma a área segura do iPhone.
 - **Botões flutuantes (FAB):** redondos de 64px (`size-16`), borda tátil `border-2 border-b-4`, no canto inferior
   direito acima da navegação (`bottom-[calc(var(--nav-height)+var(--nav-safe)+1rem)]`, acompanhando a coluna `max-w-md`).
@@ -85,7 +87,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 
 | Pasta | Conteúdo |
 |---|---|
-| `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-rope |
+| `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-team-onca-pintada, tug-team-ariranha, tug-rope |
 | `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
 | `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |

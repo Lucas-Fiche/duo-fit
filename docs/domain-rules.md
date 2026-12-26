@@ -19,7 +19,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. A criação
 
 - **O casal** = membros com o mesmo `team_id`. No front: `partner` (nunca é um adversário) e `duel` (`myTeam`, `rivalTeam`,
   `teams` com o meu primeiro) em `ChallengeContext`. No banco: `private.partner_of` e `is_my_couple`.
-- **Equipe** (`challenge_teams`): nome (1 a 30), cor (coral, turquesa ou azul) e mascotes (capivaras ou lobos-guará), sem
+- **Equipe** (`challenge_teams`): nome (1 a 30), cor (coral, turquesa ou azul) e mascotes (capivaras, lobos-guará, onças-pintadas ou ariranhas), sem
   repetir entre os dois casais (`src/constants/teams.ts`). A cor do casal é a cor das duas pessoas em todas as telas.
 - **Três convites:** `challenges.invite_code` chama o casal adversário (`join_as_rival_team`, que cria a equipe) e
   `team_invites.code` completa cada casal (`join_challenge`). Cada casal só vê o próprio código.

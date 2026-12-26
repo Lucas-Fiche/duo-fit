@@ -1,5 +1,7 @@
+import tugAriranhaUrl from '@/assets/mascots/tug-team-ariranha.webp'
 import tugCapivaraUrl from '@/assets/mascots/tug-team-capivara.webp'
 import tugLoboGuaraUrl from '@/assets/mascots/tug-team-lobo-guara.webp'
+import tugOncaPintadaUrl from '@/assets/mascots/tug-team-onca-pintada.webp'
 import type { PartnerColor, TeamMascot } from '@/types/domain'
 
 /** Limite do banco (challenge_teams.name). */
@@ -20,12 +22,15 @@ type MascotArt = {
   naturalSide: 'left' | 'right'
 }
 
+/** Na ordem em que aparecem para escolher. Mascote novo exige migration (CHECK em challenge_teams.mascot). */
 export const TEAM_MASCOTS: Record<TeamMascot, MascotArt> = {
   capivara: { label: 'Capivaras', image: tugCapivaraUrl, naturalSide: 'left' },
   'lobo-guara': { label: 'Lobos-guará', image: tugLoboGuaraUrl, naturalSide: 'right' },
+  'onca-pintada': { label: 'Onças-pintadas', image: tugOncaPintadaUrl, naturalSide: 'right' },
+  ariranha: { label: 'Ariranhas', image: tugAriranhaUrl, naturalSide: 'left' },
 }
 
-/** Tamanho dos arquivos: os dois têm o mesmo quadro, com a corda e os pés na mesma altura. */
+/** Tamanho dos arquivos: todos têm o mesmo quadro, com a corda e os pés na mesma altura. */
 export const TEAM_ART_SIZE = { width: 400, height: 331 }
 
 export const TEAM_MASCOT_KEYS = Object.keys(TEAM_MASCOTS) as TeamMascot[]
