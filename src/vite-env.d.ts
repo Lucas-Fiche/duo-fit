@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_VAPID_PUBLIC_KEY?: string
   /** Client ID (público) do Google para o login pelo Google Identity Services. */
   readonly VITE_GOOGLE_CLIENT_ID?: string
+  /** "development" no ambiente de testes (Preview da Vercel); vazio ou "production" em produção. */
+  readonly VITE_APP_ENV?: 'development' | 'production'
 }
 
 interface ImportMeta {

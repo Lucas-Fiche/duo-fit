@@ -19,6 +19,12 @@ diário de treinos com fotos, Days Off e evolução de peso.
 | PWA | vite-plugin-pwa |
 | Outros | lucide-react (ícones), recharts (gráficos), browser-image-compression |
 
+## Ambientes
+
+O app tem **desenvolvimento** (branch `develop`, projeto Supabase *DuoFit Dev*, etiqueta "DEV") e
+**produção** (branch `main`, projeto Supabase atual). Produção só muda pelo merge na `main`.
+Configuração dos painéis, uso da Supabase CLI e fluxo de release: [`docs/ambientes.md`](docs/ambientes.md).
+
 ## Como rodar
 
 ### 1. Criar o projeto no Supabase
@@ -63,17 +69,11 @@ diário de treinos com fotos, Days Off e evolução de peso.
    18. `20261230000000_delete_own_check_in.sql` (remover o próprio check-in de atividade com o desafio em
        andamento, pela RPC `delete_check_in`: ajusta placar, Treino em Casal e Day Off; o DELETE direto
        continua bloqueado)
-   - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
-   - **Opção B (CLI):**
-     ```bash
-     npx supabase login
-     ```
-     ```bash
-     npx supabase link --project-ref <id-do-projeto>
-     ```
-     ```bash
-     npx supabase db push
-     ```
+   - **Pela CLI (padrão do projeto):** `npm run db:login`, `npm run db:link -- --project-ref <ref>` e
+     `npm run db:push`. A CLI guarda no banco quais migrations já rodaram e aplica só as que faltam.
+     Passo a passo e comandos de produção em [`docs/ambientes.md`](docs/ambientes.md) (seção F).
+   - **Pelo SQL Editor** (só em emergência): cole cada arquivo, em ordem. Depois registre na CLI com
+     `npm run db:repair -- --status applied <versão> --remote=<ref>`, senão ela tenta aplicar de novo.
 3. **Authentication → URL Configuration:**
    - *Site URL:* `http://localhost:5173` (troque pela URL de produção depois).
    - *Redirect URLs:* adicione `http://localhost:5173/**` (e a URL de produção com `/**`). O `/**` cobre também
@@ -133,6 +133,9 @@ Para não precisar de e-mails reais, rode no SQL Editor do Supabase:
 | `npm run build` | Checagem de tipos + build de produção (gera o service worker) |
 | `npm run preview` | Serve o build (use para testar a instalação do PWA) |
 | `npm run lint` | Lint com oxlint |
+| `npm run db:status` / `db:push` | Migrations no projeto vinculado (dev); produção com `-- --remote=<ref>` |
+| `npm run db:login` / `db:link` / `db:new` / `db:repair` | Supabase CLI (versão fixa 3.8.0, veja `docs/ambientes.md`) |
+| `npm run functions:deploy` | Publica a Edge Function `send-push` (dev; produção com `-- --remote=<ref>`) |
 
 ### Tipos do banco
 
@@ -161,7 +164,8 @@ estática serve. Usamos a Vercel; o `vercel.json` já configura as rotas da SPA
 6. **Google Cloud → Clientes → DuoFit Web → Origens JavaScript autorizadas:** adicione
    `https://<seu-endereco>`. O URI de redirecionamento (callback do Supabase) não muda.
 
-Cada `git push` na branch de produção gera um deploy novo automaticamente.
+Cada push na `main` gera um deploy de produção; cada push na `develop` atualiza o domínio de dev
+(Preview, com as variáveis do projeto DuoFit Dev e `VITE_APP_ENV=development`). Veja `docs/ambientes.md`.
 
 ## Notificações push
 

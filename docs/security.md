@@ -63,6 +63,17 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
   (compressão de foto). `style-src` tem `'unsafe-inline'` por causa dos atributos `style` do React.
   Nova origem externa (CDN, analytics, outro domínio do Supabase) exige atualizar a CSP no mesmo commit.
 
+## Ambientes (dev × produção)
+
+- Dois projetos Supabase separados (produção e **DuoFit Dev**) e dois conjuntos de segredos: par VAPID, segredo do
+  webhook, Vault e secrets da Edge Function próprios em cada um. Nunca reaproveite a chave privada de produção em dev.
+- Dev só tem contas de teste. Não copie dados de produção (fotos, pesos, e-mails) para dev.
+- Na Vercel, as variáveis `VITE_*` de Production e de Preview apontam para projetos diferentes. Um preview com as
+  variáveis de produção é um risco: confira antes de testar fluxos de escrita.
+- Supabase CLI: o token de login e o vínculo ficam no computador do dono (`supabase/.temp/` está no `.gitignore`);
+  a senha do banco é digitada quando a CLI pede, nunca na linha de comando, em arquivo ou no chat.
+  `supabase/config.jsonc` não tem segredos e não deve ser enviado com `config push`.
+
 ## RLS, Storage e migrations
 
 Versionado em `supabase/migrations/` (18 arquivos, de `20261213000000_init.sql` a `20261230000000_delete_own_check_in.sql`):
@@ -82,7 +93,8 @@ Versionado em `supabase/migrations/` (18 arquivos, de `20261213000000_init.sql` 
 
 O que **não** está no repositório e precisa ser conferido:
 
-- **[Verificar no painel do Supabase]** se todas as 18 migrations foram aplicadas, na ordem, no projeto de produção.
+- **[Verificar com `npm run db:status -- --remote=<ref>`]** se as migrations estão aplicadas em produção e no DuoFit Dev
+  (depois do `migration repair` inicial descrito em `docs/ambientes.md`).
 - **[Verificar no painel do Supabase]** provedores de Auth, URLs de redirecionamento permitidas, confirmação de e-mail,
   "Secure password change" e proteção contra senha vazada.
 - **[Verificar no painel do Supabase]** configuração dos buckets (privado/público, limites), conferindo se bate com as migrations.

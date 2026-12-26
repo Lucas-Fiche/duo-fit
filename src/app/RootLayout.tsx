@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration, useNavigation } from 'react-router'
+import { EnvBadge } from '@/components/layout/EnvBadge'
 import { ToastHost } from '@/components/layout/ToastHost'
 
 /**
@@ -24,6 +25,8 @@ export function RootLayout() {
       <Outlet />
       {/* Avisos curtos de showToast(), por cima de qualquer tela. */}
       <ToastHost />
+      {/* Etiqueta "DEV" no ambiente de testes (some em produção). */}
+      <EnvBadge />
       <ScrollRestoration />
     </>
   )

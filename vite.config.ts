@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
@@ -15,6 +15,12 @@ export default defineConfig(({ mode }) => {
   const vapidPublicKey = env.VITE_VAPID_PUBLIC_KEY || env.VT_VAPID_PUBLIC_KEY || ''
   // Versão do app: a fonte única é o "version" do package.json.
   const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+  // Ambiente de desenvolvimento (Preview da Vercel, branch develop): outro nome,
+  // ícones com a etiqueta "DEV" e barra dourada, para nunca confundir com produção.
+  // Sem a variável, o build é de produção.
+  const isDevEnv = env.VITE_APP_ENV === 'development'
+  const icons = isDevEnv ? '/icons/dev' : '/icons'
+  const themeColor = isDevEnv ? '#F2A900' : '#F7F8FA'
 
   return {
     define: {
@@ -26,6 +32,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      isDevEnv && devEnvHtml(themeColor),
       VitePWA({
         // Service worker próprio (src/sw.ts): cache do app + notificações push.
         strategies: 'injectManifest',
@@ -33,10 +40,10 @@ export default defineConfig(({ mode }) => {
         filename: 'sw.ts',
         // O service worker se atualiza sozinho quando sai uma versão nova.
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.png', 'icons/apple-touch-icon.png'],
+        includeAssets: isDevEnv ? ['icons/dev/favicon.png', 'icons/dev/apple-touch-icon.png'] : ['favicon.png', 'icons/apple-touch-icon.png'],
         manifest: {
-          name: 'DuoFit — Desafio fitness a dois',
-          short_name: 'DuoFit',
+          name: isDevEnv ? 'DuoFit Dev (testes)' : 'DuoFit — Desafio fitness a dois',
+          short_name: isDevEnv ? 'DuoFit Dev' : 'DuoFit',
           description: 'Desafio fitness para casais: placar competitivo, meta cooperativa e diário de treinos.',
           lang: 'pt-BR',
           start_url: '/',
@@ -44,18 +51,19 @@ export default defineConfig(({ mode }) => {
           display: 'standalone',
           orientation: 'portrait',
           background_color: '#F7F8FA',
-          theme_color: '#F7F8FA',
+          theme_color: themeColor,
           icons: [
-            { src: '/icons/pwa-192.png', sizes: '192x192', type: 'image/png' },
-            { src: '/icons/pwa-512.png', sizes: '512x512', type: 'image/png' },
-            { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: `${icons}/pwa-192.png`, sizes: '192x192', type: 'image/png' },
+            { src: `${icons}/pwa-512.png`, sizes: '512x512', type: 'image/png' },
+            { src: `${icons}/maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
           // Fora do cache offline (baixam na hora): medalhas em alta do card de compartilhar
           // e as artes do tutorial (vistas uma vez, logo após o 1º login).
-          globIgnores: ['**/share-*.webp', '**/onboarding-*.webp'],
+          // Os ícones do outro ambiente também ficam fora.
+          globIgnores: ['**/share-*.webp', '**/onboarding-*.webp', isDevEnv ? 'icons/*.png' : 'icons/dev/**'],
         },
       }),
     ],
@@ -65,3 +73,16 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
+
+/** No ambiente de dev, troca título, favicon, ícone do iPhone e cor da barra no index.html. */
+function devEnvHtml(themeColor: string): Plugin {
+  return {
+    name: 'duofit-dev-env-html',
+    transformIndexHtml: (html) =>
+      html
+        .replace('<title>DuoFit</title>', '<title>DuoFit Dev</title>')
+        .replace('content="#F7F8FA"', `content="${themeColor}"`)
+        .replace('href="/favicon.png"', 'href="/icons/dev/favicon.png"')
+        .replace('href="/icons/apple-touch-icon.png"', 'href="/icons/dev/apple-touch-icon.png"'),
+  }
+}

@@ -7,7 +7,8 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 
 - [ ] `npm run lint` sem erros.
 - [ ] `npm run build` OK (`tsc -b` + Vite + service worker). Sem aviso novo de chunk gigante.
-- [ ] Mudou o schema? Migration nova aplicada no projeto de teste, `database.types.ts` e README atualizados.
+- [ ] Mudou o schema? Migration nova aplicada no **DuoFit Dev** (`npm run db:push`), `database.types.ts` e README atualizados.
+- [ ] Testado no domínio de dev (etiqueta "DEV" visível), nunca apontando para o banco de produção.
 - [ ] `docs/` atualizado no mesmo commit.
 
 ## Formulários
@@ -60,3 +61,14 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Imagens novas são WebP em `src/assets/` com `width`/`height`/`decoding="async"`.
 - [ ] Arte pesada (`share-*`, `onboarding-*`) continua fora do precache (conferir a contagem de entradas no build).
 - [ ] Depois do deploy, o app atualiza sozinho (`autoUpdate`) e o cache persistido antigo é descartado.
+
+## Release (dev → produção)
+
+Passo a passo completo em `docs/ambientes.md`.
+
+- [ ] Tudo acima conferido no domínio de dev.
+- [ ] `version` do `package.json` subida e bloco novo no topo de `src/constants/changelog.ts`.
+- [ ] Migration nova? `npm run db:status -- --remote=<ref-de-producao>` mostra só as esperadas; então
+  `npm run db:push -- --remote=<ref-de-producao>` **antes** do merge.
+- [ ] Edge Function mudou? `npm run functions:deploy -- --remote=<ref-de-producao>`.
+- [ ] Pull request `develop` → `main` aprovado e mergeado; produção conferida no celular (sem etiqueta "DEV").

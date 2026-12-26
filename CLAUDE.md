@@ -24,7 +24,8 @@ npm run preview    # serve o build local
 
 Variáveis (veja `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
 `VITE_VAPID_PUBLIC_KEY` (alias `VT_VAPID_PUBLIC_KEY` na Vercel), `VITE_GOOGLE_CLIENT_ID`.
-Só chaves **públicas** com prefixo `VITE_*`. Migrations em `supabase/migrations/` são aplicadas à mão no SQL Editor.
+`VITE_APP_ENV` (`development` no Preview/dev). Só chaves **públicas** com prefixo `VITE_*`.
+Migrations em `supabase/migrations/` são aplicadas pela Supabase CLI (`npm run db:*`), primeiro em dev.
 
 ## Mapa da arquitetura
 
@@ -79,6 +80,16 @@ Não existe rota `/admin`.
 - Avisos rápidos de sucesso usam `showToast()` (`src/lib/toast.ts`, desenhado no topo pelo `ToastHost`); ações destrutivas
   ficam num menu "⋮" e pedem confirmação em `Sheet`.
 
+## Ambientes e branches
+
+- **`develop`** = desenvolvimento (Preview da Vercel, projeto Supabase *DuoFit Dev*, `VITE_APP_ENV=development`).
+  **`main`** = produção. Todo trabalho vai para a `develop` (ou branch que parte dela). **Nunca** faça push ou merge
+  na `main` sem pedido explícito do dono: produção só muda pelo merge aprovado por ele.
+- Migrations: aplicadas pela Supabase CLI (`npm run db:push` age no projeto vinculado, o dev; produção só com
+  `-- --remote=<ref>`, feito pelo dono). Nunca rode a CLI contra produção nem `config push`/`db reset --linked`.
+- Em dev o app mostra a etiqueta "DEV" e instala como "DuoFit Dev" (`EnvBadge`, `vite.config.ts`, ícones em
+  `public/icons/dev/`). Guia completo: `docs/ambientes.md`.
+
 ## Versão e changelog
 
 - A versão vem **só** de `package.json` (`version`, SemVer) e chega ao app como `APP_VERSION`
@@ -101,6 +112,7 @@ Não existe rota `/admin`.
 | `docs/qa-checklist.md` | antes de cada release ou ao validar uma mudança visual/fluxo |
 | `docs/decisions/` | entender por que algo é assim (ADRs) ou registrar uma decisão nova |
 | `docs/stitch/` | referências visuais originais (parte do conteúdo está desatualizada) |
+| `docs/ambientes.md` | dev × produção, painéis da Vercel/Supabase/Google, Supabase CLI, fluxo de release |
 | `README.md` | setup do Supabase, ordem das migrations, configuração do push e da Vercel |
 
 Em caso de conflito, **o código atual prevalece**: corrija o documento no mesmo commit.

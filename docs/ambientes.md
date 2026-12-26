@@ -1,0 +1,206 @@
+# Ambientes: desenvolvimento e produção
+
+O DuoFit tem dois ambientes completos e separados. Nada do que é testado em dev encosta nos dados,
+nas fotos ou nas notificações dos usuários reais.
+
+| | **Desenvolvimento** | **Produção** |
+|---|---|---|
+| Branch | `develop` (e branches de tarefa que partem dela) | `main` |
+| Vercel | deploy de *Preview*, com domínio fixo de dev | deploy de *Production*, no domínio atual |
+| Supabase | projeto **DuoFit Dev** | projeto atual |
+| Dados | contas de teste (`supabase/seed/contas-teste.sql`) | usuários reais |
+| App instalado | "DuoFit Dev", ícone com etiqueta DEV, barra dourada e etiqueta "DEV" na tela | "DuoFit" |
+| `VITE_APP_ENV` | `development` | `production` (ou vazio) |
+
+Decisão registrada em [ADR 0006](decisions/0006-ambientes-dev-e-producao.md).
+
+## Fluxo do dia a dia
+
+1. O trabalho acontece na `develop`. Cada push publica sozinho no domínio de dev.
+2. Se a mudança tem migration nova: **aplique em dev** (`npm run db:push`, veja abaixo) antes de testar.
+3. Teste no domínio de dev (celular de verdade, 375px, fluxos afetados, `docs/qa-checklist.md`).
+4. Aprovado: suba a versão e o changelog (veja `CLAUDE.md` → "Versão e changelog").
+5. Se houver migration: aplique **em produção** (`npm run db:push -- --remote=<ref-de-producao>`).
+   Migrations são escritas para funcionar com a versão anterior do app, então rode antes do merge.
+6. Faça o merge `develop` → `main` (pull request no GitHub). A produção atualiza sozinha.
+
+Regra de ouro: **produção só muda com a sua aprovação**, pelo merge na `main`.
+
+---
+
+## Configuração inicial (uma vez)
+
+Os passos A a F são feitos por você nos painéis. Nenhuma senha, chave secreta ou token vai para o
+Git, para a Vercel (além das chaves públicas `VITE_*`) ou para o chat.
+
+### A. GitHub
+
+1. *Settings → General → Default branch*: troque para **`develop`**. Assim pull requests e novas
+   sessões partem da versão de dev.
+2. (Recomendado) *Settings → Branches → Add rule* para `main`: exigir pull request antes do merge.
+   Assim ninguém (nem eu) publica em produção sem passar por você.
+3. Depois que a Vercel estiver apontando para a `main` (passo B.1), a branch antiga
+   `claude/lucid-franklin-v4ua6l` pode ser apagada.
+
+### B. Vercel (projeto atual, não crie outro)
+
+1. *Settings → Git → Production Branch*: **`main`**. A partir daí, só a `main` publica em produção.
+2. *Settings → Environment Variables*: cada variável passa a ter um valor por ambiente.
+   - **Production:** os valores de hoje (Supabase atual), mais `VITE_APP_ENV` = `production`.
+   - **Preview:** os valores do projeto DuoFit Dev (passo C), mais `VITE_APP_ENV` = `development`.
+
+   | Variável | Production | Preview |
+   |---|---|---|
+   | `VITE_SUPABASE_URL` | URL do projeto atual | URL do DuoFit Dev |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | chave pública atual | chave pública do DuoFit Dev |
+   | `VITE_VAPID_PUBLIC_KEY` (ou `VT_…`) | pública atual | pública de dev (passo E) |
+   | `VITE_GOOGLE_CLIENT_ID` | o mesmo | o mesmo |
+   | `VITE_APP_ENV` | `production` | `development` |
+
+   Se uma variável hoje está marcada para "All Environments", edite e deixe o valor atual só em
+   Production; depois adicione a mesma variável com o valor de dev só em Preview.
+3. *Settings → Domains → Add*: um domínio fixo para dev (sugestão: `duo-fit-dev.vercel.app`, se
+   estiver livre) e, na edição dele, ligue ao **Git branch `develop`**. Esse endereço é o que vai
+   no Supabase Dev, no Google e no `VAPID_SUBJECT` de dev.
+4. *Settings → Deployment Protection*: no plano gratuito, os previews podem pedir login da Vercel.
+   Para você testar sozinho, tudo bem. Para outra pessoa testar o dev, desligue a proteção para os
+   previews. **[Verificar no painel da Vercel: o domínio de dev fica protegido ou não]**
+5. Faça um push qualquer na `develop` (ou *Redeploy*) para o build usar as variáveis novas.
+
+### C. Supabase: projeto DuoFit Dev
+
+1. Crie o projeto como no README ("1. Criar o projeto no Supabase"), com o nome **DuoFit Dev**, a
+   mesma região e as mesmas opções. Guarde a senha do banco num gerenciador de senhas.
+   No plano gratuito, um projeto parado por 7 dias é pausado: é só clicar em *Restore* quando voltar.
+2. Aplique as migrations **pela CLI** (passo F). Não precisa colar nada no SQL Editor.
+3. Contas de teste: abra `supabase/seed/contas-teste.sql` no seu computador, troque a senha na linha
+   marcada com `<<<` (sem salvar no Git) e rode no SQL Editor **do DuoFit Dev**.
+4. *Authentication → URL Configuration*:
+   - **Site URL:** o domínio de dev (B.3);
+   - **Redirect URLs:** `https://<dominio-de-dev>/**`, `http://localhost:5173/**` e, para os previews
+     de cada commit, `https://*-<seu-time>.vercel.app/**` (o Supabase aceita curinga).
+5. *Authentication → Sign In / Providers → Google*: ligue com o **mesmo** Client ID e Client Secret
+   do projeto atual (o secret fica só no Supabase) e inclua o Client ID em *Authorized Client IDs*,
+   igual à produção.
+
+### D. Google Cloud (mesmo cliente "DuoFit Web")
+
+1. *Origens JavaScript autorizadas*: adicione `https://<dominio-de-dev>`. O Google não aceita curinga,
+   então nos previews de commit (URL aleatória) o login com Google não aparece; use e-mail e senha.
+2. *URIs de redirecionamento autorizados*: adicione `https://<ref-do-dev>.supabase.co/auth/v1/callback`.
+
+### E. Notificações push no DuoFit Dev
+
+Siga a seção "Notificações push" do README **no projeto DuoFit Dev**, com estas diferenças:
+
+- gere um **par VAPID novo** só para dev (nunca reaproveite a chave privada de produção);
+- a migration já foi aplicada pela CLI (pule o passo 3);
+- publique a função pela CLI: `npm run functions:deploy` (vai para o projeto vinculado, o dev);
+- no Vault e nos secrets da função, use a URL do projeto dev e `VAPID_SUBJECT` = domínio de dev;
+- a chave **pública** de dev vai na Vercel só em Preview (B.2).
+
+### F. Supabase CLI no seu computador
+
+Pré-requisito: Node.js 22 ou mais novo (`node -v` no terminal). Não precisa instalar a CLI: os
+scripts `npm run db:*` baixam a versão fixa (3.8.0) na primeira vez. Rode tudo **na pasta do projeto**,
+na branch `develop` atualizada (`git checkout develop && git pull`).
+
+**1. Entrar na sua conta do Supabase** (abre o navegador; o token fica guardado no seu computador):
+
+```bash
+npm run db:login
+```
+
+**2. Vincular a pasta ao DuoFit Dev.** O ref é o código do projeto (aparece na URL do painel,
+`supabase.com/dashboard/project/<ref>`, e em *Project Settings → General*):
+
+```bash
+npm run db:link -- --project-ref <ref-do-dev>
+```
+
+Se pedir a senha do banco, digite a do DuoFit Dev (ela não aparece enquanto você digita). O vínculo
+fica em `supabase/.temp/`, que está no `.gitignore`.
+
+**3. Conferir e aplicar as migrations em dev:**
+
+```bash
+npm run db:status
+```
+
+Mostra uma tabela: coluna *Local* = arquivos do repositório; *Remote* = o que já está no banco.
+No projeto novo, *Remote* vem vazio. Então:
+
+```bash
+npm run db:push
+```
+
+A CLI lista as migrations que vai aplicar e pede confirmação. Confirme. Rode `npm run db:status`
+de novo: as duas colunas devem ficar iguais.
+
+**4. Produção: registrar o que já foi aplicado à mão** (uma vez só).
+
+A produção recebeu as migrations pelo SQL Editor, então a CLI ainda não sabe disso. Primeiro,
+confirme no SQL Editor **de produção** que as mais recentes estão lá (as anteriores o app já usa):
+
+```sql
+select
+  exists (select 1 from information_schema.columns
+          where table_schema = 'public' and table_name = 'check_ins'
+            and column_name = 'source_check_in_id')                       as m14,
+  to_regclass('public.user_settings') is not null                         as m15,
+  exists (select 1 from information_schema.routines r
+          join information_schema.parameters p on p.specific_name = r.specific_name
+          where r.routine_name = 'get_invite_preview' and p.parameter_name = 'is_open') as m16,
+  (select not public from storage.buckets where id = 'avatars')           as m17,
+  to_regprocedure('public.delete_check_in(uuid)') is not null             as m18;
+```
+
+Tudo `true`? Então marque as 18 como aplicadas (troque `<ref-de-producao>`):
+
+```bash
+npm run db:repair -- --status applied 20261213000000 20261214000000 20261215000000 20261216000000 20261217000000 20261218000000 20261219000000 20261220000000 20261221000000 20261222000000 20261223000000 20261224000000 20261225000000 20261226000000 20261227000000 20261228000000 20261229000000 20261230000000 --remote=<ref-de-producao>
+```
+
+Ele só escreve no histórico da CLI (não roda SQL nenhum). Confira:
+
+```bash
+npm run db:status -- --remote=<ref-de-producao>
+```
+
+Se algum `m1x` vier `false`, pare e rode só as que faltam com `npm run db:push -- --remote=<ref-de-producao>`
+depois de marcar como aplicadas apenas as anteriores.
+
+### Comandos do dia a dia
+
+| Quero… | Comando | Onde age |
+|---|---|---|
+| ver o que falta aplicar em dev | `npm run db:status` | dev (vinculado) |
+| aplicar migrations em dev | `npm run db:push` | dev |
+| ver o que falta em produção | `npm run db:status -- --remote=<ref-de-producao>` | produção |
+| aplicar em produção | `npm run db:push -- --remote=<ref-de-producao>` | produção |
+| simular sem aplicar | acrescente `--dry-run` ao `db:push` | — |
+| criar o arquivo de uma migration nova | `npm run db:new -- nome_curto` | só cria o arquivo |
+| publicar a Edge Function em dev | `npm run functions:deploy` | dev |
+| publicar a Edge Function em produção | `npm run functions:deploy -- --remote=<ref-de-producao>` | produção |
+
+O `--` depois do nome do script passa o resto para a CLI. Sem `--remote`, os comandos agem **sempre
+no projeto vinculado (dev)**: produção só muda quando você digita o ref dela.
+
+### Cuidados
+
+- Nunca edite uma migration que já foi aplicada: crie outra com data nova.
+- Antes de qualquer `db:push` em produção, rode o `db:status` dela e leia a lista.
+- Não rode `supabase config push` nem `supabase db reset --linked`: o primeiro sobrescreve as
+  configurações de Auth do projeto; o segundo apaga o banco.
+- Não passe senha na linha de comando (`--password`, URL com senha): deixe a CLI perguntar.
+- Os dados de dev são de teste. Não copie dados de produção para dev (fotos e pesos são privados).
+
+## Problemas comuns
+
+- **App de dev mostrando dados de produção:** as variáveis de Preview na Vercel não foram trocadas
+  ou o deploy é anterior à troca. Corrija (B.2) e faça *Redeploy* do último deploy da `develop`.
+- **Etiqueta "DEV" não aparece no domínio de dev:** falta `VITE_APP_ENV=development` em Preview.
+- **Botão do Google não aparece em dev:** o domínio não está nas origens autorizadas (D.1), ou é um
+  preview de commit (sem Google, use e-mail).
+- **`db:push` diz "Remote database is up to date":** não há migration nova; está tudo certo.
+- **`db:push` em produção quer reaplicar tudo:** o passo F.4 (repair) ainda não foi feito.
