@@ -1,8 +1,8 @@
 import { CircleCheck } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
-import { TeamArt } from '@/components/duel/TeamArt'
 import { TeamFields } from '@/components/duel/TeamFields'
+import { TeamsTug } from '@/components/duel/TeamsTug'
 import { cardClasses } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { cn } from '@/lib/cn'
@@ -21,7 +21,14 @@ type Props = {
 /** Etapa 1 de "Criar Novo Desafio": a modalidade e, entre casais, a identidade do meu casal. */
 export function ModeStep({ draft, onChange, errors }: Props) {
   const isTeams = draft.mode === 'teams'
-  const selectMode = (mode: ChallengeMode) => onChange({ mode })
+  const teamSection = useRef<HTMLDivElement>(null)
+
+  function selectMode(mode: ChallengeMode) {
+    onChange({ mode })
+    if (mode !== 'teams') return
+    // "Seu casal" só existe depois desta renderização: espera o próximo quadro para rolar até lá.
+    requestAnimationFrame(() => teamSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   return (
     <>
@@ -41,29 +48,28 @@ export function ModeStep({ draft, onChange, errors }: Props) {
           people="4 pessoas"
           description="Seu casal contra outro casal. A maior soma de pontos vence."
           art={
-            <span className="flex w-full max-w-60">
-              <span className="w-1/2">
-                <TeamArt mascot="capivara" side="left" />
-              </span>
-              <span className="w-1/2">
-                <TeamArt mascot="lobo-guara" side="right" />
-              </span>
+            // Largura com folga: o selo de escolhido, no canto, não toca nas orelhas do lobo.
+            <span className="flex w-5/6 max-w-64">
+              <TeamsTug />
             </span>
           }
         />
       </div>
 
       {isTeams && (
-        <SetupSection title="Seu casal">
-          <TeamFields
-            value={draft.team}
-            onChange={(patch) => onChange({ team: { ...draft.team, ...patch } })}
-            nameError={fieldError(errors, 'teamName')}
-          />
-          <p className="text-body-sm text-on-surface-variant">
-            O casal adversário escolhe o nome, a cor e os mascotes dele ao aceitar o convite.
-          </p>
-        </SetupSection>
+        // scroll-mt: a seção para logo abaixo do cabeçalho fixo.
+        <div ref={teamSection} className="scroll-mt-28">
+          <SetupSection title="Seu casal">
+            <TeamFields
+              value={draft.team}
+              onChange={(patch) => onChange({ team: { ...draft.team, ...patch } })}
+              nameError={fieldError(errors, 'teamName')}
+            />
+            <p className="text-body-sm text-on-surface-variant">
+              O casal adversário escolhe o nome, a cor e os mascotes dele ao aceitar o convite.
+            </p>
+          </SetupSection>
+        </div>
       )}
     </>
   )

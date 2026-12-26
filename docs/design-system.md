@@ -54,7 +54,9 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Placar do Duelo** (`src/features/home/duel/`): mascotes dos casais puxando a corda (`TeamArt`, espelhado conforme o lado), VS dourado,
   barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma com o detalhe por pessoa (`TeamBreakdown`). O meu casal fica sempre à esquerda.
 - **Peças do duelo** (`src/components/duel/`): `TeamBadge` (selo com o nome do casal), `TeamFields` (nome, cor e mascotes; o que o outro casal
-  usa aparece "Em uso"), `TeamsComparison` (tabela lado a lado, sobre `ComparisonTable`).
+  usa aparece "Em uso"), `TeamsTug` (as duas duplas com um trecho de corda, `tug-rope.webp`, entre elas; Etapa 1 da criação),
+  `TeamsComparison` (tabela lado a lado, sobre `ComparisonTable`).
+- **Barra de ação no rodapé** (`BottomActionBar`): a página usa `pb-action-bar` (`src/index.css`), que soma a área segura do iPhone.
 - **Botões flutuantes (FAB):** redondos de 64px (`size-16`), borda tátil `border-2 border-b-4`, no canto inferior
   direito acima da navegação (`bottom-[calc(var(--nav-height)+var(--nav-safe)+1rem)]`, acompanhando a coluna `max-w-md`).
   Diário: Livro de Conquistas (`AchievementsFab`, branco). Home: pesagem semanal (`WeightFab`, roxo `bg-tertiary` +
@@ -83,7 +85,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 
 | Pasta | Conteúdo |
 |---|---|
-| `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara |
+| `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-rope |
 | `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
 | `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |

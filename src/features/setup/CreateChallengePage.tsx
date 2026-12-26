@@ -89,7 +89,7 @@ export function CreateChallengePage() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md pb-28">
+    <div className="mx-auto min-h-dvh max-w-md pb-action-bar">
       <header className="sticky top-0 z-10 flex flex-col gap-3 border-b-2 border-stroke bg-surface px-4 pt-4 pb-3">
         <div className="flex items-center gap-3">
           <IconButton label="Voltar" onClick={goBack}>

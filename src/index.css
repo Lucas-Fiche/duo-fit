@@ -265,6 +265,12 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Espaço no fim das páginas com BottomActionBar: a altura da barra (74px), um
+   respiro e a área segura do iPhone, que também aumenta a barra. */
+@utility pb-action-bar {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+
 /* Medidas da navegação inferior. O "home indicator" do iPhone tem ~34px de
    área segura, mas a barra não precisa de tudo isso: usamos 12px a menos
    (mínimo de 6px em telas sem área segura). */

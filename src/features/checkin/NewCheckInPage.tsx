@@ -146,7 +146,7 @@ export function NewCheckInPage() {
   const mutationError = mode === 'activity' ? createCheckIn.error : activateDayOff.error
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md pb-28">
+    <div className="mx-auto min-h-dvh max-w-md pb-action-bar">
       <NewCheckInHeader onClose={close} />
 
       <main className="flex flex-col gap-7 px-4 pt-5">
