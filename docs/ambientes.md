@@ -53,7 +53,8 @@ Git, para a Vercel (além das chaves públicas `VITE_*`) ou para o chat.
    |---|---|---|
    | `VITE_SUPABASE_URL` | URL do projeto atual | URL do DuoFit Dev |
    | `VITE_SUPABASE_PUBLISHABLE_KEY` | chave pública atual | chave pública do DuoFit Dev |
-   | `VITE_VAPID_PUBLIC_KEY` (ou `VT_…`) | pública atual | pública de dev (passo E) |
+   | `VT_VAPID_PUBLIC_KEY` | pública de produção (em todos os ambientes) | — |
+   | `VITE_VAPID_PUBLIC_KEY` | — | pública de dev (passo E) |
    | `VITE_GOOGLE_CLIENT_ID` | o mesmo | o mesmo |
    | `VITE_APP_ENV` | `production` | `development` |
 
@@ -61,8 +62,9 @@ Git, para a Vercel (além das chaves públicas `VITE_*`) ou para o chat.
    variável `VITE_*` do tipo *Secret* e não deixa trocar o tipo depois: apague e crie de novo como Config.
    Para escolher o ambiente, abra *Environments ›* no seletor e marque só Production **ou** só Preview
    (o seletor vem com Production marcado; *Preview Branches* prenderia o valor a uma branch só).
-   Até o passo E, a chave VAPID pode continuar em todos os ambientes: sem o envio configurado no Dev,
-   nenhuma notificação sai de lá.
+   A chave VAPID usa os dois nomes de propósito: o build lê `VITE_VAPID_PUBLIC_KEY` primeiro e, sem ela,
+   `VT_VAPID_PUBLIC_KEY` (`vite.config.ts`). A de produção (`VT_…`) fica como está; a de dev (`VITE_…`) existe
+   só em Preview e tem prioridade lá. Não crie `VITE_VAPID_PUBLIC_KEY` em Production.
 3. *Settings → Domains → Add*: um domínio fixo para dev (sugestão: `duo-fit-dev.vercel.app`, se
    estiver livre) e, na edição dele, ligue ao **Git branch `develop`**. Esse endereço é o que vai
    no Supabase Dev, no Google e no `VAPID_SUBJECT` de dev.
@@ -101,7 +103,9 @@ Siga a seção "Notificações push" do README **no projeto DuoFit Dev**, com es
 - a migration já foi aplicada pela CLI (pule o passo 3);
 - publique a função pela CLI: `npm run functions:deploy` (vai para o projeto vinculado, o dev);
 - no Vault e nos secrets da função, use a URL do projeto dev e `VAPID_SUBJECT` = domínio de dev;
-- a chave **pública** de dev vai na Vercel só em Preview (B.2).
+- a chave **pública** de dev vai na Vercel como `VITE_VAPID_PUBLIC_KEY`, tipo Config, só em Preview (B.2);
+  a `VT_VAPID_PUBLIC_KEY` de produção não muda;
+- teste no iPhone com o app "DuoFit Dev" instalado pelo domínio de dev: *Perfil → Ativar notificações → Enviar teste*.
 
 ### F. Supabase CLI no seu computador
 
