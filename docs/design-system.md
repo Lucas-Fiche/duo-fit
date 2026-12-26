@@ -48,6 +48,16 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com círculo de status,
   nome truncado, subtítulo e botão compacto. Quando os dois treinaram, aparece a faixa roxa "Dupla completa hoje"
   (`src/features/home/TodayStatusCard.tsx`, `TodayRow.tsx`, `todayRowStatus.ts`, `DuoCompleteBanner.tsx`).
+- **Botões flutuantes (FAB):** redondos de 64px (`size-16`), borda tátil `border-2 border-b-4`, no canto inferior
+  direito acima da navegação (`bottom-[calc(var(--nav-height)+var(--nav-safe)+1rem)]`, acompanhando a coluna `max-w-md`).
+  Diário: Livro de Conquistas (`AchievementsFab`, branco). Home: pesagem semanal (`WeightFab`, roxo `bg-tertiary` +
+  base `tertiary-shade`, ícone `Scale`, entra com `medal-pop`, desligado com movimento reduzido). A tela com FAB ganha
+  padding inferior (`pb-16`/`pb-20`) para o último botão rolar acima dele.
+- **Ações destrutivas:** botão discreto (texto cinza + ícone `Trash2`, vermelho no hover) e confirmação em `Sheet`
+  com `danger` ("Sim, remover", `isLoading`, trava contra duplo toque) + `tonal` ("Cancelar") (`RemoveCheckInSheet`).
+- **Aviso curto:** `Toast` (`src/components/ui/Toast.tsx`), pílula verde acima da navegação que some em 3 s.
+- **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
+  selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet` (versões da mais nova para a mais antiga, selo "Versão atual").
 - **Modais:** `src/components/ui/Sheet.tsx`.
   - `variant="sheet"` (sem campo de texto): sobe de baixo, `max-h-[90dvh]`, com `safe-area-inset-bottom`.
   - `variant="center"` (com campo de texto): presa ao `visualViewport` (`useVisualViewport`), fica acima do teclado e fecha por "X" ou Esc.

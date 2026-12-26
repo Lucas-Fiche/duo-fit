@@ -55,7 +55,8 @@ Não existe rota `/admin`.
    via `shape`. Barras horizontais da Home usam a trilha + `ProgressGloss`. Não troque de biblioteca.
 3. **Privacidade:** `weight_kg` só o próprio usuário vê; `user_settings.onboarding_completed` é só do dono;
    e-mails nunca aparecem para o parceiro nem no preview de convite; fotos de check-in e de perfil ficam em
-   buckets privados com URL assinada. Não crie consulta, RPC ou tela que exponha isso ao parceiro.
+   buckets privados com URL assinada. Não crie consulta, RPC ou tela que exponha isso ao parceiro
+   (nem o peso, a data da pesagem ou a semana ignorada no botão roxo da Home).
 4. **Senha:** mínimo único em `MIN_PASSWORD_LENGTH` (`src/lib/formValidation.ts`, hoje 8). Nunca repita o número.
 5. **Instalação PWA:** o Safari só é citado quando `isIos` (`src/lib/device.ts`) é verdadeiro.
 6. **Design System:** títulos em Nunito, corpo em DM Sans; cards táteis (`cardClasses`, borda 2px + base 4px);
@@ -75,6 +76,18 @@ Não existe rota `/admin`.
 - Datas do desafio sempre no fuso do desafio (`todayIn`, `src/lib/dates.ts`); nunca `new Date()` cru para "hoje".
 - Novas imagens: WebP em `src/assets/`, com `width`, `height` e `decoding="async"`.
 - Mudança de schema = nova migration datada em `supabase/migrations/` + `src/lib/database.types.ts` + README.
+- Avisos rápidos de sucesso usam `Toast` (`src/components/ui/Toast.tsx`); ações destrutivas pedem confirmação em `Sheet`.
+
+## Versão e changelog
+
+- A versão vem **só** de `package.json` (`version`, SemVer) e chega ao app como `APP_VERSION`
+  (`__APP_VERSION__` no `define` do `vite.config.ts`, reexportado em `src/constants/changelog.ts`).
+  Perfil → "Versões e novidades" mostra o selo e abre o histórico.
+- Para lançar uma versão: (1) suba `version` no `package.json` (correção → 1.0.1, novidade → 1.1.0, quebra → 2.0.0),
+  rodando `npm version <x.y.z> --no-git-tag-version` para manter o `package-lock.json` igual;
+  (2) adicione um bloco **no topo** de `CHANGELOG` em `src/constants/changelog.ts` com `version` igual,
+  `date` (DD/MM/AAAA), `title` e `changes` (`kind`: `'Novidade' | 'Melhoria' | 'Correção'`, texto curto em PT-BR
+  e voltado ao usuário, sem termos técnicos nem "X1"). O selo "Versão atual" é automático.
 
 ## Documentação (`docs/`)
 

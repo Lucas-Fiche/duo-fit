@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -12,12 +13,15 @@ export default defineConfig(({ mode }) => {
   // VT_VAPID_PUBLIC_KEY (nome usado na Vercel). Só ESTA variável é exposta
   // ao app; as demais VT_* continuam fora do bundle.
   const vapidPublicKey = env.VITE_VAPID_PUBLIC_KEY || env.VT_VAPID_PUBLIC_KEY || ''
+  // Versão do app: a fonte única é o "version" do package.json.
+  const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
   return {
     define: {
       'import.meta.env.VITE_VAPID_PUBLIC_KEY': JSON.stringify(vapidPublicKey),
       // Muda a cada build: o cache de dados guardado no aparelho é descartado quando sai uma versão nova.
       __BUILD_ID__: JSON.stringify(Date.now().toString(36)),
+      __APP_VERSION__: JSON.stringify(version),
     },
     plugins: [
       react(),

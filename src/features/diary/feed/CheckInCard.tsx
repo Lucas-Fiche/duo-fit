@@ -7,8 +7,8 @@ import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { CheckInCardHeader } from './CheckInCardHeader'
 import { CoupleWorkoutBadge } from './CoupleWorkoutBadge'
 import { EffortDots } from './EffortDots'
+import { FeedCardFooter } from './FeedCardFooter'
 import { FeedPhoto } from './FeedPhoto'
-import { ReactionBar } from './ReactionBar'
 
 type CheckInCardProps = {
   item: FeedItem
@@ -16,6 +16,8 @@ type CheckInCardProps = {
   isMine: boolean
   /** Primeiro card do Feed: a foto carrega com prioridade. */
   priority?: boolean
+  /** Só nos meus check-ins com o desafio em andamento: mostra "Remover". */
+  onRemove?: (item: FeedItem) => void
 }
 
 /**
@@ -30,7 +32,13 @@ const COUPLE_CARD =
  * nome), os pontos em número grande na cor da pessoa, depois foto e detalhes.
  * Treino em casal ganha o card colorido, com tudo em branco para manter o contraste.
  */
-export const CheckInCard = memo(function CheckInCard({ item, author, isMine, priority = false }: CheckInCardProps) {
+export const CheckInCard = memo(function CheckInCard({
+  item,
+  author,
+  isMine,
+  priority = false,
+  onRemove,
+}: CheckInCardProps) {
   const name = firstName(author.profile.display_name)
   // Modalidade feita ("Funcional") e, se for de uma categoria, o nome dela embaixo.
   const activityName = item.modality_name ?? item.activity?.name ?? 'Atividade'
@@ -107,11 +115,11 @@ export const CheckInCard = memo(function CheckInCard({ item, author, isMine, pri
       {together ? (
         // Reações num bloco branco na base: os botões e textos ficam no padrão normal, legíveis.
         <div className="rounded-2xl bg-white p-3 shadow-sm empty:hidden">
-          <ReactionBar checkInId={item.id} reactions={item.reactions} isMine={isMine} />
+          <FeedCardFooter item={item} isMine={isMine} onRemove={onRemove} />
         </div>
       ) : (
         <div className="border-t-2 border-stroke pt-3 empty:hidden">
-          <ReactionBar checkInId={item.id} reactions={item.reactions} isMine={isMine} />
+          <FeedCardFooter item={item} isMine={isMine} onRemove={onRemove} />
         </div>
       )}
     </>

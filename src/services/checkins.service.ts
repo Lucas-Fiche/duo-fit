@@ -86,6 +86,17 @@ export async function createActivityCheckIn(input: ActivityCheckInInput): Promis
   return data
 }
 
+/**
+ * Remove um check-in do próprio usuário (só com o desafio em andamento).
+ * O banco ajusta placar, treino junto e Day Off; depois o app apaga a foto
+ * do Storage (melhor esforço: se o arquivo já não existir, a remoção vale).
+ */
+export async function deleteCheckIn(checkInId: string): Promise<void> {
+  const { data: photoPath, error } = await supabase.rpc('delete_check_in', { p_check_in_id: checkInId })
+  if (error) throw error
+  if (photoPath) await removeCheckInPhoto(photoPath).catch(() => undefined)
+}
+
 /** Ativa um Day Off (sempre por ação manual do usuário). */
 export async function activateDayOff(input: { challengeId: string; userId: string; reason: string }): Promise<CheckIn> {
   const { data, error } = await supabase

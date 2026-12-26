@@ -19,10 +19,19 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
 - Placar = pontos competitivos + streak (`get_scoreboard`, `src/services/scoreboard.service.ts`).
 - Vencedor: mais pontos. Desempate pelo maior melhor streak. Empate nos dois casos é empate real (`src/lib/challengeResult.ts`).
 - **Meta Cooperativa:** todos os pontos dos dois + bônus de Treino em Casal, 1x por dia para o casal (`get_coop_progress`).
-  O ritmo fica em `src/lib/coopPace.ts`.
+  O ritmo fica em `src/lib/coopPace.ts`: atrás do ritmo, "Ritmo: X pts/dia" (`formatPacePoints`/`PACE_LABEL`,
+  sem til); meta batida mostra "Meta batida", nunca "0 pts/dia".
 - **Treino em Casal:** um check-in com "Treinamos juntos hoje?" cria a cópia do parceiro no banco (`source_check_in_id`).
   A cópia pontua pelas regras do dia do parceiro (`20261226000000_together_counts_for_both.sql`).
   A mesma modalidade não pode ser solo para um e junto para o outro no mesmo dia (`src/features/checkin/togetherRules.ts`).
+- **Remover check-in** (`delete_check_in`, `20261230000000_delete_own_check_in.sql`): só o autor, só check-in de
+  atividade (Day Off não), só com o desafio ativo e hoje ≤ `end_date`. Botão "Remover" discreto no card do Feed
+  (`FeedCardFooter`) + confirmação (`RemoveCheckInSheet`). O banco, na mesma transação:
+  apaga as reações (cascade); se o removido valia no placar, o próximo check-in da mesma categoria no dia herda
+  os pontos; sem outro treino no dia, devolve o Day Off estornado (se ainda couber no limite).
+  **Treino em Casal:** removendo o original, a cópia do parceiro continua como treino individual (sem foto,
+  sem "junto") e o bônus do dia sai; removendo a cópia, o original deixa de ser "junto". Nunca apaga o check-in do parceiro.
+  A RPC devolve o caminho da foto e o app apaga do Storage (melhor esforço) e do cache do aparelho.
 - **Streak:** dia com treino ou com Day Off não estornado. A sequência atual termina hoje ou ontem. Exibido como `Xd` (ex.: "3d").
 - **"Dupla completa hoje":** faixa do Status de Hoje quando os dois treinaram no dia
   (`src/features/home/DuoCompleteBanner.tsx`, `src/hooks/useTodayStatus.ts`).
@@ -39,7 +48,7 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
   O valor manual precisa ser > 0 e ≤ 99.999, e o erro aparece embaixo do campo.
 - **Rascunho do Setup:** só existe em memória (`useReducer` em `src/features/setup/useChallengeDraft.ts`).
   Começa sempre em branco (sem nome, sem prêmios) e não é persistido.
-- Check-in publicado é definitivo: não há UPDATE nem DELETE em `check_ins`. Não existe check-in retroativo.
+- Check-in publicado não se edita (sem UPDATE). Só o autor remove, pela RPC `delete_check_in` (veja Pontuação); não há DELETE direto. Não existe check-in retroativo.
 
 ## Meta de Água
 
@@ -50,6 +59,16 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
 - Pontua só com 100% da meta (o trigger recusa se `water_ml` < meta). Não tem foto: o banco zera `photo_path`. Faixa gravável: 500 ml a 10 L.
 - Rascunho do dia no aparelho (`duofit:agua:<challengeId>:<user_id>`, `src/features/checkin/water/useWaterDraft.ts`).
   É apagado ao publicar e ao virar o dia.
+
+## Pesagem semanal
+
+- `weight_logs` só do dono. A semana é a **semana do desafio** (S1 começa em `start_date`, trigger
+  `weight_logs_before_write`), a mesma do push de lembrete. Não é a semana de segunda a domingo.
+- **Botão roxo da Home** (`WeightFab`, `useWeeklyWeightPrompt`): aparece só com `weekly_weight_enabled` no desafio,
+  "Lembrete semanal de pesagem" (`profiles.weekly_weight_reminder`) ligado, desafio em andamento, sem pesagem
+  na semana atual e semana não ignorada. Abre `WeeklyWeightSheet` (aceita vírgula ou ponto, 20–400 kg, `src/lib/weight.ts`).
+- "Ignorar peso desta semana" grava `duofit:peso-ignorado:<user_id>:<challengeId>:S<semana>` = `1` neste aparelho
+  (apagado no logout). Na semana seguinte o botão volta.
 
 ## Dieta 100%
 

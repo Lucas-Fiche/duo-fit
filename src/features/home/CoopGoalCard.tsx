@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, Trophy } from 'lucide-react'
 import { CoopCelebration } from '@/components/coop/CoopCelebration'
 import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
@@ -47,8 +47,8 @@ export function CoopGoalCard() {
         isLoading ? null : (
           <span className="flex items-center gap-2">
             {almostThere && (
-              <span className="rounded-full border-2 border-tertiary-line bg-tertiary-soft px-2 py-0.5 font-display text-label-sm font-extrabold text-tertiary">
-                Quase lá! 🏆
+              <span className="inline-flex items-center gap-1 rounded-full border-2 border-tertiary-line bg-tertiary-soft px-2 py-0.5 font-display text-label-sm font-extrabold text-tertiary">
+                <Trophy className="size-3.5" aria-hidden /> Quase lá!
               </span>
             )}
             <span className="tabular font-display font-extrabold text-tertiary">{percent}%</span>

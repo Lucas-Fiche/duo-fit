@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
 import { useSaveWeight } from '@/hooks/useDiary'
 import { getErrorMessage } from '@/lib/errors'
+import { parseWeight, WEIGHT_RANGE_ERROR } from '@/lib/weight'
 import type { WeightLog } from '@/types/domain'
 
 type WeightDialogProps = {
@@ -9,12 +10,6 @@ type WeightDialogProps = {
   /** Pesagem desta semana, se já existir (modo "Editar"). */
   existingLog: WeightLog | null
   onClose: () => void
-}
-
-/** Aceita "76,4" ou "76.4". */
-function parseWeight(raw: string): number | null {
-  const value = Number(raw.replace(',', '.').trim())
-  return Number.isFinite(value) && value >= 20 && value <= 400 ? Math.round(value * 10) / 10 : null
 }
 
 /** Modal para registrar o peso da semana (centralizado: tem campo de texto). */
@@ -46,7 +41,7 @@ export function WeightDialog({ weekNumber, existingLog, onClose }: WeightDialogP
           placeholder="Ex.: 76,4"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          error={touched && weight === null ? 'Informe um peso entre 20 e 400 kg' : undefined}
+          error={touched && weight === null ? WEIGHT_RANGE_ERROR : undefined}
           autoFocus
         />
         <ErrorMessage message={saveWeight.error ? getErrorMessage(saveWeight.error) : null} />

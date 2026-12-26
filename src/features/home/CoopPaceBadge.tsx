@@ -1,11 +1,11 @@
 import { Check, TrendingUp } from 'lucide-react'
-import { formatNumber } from '@/constants/activities'
-import type { CoopPace } from '@/lib/coopPace'
+import { formatPacePoints, type CoopPace } from '@/lib/coopPace'
 
 /**
- * Ritmo da meta: "No ritmo" ou quantos pontos por dia faltam ("~5,5 pts/dia",
- * curto para caber ao lado do placar da meta em telas de 375px). Texto com
- * ícone, na cor do estado (sem pílula, para não competir com o número).
+ * Ritmo da meta: "No ritmo" ou quantos pontos por dia o casal precisa somar
+ * ("Ritmo: 5 pts/dia", curto para caber ao lado do placar em 375px). Texto
+ * com ícone, na cor do estado (sem pílula, para não competir com o número).
+ * Meta batida: o card mostra "Meta batida" no lugar (nunca "0 pts/dia").
  */
 export function CoopPaceBadge({ pace }: { pace: CoopPace }) {
   if (pace.kind === 'reached') return null
@@ -24,7 +24,7 @@ export function CoopPaceBadge({ pace }: { pace: CoopPace }) {
       <TrendingUp className="size-4" aria-hidden />
       {/* Texto num nó só: dentro do flex, cada pedaço viraria um item separado pelo gap. */}
       <span className="tabular">
-        {`~${formatNumber(pace.pointsPerDay)} ${pace.pointsPerDay === 1 ? 'pt' : 'pts'}/dia`}
+        {formatPacePoints(pace.pointsPerDay)}
       </span>
     </span>
   )

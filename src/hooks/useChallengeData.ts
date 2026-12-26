@@ -60,6 +60,11 @@ const RESUME_REFRESH_MS = 30_000
  *    conexão do Realtime costuma cair em segundo plano.
  * Montado uma vez no ChallengeGate (abas + Novo Check-in).
  */
+/** Formato do cache de consultas paginadas (Feed). */
+function isPaged(data: unknown): data is { pages: unknown[][] } {
+  return typeof data === 'object' && data !== null && 'pages' in data && Array.isArray(data.pages)
+}
+
 export function useChallengeRealtime() {
   const { challenge, me } = useChallenge()
   const queryClient = useQueryClient()
@@ -71,6 +76,12 @@ export function useChallengeRealtime() {
     // O desafio mudou (ex.: o parceiro cancelou): recarrega e os guards levam ao Lobby.
     const refreshChallenge = () => queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(me.user_id) })
     // No DELETE só vem a chave da linha; sem user_id, o evento conta como do parceiro.
+    // O check-in removido está em algum dado deste desafio (lista ou páginas do Feed)?
+    const isCachedCheckIn = (id: string) =>
+      queryClient.getQueriesData({ queryKey: queryKeys.challengeData(challenge.id) }).some(([, data]) => {
+        const rows = isPaged(data) ? data.pages.flat() : Array.isArray(data) ? data : []
+        return rows.some((row) => typeof row === 'object' && row !== null && 'id' in row && row.id === id)
+      })
     const isMine = (payload: { new: object; old: object }) =>
       ('user_id' in payload.new ? payload.new.user_id : 'user_id' in payload.old ? payload.old.user_id : null) ===
       me.user_id
@@ -84,6 +95,13 @@ export function useChallengeRealtime() {
           if (!isMine(payload)) void refresh()
         },
       )
+      // Check-in removido: o Realtime não entrega DELETE em inscrição com filtro e,
+      // no DELETE, só vem o id. Por isso esta escuta não tem filtro: só recarrega se
+      // o id estiver nos dados deste desafio (Feed ou check-ins de hoje).
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'check_ins' }, (payload) => {
+        const id = 'id' in payload.old ? String(payload.old.id) : null
+        if (id && isCachedCheckIn(id)) void refresh()
+      })
       // reactions não tem challenge_id; a RLS já garante que só chegam eventos do meu desafio.
       .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, (payload) => {
         if (!isMine(payload)) void refreshFeed()

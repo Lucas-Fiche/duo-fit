@@ -8,6 +8,7 @@ import { useMyProfile } from '@/hooks/useProfile'
 import { whenIdle } from '@/lib/idle'
 import { preloadImages } from '@/lib/preloadImages'
 import { AccountLinksCard } from './AccountLinksCard'
+import { ChangelogSheet } from './ChangelogSheet'
 import { EditProfileSheet } from './EditProfileSheet'
 import { InstallAppCard } from './install/InstallAppCard'
 import { NotificationSettingsCard } from './NotificationSettingsCard'
@@ -26,6 +27,7 @@ export function ProfilePage() {
   const openEditor = () => setEditing(true)
   // Rever o tutorial: modo revisão, não mexe no registro de "visto".
   const [showTutorial, setShowTutorial] = useState(false)
+  const [showChangelog, setShowChangelog] = useState(false)
   // O mascote do Editar Perfil já fica pronto: ao abrir, ele aparece junto com o resto.
   useEffect(() => whenIdle(() => preloadImages([MASCOT_IMAGES['edit-profile'].src])), [])
 
@@ -36,10 +38,15 @@ export function ProfilePage() {
         <ProfileHeaderCard onEdit={openEditor} />
         <InstallAppCard />
         <NotificationSettingsCard />
-        <AccountLinksCard onEditProfile={openEditor} onOpenTutorial={() => setShowTutorial(true)} />
+        <AccountLinksCard
+          onEditProfile={openEditor}
+          onOpenTutorial={() => setShowTutorial(true)}
+          onOpenChangelog={() => setShowChangelog(true)}
+        />
       </main>
       {editing && profile && <EditProfileSheet profile={profile} color={me.color} onClose={() => setEditing(false)} />}
       {showTutorial && <LazyOnboarding mode="review" onClose={() => setShowTutorial(false)} />}
+      {showChangelog && <ChangelogSheet onClose={() => setShowChangelog(false)} />}
     </>
   )
 }

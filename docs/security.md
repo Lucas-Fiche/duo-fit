@@ -44,6 +44,10 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 - **Upload de foto:** compressão e recodificação em JPEG no cliente (remove EXIF/GPS, `src/lib/image.ts`).
   O caminho é `{challenge_id}/{user_id}/...` e as policies do Storage conferem a pasta do próprio usuário.
   O bucket limita tamanho e tipo (3 MB no check-in, 1 MB no avatar; JPEG/PNG/WebP).
+- **Pesagem semanal:** o botão roxo da Home lê só as pesagens do próprio usuário. "Ignorar a semana" fica no
+  aparelho como `1` (sem peso nem data) e sai no logout. Nada de peso vai para Feed, placar, convite ou consulta do parceiro.
+- **Remover check-in:** o Storage só deixa apagar foto da própria pasta. Fotos já baixadas pelo aparelho do parceiro
+  podem ficar no cache dele até o logout (o link assinado expira em 1 h).
 - **Envio duplo:** botões de envio ficam travados durante a mutation. As regras críticas (1 modalidade por dia,
   1 cutucada por dia, 1 Day Off por dia, limite de 2 membros, treino junto) têm índice único ou trava no banco.
 - **Cliente:** só a chave publicável do Supabase. **Nunca** `service_role`, senha do banco, VAPID privada,
@@ -61,13 +65,14 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 
 ## RLS, Storage e migrations
 
-Versionado em `supabase/migrations/` (17 arquivos, de `20261213000000_init.sql` a `20261229000000_private_avatars_and_invite_preview.sql`):
+Versionado em `supabase/migrations/` (18 arquivos, de `20261213000000_init.sql` a `20261230000000_delete_own_check_in.sql`):
 
 - RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
 - `profiles`: leitura própria ou de quem divide desafio (`shares_challenge_with`). UPDATE só em colunas permitidas.
 - `challenges`, `challenge_members`, `challenge_rewards`, `activities`: leitura só para membros.
   Escrita apenas por RPCs SECURITY DEFINER com `search_path = ''`.
-- `check_ins`: membros leem e cada um insere só o seu. Sem UPDATE e sem DELETE.
+- `check_ins`: membros leem e cada um insere só o seu. Sem UPDATE e sem DELETE direto: remover é só pela RPC
+  `delete_check_in` (SECURITY DEFINER), que confere `auth.uid() = user_id`, tipo atividade e desafio em andamento.
 - `reactions`: só no check-in do parceiro. Cada um apaga só as próprias.
 - `weight_logs`: SELECT/INSERT/UPDATE só do dono (UPDATE só em `weight_kg`).
 - `nudges`: remetente/destinatário leem. Insere como remetente. Só o destinatário marca `seen_at`.
@@ -77,7 +82,7 @@ Versionado em `supabase/migrations/` (17 arquivos, de `20261213000000_init.sql` 
 
 O que **não** está no repositório e precisa ser conferido:
 
-- **[Verificar no painel do Supabase]** se todas as 17 migrations foram aplicadas, na ordem, no projeto de produção.
+- **[Verificar no painel do Supabase]** se todas as 18 migrations foram aplicadas, na ordem, no projeto de produção.
 - **[Verificar no painel do Supabase]** provedores de Auth, URLs de redirecionamento permitidas, confirmação de e-mail,
   "Secure password change" e proteção contra senha vazada.
 - **[Verificar no painel do Supabase]** configuração dos buckets (privado/público, limites), conferindo se bate com as migrations.

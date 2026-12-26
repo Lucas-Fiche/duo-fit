@@ -1,3 +1,4 @@
+import { formatNumber } from '@/constants/activities'
 import { daysBetween } from './dates'
 
 export type CoopPace =
@@ -24,4 +25,14 @@ export function getCoopPace({ total, goal, startDate, endDate, today }: PaceInpu
 
   const daysLeftIncludingToday = daysBetween(today, endDate) + 1
   return { kind: 'behind', pointsPerDay: Math.ceil((goal - total) / daysLeftIncludingToday) }
+}
+
+/**
+ * Rótulo do ritmo quando o casal está atrás ("Ritmo: 5 pts/dia"). Sem til:
+ * "~5" era lido como "-5". Para trocar o texto (ex.: "Meta:"), mude só aqui.
+ */
+export const PACE_LABEL = 'Ritmo:'
+
+export function formatPacePoints(pointsPerDay: number) {
+  return `${PACE_LABEL} ${formatNumber(pointsPerDay)} ${pointsPerDay === 1 ? 'pt' : 'pts'}/dia`
 }

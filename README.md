@@ -60,6 +60,9 @@ diário de treinos com fotos, Days Off e evolução de peso.
    17. `20261229000000_private_avatars_and_invite_preview.sql` (bucket `avatars` vira privado: a foto de
        perfil só abre para a própria pessoa e o parceiro, por link temporário; a prévia do convite só
        responde com o convite aberto)
+   18. `20261230000000_delete_own_check_in.sql` (remover o próprio check-in de atividade com o desafio em
+       andamento, pela RPC `delete_check_in`: ajusta placar, Treino em Casal e Day Off; o DELETE direto
+       continua bloqueado)
    - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
    - **Opção B (CLI):**
      ```bash

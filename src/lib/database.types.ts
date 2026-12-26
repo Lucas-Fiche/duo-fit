@@ -583,6 +583,11 @@ export type Database = {
         Args: { p_challenge_id: string }
         Returns: undefined
       }
+      /** Remove o próprio check-in (migration 20261230). Devolve o caminho da foto a apagar, ou null. */
+      delete_check_in: {
+        Args: { p_check_in_id: string }
+        Returns: string | null
+      }
       get_scoreboard: {
         Args: { p_challenge_id: string }
         Returns: {

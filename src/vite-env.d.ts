@@ -16,3 +16,6 @@ interface ImportMeta {
 
 /** Identificador do build (data da publicação): troca o cache guardado a cada nova versão. */
 declare const __BUILD_ID__: string
+
+/** Versão do app ("version" do package.json), injetada pelo Vite. Use APP_VERSION de @/constants/changelog. */
+declare const __APP_VERSION__: string

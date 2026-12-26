@@ -68,10 +68,10 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - Os cartões se recalculam ao mudar a duração ou os pontos/categorias. **Personalizar valor manualmente** grava o número digitado, que não muda mais sozinho; tocar numa intensidade volta para o cálculo automático. O banco guarda só a meta final (`coop_goal_pts`).
 
 **Card na Home:**
-- Pontos do casal e meta, percentual concluído e **ritmo**: compara os pontos com o esperado para os dias que já terminaram (hoje ainda não conta). Em dia → “No ritmo”; atrás → “~X pts/dia” (pontos por dia que o casal precisa somar), contando de hoje até o último dia.
+- Pontos do casal e meta, percentual concluído e **ritmo**: compara os pontos com o esperado para os dias que já terminaram (hoje ainda não conta). Em dia → “No ritmo”; atrás → “Ritmo: X pts/dia” (pontos por dia que o casal precisa somar; sem til, para não parecer número negativo); meta batida → “Meta batida” (nunca “0 pts/dia”), contando de hoje até o último dia.
 - **Barra em 3 fatias:** pontos de cada parceiro (na cor dele) e bônus de Treino Junto (roxo), com legenda de nome e valor. Fatia com pontos tem largura mínima visível; passando de 100%, as fatias viram proporções do total e a barra fica cheia.
 - **Marcos** em 25%, 50% e 75% (pontos abaixo da barra, acendem quando ultrapassados) e o **prêmio na linha de chegada**, que ganha destaque quando a meta é batida. A mesma barra aparece na tela de resultado.
-- **Reta final e meta batida:** de 80% até antes de 100%, aparece o selo “Quase lá! 🏆” ao lado do percentual. Com 100% ou mais, o topo do card mostra a dupla de mascotes comemorando, “Vocês conseguiram! Meta cooperativa batida! 🏆” e o prêmio do casal (“Hora de aproveitar: …”). A tela de resultado repete essa comemoração quando a meta foi batida.
+- **Reta final e meta batida:** de 80% até antes de 100%, aparece o selo “Quase lá!” (com ícone de troféu) ao lado do percentual. Com 100% ou mais, o topo do card mostra a dupla de mascotes comemorando, “Vocês conseguiram! Meta cooperativa batida! 🏆” e o prêmio do casal (“Hora de aproveitar: …”). A tela de resultado repete essa comemoração quando a meta foi batida.
 
 ## Regras & Inventário
 
@@ -168,6 +168,11 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
 - Check-in de água aparece como card compacto com os litros (veja Meta de Água).
+- **Remover check-in** (estilo GymRats): no meu próprio check-in de atividade (treino ou hábito), com o desafio em andamento, aparece um botão discreto **“Remover”** (lixeira) no rodapé do card. Nunca no check-in do parceiro, no Day Off ou com o desafio encerrado. Abre a confirmação “Remover check-in?” avisando que é permanente e que pontos, Meta Cooperativa, sequência e conquistas se atualizam sozinhos; botões **“Cancelar”** e **“Sim, remover”** (vermelho, com carregamento e trava contra duplo toque). Ao remover: as reações somem junto, a foto sai do Storage, o card some do Feed e aparece o aviso “Check-in removido”; placar, Meta Cooperativa, Status de Hoje, Evolução e conquistas recarregam (no aparelho do parceiro também, pelo Realtime).
+  - Se o removido era o que valia no X1 do dia, o próximo da mesma categoria no dia passa a valer.
+  - Se era o único treino do dia e havia um Day Off estornado, o Day Off volta a valer.
+  - **Treino em Casal:** o treino do parceiro continua (vira treino individual dele, sem a foto) e o bônus de treino junto daquele dia sai da Meta Cooperativa. Nenhum check-in do parceiro é apagado.
+  - Feito pela RPC `delete_check_in` (migration `20261230000000_delete_own_check_in.sql`); o DELETE direto na tabela continua bloqueado.
 - **Conquistas no Feed:** cada conquista desbloqueada vira uma postagem, na ordem em que aconteceu (data de desbloqueio), entre os check-ins. Mostra quem desbloqueou (“Você desbloqueou”, “Maria desbloqueou” ou “Conquista do casal”, com os dois avatares), a medalha, o nome, a frase da conquista e o botão **“Ver no Livro de Conquistas”**. O fundo usa a cor de apoio da medalha.
   - Do casal: uma postagem. Individuais: uma para cada pessoa que desbloqueou.
   - Filtros: Meus e Parceiro mostram as da pessoa + as do casal; Treinos Juntos, só as do casal.
@@ -221,6 +226,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - Pesagem semanal opcional (ligada no Setup). Uma por semana (S1, S2… a partir do início); pode corrigir na mesma semana.
 - **O peso é privado:** só a própria pessoa vê o seu (RLS em `weight_logs`).
+- **Botão roxo na Home:** botão redondo roxo com uma balança, no canto inferior direito (mesmo tamanho do botão do Livro de Conquistas), aparece só quando: o desafio tem pesagem semanal, o interruptor “Lembrete semanal de pesagem” do Perfil está ligado, o desafio está em andamento, falta o peso da **semana do desafio** atual (S1 começa no dia do início, como o push de lembrete — não é semana de segunda a domingo) e a semana não foi ignorada neste aparelho. Abre “Hora de registrar seu peso”, com aviso de privacidade (cadeado, “Só você vê o seu peso”), campo que aceita vírgula ou ponto (20 a 400 kg, erro na hora), **“Salvar peso”** (roxo) e **“Ignorar peso desta semana”**. Depois de salvar ou ignorar, o botão some até a semana seguinte; salvar também atualiza a meta de água. O “ignorar” fica guardado no aparelho e é apagado ao sair da conta.
 - Banner “Pesagem semanal” aparece enquanto o peso da semana atual não foi registrado; depois vira “registrado · Editar”. Não aparece depois que o desafio termina. A pesagem também define a meta de água (veja Meta de Água); o link `/diario?aba=evolucao&peso=1` abre a folha de peso direto.
 - Gráfico de peso só com a linha da própria pessoa, na cor dela. O botão de olho esconde os valores (preferência lembrada no aparelho).
 - Consistência Semanal: dias com treino por semana, casal lado a lado, nas últimas 4 semanas. Cada pessoa mantém sempre a sua cor.
@@ -279,6 +285,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   - **Outros navegadores** (Firefox, Samsung Internet, Safari do Mac…): instrução pelo menu, conforme o aparelho. No Android: “Abra o menu do navegador (⋮ ou ☰) e toque em ‘Instalar app’ ou ‘Adicionar à tela inicial’”. No computador: “procure ‘Instalar DuoFit’ ou ‘Instalar app’ (no Mac, ‘Adicionar ao Dock’)”. O Safari só é citado no iPhone/iPad (`isIos`); Chrome/Edge/Firefox de computador que se apresentam como Mac com toque não contam como iPad.
   - **Já instalado:** aberto pelo ícone, o card não aparece; logo depois de instalar pela aba do navegador, ele confirma “DuoFit instalado!”.
 - **Ver tutorial** (em Conta e Desafio): reabre o tutorial desde o 1º slide, em modo revisão (veja Tutorial).
+- **Versões e novidades** (em Conta e Desafio, entre “Ver tutorial” e “Sair da conta”): mostra a versão do app (ex.: “v1.0.0”, vinda do `package.json`) e abre um modal com as versões da mais nova para a mais antiga; a atual leva o selo “Versão atual”. Cada mudança tem uma etiqueta: Novidade, Melhoria ou Correção (`src/constants/changelog.ts`).
 - O topo é um card branco com foto, nome e e-mail; a cor da pessoa aparece só no anel da foto e no botão de editar. O código do convite só aparece enquanto falta o parceiro. A tela tem um único título principal (“Perfil & Ajustes”); o nome da pessoa é um subtítulo.
 - **Histórico de desafios** (`/historico`, também no Lobby; vindo do Perfil, a navegação inferior continua na tela): desafios que já passaram da data final, com o placar final, quem venceu o X1 (ou empate) e se a meta do casal foi batida. Desafios cancelados (na sala de espera ou em andamento) não aparecem.
 
@@ -328,13 +335,13 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 ## Atualização ao vivo
 
-- Enquanto o app está aberto nas abas principais, novos check-ins, estornos de Day Off e cutucadas
+- Enquanto o app está aberto nas abas principais, novos check-ins, check-ins removidos, estornos de Day Off e cutucadas
   chegam pelo Supabase Realtime e recarregam placar, meta e Status de Hoje automaticamente.
   Reações do parceiro recarregam só o Feed. Ao voltar ao app depois de 30 s em segundo plano, os dados
   do desafio recarregam (a conexão ao vivo pode ter caído).
 - **Último dado salvo no aparelho:** o app guarda no navegador os últimos dados carregados (por até 24 h)
   e os mostra na hora ao reabrir, já recarregando do banco em segundo plano. O que mudou aparece em
-  seguida. Ao sair da conta esses dados são apagados (junto com o rascunho de água, as conquistas já comemoradas e a opção de esconder o peso), então outra pessoa no mesmo aparelho nunca vê
+  seguida. Ao sair da conta esses dados são apagados (junto com o rascunho de água, as conquistas já comemoradas, as semanas de pesagem ignoradas e a opção de esconder o peso), então outra pessoa no mesmo aparelho nunca vê
   dados da conta anterior. Uma versão nova do app descarta o que estava salvo.
 
 ## Card para compartilhar (Stories)

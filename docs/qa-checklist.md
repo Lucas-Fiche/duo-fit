@@ -33,11 +33,18 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Instalação: o Safari aparece **só** no iPhone/iPad. Android e desktop mostram a instrução pelo menu.
 - [ ] Modais com teclado aberto (peso, editar perfil) ficam acima do teclado. Folhas respeitam a safe-area.
 - [ ] Nenhum texto visível com "X1".
+- [ ] Perfil → "Versões e novidades" com o selo da versão de `package.json`; o modal lista as versões e marca "Versão atual".
+- [ ] Meta Cooperativa atrás do ritmo mostra "Ritmo: X pts/dia" (sem til, cabe em 375px); batida mostra "Meta batida".
+- [ ] Remover check-in: botão só nos meus cards (nunca no do parceiro, nunca com o desafio encerrado); confirmação com
+  "Cancelar"/"Sim, remover"; duplo toque manda uma remoção só; aviso "Check-in removido"; placar, meta, Status de Hoje e
+  Evolução atualizam. Treino em Casal: o treino do parceiro continua e o bônus do dia sai.
+- [ ] Botão roxo de peso na Home: aparece só com lembrete ligado e sem peso na semana do desafio; some depois de salvar
+  ou de "Ignorar peso desta semana" (inclusive após recarregar) e volta na semana seguinte; não cobre os botões do Status de Hoje.
 
 ## Cache, privacidade e acessibilidade
 
 - [ ] Sair da conta e entrar com outra no mesmo navegador: nenhum dado ou foto da conta anterior aparece, e o
-  `localStorage` não guarda mais rascunho de água, conquistas vistas nem "esconder peso".
+  `localStorage` não guarda mais rascunho de água, conquistas vistas, semanas de peso ignoradas nem "esconder peso".
 - [ ] Fotos de perfil abrem por link assinado (`/object/sign/avatars/`) e o console não mostra violação de CSP
   (Home, Check-in, Login com o botão do Google, Perfil).
 - [ ] O parceiro não vê peso, e-mail nem configurações do usuário atual (conferir Feed, Evolução, Resultado e prévia de convite).

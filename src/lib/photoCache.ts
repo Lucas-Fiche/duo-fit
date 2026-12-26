@@ -26,6 +26,13 @@ export function photoCacheKey(url: string): string {
   return key.href
 }
 
+/** Esquece uma foto guardada neste aparelho (ex.: check-in removido). */
+export async function forgetCachedPhoto(url: string): Promise<void> {
+  if (!('caches' in globalThis)) return
+  const cache = await caches.open(PHOTO_CACHE_NAME)
+  await cache.delete(photoCacheKey(url))
+}
+
 /** Apaga as fotos guardadas (ao sair da conta, para não ficarem no aparelho). */
 export async function clearPhotoCache(): Promise<void> {
   if ('caches' in globalThis) await caches.delete(PHOTO_CACHE_NAME)

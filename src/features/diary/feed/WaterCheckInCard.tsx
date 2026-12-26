@@ -4,12 +4,17 @@ import { ActivityIcon, Card } from '@/components/ui'
 import { formatLiters } from '@/constants/water'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
 import { CheckInCardHeader } from './CheckInCardHeader'
-import { ReactionBar } from './ReactionBar'
+import { FeedCardFooter } from './FeedCardFooter'
 
-type WaterCheckInCardProps = { item: FeedItem; author: MemberWithProfile; isMine: boolean }
+type WaterCheckInCardProps = {
+  item: FeedItem
+  author: MemberWithProfile
+  isMine: boolean
+  onRemove?: (item: FeedItem) => void
+}
 
 /** Card compacto da Meta de Água no Feed: litros bebidos em destaque (a água não tem foto). */
-export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, isMine }: WaterCheckInCardProps) {
+export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, isMine, onRemove }: WaterCheckInCardProps) {
   return (
     <Card className="flex flex-col gap-3">
       <CheckInCardHeader item={item} author={author} isMine={isMine} />
@@ -32,7 +37,7 @@ export const WaterCheckInCard = memo(function WaterCheckInCard({ item, author, i
       {item.caption && <p className="text-body-md text-pretty text-on-surface">{item.caption}</p>}
 
       <div className="border-t-2 border-stroke pt-3 empty:hidden">
-        <ReactionBar checkInId={item.id} reactions={item.reactions} isMine={isMine} />
+        <FeedCardFooter item={item} isMine={isMine} onRemove={onRemove} />
       </div>
     </Card>
   )

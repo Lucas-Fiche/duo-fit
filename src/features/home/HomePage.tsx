@@ -1,19 +1,26 @@
 import { CalendarDays } from 'lucide-react'
+import { useState } from 'react'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { cn } from '@/lib/cn'
 import { getTimingLabel } from '@/lib/challengeTiming'
 import { CoopGoalCard } from './CoopGoalCard'
 import { LastDayBanner } from './LastDayBanner'
 import { NudgeBanner } from './NudgeBanner'
 import { ScoreboardCard } from './ScoreboardCard'
 import { TodayStatusCard } from './TodayStatusCard'
+import { useWeeklyWeightPrompt } from './useWeeklyWeightPrompt'
+import { WeeklyWeightSheet } from './WeeklyWeightSheet'
+import { WeightFab } from './WeightFab'
 
 /** Home — Painel do desafio. */
 export function HomePage() {
   const { challenge } = useChallenge()
   const timing = useChallengeTiming()
+  const weightPrompt = useWeeklyWeightPrompt()
+  const [weightOpen, setWeightOpen] = useState(false)
 
   return (
     <>
@@ -28,7 +35,8 @@ export function HomePage() {
           </span>
         }
       />
-      <main className="flex flex-col gap-7 px-4 pt-1">
+      {/* Com o botão de peso, pb-20 deixa os botões do Status de Hoje rolarem para cima dele. */}
+      <main className={cn('flex flex-col gap-7 px-4 pt-1', weightPrompt.visible && 'pb-20')}>
         <FlashMessage />
         <LastDayBanner />
         <NudgeBanner />
@@ -36,6 +44,17 @@ export function HomePage() {
         <CoopGoalCard />
         <TodayStatusCard />
       </main>
+      {weightPrompt.visible && <WeightFab onOpen={() => setWeightOpen(true)} />}
+      {weightOpen && (
+        <WeeklyWeightSheet
+          weekNumber={weightPrompt.weekNumber}
+          onClose={() => setWeightOpen(false)}
+          onIgnore={() => {
+            weightPrompt.ignoreThisWeek()
+            setWeightOpen(false)
+          }}
+        />
+      )}
     </>
   )
 }
