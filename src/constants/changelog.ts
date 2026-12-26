@@ -4,7 +4,8 @@
  * Como publicar uma versão nova:
  * 1. Suba o "version" do package.json (ex.: 1.0.0 → 1.1.0). É a fonte única:
  *    o Vite injeta o valor em APP_VERSION.
- * 2. Adicione um bloco NOVO no TOPO de CHANGELOG com a mesma versão.
+ * 2. Adicione um bloco NOVO no TOPO de CHANGELOG com a mesma versão e a
+ *    data do lançamento no horário local, em ISO ("2026-12-25").
  * Textos para quem usa o app: curtos, sem termos técnicos.
  */
 
@@ -13,10 +14,17 @@ export const APP_VERSION = __APP_VERSION__
 
 export type ChangeKind = 'Novidade' | 'Melhoria' | 'Correção'
 
+/** Ordem e títulos dos grupos dentro de cada versão (só aparecem os que têm itens). */
+export const CHANGE_GROUPS: { kind: ChangeKind; title: string }[] = [
+  { kind: 'Novidade', title: 'Novidades' },
+  { kind: 'Melhoria', title: 'Melhorias' },
+  { kind: 'Correção', title: 'Correções' },
+]
+
 export type ChangelogEntry = {
   version: string
-  /** Data de referência, já em pt-BR (ex.: "26/12/2026"). */
-  date?: string
+  /** Data do lançamento no horário local, em ISO (AAAA-MM-DD). */
+  date?: `${number}-${number}-${number}`
   title: string
   changes: { kind: ChangeKind; text: string }[]
 }
@@ -25,7 +33,7 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.0.0',
-    date: '26/12/2026',
+    date: '2026-12-25',
     title: 'Lançamento inicial do DuoFit',
     changes: [
       { kind: 'Novidade', text: 'Desafio a dois com Placar Competitivo e Meta Cooperativa do casal, com prêmios para cada um.' },
@@ -34,9 +42,18 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Novidade', text: 'Hábitos diários: Meta de Água em garrafinhas e Dieta 100% com foto ou print.' },
       { kind: 'Novidade', text: 'Diário com feed do casal, reações, cutucadas e gráficos de evolução.' },
       { kind: 'Novidade', text: 'Livro de Conquistas com 12 medalhas por desafio e card para compartilhar nos Stories.' },
-      { kind: 'Novidade', text: 'Pesagem semanal privada: só você vê o seu peso, e ele define a sua meta de água.' },
+      { kind: 'Novidade', text: 'Pesagem semanal privada: seus registros geram um índice de evolução e ajustam sua meta de água. Só você vê.' },
       { kind: 'Novidade', text: 'Remover um check-in seu durante o desafio, com placar e meta atualizados na hora.' },
       { kind: 'Melhoria', text: 'Instalação na tela inicial, notificações no celular e tutorial de primeiro acesso.' },
     ],
   },
 ]
+
+/**
+ * "2026-12-25" → "25/12/2026". Parse manual de propósito: new Date("2026-12-25")
+ * é lido como meia-noite UTC e, no Brasil, viraria o dia anterior.
+ */
+export function formatChangelogDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-')
+  return `${day}/${month}/${year}`
+}

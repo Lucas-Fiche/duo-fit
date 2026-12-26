@@ -33,7 +33,8 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Instalação: o Safari aparece **só** no iPhone/iPad. Android e desktop mostram a instrução pelo menu.
 - [ ] Modais com teclado aberto (peso, editar perfil) ficam acima do teclado. Folhas respeitam a safe-area.
 - [ ] Nenhum texto visível com "X1".
-- [ ] Perfil → "Versões e novidades" com o selo da versão de `package.json`; o modal lista as versões e marca "Versão atual".
+- [ ] Perfil → "Versões e novidades" com o selo da versão de `package.json`; o modal lista as versões
+  agrupadas (Novidades/Melhorias/Correções, sem pílula por item), marca a atual com "• Atual" e mostra a data local certa.
 - [ ] Meta Cooperativa atrás do ritmo mostra "Ritmo: X pts/dia" (sem til, cabe em 375px); batida mostra "Meta batida".
 - [ ] Remover check-in: botão só nos meus cards (nunca no do parceiro, nunca com o desafio encerrado); confirmação com
   "Cancelar"/"Sim, remover"; duplo toque manda uma remoção só; aviso "Check-in removido"; placar, meta, Status de Hoje e

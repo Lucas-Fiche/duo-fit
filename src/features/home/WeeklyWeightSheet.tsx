@@ -6,13 +6,15 @@ import { getErrorMessage } from '@/lib/errors'
 import { parseWeight, WEIGHT_RANGE_ERROR } from '@/lib/weight'
 
 type WeeklyWeightSheetProps = {
-  weekNumber: number
   onClose: () => void
   onIgnore: () => void
 }
 
-/** Modal do botão roxo: registra o peso que falta nesta semana (ou ignora a semana). */
-export function WeeklyWeightSheet({ weekNumber, onClose, onIgnore }: WeeklyWeightSheetProps) {
+/**
+ * Modal do botão roxo: registra o peso que falta nesta semana (ou ignora a
+ * semana). O "índice de evolução" é a linha de peso da aba Evolução.
+ */
+export function WeeklyWeightSheet({ onClose, onIgnore }: WeeklyWeightSheetProps) {
   const [value, setValue] = useState('')
   const [touched, setTouched] = useState(false)
   const saveWeight = useSaveWeight()
@@ -28,15 +30,22 @@ export function WeeklyWeightSheet({ weekNumber, onClose, onIgnore }: WeeklyWeigh
 
   return (
     <Sheet
-      title="Hora de registrar seu peso"
-      description={`Ainda falta o seu peso desta semana (semana ${weekNumber} do desafio).`}
+      title="Peso da semana"
       onClose={onClose}
       variant="center"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <p className="flex items-start gap-2 rounded-2xl border-2 border-tertiary-line bg-tertiary-soft p-3 text-body-sm text-on-surface">
+        <p className="text-body-md text-on-surface-variant">
+          Você ainda não lançou seu peso nesta semana. Os pesos registrados toda semana
+          servem para montar um <strong className="font-bold text-on-surface">índice de evolução</strong> pessoal,
+          ajudando você a acompanhar seu progresso ao longo do tempo, além de ajustar sua meta diária de água.
+        </p>
+        <p className="flex items-start gap-2.5 rounded-2xl bg-tertiary-soft p-3 text-body-sm text-on-surface">
           <Lock className="mt-0.5 size-4 shrink-0 text-tertiary" aria-hidden />
-          <span>Só você vê o seu peso. Seu parceiro não tem acesso a ele.</span>
+          <span>
+            <strong className="font-bold">100% privado:</strong> seu peso e seu índice de evolução ficam visíveis
+            apenas para você. Seu parceiro não tem acesso a esses dados.
+          </span>
         </p>
         <TextField
           label="Peso (kg)"
@@ -53,9 +62,15 @@ export function WeeklyWeightSheet({ weekNumber, onClose, onIgnore }: WeeklyWeigh
           <Button type="submit" variant="cooperative" fullWidth isLoading={saveWeight.isPending}>
             Salvar peso
           </Button>
-          <Button type="button" variant="ghost" fullWidth disabled={saveWeight.isPending} onClick={onIgnore}>
+          {/* Secundário em texto discreto: não compete com "Salvar peso". */}
+          <button
+            type="button"
+            disabled={saveWeight.isPending}
+            onClick={onIgnore}
+            className="min-h-11 rounded-full px-4 font-display text-label-lg font-extrabold text-on-surface-variant underline-offset-4 hover:underline disabled:opacity-50"
+          >
             Ignorar peso desta semana
-          </Button>
+          </button>
         </div>
       </form>
     </Sheet>

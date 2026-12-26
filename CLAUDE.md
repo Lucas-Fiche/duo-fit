@@ -86,8 +86,8 @@ Não existe rota `/admin`.
 - Para lançar uma versão: (1) suba `version` no `package.json` (correção → 1.0.1, novidade → 1.1.0, quebra → 2.0.0),
   rodando `npm version <x.y.z> --no-git-tag-version` para manter o `package-lock.json` igual;
   (2) adicione um bloco **no topo** de `CHANGELOG` em `src/constants/changelog.ts` com `version` igual,
-  `date` (DD/MM/AAAA), `title` e `changes` (`kind`: `'Novidade' | 'Melhoria' | 'Correção'`, texto curto em PT-BR
-  e voltado ao usuário, sem termos técnicos nem "X1"). O selo "Versão atual" é automático.
+  `date` em ISO local (`'AAAA-MM-DD'`, exibida como DD/MM/AAAA por `formatChangelogDate`), `title` e `changes` (`kind`: `'Novidade' | 'Melhoria' | 'Correção'`, texto curto em PT-BR
+  e voltado ao usuário, sem termos técnicos nem "X1"). O indicador "Atual" e os grupos são automáticos.
 
 ## Documentação (`docs/`)
 

@@ -1,12 +1,19 @@
-import { Button, Sheet } from '@/components/ui'
-import { APP_VERSION, CHANGELOG, type ChangeKind, type ChangelogEntry } from '@/constants/changelog'
+import { Button, cardClasses, Sheet } from '@/components/ui'
+import {
+  APP_VERSION,
+  CHANGE_GROUPS,
+  CHANGELOG,
+  formatChangelogDate,
+  type ChangeKind,
+  type ChangelogEntry,
+} from '@/constants/changelog'
 import { cn } from '@/lib/cn'
 
-/** Cor da etiqueta de cada tipo de mudança (texto + fundo + borda). */
-const KIND_STYLES: Record<ChangeKind, string> = {
-  Novidade: 'border-tertiary-line bg-tertiary-soft text-tertiary',
-  Melhoria: 'border-teal-line bg-secondary-soft text-secondary',
-  Correção: 'border-coral-line bg-primary-soft text-primary',
+/** Cor do marcador de cada grupo: roxo, turquesa e coral. */
+const MARKER_COLORS: Record<ChangeKind, string> = {
+  Novidade: 'bg-tertiary',
+  Melhoria: 'bg-secondary',
+  Correção: 'bg-primary',
 }
 
 /** Perfil → "Versões e novidades": todas as versões, da mais recente para a mais antiga. */
@@ -34,41 +41,48 @@ export function ChangelogSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
+/** Card neutro de uma versão; a atual ganha só um filete roxo no topo e o "Atual". */
 function VersionCard({ entry, isCurrent }: { entry: ChangelogEntry; isCurrent: boolean }) {
   return (
-    <article
-      className={cn(
-        'flex flex-col gap-3 rounded-2xl border-2 border-b-4 p-4',
-        isCurrent ? 'border-tertiary-line bg-surface-container-lowest' : 'border-stroke bg-surface-container-lowest',
-      )}
-    >
-      <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
+    <article className={cardClasses({ className: 'relative flex flex-col gap-4 overflow-hidden p-4' })}>
+      {isCurrent && <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-tertiary" />}
+      <header className="flex flex-col gap-0.5">
+        <div className="flex items-baseline gap-2">
           <h3 className="font-display text-title-md font-extrabold text-on-surface tabular-nums">v{entry.version}</h3>
           {isCurrent && (
-            <span className="rounded-full bg-tertiary px-2 py-0.5 font-display text-label-sm font-extrabold text-white">
-              Versão atual
+            <span className="inline-flex items-center gap-1.5 self-center font-display text-xs font-bold text-tertiary">
+              <span aria-hidden className="size-2 rounded-full bg-tertiary" />
+              Atual
             </span>
           )}
-          {entry.date && <span className="ml-auto text-body-sm text-on-surface-variant tabular-nums">{entry.date}</span>}
+          {entry.date && (
+            <time dateTime={entry.date} className="ml-auto text-body-sm text-on-surface-variant tabular-nums">
+              {formatChangelogDate(entry.date)}
+            </time>
+          )}
         </div>
         <p className="font-display text-body-md font-bold text-on-surface">{entry.title}</p>
       </header>
-      <ul className="flex flex-col gap-2.5">
-        {entry.changes.map((change) => (
-          <li key={change.text} className="flex items-start gap-2 text-body-md text-on-surface">
-            <span
-              className={cn(
-                'mt-px shrink-0 rounded-full border-2 px-1.5 py-px font-display text-[11px] leading-4 font-extrabold',
-                KIND_STYLES[change.kind],
-              )}
-            >
-              {change.kind}
-            </span>
-            <span>{change.text}</span>
-          </li>
-        ))}
-      </ul>
+
+      {CHANGE_GROUPS.map(({ kind, title }) => {
+        const items = entry.changes.filter((change) => change.kind === kind)
+        if (items.length === 0) return null
+        return (
+          <section key={kind} className="flex flex-col gap-2">
+            <h4 className="font-display text-[11px] font-bold tracking-wider text-on-surface-variant uppercase">
+              {title}
+            </h4>
+            <ul className="flex flex-col gap-2">
+              {items.map((change) => (
+                <li key={change.text} className="flex items-start gap-2.5 text-body-md text-on-surface">
+                  <span aria-hidden className={cn('mt-2 size-1.5 shrink-0 rounded-full', MARKER_COLORS[kind])} />
+                  <span>{change.text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
     </article>
   )
 }

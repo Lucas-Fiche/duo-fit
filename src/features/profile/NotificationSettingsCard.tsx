@@ -64,7 +64,7 @@ export function NotificationSettingsCard() {
             {challenge.weekly_weight_enabled && (
               <SettingRow
                 title="Lembrete semanal de pesagem"
-                description="Lembrar de registrar o peso da semana"
+                description="Lembrar de registrar o peso para acompanhar sua evolução"
                 control={
                   <Toggle
                     label="Lembrete semanal de pesagem"

@@ -57,7 +57,10 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   com `danger` ("Sim, remover", `isLoading`, trava contra duplo toque) + `tonal` ("Cancelar") (`RemoveCheckInSheet`).
 - **Aviso curto:** `Toast` (`src/components/ui/Toast.tsx`), pílula verde acima da navegação que some em 3 s.
 - **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
-  selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet` (versões da mais nova para a mais antiga, selo "Versão atual").
+  selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet`: um card neutro por versão (mais nova primeiro), sem pílula
+  por item. A atual tem só um filete roxo no topo e "• Atual" em texto roxo. Os itens ficam agrupados em Novidades,
+  Melhorias e Correções (subtítulo `text-[11px]` em caixa alta, sem fundo) com um marcador de 6px (roxo, turquesa, coral).
+  A data é guardada em ISO e formatada à mão (`formatChangelogDate`), sem `new Date()`, para não voltar um dia no fuso do Brasil.
 - **Modais:** `src/components/ui/Sheet.tsx`.
   - `variant="sheet"` (sem campo de texto): sobe de baixo, `max-h-[90dvh]`, com `safe-area-inset-bottom`.
   - `variant="center"` (com campo de texto): presa ao `visualViewport` (`useVisualViewport`), fica acima do teclado e fecha por "X" ou Esc.

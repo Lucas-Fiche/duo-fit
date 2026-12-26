@@ -47,7 +47,6 @@ export function HomePage() {
       {weightPrompt.visible && <WeightFab onOpen={() => setWeightOpen(true)} />}
       {weightOpen && (
         <WeeklyWeightSheet
-          weekNumber={weightPrompt.weekNumber}
           onClose={() => setWeightOpen(false)}
           onIgnore={() => {
             weightPrompt.ignoreThisWeek()
