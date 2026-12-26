@@ -40,6 +40,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Novidade', text: 'Diário e Evolução do duelo, com filtro “Meu Casal” e gráficos por casal ou por pessoa.' },
       { kind: 'Novidade', text: 'Dois desafios ao mesmo tempo: um Duelo no Casal e um Duelo entre Casais. Troque pelo botão no topo da tela.' },
       { kind: 'Novidade', text: 'O mesmo check-in pode valer nos dois desafios, com os pontos de cada um.' },
+      { kind: 'Melhoria', text: 'Treino em Casal de cara nova no Diário: card rosa com dois corações que se encontram no topo.' },
       { kind: 'Melhoria', text: 'Criar desafio ficou em duas etapas: primeiro a modalidade, depois as regras.' },
       { kind: 'Melhoria', text: 'Litros de água e motivo do Day Off continuam só entre você e seu par, mesmo jogando contra outro casal.' },
     ],

@@ -35,8 +35,12 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Card tátil:** `cardClasses({ tone })` em `src/components/ui/cardStyles.ts`, com `rounded-2xl border-2 border-b-4`.
   Tons: `default`, `coral`, `teal`, `blue`, `cooperative`, `danger`. Botões usam `press-3d` (sombra de base que afunda no toque),
   com variantes em `src/components/ui/buttonStyles.ts`.
-- **Card Treino em Casal (Feed):** degradê coral → magenta → roxo, borda branca translúcida e base roxa funda
-  (`src/features/diary/feed/CheckInCard.tsx`). Por cima vai o selo 3D `src/assets/brand/selo-treino-casal.webp`. O texto sobre o degradê fica branco ou em pílula.
+- **Card Treino em Casal (Feed):** rosa claro (`pink-soft` → `pink-tint`), borda `pink-accent` e base `pink-shade`
+  (`src/features/diary/feed/CheckInCard.tsx`), com os textos nas cores normais e o selo 3D `src/assets/brand/selo-treino-casal.webp`.
+  `CoupleHearts`: dois corações dão 3 voltas na borda, um para cada lado, e param juntos no topo.
+- **Animação de destaque tem fim:** dá algumas voltas (10 s) e para; nada gira sem parar. Começa quando o elemento aparece na tela
+  (`useSeen` + classe `is-running`) e o estado sem animação é o final, usado também com `prefers-reduced-motion`. O que anda por
+  fora do card fica num pai com `contain: layout`, senão a página muda de altura e rola sozinha.
 - **Barras horizontais brilhantes (Home):** trilha + `ProgressGloss` (`src/components/ui/ProgressGloss.tsx`,
   `progressStyles.ts`). É um fio branco a 35% no topo do trecho preenchido, que some em trechos curtos.
   Usado na Meta Cooperativa e no cabo de guerra (`TugOfWarBar.tsx`).
@@ -54,8 +58,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma
   com uma linha por pessoa, mais a do bônus quando houver (`TeamBreakdown`, também no Resultado). O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
-- **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo que dá a volta na borda e um
-  halo que respira (`.prize-shine` / `.prize-glow`; param com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.
+- **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo que dá 3 voltas na borda e some
+  (`.prize-shine`); depois fica só o halo, que respira de leve (`.prize-glow`; parado com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.
 - **Cabo de guerra entre casais** (`TugOfWarTeams`): o único componente para as duas duplas, usado na Home, na Sala de espera (`right={null}`
   mostra o quadro "?") e na Etapa 1 da criação (`longRope`). As duplas não trazem a corda que sai da mão: uma corda só (`TugRope`,
   `tug-rope.webp`) passa por trás das duas, então não há emenda nem diferença de espessura, em qualquer par e com espelhamento.
@@ -81,8 +85,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   base `tertiary-shade`, ícone `Scale`, entra com `medal-pop`, desligado com movimento reduzido). A tela com FAB ganha
   padding inferior (`pb-16`/`pb-20`) para o último botão rolar acima dele.
 - **Ações destrutivas:** escondidas num menu "⋮" (`MoreVertical`, 36px, `CheckInMenu`) no canto do cabeçalho do card,
-  ao lado dos pontos: cinza (`text-outline`) no card branco, `text-white/80` + `hover:bg-black/20` no degradê do Treino
-  em Casal. O menu é um card tátil pequeno (`z-30`, `min-w-[180px]`) com o item vermelho "Remover check-in" (`Trash2`);
+  ao lado dos pontos: cinza (`text-outline`) em todos os cards. O menu é um card tátil pequeno (`z-30`, `min-w-[180px]`) com o item vermelho "Remover check-in" (`Trash2`);
   fecha ao tocar fora, com Esc, ao rolar ou ao escolher. A ação passa por confirmação em `Sheet` com `danger`
   ("Sim, remover", `isLoading`, trava contra duplo toque) + `tonal` ("Cancelar") (`RemoveCheckInSheet`). Sem botão fixo no rodapé.
 - **Aviso curto:** `showToast(texto)` (`src/lib/toast.ts`) + `ToastHost` (montado uma vez no `RootLayout`). Pílula verde no

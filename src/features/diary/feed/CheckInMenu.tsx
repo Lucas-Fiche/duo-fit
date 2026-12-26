@@ -1,11 +1,8 @@
 import { MoreVertical, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { cn } from '@/lib/cn'
 
 type CheckInMenuProps = {
   onRemove: () => void
-  /** Card de Treino em Casal (degradê): ícone branco. */
-  onColor?: boolean
 }
 
 /**
@@ -13,7 +10,7 @@ type CheckInMenuProps = {
  * fora, com Esc, ao rolar a tela ou ao escolher. A remoção em si passa pela
  * confirmação do FeedList.
  */
-export function CheckInMenu({ onRemove, onColor = false }: CheckInMenuProps) {
+export function CheckInMenu({ onRemove }: CheckInMenuProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -52,12 +49,7 @@ export function CheckInMenu({ onRemove, onColor = false }: CheckInMenuProps) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
-        className={cn(
-          'flex size-9 items-center justify-center rounded-full transition-colors',
-          onColor
-            ? 'text-white/80 hover:bg-black/20 hover:text-white'
-            : 'text-outline hover:bg-surface-container hover:text-on-surface-variant',
-        )}
+        className="flex size-9 items-center justify-center rounded-full text-outline transition-colors hover:bg-surface-container hover:text-on-surface-variant"
       >
         <MoreVertical className="size-5" aria-hidden />
       </button>

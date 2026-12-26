@@ -53,6 +53,15 @@
   --color-gold-tint: #ffeebd;
   --color-gold-line: #fbe2a4;
 
+  /* Rosa: card do Treino em Casal no Feed.
+     pink → ícones e texto (AA sobre o rosa claro); accent → borda e corações */
+  --color-pink: #be185d;
+  --color-pink-accent: #db2777;
+  --color-pink-shade: #a3154f;
+  --color-pink-soft: #fff3f8;
+  --color-pink-tint: #ffe3ee;
+  --color-pink-line: #f9c6da;
+
   /* Água: Meta de Hidratação (azul, distinto do teal do parceiro).
      water → ícones, texto e garrafa cheia (AA sobre o branco) */
   --color-water: #0369a1;
@@ -428,18 +437,26 @@
   }
 }
 
-/* Prêmio do Duelo: um reflexo dá a volta na borda (.prize-shine) e um halo
-   dourado respira em volta do card (.prize-glow). Só transform e opacity: leve. */
+/* Prêmio do Duelo: quando aparece na tela, um reflexo dá 3 voltas na borda e some
+   (.prize-shine); o halo dourado continua respirando de leve (.prize-glow).
+   Só transform e opacity: leve. */
 @keyframes prize-spin {
-  to {
-    transform: translate(-50%, -50%) rotate(1turn);
+  0% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(3turn);
   }
 }
 
 @keyframes prize-breathe {
   0%,
   100% {
-    opacity: 0.35;
+    opacity: 0.45;
   }
   50% {
     opacity: 1;
@@ -454,6 +471,7 @@
   width: 110%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
+  opacity: 0;
   background: conic-gradient(
     transparent 0 12%,
     var(--color-gold) 20%,
@@ -465,7 +483,10 @@
     var(--color-gold) 80%,
     transparent 88%
   );
-  animation: prize-spin 5s linear infinite;
+}
+
+.prize-shine.is-running::before {
+  animation: prize-spin 10s cubic-bezier(0.3, 0.2, 0.4, 1);
 }
 
 .prize-glow::before {
@@ -474,12 +495,98 @@
   inset: 0;
   border-radius: inherit;
   box-shadow: 0 0 16px 2px rgb(242 169 0 / 0.38);
-  animation: prize-breathe 2.5s ease-in-out infinite;
+  animation: prize-breathe 3.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .prize-shine::before,
+  .prize-shine.is-running::before,
   .prize-glow::before {
+    animation: none;
+  }
+}
+
+/* Treino em Casal: dois corações correm pela borda do card, um para cada lado,
+   dão 3 voltas e param juntos no topo (--rest). A distância conta a partir do
+   fim do canto superior esquerdo; 100% = uma volta inteira. Navegador sem
+   offset-path e "reduzir movimento": já aparecem parados no topo.
+   Quem anda é uma camada do tamanho do card, com o coração na ponta dela: assim
+   o caminho tem a medida certa em qualquer navegador. */
+.couple-hearts {
+  position: absolute;
+  inset: -1px -1px -3px;
+  container-type: size;
+  /* As camadas que andam saem do card: sem isto, a página cresceria e rolaria sozinha. */
+  contain: layout;
+  pointer-events: none;
+}
+
+.couple-heart {
+  --side: -9px;
+  --turns: -300%;
+  --tilt: -10deg;
+  position: absolute;
+  inset: 0;
+  translate: calc(50% + var(--side));
+}
+
+.couple-heart > svg {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: 18px;
+  height: 18px;
+  rotate: var(--tilt);
+  color: var(--color-pink-accent);
+  fill: currentColor;
+  stroke: #fff;
+  stroke-width: 2.5;
+  paint-order: stroke;
+}
+
+.couple-heart:last-child {
+  --side: 9px;
+  --turns: 300%;
+  --tilt: 10deg;
+}
+
+@keyframes couple-lap {
+  from {
+    offset-distance: calc(var(--rest) + var(--turns));
+  }
+  to {
+    offset-distance: var(--rest);
+  }
+}
+
+/* "Batidinha" quando os dois se encontram. */
+@keyframes couple-meet {
+  50% {
+    scale: 1.35;
+  }
+}
+
+@supports (offset-path: inset(0 round 24px)) {
+  .couple-heart {
+    --rest: calc(50cqw - 24px + var(--side));
+    translate: none;
+    offset-anchor: 0 0;
+    offset-path: inset(0 round 24px);
+    offset-rotate: 0deg;
+    offset-distance: var(--rest);
+  }
+
+  .is-running .couple-heart {
+    animation: couple-lap 10s cubic-bezier(0.3, 0.2, 0.4, 1);
+  }
+
+  .is-running .couple-heart > svg {
+    animation: couple-meet 450ms ease-in-out 9.8s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-running .couple-heart,
+  .is-running .couple-heart > svg {
     animation: none;
   }
 }

@@ -150,7 +150,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. A criação
   As já comemoradas ficam no aparelho (`duofit:conquistas-vistas:<user_id>:<challengeId>`).
 - Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`);
   no Duelo entre Casais, Todos/Meu Casal (`feedFilterOptions.ts`).
-  Treino em Casal = 1 card com degradê. A cópia do parceiro não aparece. Conquistas entram como postagens.
+  Treino em Casal = 1 card rosa. A cópia do parceiro não aparece. Conquistas entram como postagens.
 - Reações: em check-in de qualquer outro participante, 🔥 👏 💪 ❤️ (`src/constants/reactions.ts`).
 - Cutucada: 1 por dia por remetente, respeitando `allow_nudges` do parceiro (`src/services/nudges.service.ts`, índice único no banco).
 - Day Off: uso manual, máximo 1 por dia, estorno automático se a pessoa treinar no mesmo dia (`refund_day_off_on_workout`).

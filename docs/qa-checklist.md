@@ -37,7 +37,8 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Diário: "Todos" e "Meu Casal", selo do casal em cada post; adversário não vê litros nem motivo do Day Off.
 - [ ] Evolução: "Por casal" e "Por pessoa", meu casal primeiro, eixo Y inteiro. Hidratação só do meu casal.
 - [ ] Extra na mesma categoria: selo "Categoria já pontuada" e nenhum ponto a mais. Treino em Casal soma o bônus 1x por dia.
-- [ ] Home: o Prêmio do Duelo é dourado claro, com o brilho dando a volta na borda; com "reduzir movimento" ligado, fica parado.
+- [ ] Home: o Prêmio do Duelo é dourado claro, o brilho dá 3 voltas na borda e some, e o halo continua de leve; com "reduzir movimento" ligado, fica parado.
+- [ ] Diário: Treino em Casal em card rosa; os dois corações dão 3 voltas na borda e param juntos no topo (também no Safari do iPhone).
 - [ ] Cancelar: um casal pede, o outro vê e concorda; dá para desistir antes. Resultado e Histórico mostram o casal vencedor e o Prêmio do Duelo.
 - [ ] Build de produção: enquanto `COUPLES_DUEL_ENABLED` for só de dev, "Criar Novo Desafio" abre direto nas regras, sem a Etapa 1.
 
