@@ -1,12 +1,15 @@
-import { Lock, Users } from 'lucide-react'
-import { Card, Toggle } from '@/components/ui'
+import { Lock } from 'lucide-react'
+import { AvatarPair, Card, Toggle } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
+import type { MemberWithProfile } from '@/types/domain'
 
 type Props = {
   checked: boolean
   bonusPoints: number
   /** Onde o bônus soma: "na meta do casal" ou "no placar do casal". */
   bonusTarget: string
+  /** Eu e meu par, nessa ordem: a minha foto fica por cima, como no card do Diário. */
+  couple: MemberWithProfile[]
   /** Primeiro nome do parceiro (o check-in vale para ele também). */
   partnerName: string
   onChange: (checked: boolean) => void
@@ -18,14 +21,20 @@ type Props = {
  * "Treinamos juntos hoje?": o check-in vale para os dois (o banco registra
  * o do parceiro) e soma o bônus do casal (1x por dia).
  */
-export function TogetherToggle({ checked, bonusPoints, bonusTarget, partnerName, onChange, lockedMessage }: Props) {
+export function TogetherToggle({
+  checked,
+  bonusPoints,
+  bonusTarget,
+  couple,
+  partnerName,
+  onChange,
+  lockedMessage,
+}: Props) {
   return (
     <Card tone="cooperative" className="flex flex-col gap-2">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary-container text-tertiary">
-          <Users className="size-5" aria-hidden />
-        </span>
-        <div className="flex flex-1 flex-col">
+        <AvatarPair members={couple} firstOnTop />
+        <div className="flex min-w-0 flex-1 flex-col">
           <span className="font-display text-title-md tracking-tight text-tertiary">Treinamos juntos hoje?</span>
           <span className="text-body-sm text-on-tertiary-container">
             {`Vale para ${partnerName} também • +${formatNumber(bonusPoints)} pts extras ${bonusTarget} (1x por dia)`}

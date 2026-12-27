@@ -1,8 +1,9 @@
 import { AuthorTeamBadge } from '@/components/duel/AuthorTeamBadge'
-import { Avatar } from '@/components/ui'
+import { Avatar, AvatarPair } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { cn } from '@/lib/cn'
+import { partnerOf } from '@/lib/challengeView'
 import { formatRelativeDateTime } from '@/lib/dates'
 import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
@@ -31,10 +32,16 @@ export function CheckInCardHeader({ item, author, isMine, onRemove }: CheckInCar
   const points = duel ? item.competitive_points : item.points
   const name = firstName(author.profile.display_name)
   const styles = PARTNER_STYLES[author.color]
+  // Treino em Casal: as fotos dos dois, com a de quem fez o check-in por cima.
+  const authorPartner = item.trained_together ? partnerOf(challenge, author) : null
 
   return (
     <header className="flex items-center gap-3">
-      <Avatar name={author.profile.display_name} src={author.profile.avatar_url} color={author.color} />
+      {authorPartner ? (
+        <AvatarPair members={[author, authorPartner]} firstOnTop />
+      ) : (
+        <Avatar name={author.profile.display_name} src={author.profile.avatar_url} color={author.color} />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-display text-title-md tracking-tight text-on-surface">
           {isMine ? `${name} (você)` : name}

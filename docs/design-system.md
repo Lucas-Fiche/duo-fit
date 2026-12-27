@@ -37,6 +37,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   com variantes em `src/components/ui/buttonStyles.ts`.
 - **Card Treino em Casal (Feed):** rosa claro (`pink-soft` → `pink-tint`), borda `pink-accent` e base `pink-shade`
   (`src/features/diary/feed/CheckInCard.tsx`), com os textos nas cores normais e o selo 3D `src/assets/brand/selo-treino-casal.webp`.
+  Topo com `AvatarPair firstOnTop`: as fotos do casal, a de quem fez o check-in por cima (igual no “Treinamos juntos hoje?”).
   `CoupleHearts`: corações sobem pelo card uma vez (cerca de 6 s) e os dois maiores param cruzados no centro do topo.
 - **Animação de destaque tem fim:** toca uma vez e para; nada gira sem parar. Começa quando o elemento aparece na tela
   (`useSeen` + classe `is-running`) e o estado sem animação é o final, usado também com `prefers-reduced-motion`. O que pode

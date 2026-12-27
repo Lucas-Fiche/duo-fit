@@ -19,13 +19,21 @@ export type ChallengeView = {
   duel: Duel | null
 }
 
+/**
+ * O par de uma pessoa: quem tem o mesmo team_id, nunca um adversário. No Duelo
+ * no Casal o team_id é nulo para os dois, então a mesma conta vale nas duas modalidades.
+ */
+export function partnerOf(challenge: ChallengeDetails, member: MemberWithProfile): MemberWithProfile | null {
+  return (
+    challenge.members.find((other) => other.user_id !== member.user_id && other.team_id === member.team_id) ?? null
+  )
+}
+
 /** null se a pessoa não é membro (a RLS não deveria devolver um desafio assim). */
 export function toChallengeView(challenge: ChallengeDetails, userId: string): ChallengeView | null {
   const me = challenge.members.find((member) => member.user_id === userId)
   if (!me) return null
-  // No Duelo no Casal o team_id é nulo para os dois: a mesma conta vale nas duas modalidades.
-  const partner =
-    challenge.members.find((member) => member.user_id !== userId && member.team_id === me.team_id) ?? null
+  const partner = partnerOf(challenge, me)
   const myTeam = challenge.teams.find((team) => team.id === me.team_id)
   const rivalTeam = challenge.teams.find((team) => team.id !== me.team_id) ?? null
   const duel = myTeam ? { myTeam, rivalTeam, teams: rivalTeam ? [myTeam, rivalTeam] : [myTeam] } : null

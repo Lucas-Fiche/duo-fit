@@ -254,6 +254,7 @@ export function NewCheckInPage() {
               <TogetherToggle
                 checked={effectiveTogether}
                 bonusPoints={challenge.together_bonus_pts}
+                couple={partner ? [me, partner] : [me]}
                 partnerName={partnerName}
                 bonusTarget={duel ? 'no placar do casal' : 'na meta do casal'}
                 onChange={setTrainedTogether}
