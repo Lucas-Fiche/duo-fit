@@ -1,9 +1,10 @@
 import { ChevronRight, PartyPopper, Trophy } from 'lucide-react'
 import { Link } from 'react-router'
+import { RewardArt } from '@/components/reward/RewardArt'
 import { AvatarPair, buttonClasses, Card, cardClasses } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
-import { formatReward, rewardOf } from '@/constants/rewards'
+import { rewardOf } from '@/constants/rewards'
 import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
@@ -54,27 +55,33 @@ export function PastChallengeCard({ challenge, standings }: { challenge: PastCha
 
       <div className="flex flex-col gap-2 text-body-sm text-on-surface-variant">
         {winnerReward && (
-          <p>
-            {standings.kind === 'tie'
-              ? `Empate no placar: ${formatReward(winnerReward)} fica para a revanche.`
-              : `${standings.winner.name} venceu o desafio${standings.decidedBy === 'tiebreak' ? ' no desempate' : ''} e ganhou ${formatReward(winnerReward)}.`}
-          </p>
+          <div className="flex items-center gap-3">
+            <RewardArt emoji={winnerReward.emoji} className="size-12" />
+            <p className="min-w-0 flex-1">
+              {standings.kind === 'tie'
+                ? `Empate no placar: ${winnerReward.title} fica para a revanche.`
+                : `${standings.winner.name} venceu o desafio${standings.decidedBy === 'tiebreak' ? ' no desempate' : ''} e ganhou ${winnerReward.title}.`}
+            </p>
+          </div>
         )}
         {coop && (
-          <p className="flex flex-col gap-0.5 border-t-2 border-stroke pt-2">
-            {coopReached ? (
-              <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-tertiary">
-                <PartyPopper className="size-4" aria-hidden /> Meta do casal batida
+          <div className="flex items-center gap-3 border-t-2 border-stroke pt-2">
+            {coopReward && <RewardArt emoji={coopReward.emoji} className="size-12" />}
+            <p className="flex min-w-0 flex-1 flex-col gap-0.5">
+              {coopReached ? (
+                <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-tertiary">
+                  <PartyPopper className="size-4" aria-hidden /> Meta do casal batida
+                </span>
+              ) : (
+                <span className="font-display text-label-lg font-extrabold text-on-surface-variant">
+                  Meta do casal não batida
+                </span>
+              )}
+              <span className="tabular">
+                {`${formatNumber(coop.totalPoints)} / ${formatNumber(coop.goalPoints)} pts${coopReward ? ` • ${coopReward.title}` : ''}`}
               </span>
-            ) : (
-              <span className="font-display text-label-lg font-extrabold text-on-surface-variant">
-                Meta do casal não batida
-              </span>
-            )}
-            <span className="tabular">
-              {`${formatNumber(coop.totalPoints)} / ${formatNumber(coop.goalPoints)} pts • ${formatReward(coopReward)}`}
-            </span>
-          </p>
+            </p>
+          </div>
         )}
       </div>
 

@@ -250,6 +250,7 @@ src/
 ├─ components/
 │  ├─ ui/              Botões, cards, chips, toggle, stepper, campos…
 │  ├─ layout/          AppShell, BottomNav (+ FAB), PageHeader
+│  ├─ reward/          Imagem do prêmio (RewardArt)
 │  └─ brand/           Logo, mascotes, confete e tela de carregamento (SplashScreen)
 └─ features/           Uma pasta por tela/fluxo (auth, onboarding, lobby, setup, home, diary, achievements, checkin, rules, profile, history, result)
 ```
@@ -328,7 +329,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   e usam o mesmo acabamento via `<GlossyBar>` na prop `shape` do recharts
   (`src/features/diary/evolution/GlossyBar.tsx`); as cores dos gráficos (`src/constants/chartColors.ts`) são as
   mesmas das barras da Home.
-- Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações, prêmios e nas falas dos mascotes.
+- Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações e nas falas dos mascotes; prêmios usam as imagens de `src/assets/rewards/` (`<RewardArt>`).
 - Mascotes: a dupla de capivaras (coral e turquesa) em `<Mascot pose="...">`
   (`src/components/brand/Mascot.tsx`), nos momentos-chave: Login, Sala de espera, faixa "Dupla completa hoje"
   na Home, Day Off, meta cooperativa batida, Diário vazio, confirmação de cancelar desafio,

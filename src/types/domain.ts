@@ -51,6 +51,7 @@ export type ChallengeDetails = Challenge & ChallengePeople & {
 /** Card de recompensa (pré-definido ou criado pelo casal) no Setup. */
 export type RewardOption = {
   id: string
+  /** Código da imagem do prêmio (rewardArtOf): o emoji não aparece na tela. */
   emoji: string
   title: string
   isCustom: boolean

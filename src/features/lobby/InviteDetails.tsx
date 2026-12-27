@@ -1,8 +1,8 @@
-import { CalendarDays, Gift, Hourglass, Target, Trophy, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Hourglass, Target, UserRound, type LucideIcon } from 'lucide-react'
+import { RewardArt } from '@/components/reward/RewardArt'
 import { Card } from '@/components/ui'
 import { formatNumber } from '@/constants/activities'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
-import { formatReward } from '@/constants/rewards'
 import { formatDateBR } from '@/lib/dates'
 import type { InvitePreview } from '@/services/invites.service'
 
@@ -19,31 +19,42 @@ export function InviteDetails({ invite }: { invite: InvitePreview }) {
         )}
         {invite.winnerReward && (
           <DetailRow
-            icon={Trophy}
+            reward={invite.winnerReward}
             label={CHALLENGE_MODES[invite.mode].winnerPrize}
-            value={formatReward(invite.winnerReward)}
           />
         )}
         {invite.coopReward && (
-          <DetailRow icon={Gift} label="Prêmio da meta" value={formatReward(invite.coopReward)} />
+          <DetailRow label="Prêmio da meta" reward={invite.coopReward} />
         )}
       </dl>
     </Card>
   )
 }
 
-/** Linha dos detalhes do convite: ícone turquesa, rótulo pequeno e valor. */
-function DetailRow({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+type DetailRowProps = { label: string } & (
+  | { icon: LucideIcon; value: string; reward?: never }
+  | { reward: { emoji: string; title: string }; icon?: never; value?: never }
+)
+
+/** Linha dos detalhes do convite: ícone turquesa (ou a imagem do prêmio), rótulo pequeno e valor. */
+function DetailRow({ label, icon: Icon, value, reward }: DetailRowProps) {
   return (
     <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-secondary">
-        <Icon className="size-5" aria-hidden />
-      </span>
+      {reward ? (
+        // Imagem maior que o ícone, mas sem empurrar o texto: fica alinhado às outras linhas.
+        <RewardArt emoji={reward.emoji} className="-mx-1.5 -my-1 size-13" />
+      ) : (
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-secondary">
+          <Icon className="size-5" aria-hidden />
+        </span>
+      )}
       <div className="flex min-w-0 flex-col">
         <dt className="font-display text-label-sm font-extrabold tracking-wide text-on-surface-variant uppercase">
           {label}
         </dt>
-        <dd className="font-display text-title-md tracking-tight break-words text-on-surface">{value}</dd>
+        <dd className="font-display text-title-md tracking-tight break-words text-on-surface">
+          {reward ? reward.title : value}
+        </dd>
       </div>
     </div>
   )

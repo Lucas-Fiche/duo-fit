@@ -39,6 +39,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Extra na mesma categoria: selo "Categoria já pontuada" e nenhum ponto a mais. Treino em Casal soma o bônus 1x por dia.
 - [ ] Home: o Prêmio do Duelo é dourado claro, um reflexo só dá 3 voltas lentas na borda e some, e o halo continua de leve; com "reduzir movimento" ligado, fica parado.
 - [ ] Diário: Treino em Casal em card rosa, com as fotos do casal e a de quem fez o check-in por cima, para os dois e para o casal adversário; os corações sobem uma vez e os dois maiores param cruzados no centro do topo (também no Safari do iPhone).
+- [ ] Prêmios com imagem (nenhum emoji) em Criar desafio, Convite, Sala de espera, Home, Regras, Resultado e Histórico; prêmio antigo com emoji livre mostra Jantar, Spa, Cinema ou Presente.
 - [ ] Cancelar: um casal pede, o outro vê e concorda; dá para desistir antes. Resultado e Histórico mostram o casal vencedor e o Prêmio do Duelo.
 - [ ] Build de produção: enquanto `COUPLES_DUEL_ENABLED` for só de dev, "Criar Novo Desafio" abre direto nas regras, sem a Etapa 1.
 

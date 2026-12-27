@@ -5,9 +5,46 @@ export function rewardOf(rewards: ChallengeReward[], kind: RewardKind): Challeng
   return rewards.find((reward) => reward.kind === kind)
 }
 
-/** "🍣 Jantar Sushi", ou um traço quando não há prêmio. */
-export function formatReward(reward: Pick<RewardOption, 'emoji' | 'title'> | null | undefined): string {
-  return reward ? `${reward.emoji} ${reward.title}` : '—'
+/** Imagens de prêmio do app (src/assets/rewards/). */
+export type RewardArtKey = 'sushi' | 'pizza' | 'massagem' | 'cinema' | 'jantar' | 'presente'
+
+/**
+ * As imagens que dá para escolher na "Nova recompensa". O banco continua
+ * guardando um emoji: aqui ele é só o código da imagem, nunca aparece na tela.
+ */
+export const REWARD_ICONS: { art: RewardArtKey; emoji: string; label: string }[] = [
+  { art: 'presente', emoji: '🎁', label: 'Presente' },
+  { art: 'jantar', emoji: '🍽️', label: 'Jantar' },
+  { art: 'sushi', emoji: '🍣', label: 'Sushi' },
+  { art: 'pizza', emoji: '🍕', label: 'Pizza' },
+  { art: 'massagem', emoji: '💆', label: 'Spa' },
+  { art: 'cinema', emoji: '🎬', label: 'Cinema' },
+]
+
+/** Emoji usado quando a pessoa não escolhe nenhuma imagem. */
+export const DEFAULT_REWARD_EMOJI = '🎁'
+
+/**
+ * Prêmios antigos, de quando dava para escolher qualquer emoji: cada um vira a
+ * imagem mais parecida. O que não está aqui (viagem, tênis, flores…) é presente.
+ */
+const OLD_EMOJIS: Partial<Record<RewardArtKey, string[]>> = {
+  jantar: ['🍔', '🌮', '🍝', '🍦', '🍰', '🍫', '🍷', '🥂', '🍺', '☕'],
+  massagem: ['🧖', '💅'],
+  cinema: ['🍿'],
+}
+
+/** Sem o seletor de variação: "🍽️" e "🍽" são o mesmo emoji. */
+const bare = (emoji: string) => emoji.replaceAll('\uFE0F', '')
+
+const ART_BY_EMOJI = new Map<string, RewardArtKey>([
+  ...REWARD_ICONS.map(({ art, emoji }) => [bare(emoji), art] as const),
+  ...Object.entries(OLD_EMOJIS).flatMap(([art, emojis]) => emojis.map((e) => [bare(e), art as RewardArtKey] as const)),
+])
+
+/** Qual imagem mostrar para o emoji guardado no prêmio. */
+export function rewardArtOf(emoji: string): RewardArtKey {
+  return ART_BY_EMOJI.get(bare(emoji)) ?? 'presente'
 }
 
 /** Cards de recompensa oferecidos na criação do desafio. */
@@ -17,43 +54,3 @@ export const PRESET_REWARDS: RewardOption[] = [
   { id: 'cinema', emoji: '🎬', title: 'Noite de Cinema', isCustom: false },
   { id: 'pizza', emoji: '🍕', title: 'Rodízio de Pizza', isCustom: false },
 ]
-
-/**
- * Emojis do seletor rápido da "Nova recompensa" (issue #6). O navegador não
- * deixa abrir o teclado de emojis do celular, então oferecemos uma grade.
- */
-export const REWARD_EMOJIS = [
-  '🍣',
-  '🍕',
-  '🍔',
-  '🌮',
-  '🍝',
-  '🍦',
-  '🍰',
-  '🍫',
-  '🍷',
-  '🥂',
-  '🍺',
-  '☕',
-  '🎬',
-  '🍿',
-  '🎮',
-  '🎤',
-  '🎵',
-  '💆',
-  '🧖',
-  '💅',
-  '🛍️',
-  '👟',
-  '🎁',
-  '💐',
-  '💌',
-  '✈️',
-  '🏖️',
-  '⛺',
-  '🏆',
-  '❤️',
-]
-
-/** Emoji usado quando a pessoa não escolhe nenhum. */
-export const DEFAULT_REWARD_EMOJI = '🎁'

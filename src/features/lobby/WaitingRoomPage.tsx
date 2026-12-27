@@ -5,10 +5,11 @@ import { ChallengeSwitcher } from '@/components/challenge/ChallengeSwitcher'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PageSection } from '@/components/layout/PageSection'
+import { RewardArt } from '@/components/reward/RewardArt'
 import { Button, Card, cardClasses } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { formatNumber } from '@/constants/activities'
-import { formatReward, rewardOf } from '@/constants/rewards'
+import { rewardOf } from '@/constants/rewards'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useOngoingChallenges } from '@/hooks/useChallenges'
 import { cn } from '@/lib/cn'
@@ -87,14 +88,16 @@ export function WaitingRoomPage() {
             <SummaryTile
               tone="coral"
               label={CHALLENGE_MODES[challenge.mode].winnerPrize}
-              value={formatReward(winnerReward)}
+              value={winnerReward?.title ?? '—'}
+              reward={winnerReward}
               wide={duel !== null}
             />
             {challenge.coop_goal_pts !== null && (
               <SummaryTile
                 tone="cooperative"
                 label={`Meta ${formatNumber(challenge.coop_goal_pts)} pts`}
-                value={formatReward(coopReward)}
+                value={coopReward?.title ?? '—'}
+                reward={coopReward}
               />
             )}
           </dl>
@@ -121,11 +124,14 @@ const TILE_LABEL = { default: 'text-on-surface-variant', coral: 'text-primary', 
 function SummaryTile({
   label,
   value,
+  reward,
   tone = 'default',
   wide = false,
 }: {
   label: string
   value: string
+  /** Quadro de prêmio: a imagem entra junto do nome. */
+  reward?: { emoji: string }
   tone?: 'default' | 'coral' | 'cooperative'
   /** Ocupa a linha inteira. */
   wide?: boolean
@@ -135,7 +141,15 @@ function SummaryTile({
       <dt className={cn('font-display text-label-sm font-extrabold tracking-wide uppercase', TILE_LABEL[tone])}>
         {label}
       </dt>
-      <dd className="font-display text-title-md tracking-tight text-on-surface">{value}</dd>
+      <dd
+        className={cn(
+          'font-display text-title-md tracking-tight break-words text-on-surface',
+          reward && cn('flex', wide ? 'items-center gap-3' : 'flex-col gap-1'),
+        )}
+      >
+        {reward && <RewardArt emoji={reward.emoji} className={cn('size-20', !wide && 'self-center')} />}
+        {value}
+      </dd>
     </div>
   )
 }

@@ -110,6 +110,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-team-onca-pintada, tug-team-ariranha, tug-rope |
 | `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
+| `rewards/` | cinema, jantar, massagem, pizza, presente, sushi (224×224, fundo transparente) |
 | `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |
 
 - Toda `<img>` nova leva `width`, `height` (evita salto de layout), `decoding="async"` e `alt` (vazio + `aria-hidden` se for decorativa).
@@ -130,7 +131,9 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | Safari só no iPhone/iPad (`isIos`) | citar Safari em Android ou desktop |
 
 - Sem emojis do sistema em botões e badges: use ícones `lucide-react` (ex.: `Share2` em Compartilhar, `Droplet` no botão da água).
-  Emoji é aceitável em texto corrido, títulos de comemoração, reações e no emoji escolhido para o prêmio (conteúdo do usuário).
+  Emoji é aceitável em texto corrido, títulos de comemoração e reações.
+- **Prêmio nunca aparece como emoji:** use `<RewardArt emoji={reward.emoji} className="size-…" />` (`src/components/reward/`) com o título em texto
+  ao lado. Tamanhos: 80–96 px nos cards de prêmio, 48–64 px em linhas, 36 px no resumo da criação.
 - Um único `<h1>` por tela (no Login é a marca, via `<Logo as="h1" />`).
 - Foco: anel turquesa de 2 px via `:where(...):focus-visible` global em `index.css`. Não remova `outline` sem substituto.
 - `prefers-reduced-motion`: animações (carrossel, cabo de guerra, confete) têm versão sem movimento.

@@ -1,3 +1,4 @@
+import { RewardArt } from '@/components/reward/RewardArt'
 import { cardClasses } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { rewardOf } from '@/constants/rewards'
@@ -11,14 +12,12 @@ export function WinnerPrizeBox({ rewards, standings }: { rewards: ChallengeRewar
 
   return (
     <div className={cardClasses({ tone: 'coral', className: 'flex w-full items-center gap-3 p-3.5 text-left' })}>
-      <span aria-hidden className="text-[36px] leading-none">
-        {reward.emoji}
-      </span>
+      <RewardArt emoji={reward.emoji} className="size-20" />
       <div className="flex min-w-0 flex-col">
         <span className="font-display text-label-sm font-extrabold tracking-wide text-primary uppercase">
           {CHALLENGE_MODES[standings.mode].winnerPrize}
         </span>
-        <span className="font-display text-title-md tracking-tight text-on-surface">{reward.title}</span>
+        <span className="font-display text-title-md tracking-tight break-words text-on-surface">{reward.title}</span>
         <span className="text-body-sm text-on-surface-variant">{whoPays(standings)}</span>
       </div>
     </div>

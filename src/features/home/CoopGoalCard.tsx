@@ -10,6 +10,7 @@ import { useCoopProgress, useScoreboard } from '@/hooks/useChallengeData'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { getCoopPace } from '@/lib/coopPace'
 import { CoopPaceBadge } from './CoopPaceBadge'
+import { RewardArt } from '@/components/reward/RewardArt'
 import { PageSection } from '@/components/layout/PageSection'
 import { ShareButton } from '@/features/share/ShareButton'
 import { coopShareContent } from '@/features/share/shareContent'
@@ -59,7 +60,7 @@ export function CoopGoalCard({ goalPts }: { goalPts: number }) {
     >
       {/* cardClasses (e não <Card>): o <Card> já põe p-4, e aqui o respiro é p-5 como no placar. */}
       <div className={cardClasses({ className: 'flex flex-col gap-3 p-5' })}>
-        {!isLoading && reached && <CoopCelebration rewardTitle={reward?.title} lazy />}
+        {!isLoading && reached && <CoopCelebration reward={reward} lazy />}
         {isLoading ? (
           <>
             <Skeleton className="h-8 w-40" />
@@ -111,9 +112,9 @@ export function CoopGoalCard({ goalPts }: { goalPts: number }) {
         {reward && !reached && (
           <div className="mt-1 flex items-center justify-between gap-3 border-t-2 border-surface-container-low pt-3">
             <span className="shrink-0 text-body-sm text-on-surface-variant">Prêmio da meta</span>
-            <span className="flex min-w-0 items-center gap-1.5 font-display text-title-md tracking-tight text-on-surface">
-              <span aria-hidden>{reward.emoji}</span>
-              <span className="truncate">{reward.title}</span>
+            <span className="flex min-w-0 items-center gap-2 font-display text-title-md tracking-tight text-on-surface">
+              <span className="min-w-0 text-right text-balance break-words">{reward.title}</span>
+              <RewardArt emoji={reward.emoji} className="-my-1 size-12" />
             </span>
           </div>
         )}

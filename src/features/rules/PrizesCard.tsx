@@ -22,6 +22,7 @@ export function PrizesCard() {
             reward={winner}
             label={hasCoop ? 'Vencedor' : winnerPrize}
             tone="coral"
+            wide={!hasCoop}
             description={`Pago pelo 2º lugar. Desempate: ${tiebreak}.`}
           />
         )}

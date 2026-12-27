@@ -29,7 +29,7 @@ export function CoopResultCard({ result, coop }: { result: ChallengeResult; coop
       }
     >
       <Card className="flex flex-col gap-4">
-        {reached && <CoopCelebration rewardTitle={reward?.title} lazy />}
+        {reached && <CoopCelebration reward={reward} lazy />}
         {/* Número grande primeiro, como na Home. */}
         <p className="tabular flex items-baseline gap-1.5 font-display font-extrabold">
           <span className="text-[36px] leading-none text-tertiary">{formatNumber(coop.totalPoints)}</span>

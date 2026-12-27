@@ -1,4 +1,5 @@
 import { CircleCheck } from 'lucide-react'
+import { RewardArt } from '@/components/reward/RewardArt'
 import { cn } from '@/lib/cn'
 import type { RewardKind, RewardOption } from '@/types/domain'
 
@@ -14,7 +15,7 @@ type Props = {
   onSelect: () => void
 }
 
-/** Opção tátil de recompensa (emoji + texto). Marcada: coral no prêmio de quem vence, roxo no cooperativo. */
+/** Opção tátil de recompensa (imagem + texto). Marcada: coral no prêmio de quem vence, roxo no cooperativo. */
 export function RewardCard({ reward, kind, selected, onSelect }: Props) {
   return (
     <button
@@ -22,7 +23,7 @@ export function RewardCard({ reward, kind, selected, onSelect }: Props) {
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        'relative flex min-h-20 flex-col items-start gap-1.5 rounded-md border-2 border-b-4 p-3 text-left text-on-surface',
+        'relative flex flex-col items-center gap-1 rounded-md border-2 border-b-4 px-2 pt-3 pb-2.5 text-center text-on-surface',
         'transition-[background-color,border-color,transform] duration-[120ms] active:scale-[0.98]',
         selected ? SELECTED_STYLES[kind].card : 'border-stroke bg-surface-container-lowest',
       )}
@@ -30,10 +31,8 @@ export function RewardCard({ reward, kind, selected, onSelect }: Props) {
       {selected && (
         <CircleCheck className={cn('absolute top-2 right-2 size-5', SELECTED_STYLES[kind].icon)} aria-hidden />
       )}
-      <span className="text-[28px] leading-none" aria-hidden>
-        {reward.emoji}
-      </span>
-      <span className="font-display text-label-lg font-extrabold">{reward.title}</span>
+      <RewardArt emoji={reward.emoji} className="size-20" />
+      <span className="flex min-h-10 max-w-full items-center font-display text-label-lg font-extrabold break-words">{reward.title}</span>
     </button>
   )
 }

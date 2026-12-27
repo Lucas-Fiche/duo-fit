@@ -1,11 +1,11 @@
+import { RewardArt } from '@/components/reward/RewardArt'
 import { formatNumber } from '@/constants/activities'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
-import { formatReward } from '@/constants/rewards'
 import { GOAL_INTENSITIES } from '@/lib/coopGoal'
 import { formatDateBR } from '@/lib/dates'
+import type { RewardOption } from '@/types/domain'
 import { SetupSection } from './SetupSection'
 import { findReward, getDraftCoopGoal, type ChallengeDraft } from './useChallengeDraft'
-
 
 /**
  * Resumo final logo acima do botão de criar. A meta mostrada aqui é
@@ -21,7 +21,7 @@ export function DraftSummary({ draft }: { draft: ChallengeDraft }) {
     ...(isTeams ? [{ label: 'Seu casal', value: draft.team.name.trim() }] : []),
     { label: 'Início', value: draft.startDate ? formatDateBR(draft.startDate) : '—' },
     { label: 'Duração', value: `${draft.durationDays} dias` },
-    { label: CHALLENGE_MODES[draft.mode].winnerPrize, value: formatReward(findReward(draft, draft.winnerRewardId)) },
+    { label: CHALLENGE_MODES[draft.mode].winnerPrize, value: <RewardValue reward={findReward(draft, draft.winnerRewardId)} /> },
     ...(isTeams
       ? []
       : [
@@ -29,7 +29,7 @@ export function DraftSummary({ draft }: { draft: ChallengeDraft }) {
             label: 'Meta do casal',
             value: `${formatNumber(getDraftCoopGoal(draft))} pts (${intensity ? intensity.label : 'personalizada'})`,
           },
-          { label: 'Prêmio da meta', value: formatReward(findReward(draft, draft.coopRewardId)) },
+          { label: 'Prêmio da meta', value: <RewardValue reward={findReward(draft, draft.coopRewardId)} /> },
         ]),
   ]
 
@@ -37,12 +37,23 @@ export function DraftSummary({ draft }: { draft: ChallengeDraft }) {
     <SetupSection title="Resumo">
       <dl className="flex flex-col divide-y-2 divide-stroke text-body-md">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+          <div key={row.label} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
             <dt className="text-on-surface-variant">{row.label}</dt>
             <dd className="text-right font-display font-extrabold text-on-surface">{row.value}</dd>
           </div>
         ))}
       </dl>
     </SetupSection>
+  )
+}
+
+/** Prêmio na linha do resumo: nome e imagem, ou um traço enquanto não foi escolhido. */
+function RewardValue({ reward }: { reward: RewardOption | undefined }) {
+  if (!reward) return '—'
+  return (
+    <span className="flex items-center justify-end gap-2">
+      {reward.title}
+      <RewardArt emoji={reward.emoji} className="-my-1 size-9" />
+    </span>
   )
 }

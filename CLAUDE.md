@@ -35,13 +35,13 @@ Migrations em `supabase/migrations/` são aplicadas pela Supabase CLI (`npm run 
 | `src/app/` | `router.tsx`, guards (`RequireAuth`, `PublicOnly`, `ChallengeGate`), layout raiz, 404 |
 | `src/features/<tela>/` | telas e componentes por funcionalidade (home, checkin, diary, setup, lobby, profile, onboarding…) |
 | `src/components/ui/` | kit base (Button, Card, Sheet, TextField, ProgressBar, SegmentedControl…) |
-| `src/components/{brand,layout,challenge,coop,duel}/` | marca/mascotes, AppShell + navegação, troca de desafio, peças da Meta Cooperativa e do Duelo entre Casais |
+| `src/components/{brand,layout,challenge,coop,duel,reward}/` | marca/mascotes, AppShell + navegação, troca de desafio, imagem do prêmio, peças da Meta Cooperativa e do Duelo entre Casais |
 | `src/hooks/` | hooks de dados (React Query) e de UI |
 | `src/services/` | **única camada que fala com o Supabase** (`*.service.ts`) |
 | `src/lib/` | regras puras e utilitários (datas, timing, standings, coopGoal, formValidation, pwaInstall…) |
 | `src/constants/` | catálogo de atividades, água, conquistas, cores de gráfico |
 | `src/contexts/` | `AuthContext`, `ChallengeContext` |
-| `src/assets/` | **todas as imagens WebP** (mascots, brand, achievements, onboarding) |
+| `src/assets/` | **todas as imagens WebP** (mascots, brand, achievements, onboarding, rewards) |
 | `public/` | só favicon e ícones do PWA |
 | `supabase/` | migrations, Edge Function `send-push`, seeds de teste |
 
