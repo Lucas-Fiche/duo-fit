@@ -3,14 +3,11 @@ import { formatNumber } from '@/constants/activities'
 import { MAX_COOP_GOAL } from '@/lib/coopGoal'
 import { todayIn } from '@/lib/dates'
 import { teamNameError } from '@/lib/teamDraft'
-import { parseGoalInput, type ChallengeDraft } from './useChallengeDraft'
+import { getDraftCoopGoal, parseGoalInput, type ChallengeDraft } from './useChallengeDraft'
 
-/**
- * Erro da meta personalizada. `onSubmit: false` é a checagem ao digitar:
- * campo vazio ainda não é erro (a pessoa pode estar apagando para reescrever).
- */
-export function coopGoalInputError(text: string, { onSubmit }: { onSubmit: boolean }): string | undefined {
-  if (!text.trim()) return onSubmit ? 'Informe a meta de pontos do casal.' : undefined
+/** Erro da meta ao digitar. Campo vazio ainda não é erro (pode estar apagando para reescrever). */
+export function coopGoalInputError(text: string): string | undefined {
+  if (!text.trim()) return undefined
   const value = parseGoalInput(text)
   if (!(value > 0)) return 'A meta precisa ser maior que 0.'
   if (value > MAX_COOP_GOAL) return `A meta máxima é ${formatNumber(MAX_COOP_GOAL)} pontos.`
@@ -46,9 +43,9 @@ export function validateDraft(draft: ChallengeDraft): DraftError[] {
       message: draft.mode === 'teams' ? 'Escolha o prêmio do duelo.' : 'Escolha o prêmio do vencedor.',
     })
   }
-  if (draft.mode === 'couple' && draft.coopGoalMode === 'custom') {
-    const message = coopGoalInputError(draft.customCoopGoalInput, { onSubmit: true })
-    if (message) errors.push({ field: 'coopGoal', message })
+  // Digitou outra meta e não confirmou: sem este aviso, o desafio nasceria com a meta anterior.
+  if (draft.mode === 'couple' && draft.goalInput !== null && parseGoalInput(draft.goalInput) !== getDraftCoopGoal(draft)) {
+    errors.push({ field: 'coopGoal', message: 'Toque em “Adicionar” para usar esta meta, ou em “Cancelar”.' })
   }
   if (draft.mode === 'couple' && !draft.coopRewardId) {
     errors.push({ field: 'coopReward', message: 'Escolha o prêmio conjunto.' })

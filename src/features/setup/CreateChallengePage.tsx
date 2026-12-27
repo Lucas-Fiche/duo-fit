@@ -72,6 +72,8 @@ export function CreateChallengePage() {
   }
 
   function goToRules() {
+    // Formulário aberto não sobrevive à troca de etapa (igual ao da "Nova recompensa").
+    patch({ goalInput: null })
     setSearchParams({ etapa: '2' })
     window.scrollTo(0, 0)
   }

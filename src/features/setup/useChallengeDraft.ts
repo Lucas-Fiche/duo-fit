@@ -23,14 +23,17 @@ export type ChallengeDraft = {
   durationDays: number
   /**
    * Meta cooperativa (só no Duelo no Casal): uma intensidade (valor calculado na hora a partir da
-   * duração e do catálogo) ou 'custom' (valor digitado em customCoopGoalInput).
+   * duração e do catálogo) ou 'custom' (o valor de customCoopGoal).
    */
   coopGoalMode: GoalIntensity | 'custom'
+  /** Meta personalizada já adicionada (tem um card próprio), ou nulo. */
+  customCoopGoal: number | null
   /**
-   * O texto exatamente como foi digitado: "0" ou "999999" continuam no campo
-   * (com o erro embaixo) em vez de virar vazio ou ser cortados sem aviso.
+   * Texto do formulário "Personalizar meta de pontos", ou nulo se fechado. Fica
+   * exatamente como foi digitado: "0" ou "999999" continuam no campo (com o
+   * erro embaixo) em vez de virar vazio ou ser cortados sem aviso.
    */
-  customCoopGoalInput: string
+  goalInput: string | null
   togetherBonusPts: number
   immunityCards: number
   weeklyWeight: boolean
@@ -88,7 +91,8 @@ function createInitialDraft(mode: ChallengeMode): ChallengeDraft {
     startDate: todayIn(),
     durationDays: 60,
     coopGoalMode: DEFAULT_GOAL_INTENSITY,
-    customCoopGoalInput: '',
+    customCoopGoal: null,
+    goalInput: null,
     togetherBonusPts: 2,
     immunityCards: 3,
     weeklyWeight: true,
@@ -105,7 +109,7 @@ function createInitialDraft(mode: ChallengeMode): ChallengeDraft {
  * personalizado não muda sozinho.
  */
 export function getDraftCoopGoal(draft: ChallengeDraft): number {
-  if (draft.coopGoalMode === 'custom') return parseGoalInput(draft.customCoopGoalInput)
+  if (draft.coopGoalMode === 'custom') return draft.customCoopGoal ?? 0
   return suggestCoopGoal(settingsToActivities(draft.categories), draft.durationDays, draft.coopGoalMode)
 }
 

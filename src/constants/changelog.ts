@@ -45,6 +45,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Melhoria', text: 'Tutorial atualizado com os dois tipos de duelo. Reveja quando quiser no Perfil.' },
       { kind: 'Melhoria', text: 'Criar desafio ficou em duas etapas: primeiro a modalidade, depois as regras.' },
       { kind: 'Melhoria', text: 'Litros de água e motivo do Day Off continuam só entre você e seu par, mesmo jogando contra outro casal.' },
+      { kind: 'Melhoria', text: 'A meta de pontos personalizada agora vira um card, no mesmo jeito da “Nova recompensa”.' },
       { kind: 'Correção', text: '“Nova recompensa” e a meta personalizada não abrem mais o teclado por cima do formulário.' },
       { kind: 'Correção', text: 'O tutorial não abre de novo ao trocar de celular ou entrar outra vez na conta.' },
     ],
