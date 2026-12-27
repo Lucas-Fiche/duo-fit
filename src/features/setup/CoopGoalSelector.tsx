@@ -1,4 +1,5 @@
 import { CircleCheck, Pencil } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { formatNumber } from '@/constants/activities'
 import { settingsToActivities } from '@/constants/activityCatalog'
 import { cn } from '@/lib/cn'
@@ -21,6 +22,9 @@ type Props = {
  */
 export function CoopGoalSelector({ draft, onChange, error }: Props) {
   const isCustom = draft.coopGoalMode === 'custom'
+  const customRef = useRef<HTMLDivElement>(null)
+  const justOpened = useRef(false)
+
   // Ao digitar, 0 e valores acima do teto já mostram o erro embaixo do campo;
   // o "vazio" só vira erro ao tentar criar (vem em `error`).
   const inputError = isCustom
@@ -31,7 +35,18 @@ export function CoopGoalSelector({ draft, onChange, error }: Props) {
     onChange({ coopGoalMode: intensity })
   }
 
+  // Tocou em "Personalizar": mostra o quadro inteiro. O foco vai para ele, e não
+  // para o número, porque focar o campo abriria o teclado do celular por cima.
+  // Voltar a esta etapa com a meta já personalizada não rola a tela (justOpened).
+  useEffect(() => {
+    if (!isCustom || !justOpened.current) return
+    justOpened.current = false
+    customRef.current?.focus({ preventScroll: true })
+    customRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [isCustom])
+
   function openCustom() {
+    justOpened.current = true
     // Começa do valor que está valendo agora (o da intensidade marcada),
     // e não de um valor personalizado antigo, para o casal só ajustar.
     onChange({ coopGoalMode: 'custom', customCoopGoalInput: String(getDraftCoopGoal(draft)) })
@@ -81,7 +96,14 @@ export function CoopGoalSelector({ draft, onChange, error }: Props) {
       </div>
 
       {isCustom ? (
-        <div className="flex flex-col gap-1">
+        // scroll-mt/mb: a rolagem desconta o cabeçalho e o botão "Criar Desafio", que são fixos.
+        <div
+          ref={customRef}
+          tabIndex={-1}
+          role="group"
+          aria-label="Meta personalizada"
+          className="flex scroll-mt-40 scroll-mb-32 flex-col gap-1 outline-none"
+        >
           <div
             className={cn(
               'flex items-center justify-between gap-3 rounded-md border-2 border-b-4 bg-tertiary-soft px-3 py-2',
@@ -99,7 +121,6 @@ export function CoopGoalSelector({ draft, onChange, error }: Props) {
                 min={1}
                 max={MAX_COOP_GOAL}
                 step={1}
-                autoFocus
                 value={draft.customCoopGoalInput}
                 aria-invalid={Boolean(inputError)}
                 aria-describedby="coop-goal-message"
