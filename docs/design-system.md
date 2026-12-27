@@ -110,7 +110,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-team-onca-pintada, tug-team-ariranha, tug-rope |
 | `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
-| `rewards/` | cinema, jantar, massagem, pizza, presente, sushi (224×224, fundo transparente) |
+| `rewards/` | cafe, cinema, cozinha, drinks, jantar, massagem, pizza, presente, sorvete, sushi, viagem (224×224, fundo transparente) |
 | `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |
 
 - Toda `<img>` nova leva `width`, `height` (evita salto de layout), `decoding="async"` e `alt` (vazio + `aria-hidden` se for decorativa).

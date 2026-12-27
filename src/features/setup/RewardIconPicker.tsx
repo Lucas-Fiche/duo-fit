@@ -8,7 +8,7 @@ type Props = {
   onPick: (emoji: string) => void
 }
 
-/** Escolha da imagem da "Nova recompensa": as 6 artes de prêmio do app. */
+/** Escolha da imagem da "Nova recompensa": as artes de prêmio do app. */
 export function RewardIconPicker({ value, onPick }: Props) {
   return (
     <div
@@ -23,7 +23,7 @@ export function RewardIconPicker({ value, onPick }: Props) {
           aria-pressed={value === emoji}
           onClick={() => onPick(emoji)}
           className={cn(
-            'flex flex-col items-center gap-1 rounded-md px-1 py-2 font-display text-label-sm font-extrabold text-on-surface transition duration-[120ms] active:scale-95',
+            'flex flex-col items-center gap-1 rounded-md px-1 py-2 text-center font-display text-label-sm font-extrabold text-on-surface transition duration-[120ms] active:scale-95',
             value === emoji ? 'bg-surface-container-lowest ring-2 ring-coral' : 'hover:bg-surface-container',
           )}
         >

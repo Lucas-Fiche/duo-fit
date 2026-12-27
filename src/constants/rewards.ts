@@ -6,7 +6,18 @@ export function rewardOf(rewards: ChallengeReward[], kind: RewardKind): Challeng
 }
 
 /** Imagens de prêmio do app (src/assets/rewards/). */
-export type RewardArtKey = 'sushi' | 'pizza' | 'massagem' | 'cinema' | 'jantar' | 'presente'
+export type RewardArtKey =
+  | 'cafe'
+  | 'cinema'
+  | 'cozinha'
+  | 'drinks'
+  | 'jantar'
+  | 'massagem'
+  | 'pizza'
+  | 'presente'
+  | 'sorvete'
+  | 'sushi'
+  | 'viagem'
 
 /**
  * As imagens que dá para escolher na "Nova recompensa". O banco continua
@@ -17,8 +28,13 @@ export const REWARD_ICONS: { art: RewardArtKey; emoji: string; label: string }[]
   { art: 'jantar', emoji: '🍽️', label: 'Jantar' },
   { art: 'sushi', emoji: '🍣', label: 'Sushi' },
   { art: 'pizza', emoji: '🍕', label: 'Pizza' },
+  { art: 'cozinha', emoji: '🍳', label: 'Comida caseira' },
+  { art: 'cafe', emoji: '☕', label: 'Café da manhã' },
+  { art: 'sorvete', emoji: '🍦', label: 'Sorvete' },
+  { art: 'drinks', emoji: '🍹', label: 'Drinks' },
   { art: 'massagem', emoji: '💆', label: 'Spa' },
   { art: 'cinema', emoji: '🎬', label: 'Cinema' },
+  { art: 'viagem', emoji: '✈️', label: 'Viagem' },
 ]
 
 /** Emoji usado quando a pessoa não escolhe nenhuma imagem. */
@@ -26,12 +42,15 @@ export const DEFAULT_REWARD_EMOJI = '🎁'
 
 /**
  * Prêmios antigos, de quando dava para escolher qualquer emoji: cada um vira a
- * imagem mais parecida. O que não está aqui (viagem, tênis, flores…) é presente.
+ * imagem mais parecida. O que não está aqui (tênis, flores, jogos…) é presente.
  */
 const OLD_EMOJIS: Partial<Record<RewardArtKey, string[]>> = {
-  jantar: ['🍔', '🌮', '🍝', '🍦', '🍰', '🍫', '🍷', '🥂', '🍺', '☕'],
+  jantar: ['🍔', '🌮', '🍝'],
+  sorvete: ['🍰', '🍫'],
+  drinks: ['🍷', '🥂', '🍺'],
   massagem: ['🧖', '💅'],
   cinema: ['🍿'],
+  viagem: ['🏖️', '⛺'],
 }
 
 /** Sem o seletor de variação: "🍽️" e "🍽" são o mesmo emoji. */
