@@ -1,10 +1,10 @@
 import { AuthorTeamBadge } from '@/components/duel/AuthorTeamBadge'
 import { Avatar, AvatarPair } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { cn } from '@/lib/cn'
 import { partnerOf } from '@/lib/challengeView'
 import { formatRelativeDateTime } from '@/lib/dates'
+import { formatNumber, pointsUnit } from '@/lib/format'
 import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { FeedItem, MemberWithProfile } from '@/types/domain'
@@ -57,7 +57,7 @@ export function CheckInCardHeader({ item, author, isMine, onRemove }: CheckInCar
           {`+${formatNumber(points)}`}
         </span>
         <span className="font-display text-label-sm font-extrabold tracking-wide uppercase opacity-80">
-          {points >= 2 ? 'pts' : 'pt'}
+          {pointsUnit(points)}
         </span>
       </p>
       {onRemove && <CheckInMenu onRemove={onRemove} />}

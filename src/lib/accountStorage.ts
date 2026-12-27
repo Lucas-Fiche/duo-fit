@@ -1,3 +1,5 @@
+import { removeStorage } from './storage'
+
 /**
  * Dados da conta guardados no aparelho (localStorage) fora do cache do
  * React Query. Todos começam com um destes prefixos para o logout conseguir
@@ -52,13 +54,5 @@ const ACCOUNT_PREFIXES = [
 
 /** Ao sair da conta: apaga rascunho de água, conquistas vistas, semanas ignoradas, desafio escolhido e preferências. */
 export function clearAccountStorage(): void {
-  try {
-    Object.keys(localStorage)
-      .filter(
-        (key) => key === HIDDEN_WEIGHT_KEY || ACCOUNT_PREFIXES.some((prefix) => key.startsWith(prefix)),
-      )
-      .forEach((key) => localStorage.removeItem(key))
-  } catch {
-    // Sem acesso ao localStorage: não havia nada guardado.
-  }
+  removeStorage((key) => key === HIDDEN_WEIGHT_KEY || ACCOUNT_PREFIXES.some((prefix) => key.startsWith(prefix)))
 }

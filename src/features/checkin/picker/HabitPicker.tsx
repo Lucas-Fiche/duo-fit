@@ -1,10 +1,10 @@
-import { CircleCheck } from 'lucide-react'
 import { ActivityIcon } from '@/components/ui'
-import { formatPoints } from '@/constants/activities'
 import { activityTone, CATEGORY_TONE } from '@/lib/categoryTone'
 import { cn } from '@/lib/cn'
+import { formatPoints } from '@/lib/format'
 import type { Activity } from '@/types/domain'
 import { isActivityDone, type MyDay } from '../selection'
+import { DoneTodayTag } from './DoneTodayTag'
 import { PickerTitle } from './PickerTitle'
 
 type Props = {
@@ -54,11 +54,7 @@ export function HabitPicker({ habits, day, disabled, onSelect }: Props) {
                   </span>
                 </span>
                 <span className="font-display text-title-md leading-tight tracking-tight">{habit.name}</span>
-                {done && (
-                  <span className="inline-flex items-center gap-1 text-body-sm font-medium text-success">
-                    <CircleCheck className="size-3.5" aria-hidden /> Feito hoje
-                  </span>
-                )}
+                {done && <DoneTodayTag />}
               </button>
             </li>
           )

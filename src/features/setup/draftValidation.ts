@@ -1,7 +1,7 @@
 import { WORKOUT_CATEGORIES } from '@/constants/activityCatalog'
-import { formatNumber } from '@/constants/activities'
 import { MAX_COOP_GOAL } from '@/lib/coopGoal'
 import { todayIn } from '@/lib/dates'
+import { formatNumber } from '@/lib/format'
 import { teamNameError } from '@/lib/teamDraft'
 import { getDraftCoopGoal, parseGoalInput, type ChallengeDraft } from './useChallengeDraft'
 

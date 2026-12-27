@@ -1,6 +1,6 @@
 import { TugOfWarTeams } from '@/components/duel/TugOfWarTeams'
 import { PageSection } from '@/components/layout/PageSection'
-import { cardClasses, Skeleton } from '@/components/ui'
+import { cardClasses, QueryError, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useDuelScore } from '@/hooks/useChallengeData'
 import { LeadLabel } from '../LeadLabel'
@@ -14,7 +14,7 @@ import { TeamScoreTile } from './TeamScoreTile'
  */
 export function DuelScoreCard() {
   const { duel } = useChallenge()
-  const { mine, rival, isLoading } = useDuelScore()
+  const { query, mine, rival } = useDuelScore()
   if (!duel?.rivalTeam) return null
 
   const { myTeam, rivalTeam } = duel
@@ -29,8 +29,8 @@ export function DuelScoreCard() {
       aside={mine && rival && <LeadLabel leader={diff === 0 ? null : leader} lead={Math.abs(diff)} />}
       alignAside="center"
     >
-      {isLoading ? (
-        <Skeleton className="h-80 rounded-2xl" />
+      {!query.data ? (
+        query.error ? <QueryError query={query} /> : <Skeleton className="h-80 rounded-2xl" />
       ) : (
         <div className={cardClasses({ className: 'flex flex-col gap-4 px-3 py-4 sm:px-5' })}>
           <div className="relative">

@@ -267,6 +267,9 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Login e Home vêm no pacote principal. As outras telas são baixadas sob demanda (`lazy` das rotas, em
   `src/app/lazyPages.ts`). As abas e o Novo Check-in são pré-carregados quando o app fica ocioso. A
   compressão de fotos e os gráficos (aba Evolução) também só carregam quando são usados.
+- **Atualizações leves:** React, router, Supabase e React Query ficam num arquivo à parte (`vendor`, em
+  `vite.config.ts`). O nome dele só muda quando uma dessas bibliotecas é atualizada, então uma versão nova
+  do app baixa na abertura só o nosso código (~55 KB em vez de ~220 KB, comprimidos).
 - **Cache local (abre na hora):** os dados das consultas ficam salvos no `localStorage`
   (`src/lib/queryPersistence.ts`, chave `duofit:cache`, validade de 24 h, descartado a cada versão
   publicada). Do 2º acesso em diante, Home, Diário, Evolução e Perfil aparecem na hora com o último dado
@@ -289,7 +292,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   Diário passou de ~3 s (fotos baixadas de novo) para ~0,6 s (nenhum download).
 - **Tamanho dos envios:** fotos de check-in com até 1080px (~200 KB) e de perfil com 256px (~20–60 KB,
   com cache de 1 ano no Storage, já que cada envio tem nome único).
-- **Imagens fixas:** ao abrir as abas, o selo VS e os mascotes da Home e do Diário já começam a baixar
+- **Imagens fixas:** ao abrir as abas, o selo VS e os mascotes da modalidade na tela já começam a baixar
   em paralelo com os dados (`preloadTabImages`), para aparecerem junto com os cards. O Avatar mostra as
   iniciais coloridas enquanto a foto carrega.
 - **Publicar sem espera:** ao publicar um check-in ou Day Off, a tela fecha assim que o banco confirma;

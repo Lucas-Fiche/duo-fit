@@ -1,10 +1,9 @@
 import { TeamsComparison } from '@/components/duel/TeamsComparison'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, ComparisonTable } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
+import { formatDays, formatNumber } from '@/lib/format'
 import { firstName } from '@/lib/names'
-import { formatDays } from '@/lib/standings'
 import type { ChallengeResult } from '@/services/result.service'
 
 /** Números do desafio inteiro: comparação lado a lado + números do meu casal. */

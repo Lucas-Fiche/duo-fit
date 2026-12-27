@@ -1,6 +1,5 @@
 import { ComparisonTable } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
-import { formatDays } from '@/lib/standings'
+import { formatDays, formatNumber } from '@/lib/format'
 import type { ChallengeTeam, TeamScore } from '@/types/domain'
 
 type Props = {

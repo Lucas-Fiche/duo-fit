@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react'
-import { formatPoints } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { formatPoints } from '@/lib/format'
 
 type Props = { categoryName: string; points: number }
 

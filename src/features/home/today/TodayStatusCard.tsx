@@ -1,17 +1,16 @@
 import { CalendarClock } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { TeamBadge } from '@/components/duel/TeamBadge'
-import { Card, ErrorMessage, Skeleton } from '@/components/ui'
+import { Card, QueryError, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { formatDateBR, formatWeekdayShort } from '@/lib/dates'
-import { getErrorMessage } from '@/lib/errors'
 import { PageSection } from '@/components/layout/PageSection'
 import { MyTodayRow } from './MyTodayRow'
 import { DuoCompleteBanner } from './DuoCompleteBanner'
 import { PartnerTodayRow } from './PartnerTodayRow'
-import { RivalTodayRow } from './RivalTodayRow'
+import { PersonTodayRow } from './PersonTodayRow'
 import { TodayRow } from './TodayRow'
 
 /** Card "Status de Hoje": quem já treinou e o que falta. Entre casais, um grupo para cada casal. */
@@ -32,7 +31,8 @@ export function TodayStatusCard() {
         />
       )
     }
-    if (today.isLoading) {
+    if (!today.query.data) {
+      if (today.query.error) return <QueryError query={today.query} />
       return (
         <div className="flex flex-col gap-3">
           <Skeleton className="h-12" />
@@ -40,7 +40,6 @@ export function TodayStatusCard() {
         </div>
       )
     }
-    if (today.error) return <ErrorMessage message={getErrorMessage(today.error)} />
     const myCouple = (
       <>
         <Rows>
@@ -66,7 +65,12 @@ export function TodayStatusCard() {
             <div className="w-full">
               <Rows>
                 {duel.rivalTeam.members.map((member) => (
-                  <RivalTodayRow key={member.user_id} member={member} status={today.statusOf(member.user_id)} />
+                  <PersonTodayRow
+                    key={member.user_id}
+                    member={member}
+                    status={today.statusOf(member.user_id)}
+                    feedFilter="todos"
+                  />
                 ))}
               </Rows>
             </div>

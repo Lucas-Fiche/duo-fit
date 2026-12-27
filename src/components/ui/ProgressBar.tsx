@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 import { ProgressGloss } from './ProgressGloss'
-import { COOP_FILL, PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from './progressStyles'
+import { COOP_FILL, GLOSS_MIN_PERCENT, PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from './progressStyles'
 
 type ProgressBarProps = {
   value: number
@@ -21,9 +21,6 @@ const FILL = {
   cooperative: COOP_FILL,
   water: 'bg-water-shade',
 }
-
-/** Abaixo disso (em %) o brilho ficaria só um ponto; igual à Meta Cooperativa. */
-const GLOSS_MIN_PERCENT = 8
 
 /** Barra de progresso em pílula (Livro de Conquistas, meta de água, progresso do Setup). */
 export function ProgressBar({ value, max, tone = 'cooperative', label, thick, className }: ProgressBarProps) {

@@ -1,10 +1,10 @@
-import { MailCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, TextField } from '@/components/ui'
 import { useFieldValidation } from '@/hooks/useFieldValidation'
 import { getErrorMessage } from '@/lib/errors'
 import { emailError } from '@/lib/formValidation'
 import { sendPasswordReset } from '@/services/auth.service'
+import { EmailSentNotice } from './EmailSentNotice'
 
 type Props = {
   initialEmail: string
@@ -36,19 +36,16 @@ export function ForgotPasswordForm({ initialEmail, onBack }: Props) {
 
   if (sentTo) {
     return (
-      <div className="flex flex-col items-center gap-2 py-4 text-center">
-        <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-success-container text-success">
-          <MailCheck className="size-7" aria-hidden />
-        </span>
-        <p className="font-display text-headline-md tracking-tight">Confira seu e-mail</p>
-        <p className="text-body-md text-on-surface-variant">
-          Se existir uma conta com <strong className="text-on-surface">{sentTo}</strong>, você vai receber um link para
-          criar uma senha nova. Abra o link neste mesmo aparelho.
-        </p>
-        <Button variant="ghost" onClick={onBack}>
-          Voltar para o login
-        </Button>
-      </div>
+      <EmailSentNotice
+        action={
+          <Button variant="ghost" onClick={onBack}>
+            Voltar para o login
+          </Button>
+        }
+      >
+        Se existir uma conta com <strong className="text-on-surface">{sentTo}</strong>, você vai receber um link para
+        criar uma senha nova. Abra o link neste mesmo aparelho.
+      </EmailSentNotice>
     )
   }
 

@@ -1,9 +1,9 @@
 import { TeamBreakdown } from '@/components/duel/TeamBreakdown'
 import { AvatarPair } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/format'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { ChallengeTeam, TeamScore } from '@/types/domain'
 

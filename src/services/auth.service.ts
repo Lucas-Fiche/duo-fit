@@ -1,6 +1,5 @@
 import type { User } from '@supabase/supabase-js'
 import { AppError } from '@/lib/errors'
-import { clearPhotoCache } from '@/lib/photoCache'
 import { supabase } from '@/lib/supabase'
 import { unregisterDeviceOnSignOut } from './push.service'
 
@@ -100,8 +99,8 @@ export async function signInWithGoogle(redirectPath = '/') {
 export async function signOut() {
   // Antes de sair, este aparelho deixa de receber as notificações desta conta.
   await unregisterDeviceOnSignOut()
-  const { error } = await supabase.auth.signOut()
-  if (error) throw error
-  // As fotos do casal guardadas no aparelho também saem junto com a conta.
-  await clearPhotoCache().catch(() => {})
+  // 'local': sai só deste aparelho (não derruba os outros da mesma conta) e
+  // funciona até sem internet. O erro do pedido ao servidor não importa aqui: a
+  // sessão já saiu do aparelho, e o AuthContext limpa o que era da conta.
+  await supabase.auth.signOut({ scope: 'local' })
 }

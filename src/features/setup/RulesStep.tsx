@@ -1,22 +1,13 @@
 import { ErrorMessage } from '@/components/ui'
 import type { CategoryKey, CategorySetting } from '@/constants/activityCatalog'
-import type { RewardKind, RewardOption } from '@/types/domain'
 import { BasicsSection } from './BasicsSection'
 import { CategoryPointsSection } from './categories/CategoryPointsSection'
 import { CoupleRulesSection } from './CoupleRulesSection'
 import { DraftSummary } from './DraftSummary'
-import { RewardsSection } from './RewardsSection'
-import type { DraftError } from './draftValidation'
-import type { ChallengeDraft } from './useChallengeDraft'
+import { RewardsSection, type RewardsSectionProps } from './RewardsSection'
 
-type Props = {
-  draft: ChallengeDraft
-  onChange: (patch: Partial<ChallengeDraft>) => void
-  onSelectReward: (kind: RewardKind, rewardId: string) => void
-  onAddReward: (kind: RewardKind, reward: RewardOption) => void
+type Props = RewardsSectionProps & {
   onSetCategory: (key: CategoryKey, setting: CategorySetting) => void
-  /** Erros da validação (aparecem depois da 1ª tentativa de criar). */
-  errors: DraftError[]
 }
 
 /** Etapa 2 de "Criar Novo Desafio": nome, duração, prêmios, pontos e regras. */

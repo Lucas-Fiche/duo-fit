@@ -1,4 +1,5 @@
 import { Scale } from 'lucide-react'
+import { FAB_CLASSES } from '@/components/layout/fabClasses'
 import { cn } from '@/lib/cn'
 
 /**
@@ -13,10 +14,8 @@ export function WeightFab({ onOpen }: { onOpen: () => void }) {
       onClick={onOpen}
       aria-label="Registrar o peso desta semana"
       className={cn(
-        'medal-pop fixed z-10 inline-flex size-16 items-center justify-center rounded-full',
-        'right-[max(1rem,calc((100vw-28rem)/2+1rem))] bottom-[calc(var(--nav-height)+var(--nav-safe)+1rem)]',
-        'border-2 border-b-4 border-tertiary-shade bg-tertiary text-on-tertiary shadow-[0_6px_16px_-4px_rgb(115_46_228/0.45)]',
-        'transition duration-[120ms] ease-out active:translate-y-0.5 active:border-b-2',
+        FAB_CLASSES,
+        'medal-pop border-tertiary-shade bg-tertiary text-on-tertiary shadow-[0_6px_16px_-4px_rgb(115_46_228/0.45)]',
       )}
     >
       <Scale className="size-7" strokeWidth={2.25} aria-hidden />

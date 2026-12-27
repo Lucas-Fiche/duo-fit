@@ -26,36 +26,48 @@ export async function removeCheckInPhoto(path: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------
-// URLs assinadas (o bucket é privado: cada foto precisa de um link
-// temporário). Guardamos as URLs em memória para que, ao recarregar o
-// Feed, as mesmas fotos não sejam baixadas de novo pelo navegador.
+// URLs assinadas (os buckets são privados: cada foto precisa de um link
+// temporário). Os links ficam na memória para que, ao recarregar o Feed, as
+// mesmas fotos não sejam baixadas de novo pelo navegador.
 // ---------------------------------------------------------------------
 const SIGNED_URL_TTL_SECONDS = 60 * 60 // 1 hora
-const signedUrlCache = new Map<string, { url: string; expiresAt: number }>()
+/** Renova com 5 min de folga para o link não expirar com a tela aberta. */
+const RENEW_BEFORE_MS = 5 * 60 * 1000
+/** Chave: "bucket/caminho". */
+const signedUrls = new Map<string, { url: string; expiresAt: number }>()
 
 /** Devolve um mapa caminho → URL, pedindo ao Supabase só as que faltam (numa chamada só). */
-export async function getSignedPhotoUrls(paths: string[]): Promise<Map<string, string>> {
+async function getSignedUrls(bucket: string, paths: string[]): Promise<Map<string, string>> {
   const now = Date.now()
   const result = new Map<string, string>()
   const missing: string[] = []
 
   for (const path of new Set(paths)) {
-    const cached = signedUrlCache.get(path)
-    // Renova com 5 min de folga para o link não expirar com a tela aberta.
-    if (cached && cached.expiresAt - now > 5 * 60 * 1000) result.set(path, cached.url)
+    const known = signedUrls.get(`${bucket}/${path}`)
+    if (known && known.expiresAt - now > RENEW_BEFORE_MS) result.set(path, known.url)
     else missing.push(path)
   }
 
   if (missing.length > 0) {
-    const { data, error } = await supabase.storage.from(CHECKIN_BUCKET).createSignedUrls(missing, SIGNED_URL_TTL_SECONDS)
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrls(missing, SIGNED_URL_TTL_SECONDS)
     if (error) throw error
     for (const item of data) {
       if (!item.path || !item.signedUrl) continue
-      signedUrlCache.set(item.path, { url: item.signedUrl, expiresAt: now + SIGNED_URL_TTL_SECONDS * 1000 })
+      signedUrls.set(`${bucket}/${item.path}`, { url: item.signedUrl, expiresAt: now + SIGNED_URL_TTL_SECONDS * 1000 })
       result.set(item.path, item.signedUrl)
     }
   }
   return result
+}
+
+/** Ao sair da conta: esquece os links das fotos. */
+export function clearSignedUrls(): void {
+  signedUrls.clear()
+}
+
+/** Links das fotos de check-in (caminho → URL). */
+export function getSignedPhotoUrls(paths: string[]): Promise<Map<string, string>> {
+  return getSignedUrls(CHECKIN_BUCKET, paths)
 }
 
 // ---------------------------------------------------------------------
@@ -65,37 +77,14 @@ export async function getSignedPhotoUrls(paths: string[]): Promise<Map<string, s
 // ---------------------------------------------------------------------
 const AVATAR_BUCKET = 'avatars'
 
-/** URL antiga, de quando o bucket era público: ".../object/public/avatars/{caminho}". */
-const LEGACY_AVATAR_MARKER = `/object/public/${AVATAR_BUCKET}/`
-
-/**
- * Caminho no bucket de avatares, ou null se a foto não é nossa (Google,
- * prévia local blob:/data:). Aceita também a URL pública antiga.
- */
+/** Caminho no bucket de avatares, ou null se a foto não é nossa (Google, prévia local blob:/data:). */
 export function avatarStoragePath(value: string | null | undefined): string | null {
-  if (!value) return null
-  if (value.includes(LEGACY_AVATAR_MARKER)) {
-    return decodeURIComponent(value.split(LEGACY_AVATAR_MARKER)[1]?.split('?')[0] ?? '') || null
-  }
-  return /^(https?:|blob:|data:)/.test(value) ? null : value
+  return !value || /^(https?:|blob:|data:)/.test(value) ? null : value
 }
 
-const avatarUrlCache = new Map<string, { url: string; expiresAt: number }>()
-
-/**
- * Link temporário (1 h) para a foto de perfil, guardado em memória. Se o
- * banco ainda não tiver a migration que fecha o bucket, a policy antiga só
- * deixa assinar a própria foto: aí cai na URL pública, que ainda funciona.
- */
-export async function getAvatarUrl(path: string): Promise<string> {
-  const now = Date.now()
-  const cached = avatarUrlCache.get(path)
-  if (cached && cached.expiresAt - now > 5 * 60 * 1000) return cached.url
-
-  const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, SIGNED_URL_TTL_SECONDS)
-  if (error || !data?.signedUrl) return supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl
-  avatarUrlCache.set(path, { url: data.signedUrl, expiresAt: now + SIGNED_URL_TTL_SECONDS * 1000 })
-  return data.signedUrl
+/** Link temporário (1 h) para a foto de perfil; null se ela não existe mais. */
+export async function getAvatarUrl(path: string): Promise<string | null> {
+  return (await getSignedUrls(AVATAR_BUCKET, [path])).get(path) ?? null
 }
 
 /**

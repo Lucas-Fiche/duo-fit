@@ -1,5 +1,5 @@
-import { formatNumber } from '@/constants/activities'
 import { daysBetween } from './dates'
+import { plural } from './format'
 
 export type CoopPace =
   | { kind: 'reached' }
@@ -34,5 +34,5 @@ export function getCoopPace({ total, goal, startDate, endDate, today }: PaceInpu
 const PACE_LABEL = 'Ritmo:'
 
 export function formatPacePoints(pointsPerDay: number) {
-  return `${PACE_LABEL} ${formatNumber(pointsPerDay)} ${pointsPerDay === 1 ? 'pt' : 'pts'}/dia`
+  return `${PACE_LABEL} ${plural(pointsPerDay, 'pt', 'pts')}/dia`
 }

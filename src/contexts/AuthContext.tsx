@@ -3,8 +3,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { clearAccountStorage } from '@/lib/accountStorage'
 import { clearLocalOnboarding } from '@/lib/onboardingStorage'
+import { clearPhotoCache } from '@/lib/photoCache'
 import { clearPersistedCache } from '@/lib/queryPersistence'
 import { supabase } from '@/lib/supabase'
+import { clearSignedUrls } from '@/services/storage.service'
 
 type AuthContextValue = {
   session: Session | null
@@ -33,13 +35,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
       setIsLoading(false)
-      // Ao sair, limpa todo o cache (na memória e o guardado no aparelho)
-      // para não vazar dados para outra conta.
+      // Ao sair (pelo botão ou porque a sessão venceu), limpa tudo o que era da
+      // conta, na memória e no aparelho, para não vazar para outra pessoa.
       if (event === 'SIGNED_OUT') {
         queryClient.clear()
         clearPersistedCache()
         clearLocalOnboarding()
         clearAccountStorage()
+        clearSignedUrls()
+        void clearPhotoCache().catch(() => {})
       }
     })
 

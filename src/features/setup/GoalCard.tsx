@@ -1,6 +1,6 @@
 import { CircleCheck } from 'lucide-react'
-import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/format'
 
 type Props = {
   label: string

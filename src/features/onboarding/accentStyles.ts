@@ -1,5 +1,5 @@
 import type { ButtonVariant } from '@/components/ui/buttonStyles'
-import type { SlideAccent } from './slides'
+import type { SlideAccent } from './slideTypes'
 
 /**
  * Cor de cada slide: halo atrás da arte, selo dos ícones, botão principal

@@ -39,7 +39,7 @@ export function useDuelScore() {
   const { duel } = useChallenge()
   const query = useTeamScoreboard()
   const scoreOf = (teamId: string | undefined) => query.data?.find((score) => score.teamId === teamId)
-  return { isLoading: query.isLoading, mine: scoreOf(duel?.myTeam.id), rival: scoreOf(duel?.rivalTeam?.id) }
+  return { query, mine: scoreOf(duel?.myTeam.id), rival: scoreOf(duel?.rivalTeam?.id) }
 }
 
 /** Meta cooperativa do desafio atual (não existe no Duelo entre Casais). */
@@ -96,16 +96,15 @@ export function useChallengeRealtime(challengeId: string, userId: string) {
     const refreshNudges = () => queryClient.invalidateQueries({ queryKey: queryKeys.nudges(challengeId) })
     // O desafio mudou (ex.: foi cancelado): recarrega e os guards levam ao Lobby.
     const refreshChallenge = () => queryClient.invalidateQueries({ queryKey: queryKeys.ongoingChallenges(userId) })
-    // No DELETE só vem a chave da linha; sem user_id, o evento conta como de outra pessoa.
-    // O check-in removido está em algum dado deste desafio (lista ou páginas do Feed)?
+    // O check-in está em algum dado deste desafio (lista ou páginas do Feed)?
     const isCachedCheckIn = (id: string) =>
       queryClient.getQueriesData({ queryKey: queryKeys.challengeData(challengeId) }).some(([, data]) => {
         const rows = isPaged(data) ? data.pages.flat() : Array.isArray(data) ? data : []
         return rows.some((row) => typeof row === 'object' && row !== null && 'id' in row && row.id === id)
       })
-    const isMine = (payload: { new: object; old: object }) =>
-      ('user_id' in payload.new ? payload.new.user_id : 'user_id' in payload.old ? payload.old.user_id : null) ===
-      userId
+    // No DELETE a linha vem em `old`, só com a chave; sem user_id, conta como de outra pessoa.
+    const rowOf = (payload: { new: object; old: object }) =>
+      ({ ...payload.old, ...payload.new }) as { id?: string; user_id?: string; check_in_id?: string }
 
     const channel = supabase
       .channel(`challenge:${challengeId}`)
@@ -113,19 +112,21 @@ export function useChallengeRealtime(challengeId: string, userId: string) {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'check_ins', filter: `challenge_id=eq.${challengeId}` },
         (payload) => {
-          if (!isMine(payload)) void refresh()
+          if (rowOf(payload).user_id !== userId) void refresh()
         },
       )
       // Check-in removido: o Realtime não entrega DELETE em inscrição com filtro e,
       // no DELETE, só vem o id. Por isso esta escuta não tem filtro: só recarrega se
       // o id estiver nos dados deste desafio (Feed ou check-ins de hoje).
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'check_ins' }, (payload) => {
-        const id = 'id' in payload.old ? String(payload.old.id) : null
+        const { id } = rowOf(payload)
         if (id && isCachedCheckIn(id)) void refresh()
       })
-      // reactions não tem challenge_id; a RLS já garante que só chegam eventos do meu desafio.
+      // reactions não tem challenge_id, e a RLS deixa chegar as dos meus dois desafios:
+      // só recarrega o Feed que mostra o check-in da reação.
       .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, (payload) => {
-        if (!isMine(payload)) void refreshFeed()
+        const { user_id, check_in_id } = rowOf(payload)
+        if (user_id !== userId && check_in_id && isCachedCheckIn(check_in_id)) void refreshFeed()
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${userId}` }, refreshNudges)
       .on(

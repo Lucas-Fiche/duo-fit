@@ -1,4 +1,4 @@
-import { cardClasses, Skeleton } from '@/components/ui'
+import { cardClasses, QueryError, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { firstName } from '@/lib/names'
@@ -14,7 +14,8 @@ import { VersusMark } from './VersusMark'
  */
 export function ScoreboardCard() {
   const { me, partner } = useChallenge()
-  const { data: scores, isLoading } = useScoreboard()
+  const scoreboard = useScoreboard()
+  const scores = scoreboard.data
 
   const myScore = scores?.find((score) => score.userId === me.user_id)
   const partnerScore = partner ? scores?.find((score) => score.userId === partner.user_id) : undefined
@@ -37,8 +38,9 @@ export function ScoreboardCard() {
       aside={hasBoth && <LeadLabel leader={leader} lead={Math.abs(diff)} />}
       alignAside="center"
     >
-      {isLoading ? (
-        <Skeleton className="h-64 rounded-2xl" />
+      {!scores ? (
+        // Sem dados, nunca mostra 0 × 0: pareceria um placar de verdade.
+        scoreboard.error ? <QueryError query={scoreboard} /> : <Skeleton className="h-64 rounded-2xl" />
       ) : (
         <div className={cardClasses({ className: 'px-3 py-4 sm:px-5' })}>
           {/* Grade simétrica: colunas iguais nas pontas e o VS com a largura dele no meio. */}

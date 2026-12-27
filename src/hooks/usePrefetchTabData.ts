@@ -1,8 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { loadEvolutionTab, prefetchTabPages } from '@/app/lazyPages'
+import { prefetchTabPages } from '@/app/lazyPages'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { loadEvolutionTab } from '@/features/diary/evolution/loadEvolutionTab'
 import { whenIdle } from '@/lib/idle'
+import { prefetchEvolutionData } from './useEvolution'
+import { myProfileQuery } from './useProfile'
 
 /**
  * Com o app parado (depois que a tela atual terminou de montar), adianta as
@@ -21,16 +24,16 @@ export function usePrefetchTabData() {
       whenIdle(() => {
         prefetchTabPages()
         void loadEvolutionTab().catch(() => {})
-        // Os módulos das consultas também vêm sob demanda: não pesam na abertura do app.
-        void Promise.all([import('./useDiary'), import('./useProfile')])
-          .then(([diary, profile]) => {
-            const feed = diary.feedQuery({ challengeId, myUserId: me.user_id, partnerUserId }, 'todos')
-            void queryClient.prefetchInfiniteQuery(feed)
-            void queryClient.prefetchQuery(profile.myProfileQuery(queryClient, me.user_id))
-            diary.prefetchEvolutionData(queryClient, challenge, me.user_id)
+        void queryClient.prefetchQuery(myProfileQuery(queryClient, me.user_id))
+        prefetchEvolutionData(queryClient, challenge, me.user_id)
+        // As consultas do Feed vêm no pacote do Diário: não pesam na abertura do app.
+        void import('./useFeed')
+          .then(({ feedQuery }) => {
+            const feed = feedQuery({ challengeId, myUserId: me.user_id, partnerUserId }, 'todos')
+            return queryClient.prefetchInfiniteQuery(feed)
           })
           .catch(() => {
-            // Sem rede agora: cada aba busca o que precisa quando for aberta.
+            // Sem rede agora: o Diário busca quando for aberto.
           })
       }),
     // Uma vez por desafio: trocar de aba não dispara de novo.

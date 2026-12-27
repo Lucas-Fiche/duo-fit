@@ -1,13 +1,14 @@
-import { CircleCheck, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { ActivityIcon, Button, Sheet, TextField } from '@/components/ui'
-import { formatPoints } from '@/constants/activities'
 import { findWorkoutCategory, searchModalities } from '@/constants/activityCatalog'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { cn } from '@/lib/cn'
+import { formatPoints } from '@/lib/format'
 import type { Activity } from '@/types/domain'
 import { ModalitySearch } from '../ModalitySearch'
 import { isChoiceDone, type MyDay } from '../selection'
+import { DoneTodayTag } from './DoneTodayTag'
 
 /** Mesmo limite do banco (check_ins.modality_name). */
 const MAX_NAME = 40
@@ -95,11 +96,7 @@ export function ModalitySheet({ activity, day, onSelect, onClose }: Props) {
                   <ActivityIcon icon={modality.icon} className="size-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1 font-display text-title-md tracking-tight">{modality.name}</span>
-                {done && (
-                  <span className="inline-flex items-center gap-1 text-body-sm font-medium text-success">
-                    <CircleCheck className="size-3.5" aria-hidden /> Feito hoje
-                  </span>
-                )}
+                {done && <DoneTodayTag />}
               </button>
             </li>
           )

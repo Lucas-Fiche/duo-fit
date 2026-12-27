@@ -1,7 +1,7 @@
 import { Pencil } from 'lucide-react'
 import { TextField } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
 import { MAX_COOP_GOAL } from '@/lib/coopGoal'
+import { formatNumber } from '@/lib/format'
 import { InlineForm, InlineFormButton } from './InlineForm'
 import { coopGoalInputError } from './draftValidation'
 import { getDraftCoopGoal, parseGoalInput, type ChallengeDraft } from './useChallengeDraft'

@@ -1,6 +1,6 @@
 import { Crown } from 'lucide-react'
-import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/format'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { PartnerColor } from '@/types/domain'
 

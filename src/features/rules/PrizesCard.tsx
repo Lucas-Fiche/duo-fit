@@ -1,9 +1,9 @@
 import { PageSection } from '@/components/layout/PageSection'
-import { formatNumber } from '@/constants/activities'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { rewardOf } from '@/constants/rewards'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/format'
 import { PrizeCard } from './PrizeCard'
 
 /** "Prêmios em jogo": o de quem vence e, no Duelo no Casal, o cooperativo (meta do casal). */

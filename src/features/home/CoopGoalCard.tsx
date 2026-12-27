@@ -2,13 +2,13 @@ import { Check, Trophy } from 'lucide-react'
 import { CoopCelebration } from '@/components/coop/CoopCelebration'
 import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
-import { cardClasses, Skeleton } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
+import { cardClasses, QueryError, Skeleton } from '@/components/ui'
 import { rewardOf } from '@/constants/rewards'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCoopProgress, useScoreboard } from '@/hooks/useChallengeData'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { getCoopPace } from '@/lib/coopPace'
+import { formatNumber } from '@/lib/format'
 import { CoopPaceBadge } from './CoopPaceBadge'
 import { RewardArt } from '@/components/reward/RewardArt'
 import { PageSection } from '@/components/layout/PageSection'
@@ -21,7 +21,8 @@ const ALMOST_THERE_PERCENT = 80
 /** Seção "Meta Cooperativa": soma dos dois + bônus de Treino Junto, rumo ao prêmio. */
 export function CoopGoalCard({ goalPts }: { goalPts: number }) {
   const { challenge } = useChallenge()
-  const { data: coop, isLoading } = useCoopProgress()
+  const progress = useCoopProgress()
+  const coop = progress.data
   const { data: scores } = useScoreboard()
   const { today } = useChallengeTiming()
   const reward = rewardOf(challenge.rewards, 'coop')
@@ -46,7 +47,7 @@ export function CoopGoalCard({ goalPts }: { goalPts: number }) {
     <PageSection
       title="Meta Cooperativa"
       aside={
-        isLoading ? null : (
+        coop && (
           <span className="flex items-center gap-2">
             {almostThere && (
               <span className="inline-flex items-center gap-1 rounded-full border-2 border-tertiary-line bg-tertiary-soft px-2 py-0.5 font-display text-label-sm font-extrabold text-tertiary">
@@ -60,8 +61,10 @@ export function CoopGoalCard({ goalPts }: { goalPts: number }) {
     >
       {/* cardClasses (e não <Card>): o <Card> já põe p-4, e aqui o respiro é p-5 como no placar. */}
       <div className={cardClasses({ className: 'flex flex-col gap-3 p-5' })}>
-        {!isLoading && reached && <CoopCelebration reward={reward} lazy />}
-        {isLoading ? (
+        {reached && <CoopCelebration reward={reward} lazy />}
+        {!coop && progress.error ? (
+          <QueryError query={progress} />
+        ) : !coop ? (
           <>
             <Skeleton className="h-8 w-40" />
             <Skeleton className="h-4" />
@@ -98,7 +101,7 @@ export function CoopGoalCard({ goalPts }: { goalPts: number }) {
         )}
 
         {/* Meta batida: o marco do casal vira um card para os Stories. */}
-        {!isLoading && reached && (
+        {reached && (
           <ShareButton
             label="Compartilhar marco"
             content={coopShareContent(reward?.title)}

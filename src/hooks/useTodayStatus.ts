@@ -37,8 +37,7 @@ export function useTodayStatus() {
   const statusOf = (userId: string) => summarizeDay(all.filter((checkIn) => checkIn.user_id === userId))
 
   return {
-    isLoading: query.isLoading,
-    error: query.error,
+    query,
     me: statusOf(me.user_id),
     partner: partner ? statusOf(partner.user_id) : null,
     /** De qualquer participante (ex.: os adversários do Duelo entre Casais). */

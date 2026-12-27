@@ -12,9 +12,7 @@ import {
   Trophy,
   Users,
   Utensils,
-  type LucideIcon,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
 import checkinUrl from '@/assets/onboarding/onboarding-checkin.webp'
 import competeUrl from '@/assets/onboarding/onboarding-compete.webp'
 import habitsUrl from '@/assets/onboarding/onboarding-habits.webp'
@@ -23,18 +21,7 @@ import socialUrl from '@/assets/onboarding/onboarding-social.webp'
 import { TugOfWarTeams } from '@/components/duel/TugOfWarTeams'
 import { COUPLES_DUEL_ENABLED } from '@/lib/env'
 import { K } from './SlideParts'
-
-export type SlideAccent = 'coral' | 'teal' | 'tertiary'
-
-/** Imagem com o tamanho real do arquivo (evita pulo de layout). */
-type ImageArt = { src: string; width: number; height: number }
-
-/** Ilustração do slide: uma imagem ou uma arte montada com peças do app. */
-export type SlideArt = ImageArt | { node: ReactNode }
-
-export type SlideRow = { icon: LucideIcon; content: ReactNode }
-
-export type InfoSlide = { key: string; accent: SlideAccent; art: SlideArt; title: string; rows: SlideRow[] }
+import type { ImageArt, InfoSlide } from './slideTypes'
 
 /** Arte do slide de instalação (montado à parte, conforme o aparelho). */
 export const INSTALL_ART: ImageArt = { src: installUrl, width: 720, height: 572 }

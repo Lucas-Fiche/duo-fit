@@ -1,4 +1,5 @@
 import { selectedChallengeKey } from './accountStorage'
+import { readStorage, writeStorage } from './storage'
 
 /**
  * Qual desafio o app está mostrando, para quem está em dois. Fica no aparelho
@@ -10,23 +11,13 @@ const listeners = new Set<() => void>()
 const selected = new Map<string, string | null>()
 
 export function getSelectedChallengeId(userId: string): string | null {
-  if (!selected.has(userId)) {
-    try {
-      selected.set(userId, localStorage.getItem(selectedChallengeKey(userId)))
-    } catch {
-      selected.set(userId, null)
-    }
-  }
+  if (!selected.has(userId)) selected.set(userId, readStorage(selectedChallengeKey(userId)) ?? null)
   return selected.get(userId) ?? null
 }
 
 export function selectChallenge(userId: string, challengeId: string): void {
   selected.set(userId, challengeId)
-  try {
-    localStorage.setItem(selectedChallengeKey(userId), challengeId)
-  } catch {
-    // Sem localStorage: a escolha vale até fechar o app.
-  }
+  writeStorage(selectedChallengeKey(userId), challengeId)
   listeners.forEach((listener) => listener())
 }
 

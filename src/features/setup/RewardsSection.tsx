@@ -8,7 +8,7 @@ import { SetupSection } from './SetupSection'
 import { fieldError, type DraftError } from './draftValidation'
 import type { ChallengeDraft } from './useChallengeDraft'
 
-type Props = {
+export type RewardsSectionProps = {
   draft: ChallengeDraft
   onChange: (patch: Partial<ChallengeDraft>) => void
   onSelectReward: (kind: RewardKind, rewardId: string) => void
@@ -66,7 +66,7 @@ function RewardGrid({
   )
 }
 
-export function RewardsSection({ draft, onChange, onSelectReward, onAddReward, errors }: Props) {
+export function RewardsSection({ draft, onChange, onSelectReward, onAddReward, errors }: RewardsSectionProps) {
   const isTeams = draft.mode === 'teams'
   const winnerPrize = CHALLENGE_MODES[draft.mode].winnerPrize
 

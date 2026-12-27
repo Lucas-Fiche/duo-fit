@@ -1,6 +1,6 @@
 import { ArrowRight, Pencil, Scale } from 'lucide-react'
 import { buttonClasses, Card } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
+import { formatNumber } from '@/lib/format'
 import type { WeightLog } from '@/types/domain'
 
 type WeightBannerProps = {

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { MASCOT_IMAGES } from '@/components/brand/mascotImages'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { LazyOnboarding } from '@/features/onboarding/LazyOnboarding'
 import { useMyProfile } from '@/hooks/useProfile'
+import { useUrlFlag } from '@/hooks/useUrlFlag'
 import { whenIdle } from '@/lib/idle'
 import { preloadImages } from '@/lib/preloadImages'
 import { AccountLinksCard } from './AccountLinksCard'
@@ -19,11 +19,7 @@ export function ProfilePage() {
   const { me } = useChallenge()
   const { data: profile } = useMyProfile()
   // Editar perfil aberto fica na URL: o check-in de água abre com ?editar=1.
-  const [searchParams, setSearchParams] = useSearchParams()
-  const editing = searchParams.get('editar') === '1'
-  function setEditing(open: boolean) {
-    setSearchParams(open ? { editar: '1' } : {}, { replace: true })
-  }
+  const [editing, setEditing] = useUrlFlag('editar')
   const openEditor = () => setEditing(true)
   // Rever o tutorial: modo revisão, não mexe no registro de "visto".
   const [showTutorial, setShowTutorial] = useState(false)

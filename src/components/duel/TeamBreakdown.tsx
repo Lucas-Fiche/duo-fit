@@ -1,5 +1,5 @@
-import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/format'
 import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { MemberWithProfile, PartnerColor, ScoreboardEntry } from '@/types/domain'

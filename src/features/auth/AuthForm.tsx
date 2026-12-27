@@ -1,4 +1,3 @@
-import { MailCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, TextField } from '@/components/ui'
 import { useFieldValidation } from '@/hooks/useFieldValidation'
@@ -11,6 +10,7 @@ import {
   PASSWORD_HINT,
 } from '@/lib/formValidation'
 import { signInWithEmail, signUpWithEmail } from '@/services/auth.service'
+import { EmailSentNotice } from './EmailSentNotice'
 import { ForgotPasswordForm } from './ForgotPasswordForm'
 
 export type AuthMode = 'signin' | 'signup'
@@ -70,16 +70,10 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
 
   if (confirmationSentTo) {
     return (
-      <div className="flex flex-col items-center gap-2 py-4 text-center">
-        <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-success-container text-success">
-          <MailCheck className="size-7" aria-hidden />
-        </span>
-        <p className="font-display text-headline-md tracking-tight">Confira seu e-mail</p>
-        <p className="text-body-md text-on-surface-variant">
-          Enviamos um link de confirmação para <strong className="text-on-surface">{confirmationSentTo}</strong>. Depois
-          é só voltar aqui e entrar.
-        </p>
-      </div>
+      <EmailSentNotice>
+        Enviamos um link de confirmação para <strong className="text-on-surface">{confirmationSentTo}</strong>. Depois é
+        só voltar aqui e entrar.
+      </EmailSentNotice>
     )
   }
 

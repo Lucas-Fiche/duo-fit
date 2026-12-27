@@ -3,7 +3,7 @@ import type { Enums, Tables } from '@/lib/database.types'
 // Atalhos para os tipos do banco usados em todo o app.
 export type Profile = Tables<'profiles'>
 export type Challenge = Tables<'challenges'>
-export type ChallengeMember = Tables<'challenge_members'>
+type ChallengeMember = Tables<'challenge_members'>
 export type ChallengeReward = Tables<'challenge_rewards'>
 export type Activity = Tables<'activities'>
 export type CheckIn = Tables<'check_ins'>

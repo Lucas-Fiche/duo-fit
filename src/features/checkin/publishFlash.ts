@@ -1,4 +1,4 @@
-import { formatPoints } from '@/constants/activities'
+import { formatPoints } from '@/lib/format'
 
 type PublishedCheckIn = {
   points: number

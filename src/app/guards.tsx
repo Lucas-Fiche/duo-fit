@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { SplashScreen } from '@/components/brand/SplashScreen'
 import type { FlashState } from '@/components/layout/FlashMessage'
-import { ErrorMessage } from '@/components/ui'
+import { QueryError } from '@/components/ui'
 import { freeModes } from '@/constants/challengeModes'
 import { ChallengeProvider } from '@/contexts/ChallengeContext'
 import { useAuth, useRequiredUser } from '@/contexts/AuthContext'
@@ -11,7 +11,6 @@ import { inviteCodeFromPath, postLoginPath } from '@/features/auth/inviteRedirec
 import { OnboardingGate } from '@/features/onboarding/OnboardingGate'
 import { useChallengeRealtime } from '@/hooks/useChallengeData'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
-import { getErrorMessage } from '@/lib/errors'
 import { queryKeys } from '@/lib/queryKeys'
 import { CHALLENGE_PARAM, selectChallenge } from '@/lib/selectedChallenge'
 import type { InviteStatus } from '@/services/invites.service'
@@ -105,7 +104,8 @@ export function ChallengeGate({ phase }: { phase: ChallengePhase }) {
   const user = useRequiredUser()
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  const { data: challenge, ongoing = [], isLoading, isFetching, error } = useCurrentChallenge()
+  const current = useCurrentChallenge()
+  const { data: challenge, ongoing = [], isLoading, isFetching, error } = current
   const currentPhase: ChallengePhase | null = isLoading || error ? null : phaseOf(challenge)
   const isAllowed = phase === 'none' ? freeModes(ongoing).length > 0 : currentPhase === phase
 
@@ -122,7 +122,7 @@ export function ChallengeGate({ phase }: { phase: ChallengePhase }) {
   if (error) {
     return (
       <div className="mx-auto max-w-md p-4 pt-10">
-        <ErrorMessage message={getErrorMessage(error)} />
+        <QueryError query={current} />
       </div>
     )
   }

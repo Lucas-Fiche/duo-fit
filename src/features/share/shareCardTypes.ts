@@ -2,7 +2,7 @@ import type { AchievementKey } from '@/constants/achievements'
 import type { PartnerColor } from '@/types/domain'
 
 /** Uma pessoa (ou casal, no Duelo entre Casais) no rodapé do card: nome e pontos no desafio. */
-export type SharePlayer = { name: string; points: number; color: PartnerColor }
+type SharePlayer = { name: string; points: number; color: PartnerColor }
 
 /** O que o card 9:16 mostra. Fica num arquivo leve: o desenho em si só carrega ao compartilhar. */
 export type ShareCardContent = {

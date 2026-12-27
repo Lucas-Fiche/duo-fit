@@ -47,7 +47,10 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Melhoria', text: 'Litros de água e motivo do Day Off continuam só entre você e seu par, mesmo jogando contra outro casal.' },
       { kind: 'Melhoria', text: 'A meta de pontos personalizada agora vira um card, no mesmo jeito da “Nova recompensa”.' },
       { kind: 'Correção', text: '“Nova recompensa” e a meta personalizada não abrem mais o teclado por cima do formulário.' },
+      { kind: 'Melhoria', text: 'Atualizações bem mais leves: cada versão nova baixa só o que mudou.' },
       { kind: 'Correção', text: 'O tutorial não abre de novo ao trocar de celular ou entrar outra vez na conta.' },
+      { kind: 'Correção', text: 'Com sinal fraco, o app continua mostrando o que já tinha carregado e oferece “Tentar de novo” no que faltou.' },
+      { kind: 'Correção', text: 'Sair da conta vale só para aquele aparelho e funciona até sem internet.' },
     ],
   },
   {

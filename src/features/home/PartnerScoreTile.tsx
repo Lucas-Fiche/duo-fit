@@ -1,7 +1,7 @@
 import { Flame } from 'lucide-react'
 import { Avatar } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
+import { formatNumber, plural } from '@/lib/format'
 import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { MemberWithProfile, ScoreboardEntry } from '@/types/domain'
@@ -22,7 +22,7 @@ type Props = {
 export function PartnerScoreTile({ member, score, isMe, isLeader }: Props) {
   const styles = PARTNER_STYLES[member.color]
   const streak = score?.currentStreak ?? 0
-  const streakText = `${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}`
+  const streakText = plural(streak, 'dia seguido', 'dias seguidos')
   const name = firstName(member.profile.display_name)
 
   return (

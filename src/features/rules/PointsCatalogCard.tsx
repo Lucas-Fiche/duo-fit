@@ -1,10 +1,11 @@
 import { Users } from 'lucide-react'
 import { PageSection } from '@/components/layout/PageSection'
 import { ActivityIcon, Card } from '@/components/ui'
-import { formatNumber, formatPoints, PROOF_LABELS } from '@/constants/activities'
+import { PROOF_LABELS } from '@/constants/activities'
 import { categoryExamples, findWorkoutCategory } from '@/constants/activityCatalog'
 import { activityTone, CATEGORY_TONE } from '@/lib/categoryTone'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { formatNumber, formatPoints } from '@/lib/format'
 import type { Activity, ChallengeMode } from '@/types/domain'
 import { CatalogRow } from './CatalogRow'
 

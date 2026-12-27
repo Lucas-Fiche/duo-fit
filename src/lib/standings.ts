@@ -87,8 +87,3 @@ export function sumWorkoutDays(rows: WeeklyConsistency[]): Record<string, number
   for (const row of rows) days[row.userId] = (days[row.userId] ?? 0) + row.activeDays
   return days
 }
-
-/** "1 dia" · "12 dias" */
-export function formatDays(days: number): string {
-  return `${days} ${days === 1 ? 'dia' : 'dias'}`
-}

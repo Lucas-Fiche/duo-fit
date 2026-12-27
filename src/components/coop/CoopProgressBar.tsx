@@ -1,9 +1,9 @@
 import { Check } from 'lucide-react'
-import { formatNumber } from '@/constants/activities'
 import { RewardArt } from '@/components/reward/RewardArt'
 import { ProgressGloss } from '@/components/ui/ProgressGloss'
-import { PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from '@/components/ui/progressStyles'
+import { GLOSS_MIN_PERCENT, PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from '@/components/ui/progressStyles'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/format'
 
 export type CoopSegment = {
   key: string
@@ -29,8 +29,6 @@ type Props = {
 const CHECKPOINTS = [25, 50, 75]
 /** Largura mínima de uma fatia com pontos, para 1–2% não sumirem. */
 const MIN_SEGMENT_PX = 6
-/** Abaixo disso o brilho ficaria só um ponto; melhor não mostrar. */
-const GLOSS_MIN_PERCENT = 8
 
 /**
  * Barra da meta do casal dividida por quem somou os pontos (parceiro A,

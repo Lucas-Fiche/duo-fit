@@ -1,7 +1,7 @@
 import { Droplet, Send } from 'lucide-react'
 import { Button } from '@/components/ui'
-import { formatPoints } from '@/constants/activities'
 import { formatLiters } from '@/constants/water'
+import { formatPoints } from '@/lib/format'
 import type { Activity } from '@/types/domain'
 
 type PublishButtonProps = {

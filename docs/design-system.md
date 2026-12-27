@@ -138,4 +138,6 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - Foco: anel turquesa de 2 px via `:where(...):focus-visible` global em `index.css`. Não remova `outline` sem substituto.
 - `prefers-reduced-motion`: animações (carrossel, cabo de guerra, confete) têm versão sem movimento.
 - Erros de formulário: texto embaixo do campo com `aria-invalid`/`aria-describedby`. O foco vai ao primeiro erro (`useFieldValidation`).
+- Consulta que falhou: `<QueryError query={query} />` (mensagem + "Tentar de novo"), **só** quando `query.data` está vazio. Com dados
+  guardados, mostre os dados; nunca mostre 0 no lugar de um número que não carregou.
 - Gráficos têm alternativa "Ver em tabela".

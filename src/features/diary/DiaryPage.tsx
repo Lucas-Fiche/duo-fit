@@ -1,18 +1,19 @@
 import { lazy, startTransition, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
-import { loadEvolutionTab } from '@/app/lazyPages'
 import { ChallengeSwitcher } from '@/components/challenge/ChallengeSwitcher'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SegmentedControl } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { AchievementsBookSheet } from '@/features/achievements/AchievementsBookSheet'
 import { AchievementsFab } from '@/features/achievements/AchievementsFab'
-import { usePrefetchEvolution } from '@/hooks/useDiary'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { usePrefetchEvolution } from '@/hooks/useEvolution'
+import { useUrlFlag } from '@/hooks/useUrlFlag'
 import { cn } from '@/lib/cn'
 import { whenIdle } from '@/lib/idle'
 import type { FeedFilter } from '@/types/domain'
 import { EvolutionTabSkeleton } from './evolution/EvolutionSkeletons'
+import { loadEvolutionTab } from './evolution/loadEvolutionTab'
 import { parseFeedFilter } from './feed/feedFilterOptions'
 import { FeedFilters } from './feed/FeedFilters'
 import { FeedList } from './feed/FeedList'
@@ -34,9 +35,9 @@ export function DiaryPage() {
   const { challenge, duel } = useChallenge()
   const filter = parseFeedFilter(searchParams.get('filtro'), duel !== null)
   // Livro de Conquistas aberto? Também fica na URL (a comemoração abre com ?livro=1).
-  const bookOpen = searchParams.get('livro') === '1'
+  const [bookOpen, setBookOpen] = useUrlFlag('livro')
   const prefetchEvolution = usePrefetchEvolution()
-  const isOver = useChallengeTiming().today > challenge.end_date
+  const isOver = useChallengeTiming().hasEnded
   // Abas já abertas nesta visita ao Diário (a atual entra na hora).
   // (Ajuste de estado durante a renderização, padrão indicado pela doc do React.)
   const [visited, setVisited] = useState<Record<Tab, boolean>>({ feed: false, evolucao: false, [tab]: true })
@@ -52,18 +53,6 @@ export function DiaryPage() {
 
   function changeFilter(next: FeedFilter) {
     setSearchParams(next === 'todos' ? {} : { filtro: next }, { replace: true })
-  }
-
-  function setBookOpen(open: boolean) {
-    setSearchParams(
-      (params) => {
-        const next = new URLSearchParams(params)
-        if (open) next.set('livro', '1')
-        else next.delete('livro')
-        return next
-      },
-      { replace: true },
-    )
   }
 
   return (

@@ -1,6 +1,6 @@
-import { formatNumber } from '@/constants/activities'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
-import { formatDays, standingSides, type Standings } from '@/lib/standings'
+import { formatDays, formatNumber } from '@/lib/format'
+import { standingSides, type Standings } from '@/lib/standings'
 import type { ChallengeResult } from '@/services/result.service'
 
 /** Resumo em texto para mandar no WhatsApp/Instagram. */

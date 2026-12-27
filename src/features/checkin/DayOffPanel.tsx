@@ -4,6 +4,7 @@ import { Mascot } from '@/components/brand/Mascot'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, cardClasses, TextArea } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { plural } from '@/lib/format'
 
 type Props = {
   cardsLeft: number
@@ -56,7 +57,7 @@ export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel, share
           <span className="flex flex-1 flex-col">
             <span className="font-display text-title-md tracking-tight text-on-tertiary-container">Usar Day Off</span>
             <span className="font-display text-label-lg font-extrabold text-tertiary">
-              {`Restam ${cardsLeft} ${cardsLeft === 1 ? 'Day Off disponível' : 'Days Off disponíveis'}`}
+              {cardsLeft === 1 ? 'Resta' : 'Restam'} {plural(cardsLeft, 'Day Off disponível', 'Days Off disponíveis')}
             </span>
           </span>
           <CircleCheck className="size-6 shrink-0 text-tertiary" aria-hidden />

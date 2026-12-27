@@ -218,7 +218,7 @@ export function NewCheckInPage() {
                 activities={challenge.activities}
                 day={myDay}
                 choice={choice}
-                disabled={today.isLoading || isCompressing}
+                disabled={today.query.isLoading || isCompressing}
                 onChoose={selectChoice}
                 onClear={clearChoice}
               />

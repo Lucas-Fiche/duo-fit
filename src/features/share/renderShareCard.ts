@@ -1,7 +1,7 @@
 import heartUrl from '@/assets/brand/duofit-heart.webp'
 import goalReachedUrl from '@/assets/mascots/goal-reached.webp'
 import type { AchievementKey } from '@/constants/achievements'
-import { formatNumber } from '@/constants/activities'
+import { formatNumber } from '@/lib/format'
 import type { PartnerColor } from '@/types/domain'
 import type { ShareCardInput, ShareOutcome } from './shareCardTypes'
 

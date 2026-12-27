@@ -1,5 +1,17 @@
+import type imageCompressionLib from 'browser-image-compression'
 // O ?url faz o Vite publicar o script junto com o app e devolver o endereço dele.
-import compressionLibUrl from 'browser-image-compression/dist/browser-image-compression.js?url'
+import compressionLibPath from 'browser-image-compression/dist/browser-image-compression.js?url'
+
+const compressionLibUrl = new URL(compressionLibPath, window.location.origin).href
+
+/**
+ * Baixa a biblioteca. É o mesmo arquivo que o Web Worker carrega (`libURL`), para
+ * o app não publicar duas cópias dela; esse formato se registra em globalThis.
+ */
+async function loadCompressionLib(): Promise<typeof imageCompressionLib> {
+  await import(/* @vite-ignore */ compressionLibUrl)
+  return (globalThis as unknown as { imageCompression: typeof imageCompressionLib }).imageCompression
+}
 
 /**
  * Comprime a foto no navegador antes do upload.
@@ -18,7 +30,7 @@ export async function compressImage(
   file: File,
   { maxSizeMB = 0.2, maxWidthOrHeight = 1080 }: CompressOptions = {},
 ): Promise<File> {
-  const { default: imageCompression } = await import('browser-image-compression')
+  const imageCompression = await loadCompressionLib()
   return imageCompression(file, {
     maxSizeMB,
     maxWidthOrHeight,
@@ -32,6 +44,6 @@ export async function compressImage(
     // baixaria o script do worker de uma CDN; aqui ele vem do próprio app
     // (funciona offline e não faz requisição a terceiros).
     useWebWorker: true,
-    libURL: new URL(compressionLibUrl, window.location.origin).href,
+    libURL: compressionLibUrl,
   })
 }

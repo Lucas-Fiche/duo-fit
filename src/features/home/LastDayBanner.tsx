@@ -1,7 +1,7 @@
 import { Flame } from 'lucide-react'
-import { formatNumber } from '@/constants/activities'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { useStandings } from '@/hooks/useStandings'
+import { formatNumber } from '@/lib/format'
 
 /** Aviso "Último dia!" na Home, com quem está na frente no placar. */
 export function LastDayBanner() {

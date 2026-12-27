@@ -1,6 +1,6 @@
 import { Lock } from 'lucide-react'
 import { AvatarPair, Card, Toggle } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
+import { formatNumber } from '@/lib/format'
 import type { MemberWithProfile } from '@/types/domain'
 
 type Props = {

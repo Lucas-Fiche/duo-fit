@@ -1,19 +1,12 @@
 import { useState } from 'react'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
-import { useMyWeightLogs } from '@/hooks/useDiary'
+import { useMyWeightLogs } from '@/hooks/useEvolution'
 import { useMyProfile } from '@/hooks/useProfile'
 import { ignoredWeightWeekKey } from '@/lib/accountStorage'
-import { getCurrentWeek, getTotalWeeks } from '@/lib/challengeTiming'
+import { getCurrentWeek } from '@/lib/challengeTiming'
 import { daysBetween, isoDateIn } from '@/lib/dates'
-
-function readFlag(key: string): boolean {
-  try {
-    return localStorage.getItem(key) === '1'
-  } catch {
-    return false
-  }
-}
+import { readStorage, writeStorage } from '@/lib/storage'
 
 /**
  * Decide se o botão roxo de pesagem aparece na Home. Só aparece com:
@@ -29,7 +22,7 @@ export function useWeeklyWeightPrompt() {
   // Força nova leitura do localStorage depois de "Ignorar".
   const [, setVersion] = useState(0)
 
-  const weekNumber = Math.min(getCurrentWeek(challenge, timing.today), getTotalWeeks(challenge))
+  const weekNumber = getCurrentWeek(challenge, timing.today)
   const ignoreKey = ignoredWeightWeekKey(me.user_id, challenge.id, weekNumber)
   const hasLogThisWeek = weightLogs.data?.some((log) => log.week_number === weekNumber) ?? true
 
@@ -45,19 +38,15 @@ export function useWeeklyWeightPrompt() {
   const visible =
     challenge.weekly_weight_enabled &&
     challenge.status === 'active' &&
-    timing.today <= challenge.end_date &&
+    !timing.hasEnded &&
     profile?.weekly_weight_reminder === true &&
     weightLogs.isSuccess &&
     !hasLogThisWeek &&
     !weighedRecently &&
-    !readFlag(ignoreKey)
+    readStorage(ignoreKey) !== '1'
 
   function ignoreThisWeek() {
-    try {
-      localStorage.setItem(ignoreKey, '1')
-    } catch {
-      // Sem localStorage: o botão volta na próxima abertura do app.
-    }
+    writeStorage(ignoreKey, '1')
     setVersion((version) => version + 1)
   }
 

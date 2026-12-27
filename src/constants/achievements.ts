@@ -34,7 +34,7 @@ export type AchievementKey =
   | 'focus'
 
 /** couple = uma conquista só para o casal; individual = cada um tem a sua. */
-export type AchievementScope = 'couple' | 'individual'
+type AchievementScope = 'couple' | 'individual'
 
 export type AchievementTone = 'coral' | 'teal' | 'purple' | 'gold'
 

@@ -10,7 +10,8 @@ import { installCopy } from './installScenario'
 import { OnboardingDots } from './OnboardingDots'
 import { SlideIllustration, SlideRows } from './SlideParts'
 import { ACCENT_STYLES } from './accentStyles'
-import { INFO_SLIDES, INSTALL_ART, type SlideAccent, type SlideArt, type SlideRow } from './slides'
+import { INFO_SLIDES, INSTALL_ART } from './slides'
+import type { SlideAccent, SlideArt, SlideRow } from './slideTypes'
 import { useInstallSlide } from './useInstallSlide'
 
 type Props = {

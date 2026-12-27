@@ -361,7 +361,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - **Ativar é por aparelho:** Perfil → “Ativar notificações neste aparelho” pede a permissão do navegador e salva a inscrição (`push_subscriptions`). Uma pessoa pode ter vários aparelhos. “Desativar” remove a inscrição.
 - **iPhone:** só funciona com o app instalado na Tela de Início (iOS 16.4+). Pelo Safari normal, o app explica isso em vez de mostrar o botão.
-- **Sair da conta** remove a inscrição do aparelho antes do logout. Se outra conta entrar no mesmo navegador e ativar, o aparelho passa a ser dela.
+- **Sair da conta** remove a inscrição do aparelho antes do logout. Sai só daquele aparelho (os outros continuam logados) e funciona sem internet. Se outra conta entrar no mesmo navegador e ativar, o aparelho passa a ser dela.
 - **Quando dispara:**
   - **Novo check-in do parceiro** (só atividades, não Day Off), se o parceiro deixou “Novo check-in do parceiro” ligado. Abre o Diário filtrado no parceiro. Treino junto avisa “🤝 {nome} registrou o treino de vocês! … já contou para você também 💪” e abre os Treinos Juntos; a cópia do parceiro não gera aviso.
   - **Reação**: quando o parceiro reage a um check-in seu (“🔥 Ana reagiu ao seu treino!”, com a atividade e o dia), se você deixou “Reações nos meus treinos” ligado. Várias reações seguidas no mesmo check-in substituem a notificação anterior em vez de empilhar. Abre o Diário em “Meus”.

@@ -1,5 +1,5 @@
+import { hasEnded } from '@/lib/challengeTiming'
 import { AppError } from '@/lib/errors'
-import { todayIn } from '@/lib/dates'
 import { sumWorkoutDays } from '@/lib/standings'
 import { supabase } from '@/lib/supabase'
 import type { Challenge, ChallengePeople, ChallengeReward, ChallengeStats } from '@/types/domain'
@@ -14,9 +14,6 @@ export type ChallengeResult = Challenge & ChallengePeople & FinalScores & {
   /** Dias com treino no desafio inteiro, por pessoa (userId → dias). */
   workoutDays: Record<string, number>
 }
-
-const hasEnded = (challenge: Pick<Challenge, 'end_date' | 'timezone'>) =>
-  challenge.end_date < todayIn(challenge.timezone)
 
 /** Tudo o que a tela de resultado mostra, de um desafio já encerrado. */
 export async function getChallengeResult(challengeId: string): Promise<ChallengeResult> {
@@ -52,7 +49,7 @@ export async function getUnseenResultId(userId: string): Promise<string | null> 
     .order('end_date', { ascending: false })
   if (error) throw error
 
-  const ended = data.filter(hasEnded)
+  const ended = data.filter((challenge) => hasEnded(challenge))
   const latestOfEachMode = ended.filter((challenge, index) => ended.findIndex((c) => c.mode === challenge.mode) === index)
   const unseen = latestOfEachMode.find((challenge) =>
     challenge.members.some((member) => member.user_id === userId && !member.result_seen_at),

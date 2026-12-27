@@ -4,8 +4,8 @@ import { buttonClasses, Skeleton } from '@/components/ui'
 import { formatLiters } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
-import { useHasWaterActivity, useMyWaterGoal } from '@/hooks/useDiary'
-import { getCurrentWeek, getTotalWeeks } from '@/lib/challengeTiming'
+import { useHasWaterActivity, useMyWaterGoal } from '@/hooks/useEvolution'
+import { getCurrentWeek } from '@/lib/challengeTiming'
 
 /** Abre o modal "Peso da semana" na Evolução do Diário. */
 const WEIGHT_PATH = '/diario?aba=evolucao&peso=1'
@@ -37,8 +37,8 @@ export function WaterGoalSection() {
 
   if (!hasWater) return null
 
-  const isOver = timing.today > challenge.end_date
-  const currentWeek = Math.min(getCurrentWeek(challenge, timing.today), getTotalWeeks(challenge))
+  const isOver = timing.hasEnded
+  const currentWeek = getCurrentWeek(challenge, timing.today)
   const weighedThisWeek = lastLog?.week_number === currentWeek
 
   function content() {

@@ -16,11 +16,12 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
 - **Esqueci a senha:** mostra a mesma mensagem com ou sem conta cadastrada (não revela se o e-mail existe).
 - **Logout** (`signOut` em `auth.service.ts` + `AuthContext` em `SIGNED_OUT`):
   1. remove a inscrição de push do aparelho;
-  2. chama `supabase.auth.signOut`;
-  3. apaga o cache de fotos do service worker;
+  2. chama `supabase.auth.signOut({ scope: 'local' })`: sai só deste aparelho e funciona até sem internet;
+  3. apaga o cache de fotos do service worker e os links assinados em memória;
   4. limpa o React Query em memória e o cache persistido (`duofit:cache`);
   5. apaga o registro local do tutorial (`duofit:onboarding_completed:<user_id>`); o do aviso de novidade (`duofit:novidade-dois-duelos`) fica, pois não identifica ninguém;
   6. apaga rascunho de água, conquistas já comemoradas e "esconder peso" (`clearAccountStorage`, `src/lib/accountStorage.ts`).
+     Os passos 3 a 6 ficam no `AuthContext`: valem também quando a sessão vence ou é revogada, não só no botão.
      Toda chave nova de `localStorage` ligada à conta deve usar um prefixo registrado nesse arquivo.
 - O cache persistido (`src/lib/queryPersistence.ts`) dura 24 h e é descartado a cada build (`__BUILD_ID__`).
   Prévia/status de convite, links temporários de avatar e onboarding nunca são persistidos.

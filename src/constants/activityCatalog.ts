@@ -16,7 +16,7 @@ import type { ActivityDraft, ProofType } from '@/types/domain'
  * (função create_challenge): mudou aqui, mude lá.
  */
 
-export type WorkoutCategoryKey = 'forca' | 'cardio' | 'esportes' | 'corpo-mente'
+type WorkoutCategoryKey = 'forca' | 'cardio' | 'esportes' | 'corpo-mente'
 export type HabitKey = 'agua' | 'dieta'
 export type CategoryKey = WorkoutCategoryKey | HabitKey
 
@@ -24,7 +24,7 @@ export type Modality = {
   /** Identificador estável (não vai para o banco: lá fica o nome). */
   id: string
   name: string
-  /** Chave do ícone em ACTIVITY_ICON_LIST. */
+  /** Chave do ícone em ACTIVITY_ICONS. */
   icon: string
 }
 
@@ -176,8 +176,7 @@ export function defaultCategorySettings(): CategorySettings {
 
 /**
  * Atividades que vão para o banco: só as ligadas, treinos primeiro.
- * Nome, ícone e comprovação também seguem (o banco usa os dele pela
- * category_key, mas assim o app funciona mesmo antes da migration).
+ * Nome, ícone e comprovação também seguem, mas valem os do banco (pela category_key).
  */
 export function settingsToActivities(settings: CategorySettings): ActivityDraft[] {
   const workouts: ActivityDraft[] = WORKOUT_CATEGORIES.filter((category) => settings[category.key].enabled).map(

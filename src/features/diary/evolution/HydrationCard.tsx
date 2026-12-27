@@ -1,20 +1,18 @@
 import { memo } from 'react'
 import { PageSection } from '@/components/layout/PageSection'
-import { Card, ErrorMessage, Skeleton } from '@/components/ui'
+import { Card, QueryError, Skeleton } from '@/components/ui'
 import { CHART_COLORS } from '@/constants/chartColors'
 import { formatLiters } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useWaterLogs } from '@/hooks/useDiary'
+import { useWaterLogs } from '@/hooks/useEvolution'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { formatWeekdayDay } from '@/lib/dates'
-import { getErrorMessage } from '@/lib/errors'
+import { formatDays } from '@/lib/format'
 import { byColor, personSeries, type ChartSeries } from './chartSeries'
 import { SeriesDot } from './ChartTooltip'
 import { DataTable } from './DataTable'
 import { SeriesBarChart } from './SeriesBarChart'
 import { summarizeWater, type WaterMemberSummary } from './waterStats'
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 /** Total, média e dias de meta de uma pessoa. */
 function PersonWaterTile({ person, summary }: { person: ChartSeries; summary: WaterMemberSummary }) {
@@ -29,7 +27,7 @@ function PersonWaterTile({ person, summary }: { person: ChartSeries; summary: Wa
       </span>
       <span className="tabular text-body-sm text-on-surface-variant">Média {formatLiters(summary.avgMl)}/dia</span>
       <span className="tabular text-body-sm text-on-surface-variant">
-        {plural(summary.goalDays, 'dia', 'dias')} com meta batida
+        {formatDays(summary.goalDays)} com meta batida
       </span>
     </div>
   )
@@ -46,11 +44,12 @@ export const HydrationCard = memo(function HydrationCard() {
   const waterLogs = useWaterLogs()
   const people = personSeries(byColor(challenge.members.filter((member) => member.team_id === me.team_id)))
 
-  if (waterLogs.isLoading) return <Skeleton className="h-96 rounded-2xl" />
-  if (waterLogs.error) return <ErrorMessage message={getErrorMessage(waterLogs.error)} />
+  if (!waterLogs.data) {
+    return waterLogs.error ? <QueryError query={waterLogs} /> : <Skeleton className="h-96 rounded-2xl" />
+  }
 
   const { members: summaries, days } = summarizeWater(
-    waterLogs.data ?? [],
+    waterLogs.data,
     people.map((person) => person.key),
     { startDate: challenge.start_date, endDate: challenge.end_date, today: timing.today },
   )

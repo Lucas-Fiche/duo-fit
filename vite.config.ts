@@ -67,6 +67,23 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              // Bibliotecas da abertura num arquivo próprio: o nome dele só muda quando uma delas é
+              // atualizada, então uma versão nova do app baixa só o nosso código (~1/4 do total).
+              // A de gráficos não entra: vem com a aba Evolução.
+              {
+                name: 'vendor',
+                test: /node_modules[\\/](react|react-dom|scheduler|react-router|cookie|@supabase|@tanstack|iceberg-js|tslib)[\\/]/,
+              },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       // Permite importar com "@/..." em vez de "../../../"
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

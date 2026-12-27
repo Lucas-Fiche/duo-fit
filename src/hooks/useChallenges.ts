@@ -34,10 +34,11 @@ export function useOngoingChallenges(options?: { refetchInterval?: number }) {
  */
 export function useCurrentChallenge() {
   const user = useRequiredUser()
-  const { data: ongoing, isLoading, isFetching, error } = useOngoingChallenges()
+  const { data: ongoing, isLoading, isFetching, error, refetch } = useOngoingChallenges()
   const selectedId = useSyncExternalStore(subscribeSelectedChallenge, () => getSelectedChallengeId(user.id))
   const data = ongoing && pickCurrent(ongoing, selectedId)
-  return { data, ongoing, isLoading, isFetching, error }
+  // Falhou só a atualização (sinal fraco)? O que já está guardado continua valendo.
+  return { data, ongoing, isLoading, isFetching, refetch, error: ongoing ? null : error }
 }
 
 function pickCurrent(ongoing: ChallengeDetails[], selectedId: string | null): ChallengeDetails | null {

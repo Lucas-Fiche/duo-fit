@@ -1,4 +1,4 @@
-import { todayIn } from '@/lib/dates'
+import { hasEnded } from '@/lib/challengeTiming'
 import { supabase } from '@/lib/supabase'
 import type { Challenge, ChallengePeople, ChallengeReward } from '@/types/domain'
 import { PEOPLE_SELECT, toChallengePeople } from './challengePeople'
@@ -19,7 +19,7 @@ export async function getPastChallenges(): Promise<PastChallenge[]> {
     .order('start_date', { ascending: false })
   if (error) throw error
 
-  const finished = data.filter((challenge) => challenge.end_date < todayIn(challenge.timezone))
+  const finished = data.filter((challenge) => hasEnded(challenge))
 
   return Promise.all(
     finished.map(async (challenge) => ({

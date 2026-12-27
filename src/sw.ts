@@ -77,11 +77,12 @@ clientsClaim()
 type PushMessage = { title: string; body: string; url: string; tag: string }
 
 self.addEventListener('push', (event) => {
-  let message: PushMessage
+  // Push sem conteúdo ou fora do formato: mostra um aviso padrão.
+  let message: PushMessage = { title: 'DuoFit', body: 'Tem novidade no seu desafio.', url: '/', tag: 'duofit' }
   try {
-    message = event.data?.json() as PushMessage
+    message = { ...message, ...(event.data?.json() as Partial<PushMessage>) }
   } catch {
-    message = { title: 'DuoFit', body: event.data?.text() ?? '', url: '/', tag: 'duofit' }
+    message.body = event.data?.text() || message.body
   }
 
   // Os navegadores exigem mostrar uma notificação para cada push recebido.

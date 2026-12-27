@@ -1,6 +1,6 @@
 import { REACTION_EMOJIS, type ReactionEmoji } from '@/constants/reactions'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useToggleReaction } from '@/hooks/useDiary'
+import { useToggleReaction } from '@/hooks/useFeed'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
 import { firstName, joinNames } from '@/lib/names'

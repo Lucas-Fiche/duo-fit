@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
-import { Button, Card, ErrorMessage } from '@/components/ui'
+import { Button, Card, QueryError } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useAchievementBook } from '@/hooks/useAchievements'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { useDeleteCheckIn } from '@/hooks/useCheckInMutations'
-import { useFeed } from '@/hooks/useDiary'
-import { getErrorMessage } from '@/lib/errors'
+import { useFeed } from '@/hooks/useFeed'
 import { firstName } from '@/lib/names'
 import { showToast } from '@/lib/toast'
 import type { FeedFilter, FeedItem } from '@/types/domain'
@@ -43,7 +42,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
   const remove = useDeleteCheckIn()
   const [toRemove, setToRemove] = useState<FeedItem | null>(null)
   // Remover só com o desafio em andamento: encerrado, o resultado fica como está.
-  const canRemove = challenge.status === 'active' && timing.hasStarted && timing.today <= challenge.end_date
+  const canRemove = challenge.status === 'active' && timing.hasStarted && !timing.hasEnded
 
   // Trava síncrona contra duplo toque: isPending só muda na próxima renderização.
   const removingRef = useRef(false)
@@ -73,11 +72,9 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
   // Mesma consulta do botão do Livro (já em cache): não busca nada a mais.
   const { data: book } = useAchievementBook()
 
-  if (feed.isLoading) return <FeedSkeleton />
+  if (!feed.data) return feed.error ? <QueryError query={feed} /> : <FeedSkeleton />
 
-  if (feed.error) return <ErrorMessage message={getErrorMessage(feed.error)} />
-
-  const items = feed.data?.pages.flat() ?? []
+  const items = feed.data.pages.flat()
   // Só a primeira foto da lista ganha prioridade de download.
   const firstPhotoId = items.find((item) => item.photoUrl)?.id
   const partnerId = partner?.user_id ?? null

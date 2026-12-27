@@ -79,7 +79,9 @@ Cada pessoa pode ter **até um desafio de cada modalidade** ao mesmo tempo. `use
 
 - Componentes pequenos; comentários curtos em PT-BR só onde a lógica é complexa.
 - Imports com alias `@/` → `src/`. `cn()` (`src/lib/cn.ts`) concatena classes, **sem** tailwind-merge.
-- Erros do Supabase viram mensagens PT-BR em `src/lib/errors.ts`.
+- Erros do Supabase viram mensagens PT-BR em `src/lib/errors.ts`; consulta sem dados que falhou usa `<QueryError>` (com "Tentar de novo").
+- Números, pontos e plurais: `src/lib/format.ts`. `localStorage`: sempre por `src/lib/storage.ts` (nunca derruba a tela).
+  Folha aberta pela URL (`?livro=1`): `useUrlFlag`. Desafio acabou: `hasEnded` (`src/lib/challengeTiming.ts`).
 - Datas do desafio sempre no fuso do desafio (`todayIn`, `src/lib/dates.ts`); nunca `new Date()` cru para "hoje".
 - Novas imagens: WebP em `src/assets/`, com `width`, `height` e `decoding="async"`.
 - Mudança de schema = nova migration datada em `supabase/migrations/` + `src/lib/database.types.ts` + README.

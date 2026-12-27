@@ -1,9 +1,9 @@
 import { CalendarDays, Hourglass, Target, UserRound, type LucideIcon } from 'lucide-react'
 import { RewardArt } from '@/components/reward/RewardArt'
 import { Card } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { formatDateBR } from '@/lib/dates'
+import { formatNumber } from '@/lib/format'
 import type { InvitePreview } from '@/services/invites.service'
 
 /** Resumo do desafio antes de entrar: só metadados, nada pessoal de quem já está nele. */

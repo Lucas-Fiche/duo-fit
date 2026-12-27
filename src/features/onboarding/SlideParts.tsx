@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { ACCENT_STYLES } from './accentStyles'
-import type { SlideAccent, SlideArt, SlideRow } from './slides'
+import type { SlideAccent, SlideArt, SlideRow } from './slideTypes'
 
 /** Palavra-chave da linha, em negrito e mais escura. */
 export function K({ children }: { children: ReactNode }) {

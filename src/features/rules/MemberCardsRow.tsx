@@ -1,6 +1,7 @@
 import { Shield } from 'lucide-react'
 import { Avatar } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { plural } from '@/lib/format'
 import { firstName } from '@/lib/names'
 import type { MemberWithProfile } from '@/types/domain'
 
@@ -14,7 +15,7 @@ type MemberCardsRowProps = {
 /** Saldo de Days Off de uma pessoa: número grande "2/3" + um escudo por Day Off (cheio = disponível). */
 export function MemberCardsRow({ member, cardsLeft, totalCards, isMe }: MemberCardsRowProps) {
   const name = firstName(member.profile.display_name)
-  const label = cardsLeft === 1 ? '1 Day Off restante' : `${cardsLeft} Days Off restantes`
+  const label = plural(cardsLeft, 'Day Off restante', 'Days Off restantes')
 
   return (
     <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">

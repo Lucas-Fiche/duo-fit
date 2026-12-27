@@ -1,7 +1,7 @@
 import tugLeftUrl from '@/assets/brand/tug-left.webp'
 import tugRightUrl from '@/assets/brand/tug-right.webp'
-import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/format'
 import type { PartnerColor } from '@/types/domain'
 import { TugBar, type TugSide } from './TugBar'
 import { TugPuller } from './TugPuller'

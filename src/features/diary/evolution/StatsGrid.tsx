@@ -1,11 +1,12 @@
 import { CircleCheck, Flame, Users, type LucideIcon } from 'lucide-react'
 import { PageSection } from '@/components/layout/PageSection'
-import { Card } from '@/components/ui'
+import { Card, QueryError } from '@/components/ui'
 import { findModalityIcon } from '@/constants/activityCatalog'
 import { getActivityIcon } from '@/constants/activities'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useChallengeStats } from '@/hooks/useDiary'
+import { useChallengeStats } from '@/hooks/useEvolution'
 import { cn } from '@/lib/cn'
+import { formatDays, plural } from '@/lib/format'
 import { StatsTilesSkeleton } from './EvolutionSkeletons'
 
 type StatTileProps = { icon: LucideIcon; iconClass: string; value: string; label: string }
@@ -24,12 +25,11 @@ function StatTile({ icon: Icon, iconClass, value, label }: StatTileProps) {
   )
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-
 /** Grid 2x2 "Estatísticas do Casal". */
 export function StatsGrid() {
   const { challenge } = useChallenge()
-  const { data: stats, isLoading } = useChallengeStats()
+  const query = useChallengeStats()
+  const stats = query.data
 
   // A favorita é uma modalidade ("Musculação") ou uma atividade/hábito do desafio ("Dieta 100%").
   const favoriteName = stats?.favoriteActivity ?? ''
@@ -40,8 +40,8 @@ export function StatsGrid() {
 
   return (
     <PageSection title="Estatísticas do Casal">
-      {isLoading || !stats ? (
-        <StatsTilesSkeleton />
+      {!stats ? (
+        query.error ? <QueryError query={query} /> : <StatsTilesSkeleton />
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <StatTile
@@ -53,7 +53,7 @@ export function StatsGrid() {
           <StatTile
             icon={Flame}
             iconClass="bg-primary-soft text-primary"
-            value={plural(stats.bestStreak, 'dia', 'dias')}
+            value={formatDays(stats.bestStreak)}
             label="Maior Sequência"
           />
           <StatTile

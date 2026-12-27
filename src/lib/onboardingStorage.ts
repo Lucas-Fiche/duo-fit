@@ -1,3 +1,5 @@
+import { readStorage, removeStorage, writeStorage } from './storage'
+
 /**
  * Registro local de "tutorial visto", um por conta. Ele deixa a abertura do
  * app instantânea (sem esperar o banco) e impede o tutorial de piscar de
@@ -6,19 +8,16 @@
 const PREFIX = 'duofit:onboarding_completed:'
 
 export function hasLocalOnboarding(userId: string): boolean {
-  try {
-    return localStorage.getItem(PREFIX + userId) === '1'
-  } catch {
-    return false // modo privado sem localStorage: decide pelo banco
-  }
+  return readStorage(PREFIX + userId) === '1'
 }
 
 export function setLocalOnboarding(userId: string): void {
-  try {
-    localStorage.setItem(PREFIX + userId, '1')
-  } catch {
-    // sem localStorage: o banco continua valendo
-  }
+  writeStorage(PREFIX + userId, '1')
+}
+
+/** Ao sair da conta: apaga os registros locais (o do banco continua). */
+export function clearLocalOnboarding(): void {
+  removeStorage((key) => key.startsWith(PREFIX))
 }
 
 /**
@@ -28,29 +27,11 @@ export function setLocalOnboarding(userId: string): void {
  */
 const DUELS_NEWS_KEY = 'duofit:novidade-dois-duelos'
 
+/** Só null é "não viu": com o armazenamento bloqueado, o aviso voltaria a cada abertura. */
 export function hasSeenDuelsNews(): boolean {
-  try {
-    return localStorage.getItem(DUELS_NEWS_KEY) === '1'
-  } catch {
-    return true // sem localStorage não dá para lembrar: melhor não repetir a cada abertura
-  }
+  return readStorage(DUELS_NEWS_KEY) !== null
 }
 
 export function setDuelsNewsSeen(): void {
-  try {
-    localStorage.setItem(DUELS_NEWS_KEY, '1')
-  } catch {
-    // sem localStorage o aviso nem aparece
-  }
-}
-
-/** Ao sair da conta: apaga os registros locais (o do banco continua). */
-export function clearLocalOnboarding(): void {
-  try {
-    Object.keys(localStorage)
-      .filter((key) => key.startsWith(PREFIX))
-      .forEach((key) => localStorage.removeItem(key))
-  } catch {
-    // nada a limpar
-  }
+  writeStorage(DUELS_NEWS_KEY, '1')
 }

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Button, ErrorMessage, TextField } from '@/components/ui'
-import { useSaveWeight } from '@/hooks/useDiary'
+import { useSaveWeight } from '@/hooks/useEvolution'
 import { getErrorMessage } from '@/lib/errors'
 import { showToast } from '@/lib/toast'
 import { parseWeight, WEIGHT_RANGE_ERROR } from '@/lib/weight'
