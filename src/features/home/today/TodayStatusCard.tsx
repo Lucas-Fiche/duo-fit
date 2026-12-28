@@ -7,7 +7,6 @@ import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { formatDateBR, formatWeekdayShort } from '@/lib/dates'
 import { PageSection } from '@/components/layout/PageSection'
 import { MyTodayRow } from './MyTodayRow'
-import { DuoCompleteSeal } from './DuoCompleteSeal'
 import { PartnerTodayRow } from './PartnerTodayRow'
 import { PersonTodayRow } from './PersonTodayRow'
 import { TodayRow } from './TodayRow'
@@ -44,20 +43,17 @@ export function TodayStatusCard() {
       )
     }
     const myCouple = (
-      <>
-        <Rows>
-          {today.partner && <PartnerTodayRow status={today.partner} />}
-          <MyTodayRow status={today.me} />
-        </Rows>
-        {today.me.trainedToday && today.partner?.trainedToday && <DuoCompleteSeal />}
-      </>
+      <Rows>
+        {today.partner && <PartnerTodayRow status={today.partner} />}
+        <MyTodayRow status={today.me} />
+      </Rows>
     )
     if (!duel) return myCouple
     return (
       <div className="flex flex-col gap-4">
         <section aria-labelledby="today-my-team" className="flex flex-col gap-3">
           <TodayTeamHeader id="today-my-team" team={duel.myTeam} isMine />
-          <div>{myCouple}</div>
+          {myCouple}
         </section>
         {duel.rivalTeam && (
           <section aria-labelledby="today-rival-team" className="flex flex-col gap-3 border-t-2 border-stroke pt-4">

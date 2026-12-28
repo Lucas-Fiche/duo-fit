@@ -290,8 +290,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   - Parceiro não treinou: **Cutucar** (1 por dia, só com o desafio em andamento, respeitando a preferência “Permitir cutucadas”). Depois de cutucar vira “✓ Cutucada enviada” (texto neutro, vale para qualquer pessoa). Se ele desativou as cutucadas, aparece só o aviso “Cutucadas desativadas”.
   - Parceiro de Day Off: sem botão.
   - Eu não treinei: **Fazer check-in** (coral cheio). Já treinei: **+ Registrar** (coral claro). De Day Off: **Treinar** (coral claro; o Day Off volta para o saldo).
-- Quando **os dois** já treinaram, aparece no pé do grupo do casal o selo **“Treino de hoje: dupla completa”**. Com um só (ou nenhum) treino, o selo não aparece.
-- No Duelo entre Casais, cada grupo tem um título com os mascotes: “Seu casal · Casal {nome} (Você)” e “Casal adversário · Casal {nome}” (se o nome já começa com “Casal”, não repete). O selo vale só para o meu casal.
+- No Duelo entre Casais, cada grupo tem um título com os mascotes: “Seu casal · Casal {nome} (Você)” e “Casal adversário · Casal {nome}” (se o nome já começa com “Casal”, não repete).
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
 

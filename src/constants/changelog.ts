@@ -41,7 +41,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Novidade', text: 'Dois desafios ao mesmo tempo: um Duelo no Casal e um Duelo entre Casais. Troque pelo botão no topo da tela.' },
       { kind: 'Novidade', text: 'O mesmo check-in pode valer nos dois desafios, com os pontos de cada um.' },
       { kind: 'Melhoria', text: 'Treino em Casal de cara nova no Diário: card rosa com as fotos do casal e corações que sobem e se cruzam no topo.' },
-      { kind: 'Melhoria', text: 'Status de Hoje com as fotos de cada um, o nome dos casais em destaque e um selo novo quando a dupla completa o treino do dia.' },
+      { kind: 'Melhoria', text: 'Status de Hoje com as fotos de cada um e o nome dos casais em destaque.' },
       { kind: 'Melhoria', text: 'Prêmios com imagens em 3D no lugar dos emojis, com 11 opções para criar a sua recompensa.' },
       { kind: 'Melhoria', text: 'Tutorial atualizado com os dois tipos de duelo. Reveja quando quiser no Perfil.' },
       { kind: 'Melhoria', text: 'Criar desafio ficou em duas etapas: primeiro a modalidade, depois as regras.' },

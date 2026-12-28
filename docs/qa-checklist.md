@@ -60,7 +60,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 ## Mobile, PWA e gráficos
 
 - [ ] Evolução: rótulos do eixo Y como "100,5" não cortam. Barras com valor 0, 1 e estreitas desenham sem deformar.
-- [ ] Status de Hoje nos 4 estados: ninguém treinou, só o parceiro, só você, os dois (selo de dupla completa).
+- [ ] Status de Hoje nos 4 estados: ninguém treinou, só o parceiro, só você, os dois.
 - [ ] Status de Hoje: foto (ou iniciais) com o status no canto e horário inteiro em 320, 360 e 375px.
 - [ ] "Ver treino" abre o Diário na postagem certa: parceiro, adversário, Treino em Casal e treino fora da 1ª página do Feed.
   Day Off também.

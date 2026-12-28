@@ -70,8 +70,6 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. A criação
   sem "junto") e o bônus do dia sai; removendo a cópia, o original deixa de ser "junto". Nunca apaga o check-in do parceiro.
   A RPC devolve o caminho da foto e o app apaga do Storage (melhor esforço) e do cache do aparelho.
 - **Streak:** dia com treino ou com Day Off não estornado. A sequência atual termina hoje ou ontem. Exibido como `Xd` (ex.: "3d").
-- **"Dupla completa":** selo do Status de Hoje quando os dois treinaram no dia
-  (`src/features/home/today/DuoCompleteSeal.tsx`, `src/hooks/useTodayStatus.ts`).
 
 ## Categorias, hábitos e limites do Setup
 
