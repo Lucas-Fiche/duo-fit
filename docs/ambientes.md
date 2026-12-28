@@ -207,15 +207,17 @@ o comando é digitado inteiro, com o ref dela em `--remote=<ref>`. O `--` depois
 o resto para a CLI (ex.: `npm run db:push -- --dry-run`). Não acrescente `--remote=<ref>` a um script
 `db:*`: a CLI recusa `--remote` repetido.
 
-### Lançar o Duelo entre Casais (versão 1.1.0)
+### Lançar a versão 1.1.0 (Duelo entre Casais)
 
-O modo está pronto, mas a criação só aparece em dev. O histórico de versões já anuncia a 1.1.0, então a `develop` só deve ir
-para a `main` junto com o lançamento:
+O código já está pronto na `develop`: `COUPLES_DUEL_ENABLED` ligada, versão e data no histórico. Falta, nesta ordem:
 
-1. Troque `COUPLES_DUEL_ENABLED` para `true` em `src/lib/env.ts` (libera também o slide do tutorial e o aviso para quem já usa o app) e confira a data da 1.1.0 em `src/constants/changelog.ts`.
-2. Aplique em produção as migrations `20261231000000`, `20261231010000`, `20261231020000`, `20261231030000` e `20261231040000` (comando da tabela acima) **antes** do merge:
-   a versão 1.0 do app continua funcionando com elas, mas a 1.1 não funciona sem elas.
-3. Faça o merge `develop` → `main` e confira um Duelo no Casal já em andamento.
+1. Confirmar que o dev tem todas as migrations (`npm run db:status`) e testar no celular.
+2. Aplicar em produção as migrations `20261231000000`, `20261231010000`, `20261231020000`, `20261231030000` e `20261231040000`
+   (comando da tabela acima) **antes** do merge: a versão 1.0 do app continua funcionando com elas, mas a 1.1 não funciona sem elas.
+3. Fazer o merge `develop` → `main` e conferir um Duelo no Casal já em andamento.
+
+A função `send-push` e as variáveis da Vercel não mudam nesta versão. Se o app der problema depois do merge, use
+*Instant Rollback* na Vercel: o banco novo funciona com a versão anterior (que não sabe mostrar um Duelo entre Casais já criado).
 
 ### Cuidados
 

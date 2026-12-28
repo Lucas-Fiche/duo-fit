@@ -30,7 +30,7 @@ Migration `20261231030000_two_challenges.sql`. Decisão em `docs/decisions/0008-
 ## Duelo entre Casais (2 × 2)
 
 Migrations `20261231000000_couples_duel.sql` (equipes e convites) e `20261231010000_couples_duel_rules.sql` (check-ins, placar
-e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. A criação só aparece em dev (`COUPLES_DUEL_ENABLED`, `src/lib/env.ts`).
+e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na 1.1.0 (`COUPLES_DUEL_ENABLED`, `src/lib/env.ts`, esconde a criação se for desligada).
 
 - **O casal** = membros com o mesmo `team_id`. No front: `partner` (nunca é um adversário) e `duel` (`myTeam`, `rivalTeam`,
   `teams` com o meu primeiro) em `ChallengeContext`. No banco: `private.partner_of` e `is_my_couple`.

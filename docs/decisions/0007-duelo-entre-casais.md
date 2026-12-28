@@ -23,4 +23,4 @@ Uma modalidade no próprio desafio (`challenges.mode`: `couple` | `teams`) em ve
 Código novo nunca pode supor "o outro membro = parceiro" nem ler `members[1]`: use `partner`, `duel` ou `partner_of`.
 Textos que mudam por modalidade ficam em `src/constants/challengeModes.ts`. Litros e motivo do Day Off são lidos só de
 `check_in_details`; as colunas em `check_ins` são a entrada e ficam para compatibilidade com a versão 1.0.
-A criação aparece só em dev até o lançamento (`COUPLES_DUEL_ENABLED`, `src/lib/env.ts`).
+A criação ficou só em dev até a 1.1.0; desde então está ligada nos dois ambientes (`COUPLES_DUEL_ENABLED`, `src/lib/env.ts`).

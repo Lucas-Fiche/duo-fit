@@ -33,7 +33,7 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.1.0',
-    date: '2026-12-26',
+    date: '2026-12-28',
     title: 'Duelo entre Casais',
     changes: [
       { kind: 'Novidade', text: 'Duelo entre Casais: chame outro casal e disputem quem soma mais pontos, com nome, cor e mascotes para cada dupla.' },

@@ -1,7 +1,7 @@
 # DuoFit — guia rápido para agentes
 
 PWA mobile-first de desafio fitness para casais, em duas modalidades: **Duelo no Casal** (placar competitivo individual +
-Meta Cooperativa) e **Duelo entre Casais** (2 × 2, maior soma vence; criação só em dev, `COUPLES_DUEL_ENABLED`), com
+Meta Cooperativa) e **Duelo entre Casais** (2 × 2, maior soma vence; chave `COUPLES_DUEL_ENABLED`), com
 check-ins com foto, hábitos diários (Água, Dieta), conquistas, feed e push. **Toda a interface é em PT-BR.**
 
 ## Stack real

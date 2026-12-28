@@ -43,7 +43,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Meta personalizada: "Adicionar" cria o card "Personalizada" marcado; "Cancelar" não muda nada; criar o desafio com a meta digitada e não adicionada avisa no campo.
 - [ ] Prêmios com imagem (nenhum emoji) em Criar desafio, Convite, Sala de espera, Home, Regras, Resultado e Histórico; prêmio antigo com emoji livre mostra a imagem mais parecida (Presente, se não houver).
 - [ ] Cancelar: um casal pede, o outro vê e concorda; dá para desistir antes. Resultado e Histórico mostram o casal vencedor e o Prêmio do Duelo.
-- [ ] Build de produção: enquanto `COUPLES_DUEL_ENABLED` for só de dev, "Criar Novo Desafio" abre direto nas regras, sem a Etapa 1.
+- [ ] Build de produção: "Criar Novo Desafio" começa na Etapa 1, com as duas modalidades.
 
 ## Dois desafios ao mesmo tempo
 
