@@ -35,27 +35,24 @@ const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 f
 export function GoalCard({ goal, icon: Icon, label, status, title, children, footer }: GoalCardProps) {
   const tone = TONES[goal]
   return (
-    <article className={cn('overflow-hidden rounded-2xl border-2 border-b-4', tone.card)}>
-      {goal === 'water' && <div className="h-1.5 bg-linear-to-r from-water-fill to-water" aria-hidden />}
-      <div className="flex flex-col gap-3.5 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className={cn(PILL, 'uppercase', tone.pill)}>
-            <Icon className="size-3.5" aria-hidden /> {label}
-          </span>
-          <span className={cn(PILL, STATUS_TONES[status.tone])}>{status.text}</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-            <h3 className="font-display text-headline-md tracking-tight text-on-surface">{title}</h3>
-            {children}
-          </div>
-          {/* Coluna de largura fixa: os textos dos dois cards quebram na mesma linha. */}
-          <div className="flex w-[29%] max-w-28 shrink-0 justify-center">
-            <GoalArt goal={goal} className={goal === 'water' ? 'w-[76%]' : 'w-full'} />
-          </div>
-        </div>
-        {footer}
+    <article className={cn('flex flex-col gap-3.5 rounded-2xl border-2 border-b-4 p-4', tone.card)}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={cn(PILL, 'uppercase', tone.pill)}>
+          <Icon className="size-3.5" aria-hidden /> {label}
+        </span>
+        <span className={cn(PILL, STATUS_TONES[status.tone])}>{status.text}</span>
       </div>
+      <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+          <h3 className="font-display text-headline-md tracking-tight text-on-surface">{title}</h3>
+          {children}
+        </div>
+        {/* Coluna de largura fixa: os textos dos dois cards quebram na mesma linha. */}
+        <div className="flex w-[29%] max-w-28 shrink-0 justify-center">
+          <GoalArt goal={goal} className={goal === 'water' ? 'w-[76%]' : 'w-full'} />
+        </div>
+      </div>
+      {footer}
     </article>
   )
 }

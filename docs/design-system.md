@@ -57,7 +57,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com a foto e o status no canto
   (`StatusAvatar`), nome truncado ("(Você)" sempre inteiro), subtítulo e botão compacto (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima, com título de mascotes + nome na cor do casal
   (`TodayTeamHeader`, sem pílula); adversário só tem "Ver treino" ou relógio.
-- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma
+- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair size="duel"`: 80px, 72px abaixo de 390px de tela e 56px abaixo de 360px) e a soma
   com uma linha por pessoa, mais a do bônus quando houver (`TeamBreakdown`, também no Resultado). O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
 - **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo só, que dá 3 voltas lentas (7 s cada) na borda e some
@@ -86,6 +86,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   Diário: Livro de Conquistas (`AchievementsFab`, branco). Home: pesagem semanal (`WeightFab`, roxo `bg-tertiary` +
   base `tertiary-shade`, ícone `Scale`, entra com `medal-pop`, desligado com movimento reduzido). A tela com FAB ganha
   padding inferior (`pb-16`/`pb-20`) para o último botão rolar acima dele.
+- **Cancelar ou sair do desafio** (Regras e Sala de espera): botão `danger-outline` na largura toda; a confirmação vem no modal.
 - **Ações destrutivas:** escondidas num menu "⋮" (`MoreVertical`, 36px, `CheckInMenu`) no canto do cabeçalho do card,
   ao lado dos pontos: cinza (`text-outline`) em todos os cards. O menu é um card tátil pequeno (`z-30`, `min-w-[180px]`) com o item vermelho "Remover check-in" (`Trash2`);
   fecha ao tocar fora, com Esc, ao rolar ou ao escolher. A ação passa por confirmação em `Sheet` com `danger`
@@ -95,7 +96,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   do "+" e dos FABs, `pointer-events-none`, some em 3 s; entra com `toast-in` (só transform/opacity, desligado com
   movimento reduzido). O aviso é um `popover`, na mesma camada dos modais nativos: aparece também por cima de um modal aberto.
 - **Cards de meta** (`GoalCard`, `src/features/profile/goals/`): etiqueta da meta à esquerda e a situação à direita, título, texto,
-  ilustração 3D (`GoalArt`) e botão na largura toda. Água em `water-soft` com faixa azul no topo e botão `water`; peso em cinza-azulado com botão coral.
+  ilustração 3D (`GoalArt`) e botão na largura toda. Água em `water-soft` com botão `water`; peso em cinza-azulado com botão coral.
 - **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
   selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet`: um card neutro por versão (mais nova primeiro), sem pílula
   por item. A atual tem só um filete roxo no topo e "• Atual" em texto roxo. Os itens ficam agrupados em Novidades,

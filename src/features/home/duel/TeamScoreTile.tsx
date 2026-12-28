@@ -14,7 +14,7 @@ export function TeamScoreTile({ team, score }: { team: ChallengeTeam; score: Tea
 
   return (
     <section aria-label={team.name} className="row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid justify-items-center text-center">
-      <AvatarPair members={team.members} size="md" />
+      <AvatarPair members={team.members} size="duel" />
       <h3 className="line-clamp-2 w-full font-display text-label-lg font-extrabold break-words text-on-surface">
         {team.name}
       </h3>
