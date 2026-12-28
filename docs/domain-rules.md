@@ -124,7 +124,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. A criação
 
 ## Convites
 
-- Código de 6 caracteres em `challenges.invite_code` (e em `team_invites.code`, no Duelo entre Casais), normalizado no banco (`normalize_invite_code`). Link `/convite/<código>`.
+- Código de 6 caracteres (o app já aceita até 8) em `challenges.invite_code` (e em `team_invites.code`, no Duelo entre Casais), normalizado no banco (`normalize_invite_code`). Link `/convite/<código>`.
 - `get_invite_status` (anon e autenticado) devolve só `open` | `full` | `cancelled` | `ended` | `invalid`.
 - `get_invite_preview` (apenas autenticado) devolve uma projeção fechada: nome do desafio, **primeiro nome** do criador,
   datas, duração, meta e os títulos/imagens dos prêmios, **só com o convite aberto**

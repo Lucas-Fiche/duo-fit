@@ -21,7 +21,7 @@ import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { useOngoingChallenges } from '@/hooks/useChallenges'
 import { cn } from '@/lib/cn'
 import { clearLobbyNotice, readLobbyNotice } from '@/lib/lobbyNotice'
-import { extractCodeFromInviteLink, INVITE_CODE_LENGTH, isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
+import { extractCodeFromInviteLink, INVITE_CODE_MAX, isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
 import { signOut } from '@/services/auth.service'
 
 /**
@@ -51,8 +51,8 @@ export function LobbyPage() {
   const normalized = normalizeInviteCode(code)
   const codeError = /[^A-Z0-9]/.test(normalized)
     ? 'O código tem só letras e números (ex.: FIT24K).'
-    : normalized.length > INVITE_CODE_LENGTH
-      ? `O código tem ${INVITE_CODE_LENGTH} caracteres.`
+    : normalized.length > INVITE_CODE_MAX
+      ? `O código tem no máximo ${INVITE_CODE_MAX} caracteres.`
       : null
   const codeHelp = codeError ?? (codeFromLink ? 'Usamos o código que estava no link.' : null)
 

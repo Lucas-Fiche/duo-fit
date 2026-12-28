@@ -51,6 +51,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Correção', text: 'O tutorial não abre de novo ao trocar de celular ou entrar outra vez na conta.' },
       { kind: 'Correção', text: 'Com sinal fraco, o app continua mostrando o que já tinha carregado e oferece “Tentar de novo” no que faltou.' },
       { kind: 'Correção', text: 'Sair da conta vale só para aquele aparelho e funciona até sem internet.' },
+      { kind: 'Correção', text: 'Mais proteção para a sua conta, as suas fotos e os seus dados.' },
     ],
   },
   {

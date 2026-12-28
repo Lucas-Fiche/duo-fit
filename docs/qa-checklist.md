@@ -83,6 +83,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 
 ## Cache, privacidade e acessibilidade
 
+- [ ] `/redefinir-senha` com a conta aberta e sem link do e-mail: não mostra o formulário. Pelo link, a senha é trocada.
 - [ ] Sair da conta sem internet: volta ao Login, e os outros aparelhos continuam logados.
 - [ ] Sem internet, com o app já usado antes: Home e Diário abrem com o que estava guardado; o que não tem dado mostra "Tentar de novo".
 - [ ] Sair da conta e entrar com outra no mesmo navegador: nenhum dado ou foto da conta anterior aparece, e o

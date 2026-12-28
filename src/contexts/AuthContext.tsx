@@ -13,6 +13,8 @@ type AuthContextValue = {
   user: User | null
   /** true até sabermos se existe sessão salva (evita "piscar" a tela de login). */
   isLoading: boolean
+  /** O app foi aberto pelo link de "Esqueci minha senha" (e a senha ainda não foi trocada). */
+  isPasswordRecovery: boolean
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -21,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState<Session | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
 
   useEffect(() => {
     // 1. Sessão já salva no navegador (localStorage).
@@ -35,6 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
       setIsLoading(false)
+      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true)
+      if (event === 'USER_UPDATED' || event === 'SIGNED_OUT') setIsPasswordRecovery(false)
       // Ao sair (pelo botão ou porque a sessão venceu), limpa tudo o que era da
       // conta, na memória e no aparelho, para não vazar para outra pessoa.
       if (event === 'SIGNED_OUT') {
@@ -51,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient])
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, isLoading }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, isLoading, isPasswordRecovery }}>
+      {children}
+    </AuthContext.Provider>
   )
 }
 

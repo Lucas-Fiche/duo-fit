@@ -77,6 +77,8 @@ Configuração dos painéis, uso da Supabase CLI e fluxo de release: [`docs/ambi
    21. `20261231020000_more_team_mascots.sql` (Duelo entre Casais: aceita onças-pintadas e ariranhas como mascotes)
    22. `20261231030000_two_challenges.sql` (um desafio de cada modalidade ao mesmo tempo: check-in e Day Off
        nos dois com `publish_check_in_twice`, remoção nos dois, peso compartilhado e avisos que abrem o desafio certo)
+   23. `20261231040000_security_checks.sql` (conferências de segurança: dono e foto do check-in, fotos só enquanto
+       estão em uso, cutucadas e avisos só com o desafio em andamento, origem da foto de perfil e serviço de push)
    - **Pela CLI (padrão do projeto):** `npm run db:login`, `npm run db:link -- --project-ref <ref>` e
      `npm run db:push`. A CLI guarda no banco quais migrations já rodaram e aplica só as que faltam.
      Passo a passo e comandos de produção em [`docs/ambientes.md`](docs/ambientes.md) (seção F).

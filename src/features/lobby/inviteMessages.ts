@@ -18,7 +18,7 @@ export const INVITE_UNAVAILABLE: Record<Unavailable, { title: string; body: stri
   },
   badFormat: {
     title: 'Código inválido',
-    body: 'O código de convite tem 6 letras ou números (ex.: FIT24K), sem símbolos nem barras. Confira com quem te convidou.',
+    body: 'O código de convite tem só letras e números (ex.: FIT24K), sem símbolos nem barras. Confira com quem te convidou.',
   },
   invalid: {
     title: 'Código inválido',

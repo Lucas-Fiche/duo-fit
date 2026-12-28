@@ -13,6 +13,8 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
   troca de senha e na mensagem `weak_password` (`src/lib/errors.ts`). O servidor precisa do mesmo mínimo
   **[Verificar no painel do Supabase: Auth → mínimo de senha = 8]**.
 - **Troca de senha:** o app confere a senha atual (novo login) antes de `updateUser`, porque o Supabase aceita trocar sem ela.
+- **`/redefinir-senha`:** só mostra o formulário a quem veio do link do e-mail (`isPasswordRecovery`, evento `PASSWORD_RECOVERY`
+  no `AuthContext`). Estar logado não basta: aí a troca é no Editar perfil, com a senha atual.
 - **Esqueci a senha:** mostra a mesma mensagem com ou sem conta cadastrada (não revela se o e-mail existe).
 - **Logout** (`signOut` em `auth.service.ts` + `AuthContext` em `SIGNED_OUT`):
   1. remove a inscrição de push do aparelho;
@@ -81,24 +83,28 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 
 ## RLS, Storage e migrations
 
-Versionado em `supabase/migrations/` (22 arquivos, de `20261213000000_init.sql` a `20261231030000_two_challenges.sql`):
+Versionado em `supabase/migrations/` (23 arquivos, de `20261213000000_init.sql` a `20261231040000_security_checks.sql`):
 
 - RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
-- `profiles`: leitura própria ou de quem divide desafio (`shares_challenge_with`). UPDATE só em colunas permitidas.
+- `profiles`: leitura própria ou de quem divide desafio não cancelado (`shares_challenge_with`). UPDATE só em colunas permitidas;
+  o nome não pode ser vazio e a foto é um caminho da própria pasta ou da conta Google.
 - `challenges`, `challenge_members`, `challenge_rewards`, `activities`: leitura só para membros.
   Escrita apenas por RPCs SECURITY DEFINER com `search_path = ''`.
 - `check_ins`: membros leem e cada um insere só o seu. Sem UPDATE e sem DELETE direto: remover é só pela RPC
   `delete_check_in` (SECURITY DEFINER), que confere `auth.uid() = user_id`, tipo atividade e desafio em andamento.
   `publish_check_in_twice` e `delete_check_in_twice` agem em dois desafios e conferem as mesmas regras em cada um.
   O vínculo entre os dois check-ins fica em `check_in_details`: o adversário não sabe que existe outro desafio.
+- **Ordem dos triggers:** no `check_ins`, `check_ins_guard` (dono e foto enviada) roda antes de `check_ins_validate`. Triggers BEFORE
+  rodam antes das policies de INSERT: um trigger que lê dado privado confere `auth.uid()` primeiro.
 - `challenge_teams`: leitura só para membros do desafio. `team_invites` e `check_in_details`: só o próprio casal
   (`is_my_couple`). Nenhuma tem escrita direta: só por RPC ou trigger.
 - `reactions`: só no check-in de outro participante. Cada um apaga só as próprias.
 - `weight_logs`: SELECT/INSERT/UPDATE só do dono (UPDATE só em `weight_kg`).
-- `nudges`: remetente/destinatário leem. Insere como remetente, só para o próprio parceiro (trigger `nudges_before_insert`). Só o destinatário marca `seen_at`.
-- `push_subscriptions`, `user_settings`: só o dono.
-- Storage: `checkin-photos` privado (membros leem, dono escreve/apaga na própria pasta). `avatars` privado
-  (dono e quem divide desafio leem via `shares_challenge_with_text`; dono escreve/apaga na própria pasta).
+- `nudges`: remetente/destinatário leem. Insere como remetente, só para o próprio parceiro e com o desafio em andamento (trigger `nudges_before_insert`). Só o destinatário marca `seen_at`.
+- `push_subscriptions`, `user_settings`: só o dono. O endereço de push precisa ser do Google, da Apple, da Mozilla ou da Microsoft
+  (`register_push_subscription`); ficam os 10 aparelhos mais recentes.
+- Storage: `checkin-photos` privado (dono escreve/apaga na própria pasta; os outros membros só leem foto usada por um check-in).
+  `avatars` privado (dono escreve/apaga na própria pasta; quem divide desafio só lê a foto atual).
 
 O que **não** está no repositório e precisa ser conferido:
 
@@ -119,7 +125,7 @@ O que **não** está no repositório e precisa ser conferido:
 - [ ] `enable row level security` + `revoke all` + grants explícitos (por coluna, quando houver UPDATE).
 - [ ] RPC SECURITY DEFINER com `set search_path = ''`, checagem de `auth.uid()` e de participação no desafio.
 - [ ] `revoke execute ... from public, anon` e grant só para quem precisa.
-- [ ] Nenhum dado privado (peso, e-mail, settings) visível ao parceiro.
+- [ ] Nenhum dado privado (peso, e-mail, settings) visível ao parceiro, nem em mensagem de erro.
 - [ ] `src/lib/database.types.ts` e README atualizados.
 
 **Ao mexer no front**
