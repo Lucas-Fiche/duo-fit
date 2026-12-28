@@ -6,7 +6,7 @@ import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { rewardOf } from '@/constants/rewards'
 import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
-import { formatNumber } from '@/lib/format'
+import { formatDays, formatNumber } from '@/lib/format'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import { standingSides, type Standings } from '@/lib/standings'
 import type { PastChallenge } from '@/services/history.service'
@@ -23,7 +23,7 @@ export function PastChallengeCard({ challenge, standings }: { challenge: PastCha
       <header className="flex flex-col gap-0.5">
         <h2 className="font-display text-headline-md tracking-tight text-on-surface">{challenge.name}</h2>
         <span className="text-body-sm text-on-surface-variant">
-          {`${CHALLENGE_MODES[challenge.mode].label} • ${formatDateBR(challenge.start_date)} a ${formatDateBR(challenge.end_date)} • ${challenge.duration_days} dias`}
+          {`${CHALLENGE_MODES[challenge.mode].label} • ${formatDateBR(challenge.start_date)} a ${formatDateBR(challenge.end_date)} • ${formatDays(challenge.duration_days)}`}
         </span>
       </header>
 

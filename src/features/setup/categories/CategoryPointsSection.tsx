@@ -8,6 +8,7 @@ import {
   type HabitKey,
   type WorkoutCategory,
 } from '@/constants/activityCatalog'
+import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { SetupSection } from '../SetupSection'
 import type { CategoryTone } from '@/lib/categoryTone'
 import type { ChallengeMode } from '@/types/domain'
@@ -46,7 +47,7 @@ export function CategoryPointsSection({ mode, settings, onChange }: Props) {
     <SetupSection step={3} title="Definir pontos das categorias">
       <BlockTitle
         title="Categorias de Treino"
-        description={`Todas as modalidades das categorias ativas ficam disponíveis no check-in. No Placar Competitivo, cada categoria pontua 1x por dia${mode === 'couple' ? '; treinos extras na mesma categoria somam para a Meta do Casal' : ''}.`}
+        description={`Todas as modalidades das categorias ativas ficam disponíveis no check-in. No ${CHALLENGE_MODES[mode].scoreboard}, cada categoria pontua 1x por dia${mode === 'couple' ? '; treinos extras na mesma categoria somam para a Meta do Casal' : ''}.`}
       />
       <ul className="flex flex-col gap-2.5">
         {WORKOUT_CATEGORIES.map((category) => (

@@ -47,7 +47,7 @@ export function HistoryPage() {
           <span className="font-display text-label-sm font-extrabold tracking-wide text-primary uppercase">
             Histórico de desafios
           </span>
-          <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-on-surface">
+          <h1 className="font-display text-page-title tracking-tight text-on-surface">
             Nossas memórias
           </h1>
           {challenges && challenges.length > 0 && (

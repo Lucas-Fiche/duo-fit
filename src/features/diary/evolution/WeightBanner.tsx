@@ -1,7 +1,7 @@
 import { ArrowRight, Pencil, Scale } from 'lucide-react'
 import { buttonClasses, Card } from '@/components/ui'
-import { formatNumber } from '@/lib/format'
 import type { WeightLog } from '@/types/domain'
+import { formatWeight } from './formatWeight'
 
 type WeightBannerProps = {
   weekNumber: number
@@ -26,7 +26,7 @@ export function WeightBanner({ weekNumber, currentLog, hideValues, onOpen }: Wei
         <p className="flex min-w-0 flex-1 flex-col">
           <span className="text-body-sm text-on-surface-variant">Peso da semana {weekNumber}</span>
           <strong className="tabular font-display text-title-md font-extrabold text-on-surface">
-            {hideValues ? '••,• kg' : `${formatNumber(currentLog.weight_kg)} kg`}
+            {formatWeight(currentLog.weight_kg, hideValues)}
           </strong>
         </p>
         <button type="button" onClick={onOpen} className={buttonClasses({ variant: 'outline', size: 'sm' })}>

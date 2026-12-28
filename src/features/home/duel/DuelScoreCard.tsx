@@ -1,6 +1,7 @@
 import { TugOfWarTeams } from '@/components/duel/TugOfWarTeams'
 import { PageSection } from '@/components/layout/PageSection'
 import { cardClasses, QueryError, Skeleton } from '@/components/ui'
+import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useDuelScore } from '@/hooks/useChallengeData'
 import { LeadLabel } from '../LeadLabel'
@@ -25,7 +26,7 @@ export function DuelScoreCard() {
 
   return (
     <PageSection
-      title="Placar do Duelo"
+      title={CHALLENGE_MODES.teams.scoreboard}
       aside={mine && rival && <LeadLabel leader={diff === 0 ? null : leader} lead={Math.abs(diff)} />}
       alignAside="center"
     >

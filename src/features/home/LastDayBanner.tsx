@@ -1,7 +1,7 @@
 import { Flame } from 'lucide-react'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { useStandings } from '@/hooks/useStandings'
-import { formatNumber } from '@/lib/format'
+import { formatPoints } from '@/lib/format'
 
 /** Aviso "Último dia!" na Home, com quem está na frente no placar. */
 export function LastDayBanner() {
@@ -15,7 +15,7 @@ export function LastDayBanner() {
     message = 'Placar empatado: cada check-in de hoje decide!'
   } else {
     const { mode, winner, loser, decidedBy } = standings
-    const lead = decidedBy === 'points' ? `por ${formatNumber(winner.points - loser.points)} pts` : 'no desempate'
+    const lead = decidedBy === 'points' ? `por ${formatPoints(winner.points - loser.points)}` : 'no desempate'
     const leader = winner.isMine ? (mode === 'teams' ? 'Seu casal' : 'Você') : winner.name
     message = `${leader} está na frente ${lead}. ${winner.isMine ? 'Segura essa liderança!' : 'Ainda dá para virar!'}`
   }

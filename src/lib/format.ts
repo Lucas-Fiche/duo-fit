@@ -8,14 +8,24 @@ export function pointsUnit(points: number): string {
   return points >= 2 ? 'pts' : 'pt'
 }
 
-/** "+2 pts", "+1 pt", "+0,5 pt" */
+/** "12 pts", "1 pt" */
 export function formatPoints(points: number): string {
-  return `+${formatNumber(points)} ${pointsUnit(points)}`
+  return `${formatNumber(points)} ${pointsUnit(points)}`
+}
+
+/** Pontos que se ganham: "+2 pts", "+1 pt", "+0,5 pt" */
+export function formatGain(points: number): string {
+  return `+${formatPoints(points)}`
 }
 
 /** plural(1, 'dia', 'dias') → "1 dia"; com 12, "12 dias". */
 export function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`
+}
+
+/** Saldo: "Resta 1", "Restam 3". */
+export function formatRemaining(count: number): string {
+  return `${count === 1 ? 'Resta' : 'Restam'} ${count}`
 }
 
 /** "1 dia" · "12 dias" */

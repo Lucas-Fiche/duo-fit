@@ -4,10 +4,9 @@ import { useLocation } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Mascot } from '@/components/brand/Mascot'
 import { Card, cardClasses, SegmentedControl } from '@/components/ui'
-import { INVITE_UNAVAILABLE } from '@/features/lobby/inviteMessages'
+import { inviteProblem } from '@/features/lobby/inviteMessages'
 import { useInviteStatus } from '@/hooks/useChallenges'
 import { cn } from '@/lib/cn'
-import { isValidInviteCode } from '@/lib/inviteCode'
 import { AuthForm, type AuthMode } from './AuthForm'
 import { GoogleButton } from './GoogleButton'
 import { inviteCodeFromPath, postLoginPath } from './inviteRedirect'
@@ -23,13 +22,7 @@ export function LoginPage() {
   const cameFromInvite = inviteCode !== null
   // Antes de dizer "você recebeu um convite", confere se ele ainda vale.
   const inviteStatus = useInviteStatus(inviteCode ?? '')
-  const unavailable = !cameFromInvite
-    ? null
-    : !isValidInviteCode(inviteCode ?? '')
-      ? INVITE_UNAVAILABLE.badFormat
-      : inviteStatus.data && inviteStatus.data !== 'open'
-        ? INVITE_UNAVAILABLE[inviteStatus.data]
-        : null
+  const unavailable = cameFromInvite ? inviteProblem(inviteCode, inviteStatus.data) : null
 
   // "Entrar" é sempre a aba inicial: quem abre um convite pode já ter conta
   // (e com convite inválido nem há o que aceitar). "Criar conta" fica ao lado.

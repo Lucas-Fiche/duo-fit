@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export type ViewportBox = {
+type ViewportBox = {
   /** Distância do topo da área visível até o topo da página (o iOS rola a página ao abrir o teclado). */
   top: number
   /** Altura da área visível: encolhe quando o teclado do celular abre. */

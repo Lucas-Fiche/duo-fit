@@ -1,9 +1,12 @@
+import { isValidInviteCode } from '@/lib/inviteCode'
 import type { InviteStatus } from '@/services/invites.service'
+
+type UnavailableText = { title: string; body: string }
 
 /** Textos para quando o link de convite não serve mais (logado ou não). */
 type Unavailable = Exclude<InviteStatus, 'open'> | 'badFormat'
 
-export const INVITE_UNAVAILABLE: Record<Unavailable, { title: string; body: string }> = {
+export const INVITE_UNAVAILABLE: Record<Unavailable, UnavailableText> = {
   full: {
     title: 'Este convite já foi utilizado',
     body: 'Cada convite vale para uma pessoa só, e o lugar dele já foi ocupado. Peça outro convite ou crie o seu desafio.',
@@ -24,4 +27,10 @@ export const INVITE_UNAVAILABLE: Record<Unavailable, { title: string; body: stri
     title: 'Código inválido',
     body: 'Não encontramos nenhum desafio com esse código. Confira com quem te convidou.',
   },
+}
+
+/** Por que o convite não serve (null = ainda vale, ou a resposta do banco não chegou). */
+export function inviteProblem(code: string, status: InviteStatus | undefined): UnavailableText | null {
+  if (!isValidInviteCode(code)) return INVITE_UNAVAILABLE.badFormat
+  return status && status !== 'open' ? INVITE_UNAVAILABLE[status] : null
 }

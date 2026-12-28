@@ -1,6 +1,6 @@
 import { Lock } from 'lucide-react'
 import { AvatarPair, Card, Toggle } from '@/components/ui'
-import { formatNumber } from '@/lib/format'
+import { formatGain } from '@/lib/format'
 import type { MemberWithProfile } from '@/types/domain'
 
 type Props = {
@@ -37,7 +37,7 @@ export function TogetherToggle({
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="font-display text-title-md tracking-tight text-tertiary">Treinamos juntos hoje?</span>
           <span className="text-body-sm text-on-tertiary-container">
-            {`Vale para ${partnerName} também • +${formatNumber(bonusPoints)} pts extras ${bonusTarget} (1x por dia)`}
+            {`Vale para ${partnerName} também • ${formatGain(bonusPoints)} extras ${bonusTarget} (1x por dia)`}
           </span>
         </div>
         <Toggle

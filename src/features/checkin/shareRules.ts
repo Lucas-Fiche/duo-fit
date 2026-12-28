@@ -2,7 +2,7 @@ import { formatLiters } from '@/constants/water'
 import { getChallengeTiming } from '@/lib/challengeTiming'
 import type { ChallengeView } from '@/lib/challengeView'
 import { formatDateBR } from '@/lib/dates'
-import { formatPoints } from '@/lib/format'
+import { formatGain } from '@/lib/format'
 import { firstName } from '@/lib/names'
 import { normalizeText } from '@/lib/text'
 import type { Activity, CheckIn } from '@/types/domain'
@@ -33,7 +33,7 @@ function findSameActivity(activities: Activity[], activity: Activity): Activity 
   )
 }
 
-export type ShareOption =
+type ShareOption =
   | { blockedReason: string; detail: null }
   | { blockedReason: null; detail: string; activityId: string; together: boolean }
 
@@ -79,7 +79,7 @@ export function getShareOption(day: OtherDay, input: ShareInput): ShareOption {
     return blocked(`${partnerName} registrou ${name} como treino ${lock === 'solo' ? 'individual' : 'junto'} lá hoje.`)
   }
 
-  const points = formatPoints(activity.points)
+  const points = formatGain(activity.points)
   const detail = scoresToday(choice, myDay)
     ? points
     : duel

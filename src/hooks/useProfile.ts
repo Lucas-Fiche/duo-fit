@@ -36,8 +36,10 @@ export function useUpdateProfile() {
   const user = useRequiredUser()
   const queryClient = useQueryClient()
   const key = queryKeys.profile(user.id)
+  const mutationKey = ['update-profile', user.id]
 
   return useMutation({
+    mutationKey,
     mutationFn: (patch: ProfilePatch) => updateProfile(user.id, patch),
     onMutate: async (patch) => {
       await queryClient.cancelQueries({ queryKey: key })
@@ -49,6 +51,8 @@ export function useUpdateProfile() {
       if (context?.previous) queryClient.setQueryData(key, context.previous)
     },
     onSettled: () => {
+      // Dois interruptores seguidos: recarrega só no último. Antes, o banco ainda não teria o segundo e ele voltaria.
+      if (queryClient.isMutating({ mutationKey }) > 1) return
       void queryClient.invalidateQueries({ queryKey: key })
       // Os desafios em andamento trazem o perfil dos dois (nome, foto, "permitir cutucadas").
       void queryClient.invalidateQueries({ queryKey: queryKeys.ongoingChallenges(user.id) })

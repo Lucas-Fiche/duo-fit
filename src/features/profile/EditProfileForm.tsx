@@ -3,9 +3,10 @@ import type { ReactNode } from 'react'
 import { Avatar, ErrorMessage, TextField } from '@/components/ui'
 import { useRequiredUser } from '@/contexts/AuthContext'
 import { getErrorMessage } from '@/lib/errors'
+import { NAME_MAX } from '@/lib/formValidation'
 import { hasGoogleLogin, hasPasswordLogin } from '@/services/auth.service'
 import type { PartnerColor } from '@/types/domain'
-import { NAME_MAX, type useEditProfileForm } from './useEditProfileForm'
+import type { useEditProfileForm } from './useEditProfileForm'
 
 type Props = {
   id: string

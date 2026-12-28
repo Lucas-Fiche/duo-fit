@@ -305,8 +305,9 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   aba não refaz as consultas). O Realtime avisa quando algo muda; eventos causados por mim mesmo são
   ignorados (a mutação já atualizou o cache) e reações recarregam só o Feed. Ao voltar ao app depois de
   30 s em segundo plano, tudo recarrega (no celular o Realtime costuma cair em segundo plano).
-- **Fontes offline:** o service worker guarda as fontes do Google (CSS com "usa o cache e atualiza",
-  arquivos com "cache primeiro" por 1 ano): o app abre com a fonte certa mesmo sem rede.
+- **Fontes no próprio app** (`src/assets/fonts/`): entram no cache do service worker já na 1ª visita. A abertura não
+  depende do servidor do Google e a letra certa aparece mesmo sem rede. Sem `preload`: num 4G lento simulado ele
+  atrasava a primeira pintura em ~0,5 s.
 - **Menos re-renders:** cards do Feed e gráficos da Evolução com `React.memo`, contexto do desafio
   estável e a barra de progresso do Criar Desafio isolada (atualiza no máximo 1x por quadro).
 - Se o código de uma tela não puder ser baixado (sem rede ou versão nova publicada), aparece uma tela

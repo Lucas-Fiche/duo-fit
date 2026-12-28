@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export type FieldErrors<K extends string> = Partial<Record<K, string>>
+type FieldErrors<K extends string> = Partial<Record<K, string>>
 
 /**
  * Validação de formulário com mensagens embaixo de cada campo (no lugar do

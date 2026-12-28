@@ -7,6 +7,8 @@ type ModeTexts = {
   icon: LucideIcon
   /** Fundo e cor do ícone nos cards que listam desafios. */
   iconTone: string
+  /** Nome do placar na tela. */
+  scoreboard: string
   winnerPrize: string
   /** Critério de desempate, em dias (ver lib/standings.ts). */
   tiebreak: string
@@ -18,6 +20,7 @@ export const CHALLENGE_MODES: Record<ChallengeMode, ModeTexts> = {
     label: 'Duelo no Casal',
     icon: Heart,
     iconTone: 'bg-secondary-soft text-secondary',
+    scoreboard: 'Placar Competitivo',
     winnerPrize: 'Prêmio do Vencedor',
     tiebreak: 'melhor streak',
   },
@@ -25,6 +28,7 @@ export const CHALLENGE_MODES: Record<ChallengeMode, ModeTexts> = {
     label: 'Duelo entre Casais',
     icon: Users,
     iconTone: 'bg-blue-soft text-blue-accent',
+    scoreboard: 'Placar do Duelo',
     winnerPrize: 'Prêmio do Duelo',
     tiebreak: 'mais dias com os dois treinando',
   },

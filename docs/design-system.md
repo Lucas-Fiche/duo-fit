@@ -6,9 +6,10 @@ A referência visual original está em `docs/stitch/duofit_design_system.md`. Em
 ## Tipografia
 
 - `font-display` = **Nunito** (títulos, números de destaque, botões) e `font-body` = **DM Sans** (texto corrido).
-  `font-mono` = Red Hat Mono (códigos de convite). As fontes vêm do Google Fonts em `index.html`.
-- Escala: `display-lg` 36, `display-md` 30, `headline-lg` 24, `headline-md` 20, `title-md` 16, `body-md` 14,
-  `body-sm` 12, `label-lg` 14, `label-sm` 11, `input` 16 (16 px evita o zoom do iOS ao focar), `mono-md` 13.
+  `font-mono` = Red Hat Mono (códigos de convite). As fontes fazem parte do app: arquivos em `src/assets/fonts/`,
+  declarados em `src/index.css` (sem pedido ao Google; licença OFL na pasta). Não use `preload` nelas: medido, atrasa a 1ª pintura.
+- Escala: `page-title` 28 (título das telas), `display-lg` 36, `display-md` 30, `headline-lg` 24, `headline-md` 20, `title-md` 16, `body-md` 14,
+  `body-sm` 12, `label-lg` 14, `label-sm` 11, `input` 16 (16 px evita o zoom do iOS ao focar).
 - Números que mudam (placar, pontos, litros, contadores) usam `tabular-nums` para não "pular" de largura.
 
 ## Cores

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRequiredUser } from '@/contexts/AuthContext'
+import { queryKeys } from '@/lib/queryKeys'
 import {
   disablePush,
   enablePush,
@@ -16,7 +17,7 @@ export function usePushNotifications() {
   const user = useRequiredUser()
   const queryClient = useQueryClient()
   const support = getPushSupport()
-  const key = ['push-device', user.id] as const
+  const key = queryKeys.pushDevice(user.id)
 
   const device = useQuery({
     queryKey: key,

@@ -1,7 +1,7 @@
 import { Check, Copy, Share2 } from 'lucide-react'
 import { Button, Card } from '@/components/ui'
 import type { ButtonVariant } from '@/components/ui/buttonStyles'
-import { useCopyFeedback } from '@/hooks/useCopyFeedback'
+import { useShareOrCopy } from '@/hooks/useShareOrCopy'
 import { cn } from '@/lib/cn'
 import { buildInviteLink } from '@/lib/inviteCode'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
@@ -27,21 +27,12 @@ type Props = {
 /** Um convite da sala de espera: o código (toque para copiar) e o botão de compartilhar o link. */
 export function InviteCard({ code, description, label, message, color }: Props) {
   const styles = color ? PARTNER_STYLES[color] : NEUTRAL
-  const { copied, copy } = useCopyFeedback()
+  const { copied, copy, share } = useShareOrCopy()
 
-  async function handleShare() {
+  function handleShare() {
     const url = buildInviteLink(code)
-    // Web Share API abre o menu nativo (WhatsApp etc.) no celular.
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Convite DuoFit', text: `${message} Código: ${code}`, url })
-        return
-      } catch {
-        // Usuário fechou o menu: segue para copiar o link.
-      }
-    }
-    // Sem permissão de área de transferência: o código continua visível na tela.
-    await copy(url)
+    // Sem compartilhar nem copiar, o código continua visível na tela.
+    void share({ title: 'Convite DuoFit', text: `${message} Código: ${code}`, url }, url)
   }
 
   return (
@@ -65,7 +56,7 @@ export function InviteCard({ code, description, label, message, color }: Props) 
       <Button
         fullWidth
         variant={color ? BUTTON_VARIANT[color] : 'tonal'}
-        onClick={() => void handleShare()}
+        onClick={handleShare}
         leftIcon={<Share2 className="size-4" />}
       >
         {copied ? 'Copiado!' : label}

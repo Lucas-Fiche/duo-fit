@@ -1,8 +1,7 @@
-import { Check, Link2, Pencil, UsersRound } from 'lucide-react'
-import { Avatar, buttonClasses, Card, Skeleton } from '@/components/ui'
+import { Pencil, UsersRound } from 'lucide-react'
+import { Avatar, Card, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useRequiredUser } from '@/contexts/AuthContext'
-import { useCopyFeedback } from '@/hooks/useCopyFeedback'
 import { useMyProfile } from '@/hooks/useProfile'
 import { cn } from '@/lib/cn'
 import { firstName } from '@/lib/names'
@@ -18,11 +17,8 @@ import { PARTNER_STYLES } from '@/lib/partnerStyles'
  */
 export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
   const user = useRequiredUser()
-  const { challenge, me, partner } = useChallenge()
+  const { me, partner } = useChallenge()
   const { data: profile, isLoading } = useMyProfile()
-  // Sem permissão de área de transferência: o código continua visível na tela.
-  const { copied, copy } = useCopyFeedback()
-  const copyCode = () => copy(challenge.invite_code)
 
   if (isLoading || !profile) return <Skeleton className="h-60 rounded-2xl" />
 
@@ -48,7 +44,7 @@ export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
         <span className="text-body-md text-on-surface-variant">{user.email}</span>
       </div>
 
-      {partner ? (
+      {partner && (
         <span
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-label-lg font-extrabold',
@@ -59,17 +55,6 @@ export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
           <UsersRound className="size-4" aria-hidden />
           Dupla completa com {firstName(partner.profile.display_name)}
         </span>
-      ) : (
-        // Segurança: se algum dia o Perfil abrir sem o parceiro, o convite continua à mão.
-        <button
-          type="button"
-          onClick={copyCode}
-          className={buttonClasses({ variant: 'tonal', size: 'sm' })}
-          aria-label={`Copiar código do desafio ${challenge.invite_code}`}
-        >
-          <span className="font-mono">{`#${challenge.invite_code}`}</span>
-          {copied ? <Check className="size-4 text-success" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
-        </button>
       )}
     </Card>
   )

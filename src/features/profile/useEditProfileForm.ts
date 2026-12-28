@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useEditProfile } from '@/hooks/useProfile'
+import { nameError } from '@/lib/formValidation'
 import { showToast } from '@/lib/toast'
 import type { Profile } from '@/types/domain'
-
-const NAME_MIN = 2
-export const NAME_MAX = 40
 
 /** Nome e foto do Editar Perfil. Fica fora da tela para a edição não se perder ao ir em "Alterar senha" e voltar. */
 export function useEditProfileForm(profile: Profile, onSaved: () => void) {
@@ -17,11 +15,7 @@ export function useEditProfileForm(profile: Profile, onSaved: () => void) {
   const editProfile = useEditProfile()
 
   const trimmed = name.trim()
-  const nameError = !trimmed
-    ? 'Informe seu nome.'
-    : trimmed.length < NAME_MIN
-      ? `Use pelo menos ${NAME_MIN} letras.`
-      : undefined
+  const error = nameError(name)
   const hasChanges = trimmed !== profile.display_name || file !== null
 
   // Libera a URL da prévia ao fechar o modal.
@@ -43,7 +37,7 @@ export function useEditProfileForm(profile: Profile, onSaved: () => void) {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (nameError || !hasChanges || savingRef.current) return
+    if (error || !hasChanges || savingRef.current) return
     savingRef.current = true
     editProfile.mutate(
       { displayName: trimmed, avatarFile: file, previousAvatarUrl: profile.avatar_url },
@@ -62,12 +56,12 @@ export function useEditProfileForm(profile: Profile, onSaved: () => void) {
   return {
     name,
     setName,
-    nameError,
+    nameError: error,
     /** Nome para as iniciais do avatar enquanto o campo está vazio. */
     avatarName: trimmed || profile.display_name,
     avatarSrc: previewUrl ?? profile.avatar_url,
     pickPhoto,
-    canSave: hasChanges && !nameError,
+    canSave: hasChanges && !error,
     isPending: editProfile.isPending,
     error: editProfile.error,
     handleSubmit,

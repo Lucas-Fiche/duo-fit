@@ -1,4 +1,5 @@
 import { cardClasses, QueryError, Skeleton } from '@/components/ui'
+import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useScoreboard } from '@/hooks/useChallengeData'
 import { firstName } from '@/lib/names'
@@ -34,7 +35,7 @@ export function ScoreboardCard() {
 
   return (
     <PageSection
-      title="Placar Competitivo"
+      title={CHALLENGE_MODES.couple.scoreboard}
       aside={hasBoth && <LeadLabel leader={leader} lead={Math.abs(diff)} />}
       alignAside="center"
     >

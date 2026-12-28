@@ -8,6 +8,8 @@
  */
 export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
+  /** Notificações neste aparelho. */
+  pushDevice: (userId: string) => ['push-device', userId] as const,
   onboarding: (userId: string) => ['onboarding', userId] as const,
   /** Desafios em andamento (até um de cada modalidade). */
   ongoingChallenges: (userId: string) => ['ongoing-challenges', userId] as const,

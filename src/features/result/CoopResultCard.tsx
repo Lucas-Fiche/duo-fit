@@ -5,7 +5,7 @@ import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card } from '@/components/ui'
 import { rewardOf } from '@/constants/rewards'
-import { formatNumber } from '@/lib/format'
+import { formatNumber, formatPoints } from '@/lib/format'
 import type { ChallengeResult } from '@/services/result.service'
 import type { CoopProgress } from '@/types/domain'
 
@@ -47,7 +47,7 @@ export function CoopResultCard({ result, coop }: { result: ChallengeResult; coop
           <div className="flex flex-col gap-0.5 border-t-2 border-stroke pt-3">
             <span className="font-display text-title-md tracking-tight text-on-surface">{reward.title}</span>
             <span className="text-body-sm text-on-surface-variant">
-              {`Faltaram ${formatNumber(missing)} pts. Fica de motivação para o próximo!`}
+              {`${missing < 2 ? 'Faltou' : 'Faltaram'} ${formatPoints(missing)}. Fica de motivação para o próximo!`}
             </span>
           </div>
         )}

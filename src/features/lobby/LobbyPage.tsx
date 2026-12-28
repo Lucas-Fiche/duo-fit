@@ -4,7 +4,6 @@ import {
   ChevronRight,
   CircleCheck,
   History,
-  LogOut,
   Ticket,
   Trophy,
   X,
@@ -15,6 +14,7 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { SplashScreen } from '@/components/brand/SplashScreen'
 import { Logo } from '@/components/brand/Logo'
 import { FlashMessage } from '@/components/layout/FlashMessage'
+import { SignOutButton } from '@/components/layout/SignOutButton'
 import { Button, Card, cardClasses, IconButton, TextField } from '@/components/ui'
 import { CHALLENGE_MODES, creatableModes, freeModes } from '@/constants/challengeModes'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
@@ -22,7 +22,6 @@ import { useOngoingChallenges } from '@/hooks/useChallenges'
 import { cn } from '@/lib/cn'
 import { clearLobbyNotice, readLobbyNotice } from '@/lib/lobbyNotice'
 import { extractCodeFromInviteLink, INVITE_CODE_MAX, isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
-import { signOut } from '@/services/auth.service'
 
 /**
  * Primeira tela após o login, para quem ainda não está em um desafio. Quem já
@@ -75,14 +74,7 @@ export function LobbyPage() {
             <ArrowLeft className="size-5" />
           </IconButton>
         ) : (
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="inline-flex items-center gap-1 font-display text-label-lg font-extrabold text-on-surface-variant hover:text-primary"
-          >
-            <LogOut className="size-4" aria-hidden />
-            Sair
-          </button>
+          <SignOutButton label="Sair" />
         )}
       </header>
 
@@ -103,7 +95,7 @@ export function LobbyPage() {
       )}
 
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-balance text-on-surface">
+        <h1 className="font-display text-page-title tracking-tight text-balance text-on-surface">
           {current ? 'Bora para mais um desafio?' : 'Bora começar o desafio?'}
         </h1>
         {current && missingMode && (

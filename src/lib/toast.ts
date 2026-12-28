@@ -3,7 +3,7 @@
  * Um store mínimo fora do React: showToast() pode ser chamado de handlers e
  * callbacks de mutation, e o ToastHost (montado uma vez no RootLayout) desenha.
  */
-export type ToastMessage = { id: number; text: string }
+type ToastMessage = { id: number; text: string }
 
 let current: ToastMessage | null = null
 let nextId = 1

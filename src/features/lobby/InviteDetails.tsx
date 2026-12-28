@@ -3,7 +3,7 @@ import { RewardArt } from '@/components/reward/RewardArt'
 import { Card } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { formatDateBR } from '@/lib/dates'
-import { formatNumber } from '@/lib/format'
+import { formatDays, formatNumber } from '@/lib/format'
 import type { InvitePreview } from '@/services/invites.service'
 
 /** Resumo do desafio antes de entrar: só metadados, nada pessoal de quem já está nele. */
@@ -13,7 +13,7 @@ export function InviteDetails({ invite }: { invite: InvitePreview }) {
       <dl className="flex flex-col divide-y-2 divide-stroke">
         <DetailRow icon={UserRound} label="Criado por" value={invite.creatorName} />
         <DetailRow icon={CalendarDays} label="Começa em" value={formatDateBR(invite.startDate)} />
-        <DetailRow icon={Hourglass} label="Duração" value={`${invite.durationDays} dias de desafio`} />
+        <DetailRow icon={Hourglass} label="Duração" value={`${formatDays(invite.durationDays)} de desafio`} />
         {invite.coopGoalPts !== null && (
           <DetailRow icon={Target} label="Meta cooperativa" value={`${formatNumber(invite.coopGoalPts)} pts`} />
         )}

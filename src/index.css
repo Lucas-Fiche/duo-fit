@@ -1,5 +1,29 @@
 @import 'tailwindcss';
 
+/* Fontes no próprio app (src/assets/fonts): sem esperar o Google na abertura e sempre
+   disponíveis offline. São arquivos variáveis: um só cobre todos os pesos. */
+@font-face {
+  font-family: 'Nunito';
+  font-weight: 700 900;
+  font-display: swap;
+  src: url('./assets/fonts/nunito.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/dm-sans.woff2') format('woff2');
+}
+
+/* Só nos códigos de convite: baixa quando um aparece na tela. */
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('./assets/fonts/red-hat-mono.woff2') format('woff2');
+}
+
 /*
  * Design tokens do DuoFit. Direção de arte: Apple Fitness (respiro, números
  * grandes) + Duolingo (botões táteis, bordas nítidas, tipografia amigável).
@@ -22,16 +46,12 @@
   --color-coral-line: #fad3c8;
   --color-coral-line-strong: #f4b6a4;
   --color-primary: #c94629;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #f26444;
   --color-on-primary-container: #5a1405;
   --color-primary-soft: #fff3ef;
   --color-coral-accent: #f26444;
 
   /* Parceiro Turquesa (quem entra pelo convite) */
   --color-secondary: #006a61;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #86f2e4;
   --color-secondary-soft: #ebf8f6;
   --color-teal-accent: #0d9488;
   --color-teal-shade: #0a6f66;
@@ -112,7 +132,6 @@
   --color-surface-container: #edeeef;
   --color-surface-container-high: #e7e8e9;
   --color-surface-container-highest: #e1e3e4;
-  --color-surface-variant: #f0f1f2;
   --color-on-surface: #191c1d;
   --color-on-surface-variant: #5c5f60;
   --color-outline: #757778;
@@ -138,6 +157,10 @@
   --text-display-md--line-height: 36px;
   --text-display-md--letter-spacing: -0.4px;
   --text-display-md--font-weight: 800;
+  /* Título das telas (com font-display e tracking-tight) */
+  --text-page-title: 28px;
+  --text-page-title--line-height: 34px;
+  --text-page-title--font-weight: 900;
   --text-headline-lg: 24px;
   --text-headline-lg--line-height: 30px;
   --text-headline-lg--letter-spacing: -0.25px;
@@ -165,19 +188,12 @@
      automático ao tocar no campo (issue #1). Não use menos que isso. */
   --text-input: 16px;
   --text-input--line-height: 22px;
-  --text-mono-md: 13px;
-  --text-mono-md--line-height: 18px;
-  --text-mono-md--font-weight: 600;
 
   /* Formas: rounded-md (12px) em botões pequenos, chips e campos;
      rounded-2xl (16px) em cards e botões grandes. */
-  --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
-
-  /* Elevação */
-  --shadow-fab: 0 6px 16px rgba(201, 70, 41, 0.28);
 
   /* Movimento */
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);

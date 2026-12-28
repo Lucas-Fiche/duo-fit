@@ -1,6 +1,7 @@
-import { Info } from 'lucide-react'
+import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { formatPoints } from '@/lib/format'
+import { formatGain } from '@/lib/format'
+import { InfoNotice } from '../InfoNotice'
 
 type Props = { categoryName: string; points: number }
 
@@ -10,24 +11,18 @@ type Props = { categoryName: string; points: number }
  * soma pontos. Nos dois, aparece normalmente no Diário.
  */
 export function RepeatedCategoryNotice({ categoryName, points }: Props) {
-  const { duel } = useChallenge()
+  const { challenge, duel } = useChallenge()
 
   return (
-    <div
-      role="status"
-      className="flex items-start gap-2 rounded-2xl border-2 border-tertiary-line bg-tertiary-soft p-3 text-body-sm text-on-tertiary-container"
-    >
-      <Info className="mt-px size-4 shrink-0 text-tertiary" aria-hidden />
-      <span>
-        Você já pontuou em <strong>{categoryName}</strong> hoje no Placar Competitivo.{' '}
-        {duel ? (
-          'Este check-in não soma mais pontos, mas aparece no Diário.'
-        ) : (
-          <>
-            Este check-in vai somar <strong>{formatPoints(points)}</strong> para a Meta do Casal! 💜
-          </>
-        )}
-      </span>
-    </div>
+    <InfoNotice role="status">
+      Você já pontuou em <strong>{categoryName}</strong> hoje no {CHALLENGE_MODES[challenge.mode].scoreboard}.{' '}
+      {duel ? (
+        'Este check-in não soma mais pontos, mas aparece no Diário.'
+      ) : (
+        <>
+          Este check-in vai somar <strong>{formatGain(points)}</strong> para a Meta do Casal! 💜
+        </>
+      )}
+    </InfoNotice>
   )
 }

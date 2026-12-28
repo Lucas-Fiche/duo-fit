@@ -4,7 +4,7 @@ import { PageSection } from '@/components/layout/PageSection'
 import { Avatar, AvatarPair, Card, cardClasses } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { cn } from '@/lib/cn'
-import { formatDays, formatNumber } from '@/lib/format'
+import { formatDays, formatNumber, formatPoints } from '@/lib/format'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import { standingSides, type Side, type Standings } from '@/lib/standings'
 import type { ChallengeResult } from '@/services/result.service'
@@ -20,7 +20,7 @@ export function FinalScoreCard({ result, standings, userId }: Props) {
   const isTeams = standings.mode === 'teams'
 
   return (
-    <PageSection title="Placar final" label="Resultado do placar competitivo">
+    <PageSection title="Placar final" label={`Resultado do ${CHALLENGE_MODES[standings.mode].scoreboard}`}>
       <Card className="flex flex-col items-center gap-2 py-5 text-center">
         {standings.kind === 'win' ? (
           <WinnerHeadline winner={standings.winner} isTeams={isTeams} />
@@ -82,7 +82,7 @@ function explain(standings: Standings): string {
   const { tiebreak } = CHALLENGE_MODES[standings.mode]
   if (standings.kind === 'tie') return `Mesmos pontos e empate também no desempate (${tiebreak}).`
   const { winner, loser, decidedBy } = standings
-  if (decidedBy === 'points') return `Vitória por ${formatNumber(winner.points - loser.points)} pts.`
+  if (decidedBy === 'points') return `Vitória por ${formatPoints(winner.points - loser.points)}.`
   return `Empate nos pontos! No desempate (${tiebreak}), ${formatDays(winner.tiebreakDays)} contra ${formatDays(loser.tiebreakDays)}.`
 }
 

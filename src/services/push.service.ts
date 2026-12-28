@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase'
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY
 
-export type PushSupport = 'supported' | 'unsupported' | 'ios-needs-install' | 'not-configured'
+type PushSupport = 'supported' | 'unsupported' | 'ios-needs-install' | 'not-configured'
 
 export function getPushSupport(): PushSupport {
   if (!VAPID_PUBLIC_KEY) return 'not-configured'

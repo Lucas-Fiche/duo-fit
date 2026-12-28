@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 import type { MemberWithProfile } from '@/types/domain'
 
 /** Como está o dia da pessoa: treinou, ainda não ou de Day Off. */
-export type DayState = 'done' | 'pending' | 'dayOff'
+type DayState = 'done' | 'pending' | 'dayOff'
 
 const BADGES = {
   done: { Icon: Check, colors: 'bg-success text-white', strokeWidth: 4 },

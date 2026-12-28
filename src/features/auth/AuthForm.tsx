@@ -6,6 +6,8 @@ import {
   currentPasswordError,
   emailError,
   MIN_PASSWORD_LENGTH,
+  NAME_MAX,
+  nameError,
   newPasswordError,
   PASSWORD_HINT,
 } from '@/lib/formValidation'
@@ -36,7 +38,7 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
   // Mensagens nossas, embaixo de cada campo (o balão nativo vem em inglês ou nem aparece no app instalado).
   const validation = useFieldValidation(
     () => ({
-      name: isSignUp && !name.trim() ? 'Informe seu nome.' : undefined,
+      name: isSignUp ? nameError(name) : undefined,
       email: emailError(email),
       password: isSignUp ? newPasswordError(password) : currentPasswordError(password),
     }),
@@ -86,7 +88,7 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
           placeholder="Como seu parceiro vai te ver"
           autoComplete="given-name"
           required
-          maxLength={40}
+          maxLength={NAME_MAX}
           value={name}
           onChange={(e) => setName(e.target.value)}
           error={fieldErrors.name}

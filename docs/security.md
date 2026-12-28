@@ -71,7 +71,7 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
   **[Verificar no painel do Supabase: segredos da função e Vault]**.
 - **Headers** (`vercel.json`): `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
   `Referrer-Policy`, `no-cache` em `sw.js`/manifest. A CSP libera só o próprio app, `*.supabase.co` (HTTPS e WSS),
-  o Google Identity Services (`accounts.google.com/gsi/`), Google Fonts, fotos `*.googleusercontent.com` e workers `blob:`
+  o Google Identity Services (`accounts.google.com/gsi/`), fotos `*.googleusercontent.com` e workers `blob:`
   (compressão de foto). `style-src` tem `'unsafe-inline'` por causa dos atributos `style` do React.
   Nova origem externa (CDN, analytics, outro domínio do Supabase) exige atualizar a CSP no mesmo commit.
 

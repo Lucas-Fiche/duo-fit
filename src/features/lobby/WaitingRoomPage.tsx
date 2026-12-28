@@ -1,10 +1,10 @@
-import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
 import { ChallengeSwitcher } from '@/components/challenge/ChallengeSwitcher'
 import { FlashMessage } from '@/components/layout/FlashMessage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PageSection } from '@/components/layout/PageSection'
+import { SignOutButton } from '@/components/layout/SignOutButton'
 import { RewardArt } from '@/components/reward/RewardArt'
 import { Button, Card, cardClasses } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
@@ -13,8 +13,7 @@ import { useChallenge } from '@/contexts/ChallengeContext'
 import { useOngoingChallenges } from '@/hooks/useChallenges'
 import { cn } from '@/lib/cn'
 import { formatDateBR } from '@/lib/dates'
-import { formatNumber } from '@/lib/format'
-import { signOut } from '@/services/auth.service'
+import { formatDays, formatNumber } from '@/lib/format'
 import { DuelSeatsCard } from './DuelSeatsCard'
 import { ExitWaitingSheet } from './ExitWaitingSheet'
 import { WaitingInvites } from './WaitingInvites'
@@ -42,14 +41,7 @@ export function WaitingRoomPage() {
         subtitle={<ChallengeSwitcher />}
         action={
           // Discreto: o desafio continua aguardando mesmo depois de sair.
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="inline-flex items-center gap-1 font-display text-label-lg font-extrabold text-on-surface-variant hover:text-primary"
-          >
-            <LogOut className="size-4" aria-hidden />
-            Sair da conta
-          </button>
+          <SignOutButton label="Sair da conta" />
         }
       />
 
@@ -84,7 +76,7 @@ export function WaitingRoomPage() {
         <PageSection title="Resumo do desafio">
           <dl className="grid grid-cols-2 gap-3">
             <SummaryTile label="Início" value={formatDateBR(challenge.start_date)} />
-            <SummaryTile label="Duração" value={`${challenge.duration_days} dias`} />
+            <SummaryTile label="Duração" value={formatDays(challenge.duration_days)} />
             <SummaryTile
               tone="coral"
               label={CHALLENGE_MODES[challenge.mode].winnerPrize}

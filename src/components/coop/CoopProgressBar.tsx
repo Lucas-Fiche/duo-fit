@@ -3,7 +3,7 @@ import { RewardArt } from '@/components/reward/RewardArt'
 import { ProgressGloss } from '@/components/ui/ProgressGloss'
 import { GLOSS_MIN_PERCENT, PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from '@/components/ui/progressStyles'
 import { cn } from '@/lib/cn'
-import { formatNumber } from '@/lib/format'
+import { formatNumber, formatPoints } from '@/lib/format'
 
 export type CoopSegment = {
   key: string
@@ -135,7 +135,7 @@ export function CoopProgressBar({ segments, goal, reward, compact }: Props) {
                 compact ? 'text-on-surface-variant' : 'text-on-surface',
               )}
             >
-              {formatNumber(segment.points)} pts
+              {formatPoints(segment.points)}
             </span>
           </li>
         ))}

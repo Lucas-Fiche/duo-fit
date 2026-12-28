@@ -74,7 +74,8 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
   // Mesma consulta do botão do Livro (já em cache): não busca nada a mais.
   const { data: book } = useAchievementBook()
 
-  const items = feed.data?.pages.flat() ?? []
+  // Um check-in novo empurra os outros para a página seguinte: sem repetir quem já veio.
+  const items = [...new Map(feed.data?.pages.flat().map((item) => [item.id, item])).values()]
   // Só a primeira foto da lista ganha prioridade de download.
   const firstPhotoId = items.find((item) => item.photoUrl)?.id
   const partnerId = partner?.user_id ?? null
@@ -87,21 +88,17 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
   if (!feed.data) return feed.error ? <QueryError query={feed} /> : <FeedSkeleton />
 
   // A confirmação fica fora da lista: removendo o último check-in, o Feed vira o estado vazio.
-  const overlays = (
-    <>
-      {toRemove && (
-        <RemoveCheckInSheet
-          item={toRemove}
-          partnerName={partner ? firstName(partner.profile.display_name) : null}
-          hasCoopGoal={challenge.mode === 'couple'}
-          otherChallengeName={twinChallenge?.name ?? null}
-          isPending={remove.isPending}
-          error={remove.error}
-          onConfirm={confirmRemove}
-          onCancel={closeRemove}
-        />
-      )}
-    </>
+  const removeSheet = toRemove && (
+    <RemoveCheckInSheet
+      item={toRemove}
+      partnerName={partner ? firstName(partner.profile.display_name) : null}
+      hasCoopGoal={challenge.mode === 'couple'}
+      otherChallengeName={twinChallenge?.name ?? null}
+      isPending={remove.isPending}
+      error={remove.error}
+      onConfirm={confirmRemove}
+      onCancel={closeRemove}
+    />
   )
 
   if (entries.length === 0) {
@@ -113,7 +110,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
             {EMPTY_MESSAGES[filter]}
           </p>
         </Card>
-        {overlays}
+        {removeSheet}
       </>
     )
   }
@@ -157,7 +154,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
         </Button>
       )}
 
-      {overlays}
+      {removeSheet}
     </div>
   )
 }

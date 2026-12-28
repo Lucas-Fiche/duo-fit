@@ -41,7 +41,7 @@ Migrations em `supabase/migrations/` são aplicadas pela Supabase CLI (`npm run 
 | `src/lib/` | regras puras e utilitários (datas, timing, standings, coopGoal, formValidation, pwaInstall…) |
 | `src/constants/` | catálogo de atividades, água, conquistas, cores de gráfico |
 | `src/contexts/` | `AuthContext`, `ChallengeContext` |
-| `src/assets/` | **todas as imagens WebP** (mascots, brand, achievements, onboarding, rewards) |
+| `src/assets/` | **todas as imagens WebP** (mascots, brand, achievements, onboarding, rewards) e as fontes (`fonts/`) |
 | `public/` | só favicon e ícones do PWA |
 | `supabase/` | migrations, Edge Function `send-push`, seeds de teste |
 
@@ -80,7 +80,7 @@ Cada pessoa pode ter **até um desafio de cada modalidade** ao mesmo tempo. `use
 - Componentes pequenos; comentários curtos em PT-BR só onde a lógica é complexa.
 - Imports com alias `@/` → `src/`. `cn()` (`src/lib/cn.ts`) concatena classes, **sem** tailwind-merge.
 - Erros do Supabase viram mensagens PT-BR em `src/lib/errors.ts`; consulta sem dados que falhou usa `<QueryError>` (com "Tentar de novo").
-- Números, pontos e plurais: `src/lib/format.ts`. `localStorage`: sempre por `src/lib/storage.ts` (nunca derruba a tela).
+- Números, pontos e plurais: `src/lib/format.ts` (`formatGain` = "+2 pts", `formatPoints` = "2 pts"). Nome do placar por modalidade: `CHALLENGE_MODES[mode].scoreboard`. `localStorage`: sempre por `src/lib/storage.ts` (nunca derruba a tela).
   Folha aberta pela URL (`?livro=1`): `useUrlFlag`. Desafio acabou: `hasEnded` (`src/lib/challengeTiming.ts`).
 - Datas do desafio sempre no fuso do desafio (`todayIn`, `src/lib/dates.ts`); nunca `new Date()` cru para "hoje".
 - Novas imagens: WebP em `src/assets/`, com `width`, `height` e `decoding="async"`.

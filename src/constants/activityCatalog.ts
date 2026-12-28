@@ -35,7 +35,7 @@ export type WorkoutCategory = {
   modalities: Modality[]
 }
 
-export type DailyHabit = {
+type DailyHabit = {
   key: HabitKey
   name: string
   icon: string

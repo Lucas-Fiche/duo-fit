@@ -5,7 +5,7 @@ import { PROOF_LABELS } from '@/constants/activities'
 import { categoryExamples, findWorkoutCategory } from '@/constants/activityCatalog'
 import { activityTone, CATEGORY_TONE } from '@/lib/categoryTone'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { formatNumber, formatPoints } from '@/lib/format'
+import { formatGain } from '@/lib/format'
 import type { Activity, ChallengeMode } from '@/types/domain'
 import { CatalogRow } from './CatalogRow'
 
@@ -33,7 +33,7 @@ function ActivityRow({ activity }: { activity: Activity }) {
       iconClass={tone.icon}
       name={activity.name}
       details={describeActivity(activity)}
-      points={formatPoints(Number(activity.points))}
+      points={formatGain(Number(activity.points))}
       pointsClass={tone.text}
     />
   )
@@ -48,7 +48,7 @@ function explainScoring(mode: ChallengeMode, hasCategories: boolean, hasBonus: b
   }
   const base = hasCategories
     ? 'No Placar Competitivo, cada categoria pontua 1x por dia por pessoa. Treinos extras na mesma categoria (outra modalidade) somam para a Meta do Casal.'
-    : 'Os pontos das atividades valem para o placar competitivo e para a meta do casal.'
+    : 'Os pontos das atividades valem para o Placar Competitivo e para a meta do casal.'
   return hasBonus ? `${base} O bônus de Treino Junto vale só para a meta do casal.` : base
 }
 
@@ -77,7 +77,7 @@ export function PointsCatalogCard() {
               iconClass="bg-tertiary-container text-tertiary"
               name="Bônus Treino Junto"
               details="1x por dia para o casal • Marque no check-in de treino"
-              points={`+${formatNumber(bonus)} pts`}
+              points={formatGain(bonus)}
               pointsClass="text-tertiary"
             />
           )}

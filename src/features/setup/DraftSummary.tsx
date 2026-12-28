@@ -2,7 +2,7 @@ import { RewardArt } from '@/components/reward/RewardArt'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { GOAL_INTENSITIES } from '@/lib/coopGoal'
 import { formatDateBR } from '@/lib/dates'
-import { formatNumber } from '@/lib/format'
+import { formatDays, formatNumber } from '@/lib/format'
 import type { RewardOption } from '@/types/domain'
 import { SetupSection } from './SetupSection'
 import { findReward, getDraftCoopGoal, type ChallengeDraft } from './useChallengeDraft'
@@ -20,7 +20,7 @@ export function DraftSummary({ draft }: { draft: ChallengeDraft }) {
   const rows = [
     ...(isTeams ? [{ label: 'Seu casal', value: draft.team.name.trim() }] : []),
     { label: 'Início', value: draft.startDate ? formatDateBR(draft.startDate) : '—' },
-    { label: 'Duração', value: `${draft.durationDays} dias` },
+    { label: 'Duração', value: formatDays(draft.durationDays) },
     { label: CHALLENGE_MODES[draft.mode].winnerPrize, value: <RewardValue reward={findReward(draft, draft.winnerRewardId)} /> },
     ...(isTeams
       ? []

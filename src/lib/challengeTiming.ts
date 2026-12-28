@@ -2,7 +2,7 @@ import type { Challenge } from '@/types/domain'
 import { daysBetween, todayIn } from './dates'
 import { plural } from './format'
 
-export type ChallengeTiming = {
+type ChallengeTiming = {
   /** Hoje (YYYY-MM-DD) no fuso do desafio. */
   today: string
   hasStarted: boolean

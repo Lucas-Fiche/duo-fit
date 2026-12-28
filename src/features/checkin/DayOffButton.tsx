@@ -1,4 +1,5 @@
 import { Shield } from 'lucide-react'
+import { formatRemaining } from '@/lib/format'
 
 type Props = {
   cardsLeft: number | undefined
@@ -25,7 +26,7 @@ export function DayOffButton({ cardsLeft, blockedReason, onClick }: Props) {
       </span>
       {cardsLeft !== undefined && (
         <span className="font-display text-label-lg font-extrabold whitespace-nowrap text-tertiary">
-          {`Restam ${cardsLeft}`}
+          {formatRemaining(cardsLeft)}
         </span>
       )}
     </button>

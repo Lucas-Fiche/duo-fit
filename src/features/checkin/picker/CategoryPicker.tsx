@@ -1,10 +1,12 @@
-import { ChevronRight, CircleCheck } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { ActivityIcon } from '@/components/ui'
 import { categoryExamples, findWorkoutCategory } from '@/constants/activityCatalog'
 import { cn } from '@/lib/cn'
-import { formatPoints } from '@/lib/format'
+import { formatGain } from '@/lib/format'
 import type { Activity } from '@/types/domain'
 import { isActivityDone, type MyDay } from '../selection'
+import { DoneTodayTag } from './DoneTodayTag'
+import { optionCardClasses } from './optionCard'
 import { PickerTitle } from './PickerTitle'
 
 type Props = {
@@ -46,14 +48,7 @@ export function CategoryPicker({ categories, day, disabled, onPick }: Props) {
                 aria-haspopup={category ? 'dialog' : undefined}
                 disabled={disabled || done}
                 onClick={() => onPick(activity)}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-3.5 py-3 text-left',
-                  'transition-[background-color,border-color,transform] duration-[120ms] active:scale-[0.99]',
-                  'disabled:cursor-not-allowed disabled:active:scale-100',
-                  done
-                    ? 'border-stroke bg-surface-container-low text-on-surface-variant'
-                    : 'border-stroke bg-surface-container-lowest text-on-surface',
-                )}
+                className={optionCardClasses(done, 'flex items-center gap-3 rounded-2xl px-3.5 py-3')}
               >
                 <span
                   className={cn(
@@ -69,11 +64,7 @@ export function CategoryPicker({ categories, day, disabled, onPick }: Props) {
                     {scored && <ScoredBadge />}
                   </span>
                   {subtitle && <span className="truncate text-body-sm text-on-surface-variant">{subtitle}</span>}
-                  {done && (
-                    <span className="inline-flex items-center gap-1 text-body-sm font-medium text-success">
-                      <CircleCheck className="size-3.5" aria-hidden /> Concluído hoje
-                    </span>
-                  )}
+                  {done && <DoneTodayTag />}
                 </span>
                 <span
                   className={cn(
@@ -81,7 +72,7 @@ export function CategoryPicker({ categories, day, disabled, onPick }: Props) {
                     done ? 'text-on-surface-variant' : 'text-primary',
                   )}
                 >
-                  {formatPoints(Number(activity.points))}
+                  {formatGain(Number(activity.points))}
                 </span>
                 {category && !done && <ChevronRight className="size-4 shrink-0 text-on-surface-variant" aria-hidden />}
               </button>

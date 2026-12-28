@@ -6,11 +6,11 @@ import { Button, ErrorMessage, IconButton, Spinner } from '@/components/ui'
 import { CHALLENGE_MODES } from '@/constants/challengeModes'
 import { useInvitePreview, useInviteStatus, useOngoingChallenges } from '@/hooks/useChallenges'
 import { getErrorMessage } from '@/lib/errors'
-import { isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
+import { normalizeInviteCode } from '@/lib/inviteCode'
 import { challengePath } from '@/lib/selectedChallenge'
 import type { ChallengeDetails } from '@/types/domain'
 import { InviteDetails } from './InviteDetails'
-import { INVITE_UNAVAILABLE } from './inviteMessages'
+import { INVITE_UNAVAILABLE, inviteProblem } from './inviteMessages'
 import { InviteUnavailableCard } from './InviteUnavailableCard'
 import { JoinPartnerAction, JoinRivalForm } from './JoinActions'
 import { PartnerInviteCard } from './PartnerInviteCard'
@@ -30,7 +30,6 @@ export function JoinChallengePage() {
   // (ex.: /convite/AB!C/DEF), para explicar o erro em vez de redirecionar.
   const rawCode = useParams()['*'] ?? ''
   const code = normalizeInviteCode(rawCode)
-  const isValidFormat = isValidInviteCode(code)
   const navigate = useNavigate()
   const { data: ongoing = [], isLoading: isLoadingOngoing } = useOngoingChallenges()
   const status = useInviteStatus(code)
@@ -45,13 +44,8 @@ export function JoinChallengePage() {
   const error = status.error ?? preview.error
   // Aberto no status mas sem prévia: alguém entrou entre as duas consultas
   // (o banco só devolve a prévia de convite aberto).
-  const unavailable = !isValidFormat
-    ? INVITE_UNAVAILABLE.badFormat
-    : status.data && status.data !== 'open'
-      ? INVITE_UNAVAILABLE[status.data]
-      : status.data === 'open' && preview.isSuccess && preview.data === null
-        ? INVITE_UNAVAILABLE.full
-        : null
+  const isFull = status.data === 'open' && preview.isSuccess && preview.data === null
+  const unavailable = inviteProblem(code, status.data) ?? (isFull ? INVITE_UNAVAILABLE.full : null)
   const invite = status.data === 'open' ? preview.data : null
   // Dá para ter um desafio de cada tipo: só o do mesmo tipo impede de entrar.
   const sameMode = invite && ongoing.find((challenge) => challenge.mode === invite.mode)
@@ -88,7 +82,7 @@ export function JoinChallengePage() {
             <span className="font-display text-label-sm font-extrabold tracking-wide text-secondary uppercase">
               Convite para {CHALLENGE_MODES[invite.mode].label}
             </span>
-            <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-balance text-on-surface">
+            <h1 className="font-display text-page-title tracking-tight text-balance text-on-surface">
               {invite.challengeName}
             </h1>
           </div>

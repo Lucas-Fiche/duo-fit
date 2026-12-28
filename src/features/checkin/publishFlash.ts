@@ -1,4 +1,4 @@
-import { formatPoints } from '@/lib/format'
+import { formatGain } from '@/lib/format'
 
 type PublishedCheckIn = {
   points: number
@@ -18,7 +18,7 @@ export function publishFlash({ points, isWater, together, repeatedCategory, isDu
     if (isWater) return 'Meta de água batida nos dois desafios! 💧'
     return together ? 'Treino de vocês dois publicado nos dois desafios! 🤝' : 'Check-in publicado nos dois desafios!'
   }
-  const pts = formatPoints(points)
+  const pts = formatGain(points)
   if (isWater) return `Meta de água batida! 💧 ${pts}`
   if (repeatedCategory && isDuel) return together ? 'Treino de vocês dois publicado! 🤝' : 'Check-in publicado!'
   if (together) return `Treino de vocês dois publicado! 🤝 ${pts}`

@@ -1,10 +1,11 @@
 import { ActivityIcon } from '@/components/ui'
 import { activityTone, CATEGORY_TONE } from '@/lib/categoryTone'
 import { cn } from '@/lib/cn'
-import { formatPoints } from '@/lib/format'
+import { formatGain } from '@/lib/format'
 import type { Activity } from '@/types/domain'
 import { isActivityDone, type MyDay } from '../selection'
 import { DoneTodayTag } from './DoneTodayTag'
+import { optionCardClasses } from './optionCard'
 import { PickerTitle } from './PickerTitle'
 
 type Props = {
@@ -31,14 +32,7 @@ export function HabitPicker({ habits, day, disabled, onSelect }: Props) {
                 type="button"
                 disabled={disabled || done}
                 onClick={() => onSelect(habit)}
-                className={cn(
-                  'flex h-full w-full flex-col items-start gap-2 rounded-2xl border-2 border-b-4 p-3 text-left',
-                  'transition-[background-color,border-color,transform] duration-[120ms] active:scale-[0.99]',
-                  'disabled:cursor-not-allowed disabled:active:scale-100',
-                  done
-                    ? 'border-stroke bg-surface-container-low text-on-surface-variant'
-                    : 'border-stroke bg-surface-container-lowest text-on-surface',
-                )}
+                className={optionCardClasses(done, 'flex h-full flex-col items-start gap-2 rounded-2xl p-3')}
               >
                 <span className="flex w-full items-center justify-between gap-2">
                   <span
@@ -50,7 +44,7 @@ export function HabitPicker({ habits, day, disabled, onSelect }: Props) {
                     <ActivityIcon icon={habit.icon} className="size-[18px]" />
                   </span>
                   <span className={cn('tabular font-display text-label-lg font-extrabold', !done && tone.text)}>
-                    {formatPoints(Number(habit.points))}
+                    {formatGain(Number(habit.points))}
                   </span>
                 </span>
                 <span className="font-display text-title-md leading-tight tracking-tight">{habit.name}</span>
