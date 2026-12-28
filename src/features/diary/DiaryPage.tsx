@@ -1,17 +1,19 @@
 import { lazy, startTransition, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
-import { loadEvolutionTab } from '@/app/lazyPages'
+import { ChallengeSwitcher } from '@/components/challenge/ChallengeSwitcher'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SegmentedControl } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { AchievementsBookSheet } from '@/features/achievements/AchievementsBookSheet'
 import { AchievementsFab } from '@/features/achievements/AchievementsFab'
-import { usePrefetchEvolution } from '@/hooks/useDiary'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
+import { usePrefetchEvolution } from '@/hooks/useEvolution'
+import { useUrlFlag } from '@/hooks/useUrlFlag'
 import { cn } from '@/lib/cn'
 import { whenIdle } from '@/lib/idle'
 import type { FeedFilter } from '@/types/domain'
 import { EvolutionTabSkeleton } from './evolution/EvolutionSkeletons'
+import { loadEvolutionTab } from './evolution/loadEvolutionTab'
 import { parseFeedFilter } from './feed/feedFilterOptions'
 import { FeedFilters } from './feed/FeedFilters'
 import { FeedList } from './feed/FeedList'
@@ -23,19 +25,19 @@ const EvolutionTab = lazy(loadEvolutionTab)
 type Tab = 'feed' | 'evolucao'
 
 /**
- * Diário do Casal (prints 2 e 2b). Aba e filtro ficam na URL
+ * Diário do Casal (ou do Duelo). Aba e filtro ficam na URL
  * (?aba=evolucao, ?filtro=parceiro), então o botão "voltar" e os links
  * da Home funcionam direitinho.
  */
 export function DiaryPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tab: Tab = searchParams.get('aba') === 'evolucao' ? 'evolucao' : 'feed'
-  const filter = parseFeedFilter(searchParams.get('filtro'))
+  const { challenge, duel } = useChallenge()
+  const filter = parseFeedFilter(searchParams.get('filtro'), duel !== null)
   // Livro de Conquistas aberto? Também fica na URL (a comemoração abre com ?livro=1).
-  const bookOpen = searchParams.get('livro') === '1'
-  const { challenge } = useChallenge()
+  const [bookOpen, setBookOpen] = useUrlFlag('livro')
   const prefetchEvolution = usePrefetchEvolution()
-  const isOver = useChallengeTiming().today > challenge.end_date
+  const isOver = useChallengeTiming().hasEnded
   // Abas já abertas nesta visita ao Diário (a atual entra na hora).
   // (Ajuste de estado durante a renderização, padrão indicado pela doc do React.)
   const [visited, setVisited] = useState<Record<Tab, boolean>>({ feed: false, evolucao: false, [tab]: true })
@@ -53,21 +55,9 @@ export function DiaryPage() {
     setSearchParams(next === 'todos' ? {} : { filtro: next }, { replace: true })
   }
 
-  function setBookOpen(open: boolean) {
-    setSearchParams(
-      (params) => {
-        const next = new URLSearchParams(params)
-        if (open) next.set('livro', '1')
-        else next.delete('livro')
-        return next
-      },
-      { replace: true },
-    )
-  }
-
   return (
     <>
-      <PageHeader title="Diário do Casal" />
+      <PageHeader title={duel ? 'Diário do Duelo' : 'Diário do Casal'} subtitle={<ChallengeSwitcher />} />
       {/* pb-16: o fim da lista rola para cima do botão do Livro de Conquistas. */}
       <main className="flex flex-col gap-5 px-4 pt-1 pb-16">
         <SegmentedControl

@@ -6,10 +6,47 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
 ## Desafio, dupla e fases
 
 - Status gravado: `waiting` | `active` | `cancelled` (`challenge_status`). "Encerrado" não é gravado: vale `hoje > end_date`.
-- 2 membros no máximo: quem cria fica com a cor coral e quem entra, com turquesa. `join_challenge` + trigger `challenge_members_limit`
-  (`supabase/migrations/20261221000000_security_hardening.sql`).
-- Um desafio em andamento por pessoa (`has_ongoing_challenge`).
+- **Modalidade** (`challenges.mode`, textos em `src/constants/challengeModes.ts`): `couple` = **Duelo no Casal** (2 pessoas) e
+  `teams` = **Duelo entre Casais** (4 pessoas; veja a seção própria). O restante deste documento vale para as duas, salvo aviso.
+- Duelo no Casal: 2 membros no máximo; quem cria fica com a cor coral e quem entra, com turquesa. `join_challenge` + trigger `challenge_members_limit`.
+- Até um desafio em andamento **de cada modalidade** por pessoa (`private.assert_can_start`; veja "Dois desafios ao mesmo tempo").
 - Gate de rotas por fase: `src/app/guards.tsx` (`ChallengeGate`). Na fase errada, redireciona com aviso (`src/lib/lobbyNotice.ts`).
+
+## Dois desafios ao mesmo tempo
+
+Migration `20261231030000_two_challenges.sql`. Decisão em `docs/decisions/0008-dois-desafios-ao-mesmo-tempo.md`.
+
+- **Desafio na tela:** `useCurrentChallenge` = o escolhido em "Seus desafios" (`src/lib/selectedChallenge.ts`), senão o que começou
+  primeiro. `useChallenge()` devolve ele e `other` (o outro em andamento, ou nulo). `?desafio=<id>` (notificações) troca a escolha.
+- **Check-in nos dois:** `publish_check_in_twice(p_main, p_twin)`, tudo ou nada. Cada linha passa pelo trigger do próprio desafio.
+  Os motivos para não valer lá ficam em `src/features/checkin/shareRules.ts` (espelho do banco). Uma foto por desafio no Storage.
+- **Vínculo:** `check_in_details.twin_check_in_id` / `twin_challenge_id` (só o casal lê). Remover dos dois: `delete_check_in_twice`.
+- **Treino em Casal** só vai "junto" se o par é o mesmo; senão, entra lá como individual.
+- **Day Off nos dois:** mesma RPC; gasta uma carta em cada um.
+- **Peso:** o trigger `private.share_weight_log` repete a pesagem no outro desafio ativo com pesagem semanal. O botão roxo e o
+  lembrete esperam 7 dias desde a última pesagem quando há dois.
+- **Cache:** tudo de um desafio fica em `['challenge', id]`; ações que valem nos dois invalidam os dois.
+
+## Duelo entre Casais (2 × 2)
+
+Migrations `20261231000000_couples_duel.sql` (equipes e convites) e `20261231010000_couples_duel_rules.sql` (check-ins, placar
+e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na 1.1.0 (`COUPLES_DUEL_ENABLED`, `src/lib/env.ts`, esconde a criação se for desligada).
+
+- **O casal** = membros com o mesmo `team_id`. No front: `partner` (nunca é um adversário) e `duel` (`myTeam`, `rivalTeam`,
+  `teams` com o meu primeiro) em `ChallengeContext`. No banco: `private.partner_of` e `is_my_couple`.
+- **Equipe** (`challenge_teams`): nome (1 a 30), cor (coral, turquesa ou azul) e mascotes (capivaras, lobos-guará, onças-pintadas ou ariranhas), sem
+  repetir entre os dois casais (`src/constants/teams.ts`). A cor do casal é a cor das duas pessoas em todas as telas.
+- **Três convites:** `challenges.invite_code` chama o casal adversário (`join_as_rival_team`, que cria a equipe) e
+  `team_invites.code` completa cada casal (`join_challenge`). Cada casal só vê o próprio código.
+- **Início:** começa quando a 4ª pessoa entra, na data escolhida; se ela já passou, começa nesse dia com a duração completa.
+  Antes disso, quem entrou pode sair (`leave_challenge`) e quem criou pode cancelar.
+- **Placar do casal** (`get_team_scoreboard`) = pontos dos dois (com streak) + bônus de Treino em Casal, 1x por dia.
+  Vence a maior soma; desempate por mais dias em que os dois treinaram; empate nos dois é empate real. Não há Meta Cooperativa.
+- **Extra na mesma categoria** não soma nada: aparece no Diário com o selo "Categoria já pontuada".
+- **Entre adversários:** dá para ver treinos e reagir. Cutucada, Treino em Casal e push de check-in são só com o par (garantido no banco).
+- **Só o casal vê:** litros de água, motivo do Day Off e conquistas (11: sem "Meta Batida").
+- **Cancelar em andamento:** um "sim" de cada casal. O primeiro vira pedido (`challenge_teams.cancel_requested_at`), que pode ser
+  retirado (`withdraw_cancel_request`); o segundo encerra sem vencedor (`cancel_active_challenge`).
 
 ## Pontuação: modo competitivo × Meta Cooperativa
 
@@ -17,7 +54,7 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
   O 2º check-in da mesma categoria no dia (extra) vale 0 no placar, mas soma inteiro na Meta Cooperativa.
   Quem decide é o banco (trigger `check_ins_before_insert`, `20261225000000_activity_categories.sql`).
 - Placar = pontos competitivos + streak (`get_scoreboard`, `src/services/scoreboard.service.ts`).
-- Vencedor: mais pontos. Desempate pelo maior melhor streak. Empate nos dois casos é empate real (`src/lib/challengeResult.ts`).
+- Vencedor: mais pontos. Desempate pelo maior melhor streak. Empate nos dois casos é empate real (`src/lib/standings.ts`).
 - **Meta Cooperativa:** todos os pontos dos dois + bônus de Treino em Casal, 1x por dia para o casal (`get_coop_progress`).
   O ritmo fica em `src/lib/coopPace.ts`: atrás do ritmo, "Ritmo: X pts/dia" (`formatPacePoints`/`PACE_LABEL`,
   sem til); meta batida mostra "Meta batida", nunca "0 pts/dia".
@@ -33,8 +70,6 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
   sem "junto") e o bônus do dia sai; removendo a cópia, o original deixa de ser "junto". Nunca apaga o check-in do parceiro.
   A RPC devolve o caminho da foto e o app apaga do Storage (melhor esforço) e do cache do aparelho.
 - **Streak:** dia com treino ou com Day Off não estornado. A sequência atual termina hoje ou ontem. Exibido como `Xd` (ex.: "3d").
-- **"Dupla completa hoje":** faixa do Status de Hoje quando os dois treinaram no dia
-  (`src/features/home/DuoCompleteBanner.tsx`, `src/hooks/useTodayStatus.ts`).
 
 ## Categorias, hábitos e limites do Setup
 
@@ -87,10 +122,10 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
 
 ## Convites
 
-- Código de 6 caracteres em `challenges.invite_code`, normalizado no banco (`normalize_invite_code`). Link `/convite/<código>`.
+- Código de 6 caracteres (o app já aceita até 8) em `challenges.invite_code` (e em `team_invites.code`, no Duelo entre Casais), normalizado no banco (`normalize_invite_code`). Link `/convite/<código>`.
 - `get_invite_status` (anon e autenticado) devolve só `open` | `full` | `cancelled` | `ended` | `invalid`.
 - `get_invite_preview` (apenas autenticado) devolve uma projeção fechada: nome do desafio, **primeiro nome** do criador,
-  datas, duração, meta e os títulos/emojis dos prêmios, **só com o convite aberto**
+  datas, duração, meta e os títulos/imagens dos prêmios, **só com o convite aberto**
   (`20261228000000_invite_preview_details.sql`, `20261229000000_private_avatars_and_invite_preview.sql`).
 - Sem login, o convite abre o Login na aba **Entrar** e volta ao convite depois do login (`src/features/auth/inviteRedirect.ts`).
   Convite inválido ou completo leva ao Lobby.
@@ -100,7 +135,9 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
 
 - Abre uma vez por conta. O visto fica em `user_settings.onboarding_completed` (só o dono lê) e no aparelho
   (`src/lib/onboardingStorage.ts`, `src/services/onboarding.service.ts`, `src/hooks/useOnboarding.ts`).
-- **5 slides** no navegador. **4 slides** quando o app já roda em modo standalone (sem o slide de instalação) (`src/features/onboarding/slides.tsx`).
+- **6 slides** no navegador, **5** em modo standalone (sem o de instalação) (`src/features/onboarding/slides.tsx`). O 1º, “Dois jeitos de competir”, e o que fala de dois desafios só existem com `COUPLES_DUEL_ENABLED`; sem a flag são 5 e 4.
+- Quem já tinha visto o tutorial recebe **um aviso único** com o slide das duas modalidades (`DuelsNews.tsx`), só na Home e no Lobby e só com a flag.
+  O visto do aviso é do aparelho (`duofit:novidade-dois-duelos`), sem dado da conta.
 - Cenários do slide de instalação (`src/features/onboarding/installScenario.ts`): `in-app` (navegador embutido),
   `prompt` (Chrome/Android), `installed`, `ios`, `fallback` (instrução pelo menu).
 - Detecção em `src/lib/pwaInstall.ts` (`getInstallState`) e `src/hooks/useInstallPrompt.ts`. iOS em `src/lib/device.ts`.
@@ -111,9 +148,10 @@ Resumo das regras com os arquivos que as implementam. O detalhe completo e os te
 - 12 conquistas por desafio (4 do casal + 8 individuais), calculadas sob demanda por `get_achievements`, sem nada gravado.
   Arquivos: `src/lib/achievements.ts`, `src/constants/achievements.ts`.
   As já comemoradas ficam no aparelho (`duofit:conquistas-vistas:<user_id>:<challengeId>`).
-- Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`).
-  Treino em Casal = 1 card com degradê. A cópia do parceiro não aparece. Conquistas entram como postagens.
-- Reações: só em check-in do parceiro, 🔥 👏 💪 ❤️ (`src/constants/reactions.ts`).
+- Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`);
+  no Duelo entre Casais, Todos/Meu Casal (`feedFilterOptions.ts`).
+  Treino em Casal = 1 card rosa. A cópia do parceiro não aparece. Conquistas entram como postagens.
+- Reações: em check-in de qualquer outro participante, 🔥 👏 💪 ❤️ (`src/constants/reactions.ts`).
 - Cutucada: 1 por dia por remetente, respeitando `allow_nudges` do parceiro (`src/services/nudges.service.ts`, índice único no banco).
 - Day Off: uso manual, máximo 1 por dia, estorno automático se a pessoa treinar no mesmo dia (`refund_day_off_on_workout`).
 - Push: o banco decide texto e destinatário. A Edge Function `send-push` só cifra e entrega.

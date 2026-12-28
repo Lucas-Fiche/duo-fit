@@ -1,36 +1,33 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import type { ChallengeDetails, MemberWithProfile } from '@/types/domain'
+import { toChallengeView, type ChallengeView } from '@/lib/challengeView'
+import type { ChallengeDetails } from '@/types/domain'
 
-type ChallengeContextValue = {
-  challenge: ChallengeDetails
-  /** O usuário logado dentro do desafio. */
-  me: MemberWithProfile
-  /** O parceiro (null enquanto está na sala de espera). */
-  partner: MemberWithProfile | null
+type ChallengeContextValue = ChallengeView & {
+  /** O outro desafio em andamento (ou na sala de espera), quando a pessoa está em dois. */
+  other: ChallengeView | null
 }
 
 const ChallengeContext = createContext<ChallengeContextValue | undefined>(undefined)
+
+type ChallengeProviderProps = {
+  /** O desafio que o app está mostrando. */
+  challenge: ChallengeDetails
+  otherChallenge: ChallengeDetails | null
+  userId: string
+  children: ReactNode
+}
 
 /**
  * Disponibiliza o desafio atual para as telas internas. É montado pelo
  * <ChallengeGate>, que já garante que o desafio existe, então as telas
  * não precisam lidar com "desafio nulo".
  */
-export function ChallengeProvider({
-  challenge,
-  userId,
-  children,
-}: {
-  challenge: ChallengeDetails
-  userId: string
-  children: ReactNode
-}) {
-  // Valor estável entre renders: as telas só re-renderizam quando o desafio muda.
+export function ChallengeProvider({ challenge, otherChallenge, userId, children }: ChallengeProviderProps) {
+  // Valor estável entre renders: as telas só re-renderizam quando um dos desafios muda.
   const value = useMemo(() => {
-    const me = challenge.members.find((member) => member.user_id === userId)
-    const partner = challenge.members.find((member) => member.user_id !== userId) ?? null
-    return me ? { challenge, me, partner } : null
-  }, [challenge, userId])
+    const view = toChallengeView(challenge, userId)
+    return view && { ...view, other: otherChallenge && toChallengeView(otherChallenge, userId) }
+  }, [challenge, otherChallenge, userId])
   if (!value) throw new Error('Usuário não é membro deste desafio')
 
   return <ChallengeContext.Provider value={value}>{children}</ChallengeContext.Provider>

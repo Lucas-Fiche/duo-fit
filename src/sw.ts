@@ -4,7 +4,6 @@
  *
  * - Guarda os arquivos do app em cache (abre rápido e funciona com rede ruim).
  * - Guarda as fotos do Feed e de perfil depois da 1ª vez (abrem na hora).
- * - Guarda as fontes do Google (o app abre com a fonte certa, até offline).
  * - Recebe as notificações push e mostra no celular.
  * - Ao tocar na notificação, abre (ou foca) o app na tela certa.
  *
@@ -16,7 +15,7 @@ import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { ExpirationPlugin } from 'workbox-expiration'
-import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
+import { CacheFirst } from 'workbox-strategies'
 import { isStoragePhotoUrl, PHOTO_CACHE_NAME, photoCacheKey } from './lib/photoCache'
 
 declare const self: ServiceWorkerGlobalScope
@@ -47,27 +46,11 @@ registerRoute(
   }),
 )
 
-// --- Fontes do Google -----------------------------------------------------
-// O CSS (fonts.googleapis.com) pode mudar: usa o do cache e atualiza por trás.
-// Os arquivos das fontes (fonts.gstatic.com) têm URL versionada e nunca mudam:
-// cache primeiro, por 1 ano. O CSS vem sem CORS (resposta "opaca", status 0).
-registerRoute(
-  ({ url }) => url.origin === 'https://fonts.googleapis.com',
-  new StaleWhileRevalidate({
-    cacheName: 'google-fonts-css',
-    plugins: [new CacheableResponsePlugin({ statuses: [0, 200] })],
-  }),
-)
-registerRoute(
-  ({ url }) => url.origin === 'https://fonts.gstatic.com',
-  new CacheFirst({
-    cacheName: 'google-fonts-files',
-    plugins: [
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60, purgeOnQuotaError: true }),
-    ],
-  }),
-)
+// --- Limpeza --------------------------------------------------------------
+// Até a 1.0.0 as fontes vinham do Google e tinham caches próprios; agora fazem parte do app.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(Promise.all(['google-fonts-css', 'google-fonts-files'].map((name) => caches.delete(name))))
+})
 
 // Atualização automática: a versão nova assume assim que é instalada.
 self.skipWaiting()
@@ -77,11 +60,12 @@ clientsClaim()
 type PushMessage = { title: string; body: string; url: string; tag: string }
 
 self.addEventListener('push', (event) => {
-  let message: PushMessage
+  // Push sem conteúdo ou fora do formato: mostra um aviso padrão.
+  let message: PushMessage = { title: 'DuoFit', body: 'Tem novidade no seu desafio.', url: '/', tag: 'duofit' }
   try {
-    message = event.data?.json() as PushMessage
+    message = { ...message, ...(event.data?.json() as Partial<PushMessage>) }
   } catch {
-    message = { title: 'DuoFit', body: event.data?.text() ?? '', url: '/', tag: 'duofit' }
+    message.body = event.data?.text() || message.body
   }
 
   // Os navegadores exigem mostrar uma notificação para cada push recebido.
@@ -103,8 +87,8 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     (async () => {
       // Se o app já estiver aberto, reaproveita a janela; senão abre uma nova.
-      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-      const existing = windows.find((client) => client.url.startsWith(self.location.origin))
+      // (Só as janelas que este service worker controla: nas outras, navigate() dá erro.)
+      const [existing] = await self.clients.matchAll({ type: 'window' })
       if (existing) {
         await existing.focus()
         await existing.navigate(url)

@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { Shield, Undo2 } from 'lucide-react'
 import { Mascot } from '@/components/brand/Mascot'
+import { AuthorTeamBadge } from '@/components/duel/AuthorTeamBadge'
 import { Card } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { formatRelativeDateTime } from '@/lib/dates'
@@ -29,8 +30,8 @@ export const DayOffCard = memo(function DayOffCard({ item, author, isMine }: Day
       ) : (
         <Mascot pose="day-off" lazy className="w-16 self-center" />
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-2">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <div className="flex w-full items-baseline justify-between gap-2">
           <p className="font-display text-title-md tracking-tight text-on-surface">
             {name} tirou Day{' '}Off
           </p>
@@ -45,7 +46,10 @@ export const DayOffCard = memo(function DayOffCard({ item, author, isMine }: Day
         ) : (
           <span className="font-display text-label-lg font-extrabold text-tertiary">Streak protegido • 0 pts</span>
         )}
-        {item.day_off_reason && <p className="text-body-sm text-on-surface-variant">Motivo: {item.day_off_reason}</p>}
+        {item.details?.day_off_reason && (
+          <p className="text-body-sm text-on-surface-variant">Motivo: {item.details.day_off_reason}</p>
+        )}
+        <AuthorTeamBadge userId={author.user_id} />
       </div>
     </Card>
   )

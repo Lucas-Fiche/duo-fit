@@ -1,7 +1,7 @@
 import { Droplet, Send } from 'lucide-react'
 import { Button } from '@/components/ui'
-import { formatPoints } from '@/constants/activities'
 import { formatLiters } from '@/constants/water'
+import { formatGain } from '@/lib/format'
 import type { Activity } from '@/types/domain'
 
 type PublishButtonProps = {
@@ -30,7 +30,7 @@ export function PublishButton({
     if (isWater && activity) {
       return waterMissingMl > 0
         ? `Faltam ${formatLiters(waterMissingMl)} para bater sua meta e pontuar hoje`
-        : `Bati minha meta de água! (${formatPoints(activity.points)})`
+        : `Bati minha meta de água! (${formatGain(activity.points)})`
     }
     return missingPhoto ? 'Adicione a foto para publicar' : 'Publicar Check-in'
   }

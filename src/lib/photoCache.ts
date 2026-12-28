@@ -8,8 +8,8 @@
 /** Nome do cache no Cache Storage do navegador. */
 export const PHOTO_CACHE_NAME = 'duofit-fotos'
 
-/** Fotos do Feed e de perfil (buckets privados, link assinado; public/avatars = URLs antigas). */
-const PHOTO_PATH = /^\/storage\/v1\/object\/(sign\/(checkin-photos|avatars)|public\/avatars)\//
+/** Fotos do Feed e de perfil (buckets privados, link assinado). */
+const PHOTO_PATH = /^\/storage\/v1\/object\/sign\/(checkin-photos|avatars)\//
 
 export function isStoragePhotoUrl(url: URL): boolean {
   return PHOTO_PATH.test(url.pathname)

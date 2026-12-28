@@ -39,46 +39,41 @@ import type { ProofType } from '@/types/domain'
  * Ícones disponíveis para as atividades. O banco guarda só a chave
  * (ex.: "dumbbell") e o front resolve o componente aqui. Nunca remova uma
  * chave: desafios antigos continuam usando as que já gravaram.
- * O rótulo é o nome lido pelo leitor de tela no seletor de ícones.
  */
-const ACTIVITY_ICON_LIST: { key: string; label: string; Icon: LucideIcon }[] = [
-  { key: 'dumbbell', label: 'Halter', Icon: Dumbbell },
-  { key: 'weight', label: 'Kettlebell', Icon: Weight },
-  { key: 'biceps-flexed', label: 'Bíceps', Icon: BicepsFlexed },
-  { key: 'zap', label: 'Raio', Icon: Zap },
-  { key: 'house', label: 'Casa', Icon: House },
-  { key: 'footprints', label: 'Pegadas', Icon: Footprints },
-  { key: 'person-running', label: 'Corrida', Icon: PersonRunning },
-  { key: 'person-walking', label: 'Caminhada', Icon: PersonWalking },
-  { key: 'bike', label: 'Bicicleta', Icon: Bike },
-  { key: 'person-cycling', label: 'Ciclista', Icon: PersonCycling },
-  { key: 'person-swimming', label: 'Natação', Icon: PersonSwimming },
-  { key: 'waves', label: 'Ondas', Icon: Waves },
-  { key: 'activity', label: 'Pulso', Icon: Activity },
-  { key: 'heart-pulse', label: 'Coração', Icon: HeartPulse },
-  { key: 'mountain', label: 'Montanha', Icon: Mountain },
-  { key: 'mountain-snow', label: 'Montanha com neve', Icon: MountainSnow },
-  { key: 'tree-palm', label: 'Coqueiro', Icon: TreePalm },
-  { key: 'tennis-ball', label: 'Bola de tênis', Icon: TennisBall },
-  { key: 'goal', label: 'Gol', Icon: Goal },
-  { key: 'volleyball', label: 'Bola de vôlei', Icon: Volleyball },
-  { key: 'basketball', label: 'Bola de basquete', Icon: Basketball },
-  { key: 'hand-fist', label: 'Punho', Icon: HandFist },
-  { key: 'music', label: 'Música', Icon: Music },
-  { key: 'person-standing', label: 'Pessoa em pé', Icon: PersonStanding },
-  { key: 'flower-2', label: 'Flor', Icon: Flower2 },
-  { key: 'person-arms-spread', label: 'Braços abertos', Icon: PersonArmsSpread },
-  { key: 'utensils', label: 'Talheres', Icon: Utensils },
-  { key: 'salad', label: 'Salada', Icon: Salad },
-  { key: 'droplet', label: 'Gota', Icon: Droplet },
-  { key: 'moon', label: 'Lua', Icon: Moon },
-  { key: 'wine-off', label: 'Sem álcool', Icon: WineOff },
-  { key: 'brain', label: 'Mente', Icon: Brain },
-]
-
-const ACTIVITY_ICONS: Record<string, LucideIcon> = Object.fromEntries(
-  ACTIVITY_ICON_LIST.map(({ key, Icon }) => [key, Icon]),
-)
+const ACTIVITY_ICONS: Record<string, LucideIcon> = {
+  dumbbell: Dumbbell,
+  weight: Weight,
+  'biceps-flexed': BicepsFlexed,
+  zap: Zap,
+  house: House,
+  footprints: Footprints,
+  'person-running': PersonRunning,
+  'person-walking': PersonWalking,
+  bike: Bike,
+  'person-cycling': PersonCycling,
+  'person-swimming': PersonSwimming,
+  waves: Waves,
+  activity: Activity,
+  'heart-pulse': HeartPulse,
+  mountain: Mountain,
+  'mountain-snow': MountainSnow,
+  'tree-palm': TreePalm,
+  'tennis-ball': TennisBall,
+  goal: Goal,
+  volleyball: Volleyball,
+  basketball: Basketball,
+  'hand-fist': HandFist,
+  music: Music,
+  'person-standing': PersonStanding,
+  'flower-2': Flower2,
+  'person-arms-spread': PersonArmsSpread,
+  utensils: Utensils,
+  salad: Salad,
+  droplet: Droplet,
+  moon: Moon,
+  'wine-off': WineOff,
+  brain: Brain,
+}
 
 export function getActivityIcon(key: string): LucideIcon {
   return ACTIVITY_ICONS[key] ?? Dumbbell
@@ -88,14 +83,4 @@ export const PROOF_LABELS: Record<ProofType, string> = {
   live_photo: 'Foto na hora',
   photo_or_print: 'Foto/Print',
   none: 'Sem foto',
-}
-
-/** 2 → "2", 0.5 → "0,5" (padrão brasileiro) */
-export function formatNumber(value: number): string {
-  return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
-}
-
-/** "+2 pts", "+1 pt", "+0,5 pt" */
-export function formatPoints(points: number): string {
-  return `+${formatNumber(points)} ${points >= 2 ? 'pts' : 'pt'}`
 }

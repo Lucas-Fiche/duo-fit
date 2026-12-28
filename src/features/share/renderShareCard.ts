@@ -1,7 +1,7 @@
 import heartUrl from '@/assets/brand/duofit-heart.webp'
 import goalReachedUrl from '@/assets/mascots/goal-reached.webp'
 import type { AchievementKey } from '@/constants/achievements'
-import { formatNumber } from '@/constants/activities'
+import { formatNumber } from '@/lib/format'
 import type { PartnerColor } from '@/types/domain'
 import type { ShareCardInput, ShareOutcome } from './shareCardTypes'
 
@@ -18,11 +18,12 @@ const COLORS = {
   coral: '#F26444',
   purple: '#732EE4',
   teal: '#0D9488',
+  blue: '#2563EB',
   text: '#191C1D',
   muted: '#5C5F60',
   stroke: '#E2E8F0',
 }
-const PLAYER_COLOR: Record<PartnerColor, string> = { coral: COLORS.coral, teal: COLORS.teal }
+const PLAYER_COLOR: Record<PartnerColor, string> = { coral: COLORS.coral, teal: COLORS.teal, blue: COLORS.blue }
 
 /*
  * Área segura dos Stories: o Instagram cobre ~250 px no topo (perfil) e no

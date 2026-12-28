@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 import { ACCENT_STYLES } from './accentStyles'
-import type { SlideAccent } from './slides'
+import type { SlideAccent } from './slideTypes'
 
 type Props = { accents: SlideAccent[]; index: number; onSelect: (index: number) => void }
 

@@ -9,7 +9,7 @@ import { getOnboardingCompleted, saveOnboardingCompleted } from '@/services/onbo
  * Decide se o tutorial de primeiro acesso deve abrir.
  *  - Registro local de "visto" → nunca abre (nem consulta o banco).
  *  - Banco diz "visto" → guarda o registro local e não abre.
- *  - Banco diz "não visto" (ou a tabela ainda não existe) → abre.
+ *  - Banco diz "não visto" → abre.
  *  - Erro de rede → não abre agora; tenta de novo na próxima abertura.
  */
 export function useOnboarding() {
@@ -29,7 +29,10 @@ export function useOnboarding() {
     if (query.data === false && localDone) void saveOnboardingCompleted(user.id).catch(() => undefined)
   }, [query.data, localDone, user.id])
 
-  const shouldShow = !localDone && query.isSuccess && query.data !== true
+  const shouldShow = !localDone && query.data === false
+
+  /** Já viu o tutorial antes (neste aparelho ou em outro). */
+  const alreadySeen = localDone || query.data === true
 
   /** Concluiu ou pulou: marca na hora (local + cache) e grava no banco em segundo plano. */
   function complete() {
@@ -38,5 +41,5 @@ export function useOnboarding() {
     void saveOnboardingCompleted(user.id).catch(() => undefined)
   }
 
-  return { shouldShow, complete }
+  return { shouldShow, alreadySeen, complete }
 }

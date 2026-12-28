@@ -1,0 +1,14 @@
+// Configuração da Supabase CLI (veja docs/ambientes.md).
+// Mínima de propósito: só o que a CLI precisa para aplicar migrations e
+// publicar a Edge Function nos projetos REMOTOS (dev e produção). Não usamos
+// o stack local, e as configurações de Auth/Storage ficam no painel de cada
+// projeto, então NÃO rode "supabase config push".
+// Sem segredos aqui: o repositório é público.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "duo-fit",
+  "functions": {
+    // Quem chama é o banco (pg_net), protegido pelo PUSH_WEBHOOK_SECRET.
+    "send-push": { "verify_jwt": false }
+  }
+}

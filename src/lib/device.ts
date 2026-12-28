@@ -34,7 +34,7 @@ export function isStandalone(): boolean {
  *    mas o ícone fica em outro lugar;
  *  - in-app: navegador de dentro do Instagram/Facebook, que não instala.
  */
-export type IosBrowser = 'safari' | 'other' | 'in-app'
+type IosBrowser = 'safari' | 'other' | 'in-app'
 
 /**
  * Navegador de dentro de outro app (WhatsApp, Instagram, Facebook, TikTok…),

@@ -1,4 +1,3 @@
-import { MailCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button, ErrorMessage, TextField } from '@/components/ui'
 import { useFieldValidation } from '@/hooks/useFieldValidation'
@@ -7,10 +6,13 @@ import {
   currentPasswordError,
   emailError,
   MIN_PASSWORD_LENGTH,
+  NAME_MAX,
+  nameError,
   newPasswordError,
   PASSWORD_HINT,
 } from '@/lib/formValidation'
 import { signInWithEmail, signUpWithEmail } from '@/services/auth.service'
+import { EmailSentNotice } from './EmailSentNotice'
 import { ForgotPasswordForm } from './ForgotPasswordForm'
 
 export type AuthMode = 'signin' | 'signup'
@@ -36,7 +38,7 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
   // Mensagens nossas, embaixo de cada campo (o balão nativo vem em inglês ou nem aparece no app instalado).
   const validation = useFieldValidation(
     () => ({
-      name: isSignUp && !name.trim() ? 'Informe seu nome.' : undefined,
+      name: isSignUp ? nameError(name) : undefined,
       email: emailError(email),
       password: isSignUp ? newPasswordError(password) : currentPasswordError(password),
     }),
@@ -70,16 +72,10 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
 
   if (confirmationSentTo) {
     return (
-      <div className="flex flex-col items-center gap-2 py-4 text-center">
-        <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-success-container text-success">
-          <MailCheck className="size-7" aria-hidden />
-        </span>
-        <p className="font-display text-headline-md tracking-tight">Confira seu e-mail</p>
-        <p className="text-body-md text-on-surface-variant">
-          Enviamos um link de confirmação para <strong className="text-on-surface">{confirmationSentTo}</strong>. Depois
-          é só voltar aqui e entrar.
-        </p>
-      </div>
+      <EmailSentNotice>
+        Enviamos um link de confirmação para <strong className="text-on-surface">{confirmationSentTo}</strong>. Depois é
+        só voltar aqui e entrar.
+      </EmailSentNotice>
     )
   }
 
@@ -92,7 +88,7 @@ export function AuthForm({ mode, externalError }: AuthFormProps) {
           placeholder="Como seu parceiro vai te ver"
           autoComplete="given-name"
           required
-          maxLength={40}
+          maxLength={NAME_MAX}
           value={name}
           onChange={(e) => setName(e.target.value)}
           error={fieldErrors.name}

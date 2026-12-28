@@ -1,8 +1,9 @@
 import { Check } from 'lucide-react'
-import { formatNumber } from '@/constants/activities'
+import { RewardArt } from '@/components/reward/RewardArt'
 import { ProgressGloss } from '@/components/ui/ProgressGloss'
-import { PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from '@/components/ui/progressStyles'
+import { GLOSS_MIN_PERCENT, PROGRESS_FILL_DEPTH, PROGRESS_TRACK } from '@/components/ui/progressStyles'
 import { cn } from '@/lib/cn'
+import { formatNumber, formatPoints } from '@/lib/format'
 
 export type CoopSegment = {
   key: string
@@ -28,8 +29,6 @@ type Props = {
 const CHECKPOINTS = [25, 50, 75]
 /** Largura mínima de uma fatia com pontos, para 1–2% não sumirem. */
 const MIN_SEGMENT_PX = 6
-/** Abaixo disso o brilho ficaria só um ponto; melhor não mostrar. */
-const GLOSS_MIN_PERCENT = 8
 
 /**
  * Barra da meta do casal dividida por quem somou os pontos (parceiro A,
@@ -102,15 +101,15 @@ export function CoopProgressBar({ segments, goal, reward, compact }: Props) {
           <span
             title={reward.title}
             className={cn(
-              'relative inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[20px] leading-none transition',
+              'relative inline-flex size-14 shrink-0 items-center justify-center rounded-full transition',
               reached
                 ? 'bg-tertiary-container ring-2 ring-tertiary'
                 : 'border-2 border-dashed border-tertiary/40 bg-surface-container-lowest',
             )}
           >
-            <span aria-hidden>{reward.emoji}</span>
+            <RewardArt emoji={reward.emoji} className="size-10" />
             {reached && (
-              <span className="absolute -right-1 -bottom-1 inline-flex size-4 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
+              <span className="absolute -right-0.5 -bottom-0.5 inline-flex size-5 items-center justify-center rounded-full bg-tertiary text-on-tertiary">
                 <Check className="size-3" aria-hidden />
               </span>
             )}
@@ -136,7 +135,7 @@ export function CoopProgressBar({ segments, goal, reward, compact }: Props) {
                 compact ? 'text-on-surface-variant' : 'text-on-surface',
               )}
             >
-              {formatNumber(segment.points)} pts
+              {formatPoints(segment.points)}
             </span>
           </li>
         ))}

@@ -1,13 +1,17 @@
+import { removeStorage } from './storage'
+
 /**
  * Dados da conta guardados no aparelho (localStorage) fora do cache do
  * React Query. Todos começam com um destes prefixos para o logout conseguir
  * apagar tudo de uma vez: num aparelho dividido, a próxima pessoa não herda
- * o rascunho de água, as conquistas vistas, a preferência de esconder o peso
- * nem as semanas de pesagem ignoradas.
+ * o rascunho de água, as conquistas vistas, as semanas de pesagem ignoradas, o
+ * desafio escolhido nem as preferências.
  */
 const WATER_DRAFT_PREFIX = 'duofit:agua:'
 const SEEN_ACHIEVEMENTS_PREFIX = 'duofit:conquistas-vistas:'
 const IGNORED_WEIGHT_PREFIX = 'duofit:peso-ignorado:'
+const SELECTED_CHALLENGE_PREFIX = 'duofit:desafio-atual:'
+const SHARE_CHECK_IN_PREFIX = 'duofit:vale-nos-dois:'
 
 /** Preferência "esconder peso" (botão de olho da Evolução). */
 export const HIDDEN_WEIGHT_KEY = 'duofit:ocultar-peso'
@@ -30,17 +34,25 @@ export function ignoredWeightWeekKey(userId: string, challengeId: string, weekNu
   return `${IGNORED_WEIGHT_PREFIX}${userId}:${challengeId}:S${weekNumber}`
 }
 
-const ACCOUNT_PREFIXES = [WATER_DRAFT_PREFIX, SEEN_ACHIEVEMENTS_PREFIX, IGNORED_WEIGHT_PREFIX]
+/** Com dois desafios em andamento: qual deles o app está mostrando. */
+export function selectedChallengeKey(userId: string) {
+  return `${SELECTED_CHALLENGE_PREFIX}${userId}`
+}
 
-/** Ao sair da conta: apaga rascunho de água, conquistas vistas, semanas ignoradas e "esconder peso". */
+/** Última escolha da chave "Vale também em…" do Novo Check-in. */
+export function shareCheckInKey(userId: string) {
+  return `${SHARE_CHECK_IN_PREFIX}${userId}`
+}
+
+const ACCOUNT_PREFIXES = [
+  WATER_DRAFT_PREFIX,
+  SEEN_ACHIEVEMENTS_PREFIX,
+  IGNORED_WEIGHT_PREFIX,
+  SELECTED_CHALLENGE_PREFIX,
+  SHARE_CHECK_IN_PREFIX,
+]
+
+/** Ao sair da conta: apaga rascunho de água, conquistas vistas, semanas ignoradas, desafio escolhido e preferências. */
 export function clearAccountStorage(): void {
-  try {
-    Object.keys(localStorage)
-      .filter(
-        (key) => key === HIDDEN_WEIGHT_KEY || ACCOUNT_PREFIXES.some((prefix) => key.startsWith(prefix)),
-      )
-      .forEach((key) => localStorage.removeItem(key))
-  } catch {
-    // Sem acesso ao localStorage: não havia nada guardado.
-  }
+  removeStorage((key) => key === HIDDEN_WEIGHT_KEY || ACCOUNT_PREFIXES.some((prefix) => key.startsWith(prefix)))
 }

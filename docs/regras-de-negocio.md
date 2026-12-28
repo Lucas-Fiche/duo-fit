@@ -3,12 +3,58 @@
 Documento de referência das regras implementadas. Onde a regra é garantida
 pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
+## Modalidades
+
+Na **Etapa 1 de 2** do Criar Novo Desafio a pessoa escolhe a modalidade; a **Etapa 2** define as regras:
+
+- **Duelo no Casal** (2 pessoas): uma contra a outra no Placar Competitivo e as duas juntas na Meta Cooperativa. É o que as demais seções descrevem.
+- **Duelo entre Casais** (4 pessoas): seu casal contra outro casal, pela maior soma. As diferenças estão na próxima seção.
+
+Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente de desenvolvimento; em produção o formulário abre direto nas regras.
+
+## Duelo entre Casais
+
+- **Criação:** quem cria dá um nome ao casal (até 30 letras) e escolhe cor (coral, turquesa ou azul) e mascotes (capivaras, lobos-guará, onças-pintadas ou ariranhas). Só há um prêmio, o **Prêmio do Duelo**, pago pelo casal que ficar em 2º. Não há Meta Cooperativa.
+- **Convites:** só existem depois de tocar em “Criar Desafio e Gerar Convite”. São três: o do parceiro de quem criou, o do casal adversário e, quando ele entra, o do par dele. Cada casal só vê o próprio código.
+  - O convite do adversário mostra os dados do desafio (com quem criou) e pede nome, cor e mascotes em “Monte o seu casal”. O que o outro casal escolheu aparece “Em uso” e não pode ser repetido (o banco também recusa).
+  - O convite do parceiro diz com quem e em qual casal a pessoa vai jogar (“Fazer dupla com Ana”).
+  - Os dois avisam o que cada um vê: os 4 veem nome, foto de perfil, check-ins, pontos, sequência e quem tirou Day Off; só o casal vê litros de água, motivo do Day Off e conquistas; o peso é só da própria pessoa.
+- **Sala de espera:** 4 lugares, os códigos que cabem a cada um e o resumo. Quem criou pode cancelar; os outros podem **sair do desafio** (`leave_challenge`) se entraram por engano. O desafio só começa quando os 4 entram.
+- **Data de início:** a escolhida. Se a 4ª pessoa entrar depois dela, o desafio começa nesse dia, com a duração completa.
+- **Placar:** pontos dos dois (com as sequências) + bônus de Treino em Casal, 1x por dia (`get_team_scoreboard`). Um treino extra na mesma categoria do dia aparece no Diário com “Categoria já pontuada”, mas não soma.
+- **Vencedor:** a maior soma. Empate: mais dias em que os dois do casal treinaram. Empate nos dois = empate de verdade.
+- **Home:** Placar do Duelo com o meu casal sempre à esquerda, os mascotes puxando a corda, a vantagem (“Seu casal +9”) e a soma detalhada, uma linha por pessoa e uma do bônus (Beto 6, Você 8, Bônus 5); depois o Prêmio do Duelo e o Status de Hoje, com um grupo por casal. Do adversário dá para “Ver treino”, nunca cutucar.
+- **Diário:** filtros Todos e Meu Casal, com o nome do casal em cada postagem. Dá para reagir aos 3 outros participantes. Dos adversários, a água mostra só “Meta batida!”. Conquistas são só do meu casal.
+- **Evolução:** Casais Frente a Frente (pontos, bônus, dias treinados e dias com os dois treinando), Consistência Semanal por casal ou por pessoa e Hidratação só do meu casal.
+- **Notificações:** novo check-in só do parceiro; reação, de qualquer participante.
+- **Cancelar em andamento:** precisa do “sim” dos dois casais. Qualquer pessoa pede (digitando “cancelar desafio”), o outro casal recebe um push e vê “Concordar e cancelar” em Regras. Quem pediu pode desistir enquanto o outro não responde.
+- **Resultado e Histórico:** o casal vencedor, o placar com o detalhe por pessoa, o Prêmio do Duelo e a comparação dos dois casais.
+
+## Dois desafios ao mesmo tempo
+
+- **Limite:** até um desafio de cada modalidade (um Duelo no Casal e um Duelo entre Casais), contando os que ainda esperam gente entrar. O segundo da mesma modalidade é recusado com “Você já participa de um Duelo no Casal em andamento” (migration `20261231030000_two_challenges.sql`).
+- **Trocar de desafio:** a pílula da modalidade, com uma seta, aparece no topo da Home, do Diário, de Regras e da Sala de espera e abre **“Seus desafios”**. A escolha vale para o app inteiro e fica guardada no aparelho.
+  - Com um desafio só, a janela oferece “Criar ou entrar em um Duelo no Casal” (ou entre Casais). Quem só tem um e não pode criar a outra modalidade não vê a pílula.
+  - Um desafio na sala de espera aparece como “Aguardando” e não trava o outro.
+  - Criar ou entrar num desafio já abre o novo. Sem escolha feita, abre o que começou primeiro.
+  - Tocar numa notificação abre o desafio dela.
+  - Se um termina ou é cancelado, o app passa para o outro. A tela de resultado aparece mesmo com outro em andamento.
+- **“Vale também em {nome}”** (Novo Check-in, depois de escolher a atividade): publica o mesmo check-in nos dois, com os pontos de cada um. Vem ligada e lembra a última escolha neste aparelho. Entra nos dois ou em nenhum: se um recusar, nada é gravado e o erro diz em qual foi.
+  - Desliga e explica o motivo quando não dá: o outro ainda não começou, a categoria não existe lá, a atividade já foi registrada lá hoje, a meta de água de lá é maior, ou o parceiro registrou o mesmo treino lá de outro jeito (individual ou junto).
+  - **Treino em Casal** vale como “junto” nos dois se o par for o mesmo; com pares diferentes, entra no outro como individual.
+  - Do Duelo no Casal para o Duelo entre Casais, avisa: “O casal adversário também verá a foto e a legenda”.
+  - Com o mesmo par nos dois, ele recebe uma notificação só.
+- **Day Off:** a chave “Usar também em {nome}” vem ligada, gasta 1 Day Off de cada desafio e mostra quantos restam lá.
+- **Peso:** a pesagem vale nos dois (se os dois têm pesagem semanal), e corrigir em um corrige no outro. Com dois desafios, quem se pesou há menos de 7 dias não vê o botão roxo nem recebe o lembrete. Continua privado.
+- **Remover check-in:** se ele vale nos dois, a confirmação pergunta: “Remover dos dois” ou “Só deste desafio”.
+- **Reações, cutucadas e conquistas** são de cada desafio.
+
 ## Desafio e dupla
 
-- Cada desafio tem **exatamente 2 pessoas**. Quem cria é **Coral**; quem entra pelo convite é **Turquesa** (`UNIQUE (challenge_id, color)`).
-- Cada pessoa participa de **um desafio por vez** (aguardando parceiro ou em andamento) (`has_ongoing_challenge`).
+- No Duelo no Casal, cada desafio tem **exatamente 2 pessoas**. Quem cria é **Coral**; quem entra pelo convite é **Turquesa** (`UNIQUE (challenge_id, color)`).
+- Cada pessoa participa de **até um desafio de cada modalidade** por vez (aguardando ou em andamento). Veja “Dois desafios ao mesmo tempo”.
 - Fluxo: Login → Lobby → *Criar Novo Desafio* (Setup) → Sala de espera com código/link → parceiro entra → desafio fica `active`.
-- O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`). No Lobby, o campo mostra o que foi digitado e avisa embaixo quando há símbolo, espaço ou barra (“O código tem só letras e números”) ou mais de 6 caracteres; o botão Entrar só libera com um código válido. Um “#” no começo é aceito. Colar o link inteiro também funciona: o app usa o código do link e avisa.
+- O código de convite tem 6 caracteres, sem letras/números ambíguos (`generate_invite_code`). No Lobby, o campo mostra o que foi digitado e avisa embaixo quando há símbolo, espaço ou barra (“O código tem só letras e números”) ou mais de 8 caracteres; o botão Entrar só libera com um código válido. Um “#” no começo é aceito. Colar o link inteiro também funciona: o app usa o código do link e avisa.
 - **Entrar pelo convite** (`join_challenge`, migration `20261221000000_security_hardening.sql`): o desafio precisa estar aguardando parceiro, ter só 1 membro e não ter passado da data final. A linha do desafio é travada, então dois convidados ao mesmo tempo não entram os dois. Um trigger em `challenge_members` também recusa um 3º membro, venha de onde vier.
 - **Convite que não vale mais:** o link mostra o motivo em vez de “Você recebeu um convite”, logado ou não (`get_invite_status`, liberado sem login e sem nenhum dado pessoal):
   - completo → “Este convite já foi utilizado” (o desafio já está completo);
@@ -18,21 +64,21 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - código fora do formato, até com “/” no meio (ex.: `/convite/AB!C/DEF`) → “Código inválido”, mostrando o texto como veio no link, sem consultar o banco.
 - **Convite aberto sem login:** a tela de login abre sempre na aba **Entrar** (quem recebe o convite pode já ter conta; “Criar conta” fica ao lado). Depois de entrar, o app volta ao convite **só se ele ainda vale**; convite inválido, completo, cancelado ou encerrado leva ao início, sem repetir o aviso de erro.
 - **Prévia do convite** (`/convite/CÓDIGO`, antes de “Entrar no desafio”): nome do desafio, primeiro nome de quem criou, início, duração, meta cooperativa, Prêmio do Vencedor e prêmio da meta (`get_invite_preview`, migrations `20261228000000_invite_preview_details.sql` e `20261229000000_private_avatars_and_invite_preview.sql`). A função só devolve esses metadados, nunca peso, e-mail, fotos ou check-ins, exige login e só responde enquanto o convite está aberto (desafio completo, cancelado ou encerrado não mostra mais nada além do aviso). Sem essa migration, a tela mostra só nome, criador, início e duração.
-- Quem já está num desafio e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um desafio em andamento”, sem o botão de entrar. Abrir o próprio convite leva ao desafio.
-- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparece “Dupla completa com {nome}” no lugar do código (o convite já foi usado e cada desafio é para 2 pessoas).
+- Quem já está num desafio da mesma modalidade e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um Duelo no Casal em andamento”, sem o botão de entrar. Convite da outra modalidade funciona normalmente. Abrir o próprio convite leva ao desafio.
+- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparece “Dupla completa com {nome}” no lugar do código (o convite já foi usado).
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
-- **Recompensa personalizada:** o ícone é **exatamente 1 emoji**. Ao tocar no ícone abre uma grade com 30 emojis de recompensa; para outro emoji, há um campo que só aceita 1 emoji (sem letras, números ou espaços; símbolos de texto como © e ™ não valem). Sem escolha, fica 🎁.
+- **Imagens dos prêmios:** todo prêmio aparece com uma das 11 imagens do app (Presente, Jantar, Sushi, Pizza, Comida caseira, Café da manhã, Sorvete, Drinks, Spa, Cinema e Viagem), nunca com emoji. Na **recompensa personalizada**, tocar na imagem abre a grade com todas; sem escolha, fica o Presente. O banco continua guardando um emoji (`challenge_rewards.emoji`), que serve só de código da imagem (`rewardArtOf`, `src/constants/rewards.ts`). Prêmios criados quando dava para escolher qualquer emoji ganham a imagem mais parecida: 🍔🌮🍝 viram Jantar, 🍰🍫 viram Sorvete, 🍷🥂🍺 viram Drinks, 🏖️⛺ viram Viagem, 🧖💅 viram Spa, 🍿 vira Cinema e o resto vira Presente.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
 - Quem criou pode **cancelar** o desafio enquanto ele está na sala de espera (`cancel_challenge`). A confirmação é uma janela do app, com o mascote pensativo e os botões “Não, continuar firme” (em destaque) e “Sim, cancelar”, e não o `confirm` do navegador, que alguns navegadores e apps instalados bloqueiam sem avisar. Ao cancelar, a pessoa volta ao Lobby com o aviso “Desafio cancelado. O código de convite não funciona mais.”.
 - A sala de espera tem **Sair da conta** no topo. O desafio continua aguardando o parceiro, e ao entrar de novo a pessoa volta para a sala.
 - **Formulário sempre em branco:** o Setup não guarda rascunho. Nome e os dois prêmios começam vazios (o nome tem o exemplo “Ex.: Projeto 60 Dias” só como dica no campo); duração, intensidade da meta, categorias e regras do casal começam nos valores padrão.
 - **Resumo no fim do Setup:** início, duração, meta do casal, Prêmio do Vencedor e prêmio da meta, logo acima do botão de criar. A meta do resumo é o mesmo número enviado ao banco (ela muda sozinha quando as categorias, os pontos ou a duração mudam, então o card lá em cima podia mostrar um valor antigo). A meta personalizada é sempre um número inteiro.
 - Os erros do Setup aparecem ao tocar em criar e somem assim que o problema é corrigido. Nome, data de início, Prêmio do Vencedor, meta personalizada e prêmio da meta mostram o erro embaixo do próprio campo; só “Ative ao menos uma categoria de treino” fica acima do botão. A tela rola suavemente até o primeiro problema e já deixa o foco nele.
-- **Meta personalizada:** o campo mantém o que foi digitado e avisa na hora, embaixo dele: “A meta precisa ser maior que 0.” (0 ou negativo) e “A meta máxima é 99.999 pontos.” (acima do teto). Sem erro, o limite fica à vista (“De 1 a 99.999 pontos.”). Campo vazio só vira erro ao tentar criar (“Informe a meta de pontos do casal.”).
+- **Meta personalizada:** “Personalizar meta de pontos” abre um formulário no mesmo padrão da “Nova recompensa” e começa do valor atual. “Adicionar” cria (ou troca) o card “Personalizada”, já marcado; “Cancelar” ou tocar em outro card descarta o que foi digitado. O campo mantém o que foi digitado e avisa na hora, embaixo dele: “A meta precisa ser maior que 0.” (0 ou negativo) e “A meta máxima é 99.999 pontos.” (acima do teto). Sem erro, o limite fica à vista (“De 1 a 99.999 pontos.”). Com o campo vazio ou com erro, “Adicionar” fica desligado. Tentar criar o desafio com uma meta digitada e não adicionada mostra “Toque em “Adicionar” para usar esta meta, ou em “Cancelar”.”
 - **Cancelar desafio em andamento** (Regras → último card): **qualquer um dos dois** pode, sem aprovação do parceiro, enquanto o desafio está ativo e não passou da data final (`cancel_active_challenge`).
   - Para evitar engano, a pessoa digita **“cancelar desafio”** numa janela de confirmação (maiúsculas e espaços sobrando não importam). O botão “Sim, cancelar” só libera com o texto certo, e o banco confere o texto de novo. A ação em destaque da janela é “Não, continuar firme”.
   - O desafio vira `cancelled`, com `cancelled_by` e `cancelled_at`. Não há vencedor, prêmio nem tela de resultado; não dá para desfazer. Check-ins e fotos ficam guardados, mas não aparecem mais em lugar nenhum.
-  - Os dois voltam ao Lobby e podem criar ou entrar em outro desafio na hora. O parceiro recebe um push (“❌ Fulano cancelou o desafio”) e, com o app aberto, é levado ao Lobby na hora.
+  - Os dois voltam ao Lobby (ou ao outro desafio, se tiverem um em andamento) e podem criar ou entrar em outro desafio na hora. O parceiro recebe um push (“❌ Fulano cancelou o desafio”) e, com o app aberto, é levado ao Lobby na hora.
   - Check-in em desafio cancelado é recusado com “Este desafio foi cancelado”.
 
 ## Pontuação
@@ -41,8 +87,8 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 
 - **Competitivo (X1):** soma dos pontos X1 dos check-ins de cada pessoa (`check_ins.competitive_points`) + **streak** (dias seguidos ativos) (`get_scoreboard`).
 - **X1 vale 1 check-in por categoria por dia, por pessoa.** O 1º treino de Força & Academia do dia pontua no X1; um 2º treino da mesma categoria (ex.: Musculação de manhã e Funcional à noite) fica com **0 no X1**, mas soma os pontos inteiros na **Meta do Casal** e aparece no Diário. Categorias diferentes no mesmo dia pontuam cada uma no X1. Meta de Água e Dieta 100% valem 1x por dia cada. Quem decide é o banco (trigger `check_ins_before_insert`, migration `20261225000000_activity_categories.sql`), com uma trava por pessoa e dia para dois check-ins ao mesmo tempo não pontuarem os dois.
-- **Aviso antes de publicar:** se a categoria já pontuou hoje, o Novo Check-in mostra “Você já pontuou em [Categoria] hoje no X1. Este check-in vai somar +X pts para a Meta do Casal! 💜”. Depois de publicar, o aviso é “Check-in publicado! +X pts para a Meta do Casal 💜”, e o card do Diário mostra o selo “Só Meta do Casal” no lugar de “Contabilizado”.
-- **Quem vence o X1:** mais pontos. **Empate nos pontos:** vence quem teve o **maior melhor streak** do desafio. Empate nos dois = empate de verdade, e o prêmio do X1 fica para a revanche (`src/lib/challengeResult.ts`, usado na tela de resultado, no Histórico e no aviso de último dia).
+- **Aviso antes de publicar:** se a categoria já pontuou hoje, o Novo Check-in mostra “Você já pontuou em [Categoria] hoje no Placar Competitivo. Este check-in vai somar +X pts para a Meta do Casal! 💜”. No Duelo entre Casais, o texto cita o Placar do Duelo e avisa que o check-in não soma mais pontos, só aparece no Diário. Depois de publicar, o aviso é “Check-in publicado! +X pts para a Meta do Casal 💜”, e o card do Diário mostra o selo “Só Meta do Casal” no lugar de “Contabilizado”.
+- **Quem vence o X1:** mais pontos. **Empate nos pontos:** vence quem teve o **maior melhor streak** do desafio. Empate nos dois = empate de verdade, e o prêmio do X1 fica para a revanche (`src/lib/standings.ts`, usado na tela de resultado, no Histórico e no aviso de último dia).
 - **Card na Home (Placar Competitivo):** você sempre à esquerda e o parceiro à direita, cada um na sua cor (coral para quem criou o desafio, turquesa para quem entrou). Cada lado tem foto com anel, nome, pontos e streak (“🔥 3d”); no meio, o VS dourado. Ao lado do título, quem lidera e a vantagem, em texto com ícone de coroa na cor da pessoa (“Você +2” ou “Ana +2”, sem pílula e sem “pts”, no mesmo estilo do “✓ No ritmo” da Meta Cooperativa) ou “Empate” em cinza. O título nunca quebra linha: se faltar espaço, o nome do parceiro encurta com reticências. Quem lidera ganha uma coroa 👑 e um brilho dourado atrás da foto.
   - **Cabo de guerra** na base do card: a barra é dividida nas cores dos dois e o nó dourado marca a parte de cada um. 50/50 no empate (inclusive 0 a 0); senão, a sua parte é `seus pontos ÷ total`, limitada entre **15% e 85%** para ninguém sumir da barra. A capivara de quem lidera dá puxões curtos na corda (desligado com “reduzir movimento”).
 - **Cooperativo:** soma dos pontos de **todos** os check-ins dos dois (inclusive os extras que ficaram com 0 no X1) + bônus de Treino Junto, rumo à meta definida no Setup (`get_coop_progress`).
@@ -65,7 +111,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Intensidades:** Leve 50% (~3 a 4 dias ativos/sem), **Equilibrado 70% (padrão)** (~5 dias/sem), Intenso 85% (~6 dias/sem).
 - **Arredondamento:** de 10 em 10 a partir de 100 pts; abaixo disso, de 5 em 5 (mínimo 5, máximo 99.999).
 - Exemplo com as categorias padrão (dia ativo = 2 + 1 + 0,5 = 3,5 pts) em 60 dias: Leve 210, Equilibrado 290, Intenso 360.
-- Os cartões se recalculam ao mudar a duração ou os pontos/categorias. **Personalizar valor manualmente** grava o número digitado, que não muda mais sozinho; tocar numa intensidade volta para o cálculo automático. O banco guarda só a meta final (`coop_goal_pts`).
+- Os cartões se recalculam ao mudar a duração ou os pontos/categorias. **Personalizar meta de pontos** adiciona o card “Personalizada”, com o número digitado, que não muda mais sozinho; tocar numa intensidade volta para o cálculo automático, e o card continua ali para escolher de novo. O banco guarda só a meta final (`coop_goal_pts`).
 
 **Card na Home:**
 - Pontos do casal e meta, percentual concluído e **ritmo**: compara os pontos com o esperado para os dias que já terminaram (hoje ainda não conta). Em dia → “No ritmo”; atrás → “Ritmo: X pts/dia” (pontos por dia que o casal precisa somar; sem til, para não parecer número negativo); meta batida → “Meta batida” (nunca “0 pts/dia”), contando de hoje até o último dia.
@@ -101,7 +147,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
 - **Mais frequentes:** até 4 atalhos com as modalidades que a pessoa mais registrou no desafio (empate: a mais recente). Some enquanto não há histórico. Modalidade já feita hoje aparece travada com ✓.
 - **Hábitos Diários:** cards de Água e Dieta, com “Feito hoje” quando já registrados.
 - **Categorias de Treino:** cards coral com o selo **“✓ Contabilizado hoje”** quando a categoria já pontuou no placar. O toque abre a lista de modalidades da categoria, com busca (sem diferença de acentos e maiúsculas) e **“Outra atividade”** para digitar uma modalidade que não está na lista (até 40 caracteres).
-- **Depois de escolher:** a lista (Mais frequentes, Hábitos, Categorias) e o Day Off somem; fica só o card da atividade escolhida, com a categoria, os pontos e o botão **“Trocar”** (volta para a lista e descarta a foto e o “junto” da escolha anterior). Embaixo aparecem só Treinamos juntos, Comprovação, Nível de esforço e Legenda (ou as garrafinhas, na Meta de Água).
+- **Depois de escolher:** a lista (Mais frequentes, Hábitos, Categorias) e o Day Off somem; fica só o card da atividade escolhida, com a categoria, os pontos e o botão **“Trocar”** (volta para a lista e descarta a foto e o “junto” da escolha anterior). Embaixo aparecem só Treinamos juntos (com as fotos do casal, a de quem registra por cima), Comprovação, Nível de esforço e Legenda (ou as garrafinhas, na Meta de Água).
 - **Sem repetir modalidade:** cada modalidade 1x por dia por pessoa, comparando sem acentos e maiúsculas (“Musculação” = “musculação”). As já feitas aparecem travadas. O banco garante (índice único `check_ins_one_modality_per_day`).
 - **Água e Dieta:** 1x por dia cada.
 - O check-in grava a categoria (`activity_id`), a modalidade (`modality_name`), os pontos da Meta do Casal (`points`) e os do X1 (`competitive_points`). O Diário, o push do parceiro, a modalidade favorita da Evolução e a conquista Polivalente usam a modalidade.
@@ -129,7 +175,7 @@ pelo banco, o arquivo/objeto SQL está indicado entre parênteses.
   - **Desafio sem pesagem semanal:** meta fixa de **2,0 L** para os dois.
   - A meta acompanha o peso: nova pesagem (ou correção na mesma semana) muda a meta dali em diante. Check-ins já publicados não mudam.
   - O peso continua privado (RLS de `weight_logs`). A conta fica numa função interna do banco (`water_goal_ml`) que o app não pode chamar, para ninguém deduzir a faixa de peso do parceiro; o app faz a mesma conta só com as próprias pesagens (`src/constants/water.ts`).
-- **Perfil → Editar Perfil → “Meta de Hidratação”:** um bloco só, que muda conforme o caso. Pesagem da semana feita: “💧 Meta diária: X,X L” (pela pesagem da semana N) + link discreto “Editar peso”. Falta a pesagem da semana: aviso “Registre seu peso da semana N. Sua meta de água é calculada automaticamente…” (com a meta atual) + botão “Registrar peso”. Os dois levam para Diário → Evolução com a pesagem aberta (`/diario?aba=evolucao&peso=1`). Desafio sem pesagem semanal: “💧 Meta diária: 2,0 L (meta padrão)”. Desafio encerrado: só a meta. O bloco só aparece se o desafio tem a Meta de Água ativa.
+- **Perfil & Ajustes → “Metas pessoais” → “Meta de Hidratação”:** um card só, que muda conforme o caso. Pesagem da semana feita: “Meta diária: X,X L” (pela pesagem da semana N) + link discreto “Editar peso”. Falta a pesagem da semana: aviso “Registre seu peso da semana N. Sua meta de água é calculada automaticamente…” (com a meta atual) + botão “Registrar peso”. Os dois levam para Diário → Evolução com a pesagem aberta (`/diario?aba=evolucao&peso=1`). Desafio sem pesagem semanal: “Meta diária: 2,0 L (meta padrão)”. Desafio encerrado: só a meta. O card só aparece se o desafio tem a Meta de Água ativa.
 - **Escala de garrafinhas no check-in:** cada garrafa vale **500 ml**; são (meta ÷ 500) garrafas + **2 garrafas bônus tracejadas**, para registrar o que passou da meta. Com mais de 6 garrafas, a escala quebra em 2 fileiras.
   - **Toque** numa garrafa enche até ela; tocar na última cheia esvazia só ela. **Arrastar** o dedo enche/esvazia em sequência, inclusive passando de uma fileira para a outra. O arraste não rola a página (`touch-action: none` só na fileira de garrafas); fora dela a tela rola normal. Teclado: Tab + Enter/Espaço.
   - Resumo no topo: “2,5 L / 2,5 L · 100%” e barra de progresso.
@@ -162,8 +208,8 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 ## Diário → Feed
 
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
-- **Treino junto = um card só**, colorido (degradê coral → magenta → roxo, borda clara e base roxa funda), diferente do card branco dos treinos solo e do roxo liso do Day Off. Sobre o degradê tudo fica em branco ou em pílula: nome em branco, avatar com anel branco por fora do anel da cor, “Contabilizado” numa pílula escura translúcida, pontos em branco, ícone da modalidade num quadradinho branco e bolinhas de esforço douradas. As reações ficam num bloco branco na base do card. O selo 3D **Treino em Casal** (`src/assets/brand/selo-treino-casal.webp`) sai do canto superior direito da foto; sem foto, fica ao lado da modalidade. A cópia do parceiro não aparece. Ele entra nos filtros Meus e Parceiro dos dois.
-- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) já abre filtrado no parceiro.
+- **Treino junto = um card só**, rosa claro com borda e base em rosa escuro, diferente do card branco dos treinos solo e do roxo do Day Off. No topo aparecem as fotos dos dois, sobrepostas, com a de quem fez o check-in por cima (no Duelo entre Casais, sempre o par do mesmo casal). Textos e pontos seguem as cores dos outros cards; o ícone da modalidade e as bolinhas de esforço ficam rosa. Quando o card aparece na tela, coraçõezinhos rosa sobem por ele uma vez: os pequenos somem no caminho e os dois maiores param cruzados no centro do topo; com “reduzir movimento”, já aparecem parados. O selo 3D **Treino em Casal** (`src/assets/brand/selo-treino-casal.webp`) sai do canto superior direito da foto; sem foto, fica ao lado da modalidade. A cópia do parceiro não aparece. Ele entra nos filtros Meus e Parceiro dos dois.
+- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) abre no filtro da pessoa e rola até a postagem (`&post=<id>`). No Treino em Casal, vai para o card único dos dois. No “voltar”, o Diário fica onde a pessoa estava.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
@@ -235,16 +281,16 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 ## Cutucada
 
-- Na Home, o card **Status de Hoje** tem duas linhas espelhadas, com a mesma estrutura e altura: o parceiro em cima e **Você** embaixo. Cada linha mostra um círculo de status (✓ verde quando já treinou, relógio cinza quando ainda não, escudo roxo no Day Off), o primeiro nome (cortado com reticências se for longo) e um subtítulo:
-  - já treinou: “Treinou às 07:45” (horário do 1º treino, no fuso do desafio); com mais de um treino no dia, a forma curta com a contagem: “às 07:45 · 2 hoje”;
+- Na Home, o card **Status de Hoje** tem duas linhas espelhadas, com a mesma estrutura e altura: o parceiro em cima e eu embaixo. Cada linha mostra a foto de perfil (ou as iniciais) com um selo de status no canto (✓ verde quando já treinou, relógio cinza quando ainda não, escudo roxo no Day Off), o primeiro nome (cortado com reticências se for longo; o meu com “(Você)”) e um subtítulo:
+  - já treinou: “Treinou hoje às 07:45”, em verde (horário do 1º treino, no fuso do desafio); com mais de um treino no dia, a contagem: “2 treinos hoje · 07:45”. Em telas com menos de 375px o “hoje” sai, para o horário caber;
   - ainda não treinou: “Ainda não treinou”;
   - de Day Off: “De Day Off hoje”.
 - O botão compacto à direita segue a hierarquia: o meu é o destaque, o do parceiro é neutro (branco), e nenhum leva emoji.
-  - Parceiro treinou: **Ver treino** (abre o Diário filtrado no parceiro).
-  - Parceiro não treinou: **Cutucar** (1 por dia, respeitando a preferência “Permitir cutucadas”). Depois de cutucar vira “✓ Cutucada enviada” (texto neutro, vale para qualquer pessoa). Se ele desativou as cutucadas, aparece só o aviso “Cutucadas desativadas”.
+  - Parceiro treinou: **Ver treino** (abre o Diário direto na postagem desse treino, a do horário mostrado, que acende um anel por um instante).
+  - Parceiro não treinou: **Cutucar** (1 por dia, só com o desafio em andamento, respeitando a preferência “Permitir cutucadas”). Depois de cutucar vira “✓ Cutucada enviada” (texto neutro, vale para qualquer pessoa). Se ele desativou as cutucadas, aparece só o aviso “Cutucadas desativadas”.
   - Parceiro de Day Off: sem botão.
-  - Eu não treinei: **Fazer check-in** (coral cheio). Já treinei: **Registrar mais** (coral claro). De Day Off: **Treinar** (coral claro; o Day Off volta para o saldo).
-- Quando **os dois** já treinaram, aparece no pé do card a faixa roxa **“Dupla completa hoje”** (“Os dois já garantiram o check-in”), com a dupla de capivaras comemorando. Com um só (ou nenhum) treino, a faixa não aparece.
+  - Eu não treinei: **Fazer check-in** (coral cheio). Já treinei: **+ Registrar** (coral claro). De Day Off: **Treinar** (coral claro; o Day Off volta para o saldo).
+- No Duelo entre Casais, cada grupo tem um título com os mascotes: “Seu casal · Casal {nome} (Você)” e “Casal adversário · Casal {nome}” (se o nome já começa com “Casal”, não repete).
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
 
@@ -252,7 +298,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - **Rota que não existe:** “Página não encontrada”, mostrando o endereço e com o botão “Ir para o início” (logado ou não).
 - **Tela da fase errada:** quem abre uma tela que não combina com o momento (ex.: `/desafio/novo` já tendo um desafio ativo) é levado à tela certa com um aviso explicando o motivo:
-  - desafio ativo → Home: “Você já está num desafio em andamento. Para criar ou entrar em outro, cancele o atual em Regras.”;
+  - sem vaga para mais um desafio → Home, com o aviso de que já existe um desafio de cada tipo;
   - aguardando parceiro → Sala de espera: “Seu desafio ainda aguarda o parceiro…”;
   - sem desafio → Lobby: “Você não está em nenhum desafio agora…”.
 - Não há aviso quando a mudança acontece com a pessoa na tela (criou, cancelou, o parceiro entrou) nem ao abrir o app pelo início (`/`).
@@ -270,14 +316,14 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 - **Depois de entrar** (e-mail, Google ou cadastro), o app sempre abre na **Home**, mesmo que a pessoa tenha saído da conta em outra aba (ex.: Perfil). A única exceção é o link de convite (`/convite/CÓDIGO`): quem o abriu sem estar logado volta para ele depois de entrar. (Sem desafio ativo, a Home leva ao Lobby ou à Sala de espera, como sempre.)
 - **Continuar com o Google:** botão oficial do Google (popup com o endereço do DuoFit, sem passar pelo endereço do Supabase). O ID Token vai direto para o Supabase (`signInWithIdToken`) com um nonce de uso único. Quem veio de um convite volta para ele depois de entrar. Sem `VITE_GOOGLE_CLIENT_ID`, ou se o script do Google não carregar, o botão usa o login antigo por redirecionamento.
 - **Esqueci minha senha** (Login → Entrar): a pessoa informa o e-mail e recebe um link (`resetPasswordForEmail`). Por segurança, a mensagem é a mesma exista ou não uma conta com o e-mail.
-- O link abre `/redefinir-senha`, onde a pessoa digita a senha nova duas vezes (mínimo 8). Link vencido ou já usado mostra “Este link expirou ou já foi usado”, com o caminho para pedir outro.
-- **Alterar senha** (Perfil → Editar perfil, seção recolhida com botão próprio): pede a **senha atual**, a nova (mínimo 8) e a confirmação. O Supabase aceita trocar sem a senha atual, então o app confere antes, entrando de novo com ela; senha errada mostra “A senha atual está incorreta.”. Isso protege de quem pegar o celular desbloqueado.
-- **Conta só do Google** (sem senha): a seção vira **Criar uma senha** (só nova + confirmação), para entrar também com e-mail e senha. Ao criar, o app marca `has_password` nos metadados da conta, e da próxima vez pede a senha atual.
-- Se o Supabase exigir login recente para trocar a senha (“Secure password change”), o app pede para sair e entrar de novo.
+- O link abre `/redefinir-senha`, onde a pessoa digita a senha nova duas vezes (mínimo 8). Link vencido ou já usado mostra “Este link expirou ou já foi usado”, com o caminho para pedir outro. Com a conta aberta e sem ter vindo do link, a tela não mostra o formulário: manda trocar em Perfil → Editar perfil, que pede a senha atual.
+- **Alterar senha** (Perfil → Editar perfil → Segurança; abre uma sub-tela no mesmo modal, com seta de voltar): pede a **senha atual**, a nova (mínimo 8, diferente da atual) e a confirmação, cada uma com botão de mostrar/ocultar. O Supabase aceita trocar sem a senha atual, então o app confere antes, numa conexão separada e temporária que não mexe na sessão aberta; senha errada mostra “A senha atual está incorreta.” embaixo do campo. Ao concluir, aparece o aviso “Senha alterada” e o modal volta para o Editar Perfil. Voltar ou fechar limpa o que foi digitado. Isso protege de quem pegar o celular desbloqueado.
+- **Conta só do Google** (sem senha): a sub-tela vira **Criar uma senha** (só nova + confirmação), para entrar também com e-mail e senha. Ao criar, o app marca `has_password` nos metadados da conta, e da próxima vez pede a senha atual.
+- Se o Supabase exigir login recente para trocar a senha (“Secure password change”), o app renova a sessão com a senha atual já conferida e tenta de novo. Só na conta do Google, que ainda não tem senha, ele pede para sair e entrar de novo.
 
 ## Perfil & Ajustes
 
-- **Editar perfil:** modal centralizado com “X” para fechar; nome de exibição (2 a 40 letras) e foto, salvos pelo botão “Salvar alterações” logo abaixo do nome; Meta de Hidratação (veja Meta de Água) e, numa seção à parte, a senha (veja Conta e senha). Abre também pelo link `/perfil?editar=1`. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket **privado** `avatars` como `{user_id}/avatar-{data}.jpg` (o perfil guarda esse caminho); a anterior é apagada depois que a nova é salva. Só a própria pessoa e quem divide um desafio com ela conseguem abrir a foto, por link temporário de 1 h (migration `20261229000000_private_avatars_and_invite_preview.sql`). A foto da conta Google continua vindo do Google.
+- **Editar perfil:** modal centralizado com título e “X” fixos no topo e “Salvar alterações” fixo no rodapé, desabilitado até o nome ou a foto mudar. Tem a foto, o nome de exibição (2 a 40 letras), o e-mail (só leitura, com o tipo de login) e a linha que abre a senha (veja Conta e senha). Salvou: o nome e a foto mudam na hora, aparece “Perfil atualizado” e o modal fecha. Ir à senha e voltar não perde o nome nem a foto escolhidos. Abre também pelo link `/perfil?editar=1`. A foto é comprimida no navegador (512 px, JPEG) e vai para o bucket **privado** `avatars` como `{user_id}/avatar-{data}.jpg` (o perfil guarda esse caminho); a anterior é apagada depois que a nova é salva. Só a própria pessoa e quem divide um desafio com ela conseguem abrir a foto, por link temporário de 1 h (migration `20261229000000_private_avatars_and_invite_preview.sql`). A foto da conta Google continua vindo do Google.
 - **Notificações:** os interruptores valem para a conta (todos os aparelhos). “Permitir cutucadas” também bloqueia a cutucada no banco. O lembrete de pesagem só aparece se o desafio tiver pesagem semanal. Veja a seção Notificações push.
 - **Instalar App:** o card se adapta ao aparelho (`src/lib/pwaInstall.ts` guarda o evento de instalação do navegador desde a abertura do app, antes de a pessoa chegar ao Perfil):
   - **Chrome (Android/computador):** botão “Instalar DuoFit agora”, que abre o diálogo do navegador. Se a pessoa recusar, o navegador não deixa abrir de novo na hora: o card passa a mostrar a instrução pelo menu.
@@ -293,11 +339,14 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - **Quando abre:** uma única vez por conta, logo depois do primeiro login, em tela cheia por cima da tela em que a pessoa caiu (Lobby, convite ou Home). Nunca por cima da tela de carregamento nem do login. Dá para rever a qualquer momento em **Perfil → Ver tutorial**.
 - **Slides** (ilustração 3D das capivaras + 3 linhas curtas com ícone e palavra-chave em negrito; o botão principal e o ponto ativo ganham a cor do slide):
-  1. “Dispute ponto a ponto. Vença em dupla.” (coral): modo competitivo (cada categoria pontua 1x por dia no placar individual), Meta Cooperativa (treinos extras no mesmo dia somam para o prêmio) e sequência diária.
-  2. “Check-in rápido para qualquer treino” (coral): botão + com as mais frequentes ou por categoria, foto real tirada na câmera e tudo ajustável nas Regras.
-  3. “Água e Dieta no ritmo do dia” (turquesa): garrafinhas de 500 ml sem foto (pontua com 100%), meta pelo peso privado (editável no Perfil) e Dieta 100% com foto ou print.
-  4. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e bônus na Meta Cooperativa, reações e cutucadas no Diário, 12 medalhas no Livro de Conquistas e gráficos semanais.
-  5. Instalação do app (coral), **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem 4 slides e o último botão é “Começar” (ou “Fechar” no Perfil).
+  1. “Dois jeitos de competir” (coral, com o cabo de guerra dos casais): Duelo no Casal, Duelo entre Casais e os dois ao mesmo tempo, trocando pelo botão no topo da tela.
+  2. “Dispute ponto a ponto. Vença em dupla.” (coral): modo competitivo (cada categoria pontua 1x por dia no placar individual), Meta Cooperativa do Duelo no Casal (treinos extras no mesmo dia somam para o prêmio) e sequência diária.
+  3. “Check-in rápido para qualquer treino” (coral): botão + com as mais frequentes ou por categoria, foto real tirada na câmera e o mesmo check-in valendo nos dois desafios.
+  4. “Água e Dieta no ritmo do dia” (turquesa): garrafinhas de 500 ml sem foto (pontua com 100%), meta pelo peso privado (editável no Perfil) e Dieta 100% com foto ou print.
+  5. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e pontos de bônus, reações e cutucadas no Diário, até 12 medalhas no Livro de Conquistas e gráficos semanais.
+  6. Instalação do app (coral), **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem um slide a menos e o último botão é “Começar” (ou “Fechar” no Perfil).
+- **Enquanto o Duelo entre Casais não é lançado em produção**, lá o tutorial não fala dele: sai o slide 1, a linha “Vale nos dois” dá lugar a “Do jeito de vocês” (categorias e pontos são escolhidos ao criar o desafio) e a Meta Cooperativa volta ao texto sem o nome da modalidade.
+- **Aviso para quem já usa o app:** quem já tinha visto o tutorial recebe uma única vez, na Home ou no Lobby, uma folha com o slide “Dois jeitos de competir” e os botões “Entendi” e “Ver tutorial completo”. Não abre por cima de convite, resultado ou check-in. O registro é do aparelho: em outro celular, aparece uma vez de novo. Quem faz o tutorial completo no primeiro acesso não recebe o aviso.
 - **Textos:** o tutorial chama o placar individual de “modo competitivo” / “Placar Competitivo”, nunca pelo nome interno.
 - **Slide de instalação**, conforme o aparelho:
   - navegador de dentro de outro app (WhatsApp, Instagram, Facebook…): explica que por ali não dá para instalar, pede para abrir no Safari (iPhone) ou no Chrome (Android) pelo menu (•••) e oferece **Copiar link** (“Link copiado!”; sem permissão de área de transferência, mostra o link para copiar à mão);
@@ -312,10 +361,10 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - **Ativar é por aparelho:** Perfil → “Ativar notificações neste aparelho” pede a permissão do navegador e salva a inscrição (`push_subscriptions`). Uma pessoa pode ter vários aparelhos. “Desativar” remove a inscrição.
 - **iPhone:** só funciona com o app instalado na Tela de Início (iOS 16.4+). Pelo Safari normal, o app explica isso em vez de mostrar o botão.
-- **Sair da conta** remove a inscrição do aparelho antes do logout. Se outra conta entrar no mesmo navegador e ativar, o aparelho passa a ser dela.
+- **Sair da conta** remove a inscrição do aparelho antes do logout. Sai só daquele aparelho (os outros continuam logados) e funciona sem internet. Se outra conta entrar no mesmo navegador e ativar, o aparelho passa a ser dela.
 - **Quando dispara:**
   - **Novo check-in do parceiro** (só atividades, não Day Off), se o parceiro deixou “Novo check-in do parceiro” ligado. Abre o Diário filtrado no parceiro. Treino junto avisa “🤝 {nome} registrou o treino de vocês! … já contou para você também 💪” e abre os Treinos Juntos; a cópia do parceiro não gera aviso.
-  - **Reação**: quando o parceiro reage a um check-in seu (“🔥 Ana reagiu ao seu treino!”, com a atividade e o dia), se você deixou “Reações nos meus treinos” ligado. Várias reações seguidas no mesmo check-in substituem a notificação anterior em vez de empilhar. Abre o Diário em “Meus”.
+  - **Reação** (só até o fim do desafio; depois dá para reagir, mas sem aviso): quando o parceiro reage a um check-in seu (“🔥 Ana reagiu ao seu treino!”, com a atividade e o dia), se você deixou “Reações nos meus treinos” ligado. Várias reações seguidas no mesmo check-in substituem a notificação anterior em vez de empilhar. Abre o Diário em “Meus”.
   - **Cutucada**, para quem foi cutucado. Abre a Home.
   - **Desafio cancelado**: para o parceiro de quem cancelou, sempre (sem interruptor). Abre o Lobby.
   - **Lembrete de pesagem**: todo dia às 9h (Brasília) o banco verifica quem está no 1º dia de uma semana do desafio (S1 é o dia do início), com pesagem semanal ativa, lembrete ligado e sem peso registrado naquela semana. Abre Diário → Evolução.

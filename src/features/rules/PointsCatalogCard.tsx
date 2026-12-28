@@ -1,16 +1,17 @@
 import { Users } from 'lucide-react'
 import { PageSection } from '@/components/layout/PageSection'
 import { ActivityIcon, Card } from '@/components/ui'
-import { formatNumber, formatPoints, PROOF_LABELS } from '@/constants/activities'
+import { PROOF_LABELS } from '@/constants/activities'
 import { categoryExamples, findWorkoutCategory } from '@/constants/activityCatalog'
 import { activityTone, CATEGORY_TONE } from '@/lib/categoryTone'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import type { Activity } from '@/types/domain'
+import { formatGain } from '@/lib/format'
+import type { Activity, ChallengeMode } from '@/types/domain'
 import { CatalogRow } from './CatalogRow'
 
 /**
  * Regras de cada linha:
- *   categoria de treino → "Musculação, Crossfit, Funcional... • X1 1x por dia • Foto na hora"
+ *   categoria de treino → "Musculação, Crossfit, Funcional... • 1x por dia no placar • Foto na hora"
  *   Meta de Água        → "1x por dia • 100% da meta de cada um • Sem foto"
  *   atividade antiga    → "1x por dia • Foto na hora • Conta como treino"
  */
@@ -32,10 +33,23 @@ function ActivityRow({ activity }: { activity: Activity }) {
       iconClass={tone.icon}
       name={activity.name}
       details={describeActivity(activity)}
-      points={formatPoints(Number(activity.points))}
+      points={formatGain(Number(activity.points))}
       pointsClass={tone.text}
     />
   )
+}
+
+/** Para onde vão os pontos, em uma ou duas frases. */
+function explainScoring(mode: ChallengeMode, hasCategories: boolean, hasBonus: boolean): string {
+  if (mode === 'teams') {
+    const base =
+      'O placar do casal é a soma dos dois. Cada categoria pontua 1x por dia por pessoa: treinos extras na mesma categoria aparecem no Diário, mas não somam pontos.'
+    return hasBonus ? `${base} O bônus de Treino Junto entra na soma do casal.` : base
+  }
+  const base = hasCategories
+    ? 'No Placar Competitivo, cada categoria pontua 1x por dia por pessoa. Treinos extras na mesma categoria (outra modalidade) somam para a Meta do Casal.'
+    : 'Os pontos das atividades valem para o Placar Competitivo e para a meta do casal.'
+  return hasBonus ? `${base} O bônus de Treino Junto vale só para a meta do casal.` : base
 }
 
 /**
@@ -63,18 +77,14 @@ export function PointsCatalogCard() {
               iconClass="bg-tertiary-container text-tertiary"
               name="Bônus Treino Junto"
               details="1x por dia para o casal • Marque no check-in de treino"
-              points={`+${formatNumber(bonus)} pts`}
+              points={formatGain(bonus)}
               pointsClass="text-tertiary"
             />
           )}
         </ul>
       </Card>
       <p className="px-1 text-body-sm text-on-surface-variant">
-        {hasCategories
-          ? 'No Placar Competitivo, cada categoria pontua 1x por dia por pessoa. Treinos extras na mesma categoria (outra modalidade) somam para a Meta do Casal.'
-          : 'Os pontos das atividades valem para o placar competitivo e para a meta do casal.'}
-        {bonus > 0 && ' O bônus de Treino Junto vale só para a meta do casal.'} Os pontos não mudam depois que o desafio
-        é criado.
+        {explainScoring(challenge.mode, hasCategories, bonus > 0)} Os pontos não mudam depois que o desafio é criado.
       </p>
     </PageSection>
   )

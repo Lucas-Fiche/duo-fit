@@ -25,9 +25,9 @@ export function modalityKey(activityId: string, name: string): string {
   return `${activityId}:${normalizeText(name)}`
 }
 
-/** Resumo do MEU dia: o que já pontuou no X1 e quais modalidades já fiz. */
+/** Resumo do MEU dia: o que já pontuou no placar e quais modalidades já fiz. */
 export type MyDay = {
-  /** Categorias/hábitos com check-in hoje (já pontuaram no X1). */
+  /** Categorias/hábitos com check-in hoje (já pontuaram no placar). */
   scoredActivityIds: Set<string>
   /** Modalidades já registradas hoje (não podem repetir). */
   doneModalities: Set<string>
@@ -52,13 +52,13 @@ export function isChoiceDone(choice: CheckInChoice, day: MyDay): boolean {
 /**
  * Hábitos e atividades antigas valem 1x por dia: depois do check-in, a
  * opção inteira fica "Feito hoje". Categorias nunca ficam bloqueadas (outra
- * modalidade ainda soma para a Meta do Casal).
+ * modalidade ainda vale para a Meta do Casal, para o Treino Junto e para o Diário).
  */
 export function isActivityDone(activity: Activity, day: MyDay): boolean {
   return !isWorkoutCategory(activity) && day.scoredActivityIds.has(activity.id)
 }
 
-/** Este check-in ainda pontua no X1? (1º da categoria no dia). */
-export function scoresInX1(choice: CheckInChoice, day: MyDay): boolean {
+/** Este check-in ainda pontua no placar? (1º da categoria no dia). */
+export function scoresToday(choice: CheckInChoice, day: MyDay): boolean {
   return !day.scoredActivityIds.has(choice.activity.id)
 }

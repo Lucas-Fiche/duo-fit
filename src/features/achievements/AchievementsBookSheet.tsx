@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Mascot } from '@/components/brand/Mascot'
-import { Button, ErrorMessage, ProgressBar, Sheet, Skeleton } from '@/components/ui'
+import { Button, ProgressBar, QueryError, Sheet, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useAchievementBook } from '@/hooks/useAchievements'
 import type { AchievementItem } from '@/lib/achievements'
-import { getErrorMessage } from '@/lib/errors'
 import { firstName } from '@/lib/names'
 import { AchievementCard } from './AchievementCard'
 import { AchievementDetailSheet } from './AchievementDetailSheet'
@@ -15,7 +14,8 @@ import { AchievementDetailSheet } from './AchievementDetailSheet'
  */
 export function AchievementsBookSheet({ onClose }: { onClose: () => void }) {
   const { challenge, partner } = useChallenge()
-  const { data: book, isPending, error } = useAchievementBook()
+  const query = useAchievementBook()
+  const book = query.data
   const [selected, setSelected] = useState<AchievementItem | null>(null)
 
   return (
@@ -32,10 +32,8 @@ export function AchievementsBookSheet({ onClose }: { onClose: () => void }) {
           </Button>
         }
       >
-        {error ? (
-          <ErrorMessage message={getErrorMessage(error)} />
-        ) : isPending ? (
-          <BookSkeleton />
+        {!book ? (
+          query.error ? <QueryError query={query} /> : <BookSkeleton />
         ) : (
           <>
             <div className="flex flex-col gap-2">

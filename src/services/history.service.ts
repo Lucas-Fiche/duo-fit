@@ -1,14 +1,10 @@
-import { todayIn } from '@/lib/dates'
+import { hasEnded } from '@/lib/challengeTiming'
 import { supabase } from '@/lib/supabase'
-import type { ChallengeReward, CoopProgress, MemberWithProfile, ScoreboardEntry, Challenge } from '@/types/domain'
-import { getCoopProgress, getScoreboard } from './scoreboard.service'
+import type { Challenge, ChallengePeople, ChallengeReward } from '@/types/domain'
+import { PEOPLE_SELECT, toChallengePeople } from './challengePeople'
+import { getFinalScores, type FinalScores } from './scoreboard.service'
 
-export type PastChallenge = Challenge & {
-  members: MemberWithProfile[]
-  rewards: ChallengeReward[]
-  scores: ScoreboardEntry[]
-  coop: CoopProgress
-}
+export type PastChallenge = Challenge & ChallengePeople & FinalScores & { rewards: ChallengeReward[] }
 
 /**
  * Desafios que já terminaram (passaram da data final). Os cancelados na
@@ -18,17 +14,18 @@ export type PastChallenge = Challenge & {
 export async function getPastChallenges(): Promise<PastChallenge[]> {
   const { data, error } = await supabase
     .from('challenges')
-    .select('*, members:challenge_members(*, profile:profiles(*)), rewards:challenge_rewards(*)')
+    .select(`*, ${PEOPLE_SELECT}, rewards:challenge_rewards(*)`)
     .eq('status', 'active')
     .order('start_date', { ascending: false })
   if (error) throw error
 
-  const finished = data.filter((challenge) => challenge.end_date < todayIn(challenge.timezone))
+  const finished = data.filter((challenge) => hasEnded(challenge))
 
   return Promise.all(
-    finished.map(async (challenge) => {
-      const [scores, coop] = await Promise.all([getScoreboard(challenge.id), getCoopProgress(challenge.id)])
-      return { ...challenge, scores, coop }
-    }),
+    finished.map(async (challenge) => ({
+      ...challenge,
+      ...toChallengePeople(challenge),
+      ...(await getFinalScores(challenge)),
+    })),
   )
 }

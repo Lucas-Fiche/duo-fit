@@ -4,22 +4,15 @@ import { useAchievementBook } from '@/hooks/useAchievements'
 import { seenAchievementsKey } from '@/lib/accountStorage'
 import { unlockedItems } from '@/lib/achievements'
 import { whenIdle } from '@/lib/idle'
+import { readStorage, writeStorage } from '@/lib/storage'
 
 /** Chaves já comemoradas neste aparelho (null = nunca abriu o Livro aqui). */
 function readSeen(storageKey: string): string[] | null {
+  const raw = readStorage(storageKey)
   try {
-    const raw = localStorage.getItem(storageKey)
     return raw ? (JSON.parse(raw) as string[]) : null
   } catch {
     return null
-  }
-}
-
-function writeSeen(storageKey: string, keys: string[]) {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(keys))
-  } catch {
-    // Modo privado / sem espaço: no pior caso a comemoração aparece de novo.
   }
 }
 
@@ -55,7 +48,7 @@ export function useAchievementCelebration() {
 
   // Guarda no aparelho sempre que a lista de vistas muda.
   useEffect(() => {
-    if (seen) writeSeen(storageKey, [...seen])
+    if (seen) writeStorage(storageKey, JSON.stringify([...seen]))
   }, [seen, storageKey])
 
   const pending = seen ? unlocked.filter((item) => !seen.has(item.definition.key)) : []

@@ -8,8 +8,10 @@ type Props = {
 }
 
 export function CoupleRulesSection({ draft, onChange }: Props) {
+  const isTeams = draft.mode === 'teams'
+
   return (
-    <SetupSection step={4} title="Regras do Casal">
+    <SetupSection step={4} title={isTeams ? 'Regras do Duelo' : 'Regras do Casal'}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
           <span className="font-display text-title-md tracking-tight text-on-surface">Days Off por pessoa</span>
@@ -27,7 +29,9 @@ export function CoupleRulesSection({ draft, onChange }: Props) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
           <span className="font-display text-title-md tracking-tight text-on-surface">Bônus de Treino Junto (pts)</span>
-          <span className="text-body-sm text-on-surface-variant">Soma na meta do casal, 1x por dia.</span>
+          <span className="text-body-sm text-on-surface-variant">
+            Soma {isTeams ? 'no placar' : 'na meta'} do casal, 1x por dia.
+          </span>
         </div>
         <Stepper
           label="bônus de treino junto"

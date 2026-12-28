@@ -1,23 +1,48 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { queryKeys } from '@/lib/queryKeys'
 import { supabase } from '@/lib/supabase'
 import { getCheckInsOfDay } from '@/services/checkins.service'
 import { getNudgesOfDay } from '@/services/nudges.service'
-import { getCoopProgress, getScoreboard } from '@/services/scoreboard.service'
+import { getCoopProgress, getScoreboard, getTeamScoreboard } from '@/services/scoreboard.service'
 import { useChallengeToday } from './useChallengeToday'
 
-/** Placar X1 do desafio atual. */
+// Consultas também usadas para olhar o OUTRO desafio em andamento (Novo Check-in).
+export const scoreboardQuery = (challengeId: string) =>
+  queryOptions({ queryKey: queryKeys.scoreboard(challengeId), queryFn: () => getScoreboard(challengeId) })
+
+export const todayCheckInsQuery = (challengeId: string, today: string) =>
+  queryOptions({
+    queryKey: queryKeys.todayCheckIns(challengeId, today),
+    queryFn: () => getCheckInsOfDay(challengeId, today),
+  })
+
+/** Placar individual do desafio atual (de todos os participantes). */
 export function useScoreboard() {
   const { challenge } = useChallenge()
+  return useQuery(scoreboardQuery(challenge.id))
+}
+
+/** Placar de cada casal (só busca no Duelo entre Casais). */
+export function useTeamScoreboard() {
+  const { challenge, duel } = useChallenge()
   return useQuery({
-    queryKey: queryKeys.scoreboard(challenge.id),
-    queryFn: () => getScoreboard(challenge.id),
+    queryKey: queryKeys.teamScoreboard(challenge.id),
+    queryFn: () => getTeamScoreboard(challenge.id),
+    enabled: duel !== null,
   })
 }
 
-/** Meta cooperativa do desafio atual. */
+/** Placar do meu casal e do adversário. */
+export function useDuelScore() {
+  const { duel } = useChallenge()
+  const query = useTeamScoreboard()
+  const scoreOf = (teamId: string | undefined) => query.data?.find((score) => score.teamId === teamId)
+  return { query, mine: scoreOf(duel?.myTeam.id), rival: scoreOf(duel?.rivalTeam?.id) }
+}
+
+/** Meta cooperativa do desafio atual (não existe no Duelo entre Casais). */
 export function useCoopProgress() {
   const { challenge } = useChallenge()
   return useQuery({
@@ -26,14 +51,10 @@ export function useCoopProgress() {
   })
 }
 
-/** Check-ins de hoje (dos dois). */
+/** Check-ins de hoje de todos os participantes. */
 export function useTodayCheckIns() {
   const { challenge } = useChallenge()
-  const today = useChallengeToday()
-  return useQuery({
-    queryKey: queryKeys.todayCheckIns(challenge.id, today),
-    queryFn: () => getCheckInsOfDay(challenge.id, today),
-  })
+  return useQuery(todayCheckInsQuery(challenge.id, useChallengeToday()))
 }
 
 /** Cutucadas de hoje (enviadas e recebidas). */
@@ -49,8 +70,13 @@ export function useTodayNudges() {
 /** Tempo fora do app a partir do qual recarregamos tudo ao voltar (o Realtime pode ter caído). */
 const RESUME_REFRESH_MS = 30_000
 
+/** Formato do cache de consultas paginadas (Feed). */
+function isPaged(data: unknown): data is { pages: unknown[][] } {
+  return typeof data === 'object' && data !== null && 'pages' in data && Array.isArray(data.pages)
+}
+
 /**
- * Mantém as telas atualizadas ao vivo: quando o parceiro publica um
+ * Mantém as telas atualizadas ao vivo: quando outra pessoa publica um
  * check-in, um Day Off é estornado (UPDATE), alguém reage, chega uma
  * cutucada ou o desafio é cancelado, o Supabase Realtime avisa e
  * recarregamos os dados.
@@ -58,58 +84,54 @@ const RESUME_REFRESH_MS = 30_000
  *  - Reações só mudam o Feed: recarrega só ele.
  *  - Ao voltar ao app depois de 30s fora, recarrega tudo: no celular a
  *    conexão do Realtime costuma cair em segundo plano.
- * Montado uma vez no ChallengeGate (abas + Novo Check-in).
+ * Montado no ChallengeGate, uma vez por desafio em andamento: com dois, o que
+ * não está na tela também fica em dia (o Novo Check-in consulta os dois).
  */
-/** Formato do cache de consultas paginadas (Feed). */
-function isPaged(data: unknown): data is { pages: unknown[][] } {
-  return typeof data === 'object' && data !== null && 'pages' in data && Array.isArray(data.pages)
-}
-
-export function useChallengeRealtime() {
-  const { challenge, me } = useChallenge()
+export function useChallengeRealtime(challengeId: string, userId: string) {
   const queryClient = useQueryClient()
 
   useEffect(() => {
-    const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
-    const refreshFeed = () => queryClient.invalidateQueries({ queryKey: queryKeys.feedAll(challenge.id) })
-    const refreshNudges = () => queryClient.invalidateQueries({ queryKey: queryKeys.nudges(challenge.id) })
-    // O desafio mudou (ex.: o parceiro cancelou): recarrega e os guards levam ao Lobby.
-    const refreshChallenge = () => queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(me.user_id) })
-    // No DELETE só vem a chave da linha; sem user_id, o evento conta como do parceiro.
-    // O check-in removido está em algum dado deste desafio (lista ou páginas do Feed)?
+    const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challengeId) })
+    const refreshFeed = () => queryClient.invalidateQueries({ queryKey: queryKeys.feedAll(challengeId) })
+    const refreshNudges = () => queryClient.invalidateQueries({ queryKey: queryKeys.nudges(challengeId) })
+    // O desafio mudou (ex.: foi cancelado): recarrega e os guards levam ao Lobby.
+    const refreshChallenge = () => queryClient.invalidateQueries({ queryKey: queryKeys.ongoingChallenges(userId) })
+    // O check-in está em algum dado deste desafio (lista ou páginas do Feed)?
     const isCachedCheckIn = (id: string) =>
-      queryClient.getQueriesData({ queryKey: queryKeys.challengeData(challenge.id) }).some(([, data]) => {
+      queryClient.getQueriesData({ queryKey: queryKeys.challengeData(challengeId) }).some(([, data]) => {
         const rows = isPaged(data) ? data.pages.flat() : Array.isArray(data) ? data : []
         return rows.some((row) => typeof row === 'object' && row !== null && 'id' in row && row.id === id)
       })
-    const isMine = (payload: { new: object; old: object }) =>
-      ('user_id' in payload.new ? payload.new.user_id : 'user_id' in payload.old ? payload.old.user_id : null) ===
-      me.user_id
+    // No DELETE a linha vem em `old`, só com a chave; sem user_id, conta como de outra pessoa.
+    const rowOf = (payload: { new: object; old: object }) =>
+      ({ ...payload.old, ...payload.new }) as { id?: string; user_id?: string; check_in_id?: string }
 
     const channel = supabase
-      .channel(`challenge:${challenge.id}`)
+      .channel(`challenge:${challengeId}`)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'check_ins', filter: `challenge_id=eq.${challenge.id}` },
+        { event: '*', schema: 'public', table: 'check_ins', filter: `challenge_id=eq.${challengeId}` },
         (payload) => {
-          if (!isMine(payload)) void refresh()
+          if (rowOf(payload).user_id !== userId) void refresh()
         },
       )
       // Check-in removido: o Realtime não entrega DELETE em inscrição com filtro e,
       // no DELETE, só vem o id. Por isso esta escuta não tem filtro: só recarrega se
       // o id estiver nos dados deste desafio (Feed ou check-ins de hoje).
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'check_ins' }, (payload) => {
-        const id = 'id' in payload.old ? String(payload.old.id) : null
+        const { id } = rowOf(payload)
         if (id && isCachedCheckIn(id)) void refresh()
       })
-      // reactions não tem challenge_id; a RLS já garante que só chegam eventos do meu desafio.
+      // reactions não tem challenge_id, e a RLS deixa chegar as dos meus dois desafios:
+      // só recarrega o Feed que mostra o check-in da reação.
       .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, (payload) => {
-        if (!isMine(payload)) void refreshFeed()
+        const { user_id, check_in_id } = rowOf(payload)
+        if (user_id !== userId && check_in_id && isCachedCheckIn(check_in_id)) void refreshFeed()
       })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${me.user_id}` }, refreshNudges)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${userId}` }, refreshNudges)
       .on(
         'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'challenges', filter: `id=eq.${challenge.id}` },
+        { event: 'UPDATE', schema: 'public', table: 'challenges', filter: `id=eq.${challengeId}` },
         refreshChallenge,
       )
       .subscribe()
@@ -130,5 +152,5 @@ export function useChallengeRealtime() {
       document.removeEventListener('visibilitychange', onVisibilityChange)
       void supabase.removeChannel(channel)
     }
-  }, [challenge.id, me.user_id, queryClient])
+  }, [challengeId, userId, queryClient])
 }

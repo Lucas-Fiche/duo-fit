@@ -2,38 +2,45 @@ import { useReducer } from 'react'
 import {
   defaultCategorySettings,
   settingsToActivities,
-  WORKOUT_CATEGORIES,
   type CategoryKey,
   type CategorySetting,
   type CategorySettings,
 } from '@/constants/activityCatalog'
-import { formatNumber } from '@/constants/activities'
 import { PRESET_REWARDS } from '@/constants/rewards'
-import { DEFAULT_GOAL_INTENSITY, MAX_COOP_GOAL, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
+import { DEFAULT_GOAL_INTENSITY, suggestCoopGoal, type GoalIntensity } from '@/lib/coopGoal'
 import { todayIn } from '@/lib/dates'
-import type { RewardKind, RewardOption } from '@/types/domain'
+import { newTeamDraft } from '@/lib/teamDraft'
+import type { CreateChallengeInput } from '@/services/challenges.service'
+import type { ChallengeMode, RewardKind, RewardOption, TeamInput } from '@/types/domain'
 
-/** Tudo que o casal preenche na tela "Criar Novo Desafio". */
+/** Tudo que se preenche em "Criar Novo Desafio" (nas duas etapas). */
 export type ChallengeDraft = {
+  mode: ChallengeMode
+  /** Meu casal: só vale no Duelo entre Casais. */
+  team: TeamInput
   name: string
   startDate: string
   durationDays: number
   /**
-   * Meta cooperativa: uma intensidade (valor calculado na hora a partir da
-   * duração e do catálogo) ou 'custom' (valor digitado em customCoopGoalInput).
+   * Meta cooperativa (só no Duelo no Casal): uma intensidade (valor calculado na hora a partir da
+   * duração e do catálogo) ou 'custom' (o valor de customCoopGoal).
    */
   coopGoalMode: GoalIntensity | 'custom'
+  /** Meta personalizada já adicionada (tem um card próprio), ou nulo. */
+  customCoopGoal: number | null
   /**
-   * O texto exatamente como foi digitado: "0" ou "999999" continuam no campo
-   * (com o erro embaixo) em vez de virar vazio ou ser cortados sem aviso.
+   * Texto do formulário "Personalizar meta de pontos", ou nulo se fechado. Fica
+   * exatamente como foi digitado: "0" ou "999999" continuam no campo (com o
+   * erro embaixo) em vez de virar vazio ou ser cortados sem aviso.
    */
-  customCoopGoalInput: string
+  goalInput: string | null
   togetherBonusPts: number
   immunityCards: number
   weeklyWeight: boolean
   /** Cards disponíveis nas duas grades (pré-definidos + criados pelo casal). */
   rewardOptions: RewardOption[]
-  x1RewardId: string | null
+  winnerRewardId: string | null
+  /** Só no Duelo no Casal. */
   coopRewardId: string | null
   /** Categorias de treino e hábitos: ligado/desligado e pontos de cada um. */
   categories: CategorySettings
@@ -45,8 +52,8 @@ type Action =
   | { type: 'addCustomReward'; kind: RewardKind; reward: RewardOption }
   | { type: 'setCategory'; key: CategoryKey; setting: CategorySetting }
 
-const REWARD_FIELD: Record<RewardKind, 'x1RewardId' | 'coopRewardId'> = {
-  x1: 'x1RewardId',
+const REWARD_FIELD: Record<RewardKind, 'winnerRewardId' | 'coopRewardId'> = {
+  x1: 'winnerRewardId',
   coop: 'coopRewardId',
 }
 
@@ -76,18 +83,21 @@ function reducer(state: ChallengeDraft, action: Action): ChallengeDraft {
  * rascunho salvo). Antes o nome "Projeto 60 Dias" e os prêmios Sushi/Massagem
  * vinham marcados de fábrica e pareciam dados de um desafio antigo.
  */
-function createInitialDraft(): ChallengeDraft {
+function createInitialDraft(mode: ChallengeMode): ChallengeDraft {
   return {
+    mode,
+    team: newTeamDraft(),
     name: '',
     startDate: todayIn(),
     durationDays: 60,
     coopGoalMode: DEFAULT_GOAL_INTENSITY,
-    customCoopGoalInput: '',
+    customCoopGoal: null,
+    goalInput: null,
     togetherBonusPts: 2,
     immunityCards: 3,
     weeklyWeight: true,
     rewardOptions: PRESET_REWARDS,
-    x1RewardId: null,
+    winnerRewardId: null,
     coopRewardId: null,
     categories: defaultCategorySettings(),
   }
@@ -99,68 +109,47 @@ function createInitialDraft(): ChallengeDraft {
  * personalizado não muda sozinho.
  */
 export function getDraftCoopGoal(draft: ChallengeDraft): number {
-  if (draft.coopGoalMode === 'custom') return parseGoalInput(draft.customCoopGoalInput)
+  if (draft.coopGoalMode === 'custom') return draft.customCoopGoal ?? 0
   return suggestCoopGoal(settingsToActivities(draft.categories), draft.durationDays, draft.coopGoalMode)
 }
 
 /** Número digitado na meta personalizada (inteiro: o banco arredondaria 299,95 → 300). Vazio = 0. */
-function parseGoalInput(text: string): number {
+export function parseGoalInput(text: string): number {
   const value = Number(text.replace(',', '.'))
   return Number.isFinite(value) ? Math.round(value) : 0
 }
 
-/**
- * Erro da meta personalizada. `onSubmit: false` é a checagem ao digitar:
- * campo vazio ainda não é erro (a pessoa pode estar apagando para reescrever).
- */
-export function coopGoalInputError(text: string, { onSubmit }: { onSubmit: boolean }): string | undefined {
-  if (!text.trim()) return onSubmit ? 'Informe a meta de pontos do casal.' : undefined
-  const value = parseGoalInput(text)
-  if (!(value > 0)) return 'A meta precisa ser maior que 0.'
-  if (value > MAX_COOP_GOAL) return `A meta máxima é ${formatNumber(MAX_COOP_GOAL)} pontos.`
-  return undefined
+export function findReward(draft: ChallengeDraft, id: string | null): RewardOption | undefined {
+  return draft.rewardOptions.find((reward) => reward.id === id)
 }
 
-/**
- * Campos com erro mostrado logo embaixo deles, na ordem da tela; "other"
- * (categorias) vai para o rodapé.
- */
-export type DraftField = 'name' | 'startDate' | 'x1Reward' | 'coopGoal' | 'coopReward' | 'other'
-
-export type DraftError = { field: DraftField; message: string }
-
-/** Problemas que impedem criar o desafio, na ordem da tela (vazia = pode criar). */
-export function validateDraft(draft: ChallengeDraft): DraftError[] {
-  const errors: DraftError[] = []
-  const other = (message: string) => errors.push({ field: 'other', message })
-
-  if (!draft.name.trim()) errors.push({ field: 'name', message: 'Dê um nome ao desafio.' })
-  if (!draft.startDate || draft.startDate < todayIn()) {
-    errors.push({ field: 'startDate', message: 'A data de início não pode estar no passado.' })
+/** Converte o formulário (já validado) no que a RPC recebe. */
+export function toCreateInput(draft: ChallengeDraft): CreateChallengeInput {
+  const common = {
+    name: draft.name,
+    startDate: draft.startDate,
+    durationDays: draft.durationDays,
+    togetherBonusPts: draft.togetherBonusPts,
+    immunityCards: draft.immunityCards,
+    weeklyWeight: draft.weeklyWeight,
+    winnerReward: findReward(draft, draft.winnerRewardId)!,
+    activities: settingsToActivities(draft.categories),
   }
-  if (!draft.x1RewardId) errors.push({ field: 'x1Reward', message: 'Escolha o prêmio do vencedor.' })
-  if (draft.coopGoalMode === 'custom') {
-    const message = coopGoalInputError(draft.customCoopGoalInput, { onSubmit: true })
-    if (message) errors.push({ field: 'coopGoal', message })
+  if (draft.mode === 'teams') return { ...common, mode: 'teams', team: draft.team }
+  return {
+    ...common,
+    mode: 'couple',
+    coopGoalPts: getDraftCoopGoal(draft),
+    coopReward: findReward(draft, draft.coopRewardId)!,
   }
-  if (!draft.coopRewardId) errors.push({ field: 'coopReward', message: 'Escolha o prêmio conjunto.' })
-  if (WORKOUT_CATEGORIES.every((category) => !draft.categories[category.key].enabled)) {
-    other('Ative ao menos uma categoria de treino.')
-  }
-  return errors
-}
-
-/** Mensagem de erro de um campo, se houver. */
-export function fieldError(errors: DraftError[], field: DraftField): string | undefined {
-  return errors.find((error) => error.field === field)?.message
 }
 
 /**
  * Estado do formulário de criação com useReducer: todas as regras de
  * alteração ficam no reducer acima, e os componentes só disparam ações.
  */
-export function useChallengeDraft() {
-  const [draft, dispatch] = useReducer(reducer, undefined, createInitialDraft)
+export function useChallengeDraft(initialMode: ChallengeMode) {
+  const [draft, dispatch] = useReducer(reducer, initialMode, createInitialDraft)
 
   return {
     draft,

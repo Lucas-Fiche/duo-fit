@@ -3,14 +3,13 @@ import { Eye, EyeOff } from 'lucide-react'
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, IconButton } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
 import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
+import { formatNumber } from '@/lib/format'
 import type { PartnerColor, WeightLog } from '@/types/domain'
 import { yAxisWidth } from './axisWidth'
 import { ChartTooltip } from './ChartTooltip'
 import { DataTable } from './DataTable'
-
-const HIDDEN = '••,• kg'
+import { formatWeight } from './formatWeight'
 
 type WeightChartProps = {
   logs: WeightLog[]
@@ -26,7 +25,7 @@ export const WeightChart = memo(function WeightChart({ logs, color, hideValues, 
   const first = logs[0]
   const last = logs.at(-1)
   const delta = first && last && logs.length > 1 ? Math.round((last.weight_kg - first.weight_kg) * 10) / 10 : null
-  const formatKg = (value: number) => (hideValues ? HIDDEN : `${formatNumber(value)} kg`)
+  const formatKg = (value: number) => formatWeight(value, hideValues)
 
   // Mesmo domínio do eixo (1 kg de folga). Os rótulos podem ter ",5" quando a
   // faixa é estreita, então o maior possível é o topo menos meio quilo (ex.: "101,5").

@@ -11,13 +11,13 @@ export function myProfileQuery(queryClient: QueryClient, userId: string) {
   return queryOptions({
     queryKey: queryKeys.profile(userId),
     queryFn: () => getProfile(userId),
-    // O desafio atual já traz o meu perfil completo: o Perfil abre na hora
+    // Os desafios em andamento já trazem o meu perfil completo: o Perfil abre na hora
     // com ele e confere no banco em segundo plano, se estiver velho.
     initialData: () =>
       queryClient
-        .getQueryData<ChallengeDetails | null>(queryKeys.currentChallenge(userId))
+        .getQueryData<ChallengeDetails[]>(queryKeys.ongoingChallenges(userId))?.[0]
         ?.members.find((member) => member.user_id === userId)?.profile,
-    initialDataUpdatedAt: () => queryClient.getQueryState(queryKeys.currentChallenge(userId))?.dataUpdatedAt,
+    initialDataUpdatedAt: () => queryClient.getQueryState(queryKeys.ongoingChallenges(userId))?.dataUpdatedAt,
   })
 }
 
@@ -36,8 +36,10 @@ export function useUpdateProfile() {
   const user = useRequiredUser()
   const queryClient = useQueryClient()
   const key = queryKeys.profile(user.id)
+  const mutationKey = ['update-profile', user.id]
 
   return useMutation({
+    mutationKey,
     mutationFn: (patch: ProfilePatch) => updateProfile(user.id, patch),
     onMutate: async (patch) => {
       await queryClient.cancelQueries({ queryKey: key })
@@ -49,9 +51,11 @@ export function useUpdateProfile() {
       if (context?.previous) queryClient.setQueryData(key, context.previous)
     },
     onSettled: () => {
+      // Dois interruptores seguidos: recarrega só no último. Antes, o banco ainda não teria o segundo e ele voltaria.
+      if (queryClient.isMutating({ mutationKey }) > 1) return
       void queryClient.invalidateQueries({ queryKey: key })
-      // O desafio atual traz o perfil dos dois (nome, foto, "permitir cutucadas").
-      void queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(user.id) })
+      // Os desafios em andamento trazem o perfil dos dois (nome, foto, "permitir cutucadas").
+      void queryClient.invalidateQueries({ queryKey: queryKeys.ongoingChallenges(user.id) })
     },
   })
 }
@@ -73,10 +77,21 @@ export function useEditProfile() {
       await updateProfile(user.id, patch)
       // Só apaga a foto antiga depois que a nova já está salva no perfil.
       if (avatarFile) await removeAvatar(previousAvatarUrl).catch(() => undefined)
+      return patch
     },
-    onSuccess: () => {
+    onSuccess: (patch) => {
+      // Nome e foto novos na tela na hora; em seguida o banco confirma.
+      queryClient.setQueryData<Profile>(queryKeys.profile(user.id), (old) => old && { ...old, ...patch })
+      queryClient.setQueryData<ChallengeDetails[]>(queryKeys.ongoingChallenges(user.id), (challenges) =>
+        challenges?.map((challenge) => ({
+          ...challenge,
+          members: challenge.members.map((member) =>
+            member.user_id === user.id ? { ...member, profile: { ...member.profile, ...patch } } : member,
+          ),
+        })),
+      )
       void queryClient.invalidateQueries({ queryKey: queryKeys.profile(user.id) })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.currentChallenge(user.id) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.ongoingChallenges(user.id) })
     },
   })
 }

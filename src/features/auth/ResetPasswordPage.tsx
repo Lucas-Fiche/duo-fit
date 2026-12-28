@@ -20,9 +20,12 @@ const LINK_ERROR_ON_LOAD = /(^|[?&#])error(_code)?=/.test(`${window.location.sea
 /**
  * /redefinir-senha — destino do link de "Esqueci minha senha". O link abre
  * o app com uma sessão de recuperação; aqui a pessoa grava a senha nova.
+ *
+ * Estar logado não basta: sem ter vindo do link, a troca é no Editar perfil,
+ * que pede a senha atual.
  */
 export function ResetPasswordPage() {
-  const { session, isLoading } = useAuth()
+  const { session, isLoading, isPasswordRecovery } = useAuth()
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -57,22 +60,7 @@ export function ResetPasswordPage() {
       <Logo size="lg" className="self-center" />
 
       <Card className="flex flex-col gap-4">
-        {!session ? (
-          <div className="flex flex-col items-center gap-2 py-2 text-center">
-            <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant">
-              <KeyRound className="size-7" aria-hidden />
-            </span>
-            <h1 className="font-display text-headline-md tracking-tight">
-              {LINK_ERROR_ON_LOAD ? 'Este link expirou ou já foi usado' : 'Link de redefinição inválido'}
-            </h1>
-            <p className="text-body-sm text-on-surface-variant">
-              Peça um novo link em “Esqueci minha senha” e abra-o neste mesmo aparelho.
-            </p>
-            <Link to="/login" className={buttonClasses({ variant: 'outline', fullWidth: true, className: 'mt-2' })}>
-              Ir para o login
-            </Link>
-          </div>
-        ) : done ? (
+        {done ? (
           <div className="flex flex-col items-center gap-2 py-2 text-center">
             <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-success-container text-success">
               <CircleCheck className="size-7" aria-hidden />
@@ -82,6 +70,26 @@ export function ResetPasswordPage() {
             <Button fullWidth className="mt-2" onClick={() => navigate('/', { replace: true })}>
               Continuar
             </Button>
+          </div>
+        ) : !session || !(isPasswordRecovery || isSubmitting) ? (
+          <div className="flex flex-col items-center gap-2 py-2 text-center">
+            <span className="mb-1 flex size-14 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant">
+              <KeyRound className="size-7" aria-hidden />
+            </span>
+            <h1 className="font-display text-headline-md tracking-tight">
+              {LINK_ERROR_ON_LOAD ? 'Este link expirou ou já foi usado' : 'Link de redefinição inválido'}
+            </h1>
+            <p className="text-body-sm text-on-surface-variant">
+              {session
+                ? 'Com a conta aberta, troque a senha em Perfil → Editar perfil. Esqueceu a atual? Saia da conta e toque em “Esqueci minha senha”.'
+                : 'Peça um novo link em “Esqueci minha senha” e abra-o neste mesmo aparelho.'}
+            </p>
+            <Link
+              to={session ? '/' : '/login'}
+              className={buttonClasses({ variant: 'outline', fullWidth: true, className: 'mt-2' })}
+            >
+              {session ? 'Voltar para o app' : 'Ir para o login'}
+            </Link>
           </div>
         ) : (
           <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">

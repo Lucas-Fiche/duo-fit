@@ -8,8 +8,11 @@
  */
 export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
+  /** Notificações neste aparelho. */
+  pushDevice: (userId: string) => ['push-device', userId] as const,
   onboarding: (userId: string) => ['onboarding', userId] as const,
-  currentChallenge: (userId: string) => ['current-challenge', userId] as const,
+  /** Desafios em andamento (até um de cada modalidade). */
+  ongoingChallenges: (userId: string) => ['ongoing-challenges', userId] as const,
   challengeHistory: (userId: string) => ['challenge-history', userId] as const,
   challengeResult: (challengeId: string) => ['challenge-result', challengeId] as const,
   unseenResult: (userId: string) => ['unseen-result', userId] as const,
@@ -20,6 +23,7 @@ export const queryKeys = {
 
   challengeData: (challengeId: string) => ['challenge', challengeId] as const,
   scoreboard: (challengeId: string) => ['challenge', challengeId, 'scoreboard'] as const,
+  teamScoreboard: (challengeId: string) => ['challenge', challengeId, 'team-scoreboard'] as const,
   coopProgress: (challengeId: string) => ['challenge', challengeId, 'coop'] as const,
   todayCheckIns: (challengeId: string, date: string) => ['challenge', challengeId, 'today-check-ins', date] as const,
   /** Prefixo de todas as cutucadas: elas só afetam o próprio aviso de cutucada. */

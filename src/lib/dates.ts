@@ -12,7 +12,7 @@ const DEFAULT_TIMEZONE = 'America/Sao_Paulo'
 const isoDateFormatters = new Map<string, Intl.DateTimeFormat>()
 
 /** Instante → YYYY-MM-DD num fuso (o locale en-CA já formata assim). */
-function isoDateIn(date: Date, timezone: string): string {
+export function isoDateIn(date: Date, timezone: string): string {
   let formatter = isoDateFormatters.get(timezone)
   if (!formatter) {
     formatter = new Intl.DateTimeFormat('en-CA', { timeZone: timezone })

@@ -1,36 +1,33 @@
 import { memo } from 'react'
 import { PageSection } from '@/components/layout/PageSection'
-import { Card, ErrorMessage, Skeleton } from '@/components/ui'
-import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
+import { Card, QueryError, Skeleton } from '@/components/ui'
+import { CHART_COLORS } from '@/constants/chartColors'
 import { formatLiters } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useWaterLogs } from '@/hooks/useDiary'
+import { useWaterLogs } from '@/hooks/useEvolution'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { formatWeekdayDay } from '@/lib/dates'
-import { getErrorMessage } from '@/lib/errors'
-import type { MemberWithProfile } from '@/types/domain'
-import { memberName, membersByColor } from './chartMembers'
+import { formatDays } from '@/lib/format'
+import { byColor, personSeries, type ChartSeries } from './chartSeries'
 import { SeriesDot } from './ChartTooltip'
 import { DataTable } from './DataTable'
-import { MemberBarChart } from './MemberBarChart'
+import { SeriesBarChart } from './SeriesBarChart'
 import { summarizeWater, type WaterMemberSummary } from './waterStats'
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-
 /** Total, média e dias de meta de uma pessoa. */
-function MemberWaterTile({ member, summary }: { member: MemberWithProfile; summary: WaterMemberSummary }) {
+function PersonWaterTile({ person, summary }: { person: ChartSeries; summary: WaterMemberSummary }) {
   return (
     <div className="flex flex-col gap-1 rounded-md border-2 border-stroke bg-surface-container-low p-3">
       <span className="inline-flex items-center gap-1.5 font-display text-label-lg font-extrabold text-on-surface">
-        <SeriesDot color={SERIES_COLORS[member.color]} />
-        <span className="truncate">{memberName(member)}</span>
+        <SeriesDot color={person.color} />
+        <span className="truncate">{person.name}</span>
       </span>
       <span className="tabular font-display text-[26px] leading-[30px] font-extrabold tracking-tight text-on-surface">
         {formatLiters(summary.totalMl)}
       </span>
       <span className="tabular text-body-sm text-on-surface-variant">Média {formatLiters(summary.avgMl)}/dia</span>
       <span className="tabular text-body-sm text-on-surface-variant">
-        {plural(summary.goalDays, 'dia', 'dias')} com meta batida
+        {formatDays(summary.goalDays)} com meta batida
       </span>
     </div>
   )
@@ -38,25 +35,27 @@ function MemberWaterTile({ member, summary }: { member: MemberWithProfile; summa
 
 /**
  * "Hidratação no Desafio 💧" (só aparece se o desafio tem Meta de Água):
- * totais lado a lado e barras de litros por dia nos últimos 7 dias.
+ * totais lado a lado e barras de litros por dia nos últimos 7 dias. Só do
+ * meu casal: os litros revelam o peso (35 ml/kg), então o adversário não os vê.
  */
 export const HydrationCard = memo(function HydrationCard() {
-  const { challenge } = useChallenge()
+  const { challenge, me } = useChallenge()
   const timing = useChallengeTiming()
   const waterLogs = useWaterLogs()
-  const members = membersByColor(challenge.members)
+  const people = personSeries(byColor(challenge.members.filter((member) => member.team_id === me.team_id)))
 
-  if (waterLogs.isLoading) return <Skeleton className="h-96 rounded-2xl" />
-  if (waterLogs.error) return <ErrorMessage message={getErrorMessage(waterLogs.error)} />
+  if (!waterLogs.data) {
+    return waterLogs.error ? <QueryError query={waterLogs} /> : <Skeleton className="h-96 rounded-2xl" />
+  }
 
   const { members: summaries, days } = summarizeWater(
-    waterLogs.data ?? [],
-    members.map((member) => member.user_id),
+    waterLogs.data,
+    people.map((person) => person.key),
     { startDate: challenge.start_date, endDate: challenge.end_date, today: timing.today },
   )
   const data = days.map((day) => ({
     label: formatWeekdayDay(day.date),
-    ...Object.fromEntries(members.map((member) => [member.user_id, day.byUser[member.user_id] / 1000])),
+    ...Object.fromEntries(people.map(({ key }) => [key, day.byUser[key] / 1000])),
   }))
   // Teto do eixo: o maior dia arredondado para cima (mínimo 3 L).
   const maxLiters = Math.max(3, ...days.flatMap((day) => Object.values(day.byUser).map((ml) => Math.ceil(ml / 1000))))
@@ -65,17 +64,17 @@ export const HydrationCard = memo(function HydrationCard() {
     <PageSection title="Hidratação no Desafio 💧">
       <Card className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
-          {members.map((member, index) => (
-            <MemberWaterTile key={member.user_id} member={member} summary={summaries[index]} />
+          {people.map((person, index) => (
+            <PersonWaterTile key={person.key} person={person} summary={summaries[index]} />
           ))}
         </div>
 
         {days.length > 0 && (
           <div className="flex flex-col gap-2">
             <span className="font-display text-label-lg font-extrabold text-on-surface">Últimos 7 dias</span>
-            <MemberBarChart
+            <SeriesBarChart
               data={data}
-              members={members}
+              series={people}
               ariaLabel="Gráfico de barras com litros de água por dia de cada um"
               maxBarSize={16}
               barCategoryGap="24%"
@@ -90,10 +89,10 @@ export const HydrationCard = memo(function HydrationCard() {
             />
             <DataTable
               caption="Litros de água por dia"
-              columns={['Dia', ...members.map(memberName)]}
+              columns={['Dia', ...people.map((person) => person.name)]}
               rows={days.map((day) => [
                 formatWeekdayDay(day.date),
-                ...members.map((member) => formatLiters(day.byUser[member.user_id])),
+                ...people.map((person) => formatLiters(day.byUser[person.key])),
               ])}
             />
           </div>

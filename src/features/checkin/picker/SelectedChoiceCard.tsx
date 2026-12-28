@@ -1,9 +1,9 @@
 import { RefreshCw } from 'lucide-react'
 import { ActivityIcon, Button } from '@/components/ui'
-import { formatPoints } from '@/constants/activities'
 import { findModalityIcon, findWorkoutCategory } from '@/constants/activityCatalog'
 import { activityTone, CATEGORY_TONE } from '@/lib/categoryTone'
 import { cn } from '@/lib/cn'
+import { formatGain } from '@/lib/format'
 import { choiceName, type CheckInChoice } from '../selection'
 
 type Props = {
@@ -35,7 +35,7 @@ export function SelectedChoiceCard({ choice, disabled, onChange }: Props) {
         <span className="truncate font-display text-title-md tracking-tight text-on-surface">{choiceName(choice)}</span>
         <span className="text-body-sm text-on-surface-variant">
           {subtitle ? `${subtitle} • ` : ''}
-          <span className={cn('font-bold', tone.text)}>{formatPoints(Number(activity.points))}</span>
+          <span className={cn('font-bold', tone.text)}>{formatGain(Number(activity.points))}</span>
         </span>
       </span>
       <Button

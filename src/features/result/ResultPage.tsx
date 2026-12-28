@@ -1,14 +1,14 @@
 import { ArrowLeft } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { buttonClasses, ErrorMessage, IconButton, Skeleton } from '@/components/ui'
+import { Button, IconButton, QueryError, Skeleton } from '@/components/ui'
 import { useRequiredUser } from '@/contexts/AuthContext'
-import { useChallengeResult } from '@/hooks/useChallengeResult'
-import { getErrorMessage } from '@/lib/errors'
+import { useChallengeResult, useSkipResult } from '@/hooks/useChallengeResult'
+import { getStandings } from '@/lib/standings'
 import { CoopResultCard } from './CoopResultCard'
+import { FinalScoreCard } from './FinalScoreCard'
 import { ResultActions } from './ResultActions'
 import { ResultHero } from './ResultHero'
 import { RetrospectiveCard } from './RetrospectiveCard'
-import { X1ResultCard } from './X1ResultCard'
 
 /**
  * Tela de fim do desafio (/resultado/:challengeId). Aparece sozinha uma vez
@@ -19,7 +19,10 @@ export function ResultPage() {
   const user = useRequiredUser()
   const navigate = useNavigate()
   const location = useLocation()
-  const { data: result, isLoading, error } = useChallengeResult(challengeId)
+  const query = useChallengeResult(challengeId)
+  const result = query.data
+  const skipResult = useSkipResult()
+  const standings = result && getStandings(result, user.id)
 
   // Aberta pelo Histórico? Mostra a seta de voltar para a lista.
   const cameFromHistory = (location.state as { fromHistory?: boolean } | null)?.fromHistory === true
@@ -32,26 +35,28 @@ export function ResultPage() {
         </IconButton>
       )}
 
-      {isLoading ? (
-        <>
-          <Skeleton className="mt-8 h-24 rounded-2xl" />
-          <Skeleton className="h-80 rounded-2xl" />
-          <Skeleton className="h-40 rounded-2xl" />
-        </>
-      ) : error || !result ? (
-        <div className="flex flex-col gap-3 pt-10">
-          <ErrorMessage message={getErrorMessage(error)} />
-          <button type="button" onClick={() => navigate('/')} className={buttonClasses({ variant: 'outline' })}>
-            Ir para o início
-          </button>
-        </div>
+      {!result || !standings ? (
+        query.error ? (
+          <div className="flex flex-col gap-3 pt-10">
+            <QueryError query={query} />
+            <Button variant="ghost" fullWidth onClick={skipResult}>
+              Ir para o início
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Skeleton className="mt-8 h-24 rounded-2xl" />
+            <Skeleton className="h-80 rounded-2xl" />
+            <Skeleton className="h-40 rounded-2xl" />
+          </>
+        )
       ) : (
         <>
           <ResultHero result={result} />
-          <X1ResultCard result={result} userId={user.id} />
-          <CoopResultCard result={result} />
+          <FinalScoreCard result={result} standings={standings} userId={user.id} />
+          {result.coop && <CoopResultCard result={result} coop={result.coop} />}
           <RetrospectiveCard result={result} userId={user.id} />
-          <ResultActions result={result} />
+          <ResultActions result={result} standings={standings} />
         </>
       )}
     </main>

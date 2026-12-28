@@ -6,7 +6,9 @@ import {
   activateDayOff,
   createActivityCheckIn,
   deleteCheckIn,
+  deleteCheckInTwice,
   type ActivityCheckInInput,
+  type SharedIn,
 } from '@/services/checkins.service'
 import { markNudgeSeen, sendNudge } from '@/services/nudges.service'
 import type { CheckIn, FeedItem } from '@/types/domain'
@@ -15,45 +17,56 @@ import type { CheckIn, FeedItem } from '@/types/domain'
  * Depois de publicar: o check-in novo entra na hora no cache de "Hoje" e o
  * resto (placar, meta, Feed, estorno de Day Off…) recarrega em segundo plano.
  * Não esperamos esse recarregamento: a tela fecha assim que o banco confirma.
+ * Publicado nos dois desafios, vale para os dados de cada um.
  */
-function useApplyNewCheckIn() {
-  const { challenge } = useChallenge()
+function useApplyNewCheckIns() {
   const queryClient = useQueryClient()
-  return (checkIn: CheckIn) => {
-    queryClient.setQueryData<CheckIn[]>(queryKeys.todayCheckIns(challenge.id, checkIn.local_date), (current) =>
-      current && !current.some((item) => item.id === checkIn.id) ? [...current, checkIn] : current,
-    )
-    void queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
+  return (checkIns: CheckIn[]) => {
+    for (const checkIn of checkIns) {
+      const key = queryKeys.todayCheckIns(checkIn.challenge_id, checkIn.local_date)
+      queryClient.setQueryData<CheckIn[]>(key, (current) =>
+        current && !current.some((item) => item.id === checkIn.id) ? [...current, checkIn] : current,
+      )
+      void queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(checkIn.challenge_id) })
+    }
   }
 }
 
-type NewActivityCheckIn = Omit<ActivityCheckInInput, 'challengeId' | 'userId'>
+type NewActivityCheckIn = Omit<ActivityCheckInInput, 'challengeId' | 'userId'> & {
+  /** O outro desafio, quando o check-in vale nos dois. */
+  sharedIn: SharedIn | null
+}
 
 export function useCreateCheckIn() {
   const { challenge, me } = useChallenge()
-  const applyNewCheckIn = useApplyNewCheckIn()
+  const applyNewCheckIns = useApplyNewCheckIns()
   return useMutation({
-    mutationFn: (input: NewActivityCheckIn) =>
-      createActivityCheckIn({ ...input, challengeId: challenge.id, userId: me.user_id }),
-    onSuccess: applyNewCheckIn,
+    mutationFn: ({ sharedIn, ...input }: NewActivityCheckIn) =>
+      createActivityCheckIn({ ...input, challengeId: challenge.id, userId: me.user_id }, sharedIn),
+    onSuccess: applyNewCheckIns,
   })
 }
 
 /**
  * Remove um check-in meu. Some na hora do Feed; placar, meta, sequência,
  * Status de Hoje, Evolução e conquistas recarregam (tudo fica sob o
- * prefixo ['challenge', id]). A foto também sai do cache do aparelho.
+ * prefixo ['challenge', id]). A foto também sai do cache do aparelho. Com
+ * `fromBoth`, sai também do outro desafio em que foi publicado.
  */
 export function useDeleteCheckIn() {
-  const { challenge } = useChallenge()
+  const { challenge, other } = useChallenge()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (item: FeedItem) => deleteCheckIn(item.id),
-    onSuccess: (_, item) => {
+    mutationFn: ({ item, fromBoth }: { item: FeedItem; fromBoth: boolean }) =>
+      fromBoth ? deleteCheckInTwice(item.id) : deleteCheckIn(item.id),
+    onSuccess: (_, { item, fromBoth }) => {
       queryClient.setQueriesData<InfiniteData<FeedItem[]>>({ queryKey: queryKeys.feedAll(challenge.id) }, (data) =>
         data ? { ...data, pages: data.pages.map((page) => page.filter((entry) => entry.id !== item.id)) } : data,
       )
       void queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(challenge.id) })
+      if (fromBoth && other) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.challengeData(other.challenge.id) })
+      }
       if (item.photoUrl) void forgetCachedPhoto(item.photoUrl).catch(() => undefined)
     },
   })
@@ -61,10 +74,11 @@ export function useDeleteCheckIn() {
 
 export function useActivateDayOff() {
   const { challenge, me } = useChallenge()
-  const applyNewCheckIn = useApplyNewCheckIn()
+  const applyNewCheckIns = useApplyNewCheckIns()
   return useMutation({
-    mutationFn: (reason: string) => activateDayOff({ challengeId: challenge.id, userId: me.user_id, reason }),
-    onSuccess: applyNewCheckIn,
+    mutationFn: (input: { reason: string; alsoIn: string | null }) =>
+      activateDayOff({ ...input, challengeId: challenge.id, userId: me.user_id }),
+    onSuccess: applyNewCheckIns,
   })
 }
 

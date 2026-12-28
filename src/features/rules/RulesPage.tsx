@@ -1,3 +1,4 @@
+import { ChallengeSwitcher } from '@/components/challenge/ChallengeSwitcher'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { CancelChallengeCard } from './cancel/CancelChallengeCard'
@@ -11,7 +12,7 @@ export function RulesPage() {
 
   return (
     <>
-      <PageHeader eyebrow={challenge.name} title="Regras & Inventário" />
+      <PageHeader eyebrow={challenge.name} title="Regras & Inventário" subtitle={<ChallengeSwitcher />} />
       <main className="flex flex-col gap-7 px-4 pt-1">
         <PrizesCard />
         <ImmunityCardsCard />

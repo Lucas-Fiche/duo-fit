@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react'
 import { waterDraftKey } from '@/lib/accountStorage'
+import { readStorage, removeStorage, writeStorage } from '@/lib/storage'
 
 type StoredDraft = { date: string; ml: number }
 
 /** Lê o rascunho salvo; de outro dia (ou corrompido) vale 0. */
 function readDraft(key: string, today: string): number {
+  const raw = readStorage(key)
+  if (!raw) return 0
   try {
-    const raw = localStorage.getItem(key)
-    if (!raw) return 0
     const draft = JSON.parse(raw) as Partial<StoredDraft>
     return draft.date === today && typeof draft.ml === 'number' && draft.ml >= 0 ? draft.ml : 0
   } catch {
     return 0
   }
+}
+
+/** Apaga o rascunho do dia (depois de publicar). */
+export function clearWaterDraft(challengeId: string, userId: string) {
+  const draftKey = waterDraftKey(challengeId, userId)
+  removeStorage((key) => key === draftKey)
 }
 
 /**
@@ -32,23 +39,15 @@ export function useWaterDraft(challengeId: string, userId: string, today: string
 
   // Só escreve no localStorage (nenhum setState aqui).
   useEffect(() => {
-    try {
-      if (current.ml > 0) localStorage.setItem(key, JSON.stringify(current))
-      else localStorage.removeItem(key)
-    } catch {
-      // Modo privado / sem espaço: segue sem salvar o rascunho.
-    }
+    if (current.ml > 0) writeStorage(key, JSON.stringify(current))
+    else removeStorage((stored) => stored === key)
   }, [key, current])
 
   const setMl = (ml: number) => setDraft({ date: today, ml })
   /** Depois do check-in publicado: limpa o rascunho do dia. */
   const clear = () => {
     setDraft({ date: today, ml: 0 })
-    try {
-      localStorage.removeItem(key)
-    } catch {
-      // ignore
-    }
+    clearWaterDraft(challengeId, userId)
   }
 
   return { ml: current.ml, setMl, clear }

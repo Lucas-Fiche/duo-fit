@@ -2,13 +2,15 @@ import { Check, Trophy } from 'lucide-react'
 import { CoopCelebration } from '@/components/coop/CoopCelebration'
 import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
-import { cardClasses, Skeleton } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
+import { cardClasses, QueryError, Skeleton } from '@/components/ui'
+import { rewardOf } from '@/constants/rewards'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useCoopProgress, useScoreboard } from '@/hooks/useChallengeData'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { getCoopPace } from '@/lib/coopPace'
+import { formatNumber } from '@/lib/format'
 import { CoopPaceBadge } from './CoopPaceBadge'
+import { RewardArt } from '@/components/reward/RewardArt'
 import { PageSection } from '@/components/layout/PageSection'
 import { ShareButton } from '@/features/share/ShareButton'
 import { coopShareContent } from '@/features/share/shareContent'
@@ -17,17 +19,18 @@ import { coopShareContent } from '@/features/share/shareContent'
 const ALMOST_THERE_PERCENT = 80
 
 /** Seção "Meta Cooperativa": soma dos dois + bônus de Treino Junto, rumo ao prêmio. */
-export function CoopGoalCard() {
+export function CoopGoalCard({ goalPts }: { goalPts: number }) {
   const { challenge } = useChallenge()
-  const { data: coop, isLoading } = useCoopProgress()
+  const progress = useCoopProgress()
+  const coop = progress.data
   const { data: scores } = useScoreboard()
   const { today } = useChallengeTiming()
-  const reward = challenge.rewards.find((item) => item.kind === 'coop')
+  const reward = rewardOf(challenge.rewards, 'coop')
 
   const total = coop?.totalPoints ?? 0
   // A meta nunca é 0 (regra do banco): se a consulta vier vazia, usa a do desafio
   // em vez de "comemorar" com 0 pontos.
-  const goal = coop?.goalPoints || challenge.coop_goal_pts
+  const goal = coop?.goalPoints || goalPts
   const reached = goal > 0 && total >= goal
   const percent = goal > 0 ? Math.floor((total / goal) * 100) : 0
   // Reta final: um selo discreto de "quase lá" antes da comemoração dos 100%.
@@ -44,7 +47,7 @@ export function CoopGoalCard() {
     <PageSection
       title="Meta Cooperativa"
       aside={
-        isLoading ? null : (
+        coop && (
           <span className="flex items-center gap-2">
             {almostThere && (
               <span className="inline-flex items-center gap-1 rounded-full border-2 border-tertiary-line bg-tertiary-soft px-2 py-0.5 font-display text-label-sm font-extrabold text-tertiary">
@@ -58,8 +61,10 @@ export function CoopGoalCard() {
     >
       {/* cardClasses (e não <Card>): o <Card> já põe p-4, e aqui o respiro é p-5 como no placar. */}
       <div className={cardClasses({ className: 'flex flex-col gap-3 p-5' })}>
-        {!isLoading && reached && <CoopCelebration rewardTitle={reward?.title} lazy />}
-        {isLoading ? (
+        {reached && <CoopCelebration reward={reward} lazy />}
+        {!coop && progress.error ? (
+          <QueryError query={progress} />
+        ) : !coop ? (
           <>
             <Skeleton className="h-8 w-40" />
             <Skeleton className="h-4" />
@@ -96,7 +101,7 @@ export function CoopGoalCard() {
         )}
 
         {/* Meta batida: o marco do casal vira um card para os Stories. */}
-        {!isLoading && reached && (
+        {reached && (
           <ShareButton
             label="Compartilhar marco"
             content={coopShareContent(reward?.title)}
@@ -110,9 +115,9 @@ export function CoopGoalCard() {
         {reward && !reached && (
           <div className="mt-1 flex items-center justify-between gap-3 border-t-2 border-surface-container-low pt-3">
             <span className="shrink-0 text-body-sm text-on-surface-variant">Prêmio da meta</span>
-            <span className="flex min-w-0 items-center gap-1.5 font-display text-title-md tracking-tight text-on-surface">
-              <span aria-hidden>{reward.emoji}</span>
-              <span className="truncate">{reward.title}</span>
+            <span className="flex min-w-0 items-center gap-2 font-display text-title-md tracking-tight text-on-surface">
+              <span className="min-w-0 text-right text-balance break-words">{reward.title}</span>
+              <RewardArt emoji={reward.emoji} className="-my-1 size-12" />
             </span>
           </div>
         )}

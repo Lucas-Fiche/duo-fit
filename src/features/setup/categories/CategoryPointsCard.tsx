@@ -1,10 +1,10 @@
 import { List } from 'lucide-react'
 import { ActivityIcon, Stepper, Toggle } from '@/components/ui'
-import { formatPoints } from '@/constants/activities'
 import type { CategorySetting } from '@/constants/activityCatalog'
 import { MAX_ACTIVITY_POINTS, MIN_ACTIVITY_POINTS } from '@/lib/activityPoints'
 import { CATEGORY_TONE, type CategoryTone } from '@/lib/categoryTone'
 import { cn } from '@/lib/cn'
+import { formatGain } from '@/lib/format'
 
 type Props = {
   name: string
@@ -86,7 +86,7 @@ export function CategoryPointsCard({ name, icon, subtitle, tone, setting, onChan
             min={MIN_ACTIVITY_POINTS}
             max={MAX_ACTIVITY_POINTS}
             step={0.5}
-            formatValue={formatPoints}
+            formatValue={formatGain}
             valueClassName={styles.text}
             buttonClassName={styles.button}
             onChange={(points) => onChange({ ...setting, points })}

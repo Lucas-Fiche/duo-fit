@@ -8,6 +8,10 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 type PartnerColor = Database['public']['Enums']['partner_color']
+/** Colunas de texto com CHECK no banco (a CLI geraria só `string`). */
+type ChallengeMode = 'couple' | 'teams'
+type TeamColor = 'coral' | 'teal' | 'blue'
+type TeamMascot = 'capivara' | 'lobo-guara' | 'onca-pintada' | 'ariranha'
 
 export type Database = {
   __InternalSupabase: {
@@ -55,7 +59,11 @@ export type Database = {
           start_date: string
           duration_days: number
           end_date: string
-          coop_goal_pts: number
+          /** couple = Duelo no Casal · teams = Duelo entre Casais. */
+          mode: ChallengeMode
+          max_teams: number
+          /** null no Duelo entre Casais (não tem Meta Cooperativa). */
+          coop_goal_pts: number | null
           together_bonus_pts: number
           immunity_cards_per_person: number
           weekly_weight_enabled: boolean
@@ -72,7 +80,9 @@ export type Database = {
           name: string
           start_date: string
           duration_days: number
-          coop_goal_pts: number
+          mode?: ChallengeMode
+          max_teams?: number
+          coop_goal_pts?: number | null
           together_bonus_pts?: number
           immunity_cards_per_person?: number
           weekly_weight_enabled?: boolean
@@ -89,7 +99,9 @@ export type Database = {
           name?: string
           start_date?: string
           duration_days?: number
-          coop_goal_pts?: number
+          mode?: ChallengeMode
+          max_teams?: number
+          coop_goal_pts?: number | null
           together_bonus_pts?: number
           immunity_cards_per_person?: number
           weekly_weight_enabled?: boolean
@@ -115,7 +127,10 @@ export type Database = {
         Row: {
           challenge_id: string
           user_id: string
+          /** Cor da pessoa dentro do casal (única por casal). */
           color: PartnerColor
+          /** Casal no Duelo entre Casais; null no Duelo no Casal. */
+          team_id: string | null
           joined_at: string
           result_seen_at: string | null
         }
@@ -123,6 +138,7 @@ export type Database = {
           challenge_id: string
           user_id: string
           color: PartnerColor
+          team_id?: string | null
           joined_at?: string
           result_seen_at?: string | null
         }
@@ -130,10 +146,18 @@ export type Database = {
           challenge_id?: string
           user_id?: string
           color?: PartnerColor
+          team_id?: string | null
           joined_at?: string
           result_seen_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'challenge_members_team_fkey'
+            columns: ['team_id', 'challenge_id']
+            isOneToOne: false
+            referencedRelation: 'challenge_teams'
+            referencedColumns: ['id', 'challenge_id']
+          },
           {
             foreignKeyName: 'challenge_members_challenge_id_fkey'
             columns: ['challenge_id']
@@ -146,6 +170,46 @@ export type Database = {
             columns: ['user_id']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      /** Os casais de um Duelo entre Casais. Só as RPCs gravam. */
+      challenge_teams: {
+        Row: {
+          id: string
+          challenge_id: string
+          name: string
+          color: TeamColor
+          mascot: TeamMascot
+          /** "Sim" deste casal para cancelar o desafio em andamento. */
+          cancel_requested_at: string | null
+          cancel_requested_by: string | null
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: 'challenge_teams_challenge_id_fkey'
+            columns: ['challenge_id']
+            isOneToOne: false
+            referencedRelation: 'challenges'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      /** Código para completar cada casal (a RLS só mostra o do próprio casal). */
+      team_invites: {
+        Row: { team_id: string; code: string }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: 'team_invites_team_id_fkey'
+            columns: ['team_id']
+            isOneToOne: true
+            referencedRelation: 'challenge_teams'
             referencedColumns: ['id']
           },
         ]
@@ -246,12 +310,14 @@ export type Database = {
           effort: number | null
           caption: string | null
           photo_path: string | null
+          /** Só para gravar; para ler, use check_in_details. */
           water_ml: number | null
           /** Modalidade feita (ex.: "Funcional"); null no Day Off. */
           modality_name: string | null
           source_check_in_id: string | null
-          /** Pontos no X1 (0 se a categoria já pontuou no dia). `points` = Meta do Casal. */
+          /** Pontos no placar (0 se a categoria já pontuou no dia). `points` = Meta Cooperativa. */
           competitive_points: number
+          /** Só para gravar; para ler, use check_in_details. */
           day_off_reason: string | null
           refunded_at: string | null
           created_at: string
@@ -321,6 +387,28 @@ export type Database = {
             columns: ['activity_id']
             isOneToOne: false
             referencedRelation: 'activities'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      /** Litros de água e motivo do Day Off: a RLS só mostra os do próprio casal. */
+      check_in_details: {
+        Row: {
+          check_in_id: string
+          water_ml: number | null
+          day_off_reason: string | null
+          /** O mesmo check-in no outro desafio, se foi publicado nos dois (migration 20261231030000). */
+          twin_check_in_id: string | null
+          twin_challenge_id: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: 'check_in_details_check_in_id_fkey'
+            columns: ['check_in_id']
+            isOneToOne: true
+            referencedRelation: 'check_ins'
             referencedColumns: ['id']
           },
         ]
@@ -536,6 +624,20 @@ export type Database = {
         }
         Returns: Database['public']['Tables']['challenges']['Row']
       }
+      create_teams_challenge: {
+        Args: {
+          p_name: string
+          p_start_date: string
+          p_duration_days: number
+          p_together_bonus_pts: number
+          p_immunity_cards: number
+          p_weekly_weight: boolean
+          p_reward: Json
+          p_activities: Json
+          p_team: Json
+        }
+        Returns: Database['public']['Tables']['challenges']['Row']
+      }
       get_invite_preview: {
         Args: { p_code: string }
         Returns: {
@@ -543,12 +645,16 @@ export type Database = {
           creator_name: string
           start_date: string
           duration_days: number
-          coop_goal_pts: number
+          coop_goal_pts: number | null
           x1_reward_emoji: string | null
           x1_reward_title: string | null
           coop_reward_emoji: string | null
           coop_reward_title: string | null
           is_open: boolean
+          mode: ChallengeMode
+          /** partner = completa um casal · rival = casal adversário. */
+          invite_kind: 'partner' | 'rival'
+          teams: { name: string; color: TeamColor; mascot: TeamMascot; is_yours: boolean; members: string[] }[]
         }[]
       }
       get_invite_status: {
@@ -559,12 +665,26 @@ export type Database = {
         Args: { p_code: string }
         Returns: string
       }
+      join_as_rival_team: {
+        Args: { p_code: string; p_team: Json }
+        Returns: string
+      }
+      /** Sai da sala de espera (quem criou usa cancel_challenge). */
+      leave_challenge: {
+        Args: { p_challenge_id: string }
+        Returns: undefined
+      }
       cancel_challenge: {
         Args: { p_challenge_id: string }
         Returns: undefined
       }
       cancel_active_challenge: {
         Args: { p_challenge_id: string; p_confirmation: string }
+        Returns: undefined
+      }
+      /** Retira o "sim" do meu casal para cancelar (Duelo entre Casais). */
+      withdraw_cancel_request: {
+        Args: { p_challenge_id: string }
         Returns: undefined
       }
       register_push_subscription: {
@@ -588,6 +708,16 @@ export type Database = {
         Args: { p_check_in_id: string }
         Returns: string | null
       }
+      /** Remove dos dois desafios. Devolve os caminhos das fotos a apagar. */
+      delete_check_in_twice: {
+        Args: { p_check_in_id: string }
+        Returns: string[]
+      }
+      /** O mesmo check-in (ou Day Off) em dois desafios: tudo ou nada. */
+      publish_check_in_twice: {
+        Args: { p_main: Json; p_twin: Json }
+        Returns: Database['public']['Tables']['check_ins']['Row'][]
+      }
       get_scoreboard: {
         Args: { p_challenge_id: string }
         Returns: {
@@ -595,7 +725,7 @@ export type Database = {
           display_name: string
           avatar_url: string | null
           color: PartnerColor
-          /** Placar X1 (soma de competitive_points). */
+          /** Placar (soma de competitive_points). */
           points: number
           /** Tudo que a pessoa somou para a Meta do Casal. */
           coop_points: number
@@ -605,6 +735,19 @@ export type Database = {
           trained_today: boolean
           day_off_today: boolean
           last_check_in_at: string | null
+        }[]
+      }
+      /** Placar por casal (Duelo entre Casais). */
+      get_team_scoreboard: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          team_id: string
+          members_points: number
+          together_days: number
+          bonus_points: number
+          total_points: number
+          /** Dias em que os dois do casal treinaram (desempate). */
+          sync_days: number
         }[]
       }
       get_coop_progress: {

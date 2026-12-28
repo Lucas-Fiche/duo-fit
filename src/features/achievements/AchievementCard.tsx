@@ -1,7 +1,7 @@
-import { formatNumber } from '@/constants/activities'
 import { cn } from '@/lib/cn'
 import { formatDayMonth } from '@/lib/dates'
 import type { AchievementItem } from '@/lib/achievements'
+import { formatNumber } from '@/lib/format'
 import { AchievementMedal } from './AchievementMedal'
 import { MEDAL_TONES } from './medalStyles'
 

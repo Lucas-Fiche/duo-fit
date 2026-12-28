@@ -1,9 +1,8 @@
 import { ImageOff } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Skeleton } from '@/components/ui'
+import { useImageLoad } from '@/hooks/useImageLoad'
 import { cn } from '@/lib/cn'
-
-type Status = 'loading' | 'loaded' | 'error'
 
 type FeedPhotoProps = {
   src: string
@@ -24,13 +23,7 @@ type FeedPhotoProps = {
  * não muda de altura e a foto não "pula" na tela.
  */
 export function FeedPhoto({ src, alt, priority = false, badge, className }: FeedPhotoProps) {
-  const [status, setStatus] = useState<Status>('loading')
-
-  // Foto que já estava no cache do navegador pode terminar de carregar antes
-  // do React ligar o onLoad; o ref confere isso logo que a <img> é criada.
-  function checkCached(img: HTMLImageElement | null) {
-    if (img?.complete && img.naturalWidth > 0) setStatus('loaded')
-  }
+  const { status, imgProps } = useImageLoad()
 
   return (
     // Wrapper sem recorte (o selo pode sair da foto); o recorte fica só no quadro da foto.
@@ -45,7 +38,7 @@ export function FeedPhoto({ src, alt, priority = false, badge, className }: Feed
           </div>
         ) : (
           <img
-            ref={checkCached}
+            {...imgProps}
             src={src}
             alt={alt}
             loading={priority ? 'eager' : 'lazy'}
@@ -53,8 +46,6 @@ export function FeedPhoto({ src, alt, priority = false, badge, className }: Feed
             decoding="async"
             // CORS: deixa o service worker guardar a foto no aparelho (ver sw.ts).
             crossOrigin="anonymous"
-            onLoad={() => setStatus('loaded')}
-            onError={() => setStatus('error')}
             className={cn(
               'size-full object-cover transition-opacity duration-200 ease-(--ease-enter) motion-reduce:transition-none',
               status === 'loaded' ? 'opacity-100' : 'opacity-0',

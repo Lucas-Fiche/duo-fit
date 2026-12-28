@@ -4,6 +4,7 @@ import { Mascot } from '@/components/brand/Mascot'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, cardClasses, TextArea } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { formatRemaining } from '@/lib/format'
 
 type Props = {
   cardsLeft: number
@@ -11,6 +12,8 @@ type Props = {
   onReasonChange: (reason: string) => void
   /** Volta para o catálogo de atividades. */
   onCancel: () => void
+  /** "Usar também em…", para quem está em dois desafios. */
+  shareToggle?: ReactNode
 }
 
 /** Item da lista "Como funciona": ícone num círculo colorido + texto. */
@@ -24,7 +27,7 @@ function HowItem({ icon, iconClass, children }: { icon: ReactNode; iconClass: st
 }
 
 /** Modo Day Off (print 3b). */
-export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Props) {
+export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel, shareToggle }: Props) {
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2.5">
@@ -54,11 +57,12 @@ export function DayOffPanel({ cardsLeft, reason, onReasonChange, onCancel }: Pro
           <span className="flex flex-1 flex-col">
             <span className="font-display text-title-md tracking-tight text-on-tertiary-container">Usar Day Off</span>
             <span className="font-display text-label-lg font-extrabold text-tertiary">
-              {`Restam ${cardsLeft} ${cardsLeft === 1 ? 'Day Off disponível' : 'Days Off disponíveis'}`}
+              {formatRemaining(cardsLeft)} {cardsLeft === 1 ? 'Day Off disponível' : 'Days Off disponíveis'}
             </span>
           </span>
           <CircleCheck className="size-6 shrink-0 text-tertiary" aria-hidden />
         </button>
+        {shareToggle}
       </div>
 
       {/* A capivara de folga: deixa claro, de cara, que descansar faz parte. */}

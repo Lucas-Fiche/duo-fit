@@ -1,7 +1,7 @@
 # DuoFit
 
-PWA mobile-first de desafio fitness para **casais**: placar competitivo (X1), meta cooperativa,
-diário de treinos com fotos, Days Off e evolução de peso.
+PWA mobile-first de desafio fitness para **casais**: um contra o outro (placar competitivo + meta cooperativa)
+ou casal contra casal (Duelo entre Casais), com diário de treinos com fotos, Days Off e evolução de peso.
 
 > Regras de negócio detalhadas: [`docs/regras-de-negocio.md`](docs/regras-de-negocio.md)
 > Referência visual (Stitch): [`docs/stitch/`](docs/stitch/). Os HTMLs são de uma versão antiga e
@@ -18,6 +18,12 @@ diário de treinos com fotos, Days Off e evolução de peso.
 | Back-end | Supabase (Postgres, Auth, Storage, Realtime) |
 | PWA | vite-plugin-pwa |
 | Outros | lucide-react (ícones), recharts (gráficos), browser-image-compression |
+
+## Ambientes
+
+O app tem **desenvolvimento** (branch `develop`, projeto Supabase *DuoFit Dev*, etiqueta "DEV") e
+**produção** (branch `main`, projeto Supabase atual). Produção só muda pelo merge na `main`.
+Configuração dos painéis, uso da Supabase CLI e fluxo de release: [`docs/ambientes.md`](docs/ambientes.md).
 
 ## Como rodar
 
@@ -63,17 +69,21 @@ diário de treinos com fotos, Days Off e evolução de peso.
    18. `20261230000000_delete_own_check_in.sql` (remover o próprio check-in de atividade com o desafio em
        andamento, pela RPC `delete_check_in`: ajusta placar, Treino em Casal e Day Off; o DELETE direto
        continua bloqueado)
-   - **Opção A (mais simples):** abra o *SQL Editor* do painel, cole o conteúdo de cada arquivo e execute.
-   - **Opção B (CLI):**
-     ```bash
-     npx supabase login
-     ```
-     ```bash
-     npx supabase link --project-ref <id-do-projeto>
-     ```
-     ```bash
-     npx supabase db push
-     ```
+   19. `20261231000000_couples_duel.sql` (Duelo entre Casais, parte 1: `challenges.mode`, equipes em
+       `challenge_teams`, código de cada casal em `team_invites`, criação, convites, sair e cancelar com o
+       sim dos dois casais; os desafios existentes viram `couple` e não mudam)
+   20. `20261231010000_couples_duel_rules.sql` (Duelo entre Casais, parte 2: `check_in_details` com o que
+       só o casal vê, placar por casal em `get_team_scoreboard`, cutucada, Treino em Casal e avisos só com o par)
+   21. `20261231020000_more_team_mascots.sql` (Duelo entre Casais: aceita onças-pintadas e ariranhas como mascotes)
+   22. `20261231030000_two_challenges.sql` (um desafio de cada modalidade ao mesmo tempo: check-in e Day Off
+       nos dois com `publish_check_in_twice`, remoção nos dois, peso compartilhado e avisos que abrem o desafio certo)
+   23. `20261231040000_security_checks.sql` (conferências de segurança: dono e foto do check-in, fotos só enquanto
+       estão em uso, cutucadas e avisos só com o desafio em andamento, origem da foto de perfil e serviço de push)
+   - **Pela CLI (padrão do projeto):** `npm run db:login`, `npm run db:link -- --project-ref <ref>` e
+     `npm run db:push`. A CLI guarda no banco quais migrations já rodaram e aplica só as que faltam.
+     Passo a passo e comandos de produção em [`docs/ambientes.md`](docs/ambientes.md) (seção F).
+   - **Pelo SQL Editor** (só em emergência): cole cada arquivo, em ordem. Depois registre na CLI com
+     `npx -y supabase@3.8.0 migration repair --status applied <versão> --remote=<ref>`, senão ela tenta aplicar de novo.
 3. **Authentication → URL Configuration:**
    - *Site URL:* `http://localhost:5173` (troque pela URL de produção depois).
    - *Redirect URLs:* adicione `http://localhost:5173/**` (e a URL de produção com `/**`). O `/**` cobre também
@@ -118,8 +128,9 @@ Para testar o fluxo do casal, use duas janelas (uma anônima) com contas diferen
 
 Para não precisar de e-mails reais, rode no SQL Editor do Supabase:
 
-- [`supabase/seed/contas-teste.sql`](supabase/seed/contas-teste.sql): cria `lucas.teste@example.com` e
-  `ana.teste@example.com`, já confirmadas. **Troque a senha na linha marcada antes de rodar.** O repositório
+- [`supabase/seed/contas-teste.sql`](supabase/seed/contas-teste.sql): cria `lucas.teste`, `ana.teste`,
+  `bruno.teste` e `carla.teste` (`@example.com`), já confirmadas. No ambiente de dev, a tela de login pode ter um
+  botão para entrar em cada uma (`docs/ambientes.md`, passo C.3). **Troque a senha na linha marcada antes de rodar.** O repositório
   é público, então não grave a senha no arquivo.
 - [`supabase/seed/resetar-dados-teste.sql`](supabase/seed/resetar-dados-teste.sql): apaga os desafios dessas
   contas para refazer o fluxo do zero. No final dele há o comando (comentado) para apagar as contas antes de
@@ -133,6 +144,9 @@ Para não precisar de e-mails reais, rode no SQL Editor do Supabase:
 | `npm run build` | Checagem de tipos + build de produção (gera o service worker) |
 | `npm run preview` | Serve o build (use para testar a instalação do PWA) |
 | `npm run lint` | Lint com oxlint |
+| `npm run db:status` / `db:push` | Migrations no projeto vinculado (dev); produção só com o comando completo (veja `docs/ambientes.md`) |
+| `npm run db:login` / `db:link` / `db:new` | Supabase CLI (versão fixa 3.8.0, veja `docs/ambientes.md`) |
+| `npm run functions:deploy` | Publica a Edge Function `send-push` no projeto vinculado (dev) |
 
 ### Tipos do banco
 
@@ -161,7 +175,8 @@ estática serve. Usamos a Vercel; o `vercel.json` já configura as rotas da SPA
 6. **Google Cloud → Clientes → DuoFit Web → Origens JavaScript autorizadas:** adicione
    `https://<seu-endereco>`. O URI de redirecionamento (callback do Supabase) não muda.
 
-Cada `git push` na branch de produção gera um deploy novo automaticamente.
+Cada push na `main` gera um deploy de produção; cada push na `develop` atualiza o domínio de dev
+(Preview, com as variáveis do projeto DuoFit Dev e `VITE_APP_ENV=development`). Veja `docs/ambientes.md`.
 
 ## Notificações push
 
@@ -232,12 +247,13 @@ src/
 ├─ lib/                Cliente Supabase, tipos do banco, datas, erros, compressão de imagem
 ├─ constants/          Recompensas, ícones, Categorias e modalidades, conquistas, emojis de reação
 ├─ types/              Tipos de domínio
-├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio atual, eu × parceiro)
+├─ contexts/           AuthContext (sessão) e ChallengeContext (desafio na tela, o outro em andamento, eu, parceiro e os casais do duelo)
 ├─ services/           Funções que conversam com o Supabase (uma por domínio)
 ├─ hooks/              Hooks do React Query que usam os services
 ├─ components/
 │  ├─ ui/              Botões, cards, chips, toggle, stepper, campos…
 │  ├─ layout/          AppShell, BottomNav (+ FAB), PageHeader
+│  ├─ reward/          Imagem do prêmio (RewardArt)
 │  └─ brand/           Logo, mascotes, confete e tela de carregamento (SplashScreen)
 └─ features/           Uma pasta por tela/fluxo (auth, onboarding, lobby, setup, home, diary, achievements, checkin, rules, profile, history, result)
 ```
@@ -254,6 +270,9 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Login e Home vêm no pacote principal. As outras telas são baixadas sob demanda (`lazy` das rotas, em
   `src/app/lazyPages.ts`). As abas e o Novo Check-in são pré-carregados quando o app fica ocioso. A
   compressão de fotos e os gráficos (aba Evolução) também só carregam quando são usados.
+- **Atualizações leves:** React, router, Supabase e React Query ficam num arquivo à parte (`vendor`, em
+  `vite.config.ts`). O nome dele só muda quando uma dessas bibliotecas é atualizada, então uma versão nova
+  do app baixa na abertura só o nosso código (~55 KB em vez de ~220 KB, comprimidos).
 - **Cache local (abre na hora):** os dados das consultas ficam salvos no `localStorage`
   (`src/lib/queryPersistence.ts`, chave `duofit:cache`, validade de 24 h, descartado a cada versão
   publicada). Do 2º acesso em diante, Home, Diário, Evolução e Perfil aparecem na hora com o último dado
@@ -266,7 +285,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - **Abas do Diário montadas:** Feed e Evolução continuam montados ao trocar de aba (a escondida fica
   `inert`, invisível e sem altura). A Evolução é montada com o navegador ocioso e os gráficos entram
   logo após o 1º quadro, com esqueletos do mesmo tamanho no lugar (sem pulo de layout).
-- **Mascotes dos modais:** os mascotes de Cancelar desafio e Editar perfil são pré-carregados quando a
+- **Mascotes dos modais:** o mascote de Cancelar desafio é pré-carregado quando a
   tela abre, para o modal já aparecer com a imagem.
 - **Fotos do Supabase (Feed e perfil):** o service worker guarda cada foto depois da 1ª vez (cache
   `duofit-fotos`, "cache primeiro", até 200 fotos por 30 dias). A chave ignora o `?token=` dos links
@@ -276,7 +295,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   Diário passou de ~3 s (fotos baixadas de novo) para ~0,6 s (nenhum download).
 - **Tamanho dos envios:** fotos de check-in com até 1080px (~200 KB) e de perfil com 256px (~20–60 KB,
   com cache de 1 ano no Storage, já que cada envio tem nome único).
-- **Imagens fixas:** ao abrir as abas, o selo VS e os mascotes da Home e do Diário já começam a baixar
+- **Imagens fixas:** ao abrir as abas, o selo VS e os mascotes da modalidade na tela já começam a baixar
   em paralelo com os dados (`preloadTabImages`), para aparecerem junto com os cards. O Avatar mostra as
   iniciais coloridas enquanto a foto carrega.
 - **Publicar sem espera:** ao publicar um check-in ou Day Off, a tela fecha assim que o banco confirma;
@@ -286,8 +305,9 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   aba não refaz as consultas). O Realtime avisa quando algo muda; eventos causados por mim mesmo são
   ignorados (a mutação já atualizou o cache) e reações recarregam só o Feed. Ao voltar ao app depois de
   30 s em segundo plano, tudo recarrega (no celular o Realtime costuma cair em segundo plano).
-- **Fontes offline:** o service worker guarda as fontes do Google (CSS com "usa o cache e atualiza",
-  arquivos com "cache primeiro" por 1 ano): o app abre com a fonte certa mesmo sem rede.
+- **Fontes no próprio app** (`src/assets/fonts/`): entram no cache do service worker já na 1ª visita. A abertura não
+  depende do servidor do Google e a letra certa aparece mesmo sem rede. Sem `preload`: num 4G lento simulado ele
+  atrasava a primeira pintura em ~0,5 s.
 - **Menos re-renders:** cards do Feed e gráficos da Evolução com `React.memo`, contexto do desafio
   estável e a barra de progresso do Criar Desafio isolada (atualiza no máximo 1x por quadro).
 - Se o código de uma tela não puder ser baixado (sem rede ou versão nova publicada), aparece uma tela
@@ -312,22 +332,21 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Barras de progresso de destaque (Meta Cooperativa, cabo de guerra do Placar e Livro de Conquistas) usam o
   mesmo acabamento 3D: trilha e cores em `src/components/ui/progressStyles.ts` (16px, relevo na base) e o fio
   de brilho no topo em `<ProgressGloss>`. As mini barras dos cards de conquista ficam simples, sem brilho. Os gráficos de barras da Evolução
-  (Consistência Semanal e Hidratação) saem do mesmo `<MemberBarChart>` (grade, eixos, tooltip e barras do casal)
+  (Consistência Semanal e Hidratação) saem do mesmo `<SeriesBarChart>` (grade, eixos, tooltip e barras do casal)
   e usam o mesmo acabamento via `<GlossyBar>` na prop `shape` do recharts
   (`src/features/diary/evolution/GlossyBar.tsx`); as cores dos gráficos (`src/constants/chartColors.ts`) são as
   mesmas das barras da Home.
-- Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações, prêmios e nas falas dos mascotes.
+- Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações e nas falas dos mascotes; prêmios usam as imagens de `src/assets/rewards/` (`<RewardArt>`).
 - Mascotes: a dupla de capivaras (coral e turquesa) em `<Mascot pose="...">`
-  (`src/components/brand/Mascot.tsx`), nos momentos-chave: Login, Sala de espera, faixa "Dupla completa hoje"
-  na Home, Day Off, meta cooperativa batida, Diário vazio, confirmação de cancelar desafio,
-  Editar perfil e Histórico. As imagens ficam em
+  (`src/components/brand/Mascot.tsx`), nos momentos-chave: Login, Sala de espera, Day Off, meta cooperativa batida,
+  Diário vazio, confirmação de cancelar desafio e Histórico. As imagens ficam em
   `src/assets/mascots` como WebP de 400px (~25 KB cada), cortadas sem a borda transparente. Não
   coloque PNGs grandes em `public/`: o PWA guarda todo `.png` de lá no cache offline.
 - Placar da Home: VS dourado (`src/assets/brand/vs-gold.webp`, 192px para 80–96px exibidos, ~11 KB) e as
   capivaras do cabo de guerra (`tug-left.webp` turquesa e `tug-right.webp` coral, 168px para 48–56px, ~8 KB
   cada), com fundo transparente e cortadas sem a borda. Quando a cor cai no outro lado, a imagem é espelhada
   via CSS (sem arquivo extra).
-- Selo 3D "Treino em Casal" no Feed (`src/assets/brand/selo-treino-casal.webp`): recortado com fundo
+- Selo 3D "Treino em Casal" no Feed (`src/assets/brand/selo-treino-casal.webp`, corações e halter em rosa): fundo
   transparente, 348px para até 116px exibidos, ~25 KB.
 - Livro de Conquistas (`src/features/achievements`): ícone do livro em `src/assets/brand/achievements-book.webp`
   (fundo recortado, 144px para 44px exibidos, ~11 KB). As 12 medalhas 3D ficam em `src/assets/achievements/`
@@ -346,7 +365,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 ## Status
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
-- [x] Mascotes nos momentos-chave (Login, Splash, Sala de espera, Home, Day Off, meta batida, Diário vazio, cancelar desafio, Editar perfil, Histórico)
+- [x] Mascotes nos momentos-chave (Login, Splash, Sala de espera, Home, Day Off, meta batida, Diário vazio, cancelar desafio e Histórico)
 - [x] Alterar senha no Editar perfil (confere a senha atual; contas do Google podem criar uma)
 - [x] Redesign visual: todas as telas (design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio, Sala de espera, Login/Cadastro, Entrar no desafio, Lobby e 404)
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera

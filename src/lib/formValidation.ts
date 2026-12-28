@@ -12,7 +12,20 @@ export const MIN_PASSWORD_LENGTH = 8
 // Simples de propósito: algo@algo.dominio. Quem confirma de verdade é o e-mail de confirmação.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
+export const SAME_PASSWORD_MESSAGE = 'A nova senha precisa ser diferente da atual.'
+
 export const PASSWORD_HINT = `Use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`
+
+/** Nome de exibição: o máximo é o mesmo do banco (profiles.display_name). */
+const NAME_MIN = 2
+export const NAME_MAX = 40
+
+export function nameError(name: string): string | undefined {
+  const value = name.trim()
+  if (!value) return 'Informe seu nome.'
+  if (value.length < NAME_MIN) return `Use pelo menos ${NAME_MIN} letras.`
+  return undefined
+}
 
 export function emailError(email: string): string | undefined {
   const value = email.trim()

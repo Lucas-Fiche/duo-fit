@@ -22,5 +22,3 @@ export function useInstallSlide() {
 
   return { scenario, install, isPrompting, copied, copyLink, showLinkField }
 }
-
-export type InstallSlideState = ReturnType<typeof useInstallSlide>

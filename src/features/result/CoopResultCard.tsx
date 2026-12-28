@@ -4,13 +4,14 @@ import { CoopProgressBar } from '@/components/coop/CoopProgressBar'
 import { buildCoopSegments } from '@/components/coop/buildCoopSegments'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card } from '@/components/ui'
-import { formatNumber } from '@/constants/activities'
+import { rewardOf } from '@/constants/rewards'
+import { formatNumber, formatPoints } from '@/lib/format'
 import type { ChallengeResult } from '@/services/result.service'
+import type { CoopProgress } from '@/types/domain'
 
 /** Meta cooperativa: batida ou quanto faltou, com o prêmio do casal. */
-export function CoopResultCard({ result }: { result: ChallengeResult }) {
-  const { coop } = result
-  const reward = result.rewards.find((item) => item.kind === 'coop')
+export function CoopResultCard({ result, coop }: { result: ChallengeResult; coop: CoopProgress }) {
+  const reward = rewardOf(result.rewards, 'coop')
   const reached = coop.totalPoints >= coop.goalPoints
   const missing = coop.goalPoints - coop.totalPoints
 
@@ -28,7 +29,7 @@ export function CoopResultCard({ result }: { result: ChallengeResult }) {
       }
     >
       <Card className="flex flex-col gap-4">
-        {reached && <CoopCelebration rewardTitle={reward?.title} lazy />}
+        {reached && <CoopCelebration reward={reward} lazy />}
         {/* Número grande primeiro, como na Home. */}
         <p className="tabular flex items-baseline gap-1.5 font-display font-extrabold">
           <span className="text-[36px] leading-none text-tertiary">{formatNumber(coop.totalPoints)}</span>
@@ -46,7 +47,7 @@ export function CoopResultCard({ result }: { result: ChallengeResult }) {
           <div className="flex flex-col gap-0.5 border-t-2 border-stroke pt-3">
             <span className="font-display text-title-md tracking-tight text-on-surface">{reward.title}</span>
             <span className="text-body-sm text-on-surface-variant">
-              {`Faltaram ${formatNumber(missing)} pts. Fica de motivação para o próximo!`}
+              {`${missing < 2 ? 'Faltou' : 'Faltaram'} ${formatPoints(missing)}. Fica de motivação para o próximo!`}
             </span>
           </div>
         )}

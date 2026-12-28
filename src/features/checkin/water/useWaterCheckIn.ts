@@ -1,6 +1,6 @@
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
-import { useMyWaterGoal } from '@/hooks/useDiary'
+import { useMyWaterGoal } from '@/hooks/useEvolution'
 import { useWaterDraft } from './useWaterDraft'
 
 /**

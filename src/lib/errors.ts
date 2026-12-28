@@ -1,9 +1,8 @@
 import { AuthError, type PostgrestError } from '@supabase/supabase-js'
-import { MIN_PASSWORD_LENGTH } from './formValidation'
+import { MIN_PASSWORD_LENGTH, SAME_PASSWORD_MESSAGE } from './formValidation'
 
 /** Violações de UNIQUE do schema traduzidas para mensagens amigáveis. */
 const UNIQUE_MESSAGES: Record<string, string> = {
-  check_ins_one_activity_per_day: 'Você já registrou essa atividade hoje.',
   check_ins_one_modality_per_day: 'Você já registrou essa modalidade hoje.',
   activities_one_category_per_challenge: 'Cada categoria só pode aparecer uma vez no desafio.',
   check_ins_one_day_off_per_day: 'Você já usou um Day Off hoje.',
@@ -28,7 +27,7 @@ const AUTH_MESSAGES: Record<string, string> = {
   email_exists: 'Este e-mail já está cadastrado. Tente entrar.',
   email_not_confirmed: 'Confirme seu e-mail pelo link que enviamos antes de entrar.',
   weak_password: `Senha fraca: use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`,
-  same_password: 'A nova senha precisa ser diferente da atual.',
+  same_password: SAME_PASSWORD_MESSAGE,
   reauthentication_needed: 'Por segurança, saia da conta e entre de novo antes de trocar a senha.',
   over_email_send_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
   over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
@@ -43,6 +42,11 @@ export class AppError extends Error {}
 
 function isPostgrestError(error: unknown): error is PostgrestError {
   return typeof error === 'object' && error !== null && 'code' in error && 'details' in error
+}
+
+/** O Supabase recusou o e-mail ou a senha (e não outro problema, como falta de internet). */
+export function isWrongCredentials(error: unknown): boolean {
+  return error instanceof AuthError && error.code === 'invalid_credentials'
 }
 
 /**

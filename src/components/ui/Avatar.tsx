@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { useAvatarSrc } from '@/hooks/useAvatarSrc'
+import { useImageLoad } from '@/hooks/useImageLoad'
 import { cn } from '@/lib/cn'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import { isStoragePhotoSrc } from '@/lib/photoCache'
@@ -70,27 +70,18 @@ export function Avatar({ name, src: storedSrc, color, size = 'md', thickRing, cl
   )
 }
 
-type Status = 'loading' | 'loaded' | 'error'
-
 function AvatarPhoto({ src }: { src: string }) {
-  const [status, setStatus] = useState<Status>('loading')
-
-  // Foto que já estava no cache pode terminar antes de o React ligar o onLoad.
-  function checkCached(img: HTMLImageElement | null) {
-    if (img?.complete && img.naturalWidth > 0) setStatus('loaded')
-  }
+  const { status, imgProps } = useImageLoad()
 
   if (status === 'error') return null
   return (
     <img
-      ref={checkCached}
+      {...imgProps}
       src={src}
       alt=""
       decoding="async"
       // Fotos do nosso Storage vão com CORS para o service worker poder guardá-las.
       crossOrigin={isStoragePhotoSrc(src) ? 'anonymous' : undefined}
-      onLoad={() => setStatus('loaded')}
-      onError={() => setStatus('error')}
       className={cn(
         'absolute inset-0 size-full object-cover transition-opacity duration-200 ease-(--ease-enter) motion-reduce:transition-none',
         status === 'loaded' ? 'opacity-100' : 'opacity-0',

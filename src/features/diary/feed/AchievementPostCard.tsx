@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { BookOpen } from 'lucide-react'
-import { Avatar, Button } from '@/components/ui'
+import { Avatar, AvatarPair, Button } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { AchievementMedal } from '@/features/achievements/AchievementMedal'
 import { MEDAL_TONES } from '@/features/achievements/medalStyles'
@@ -38,17 +38,7 @@ export const AchievementPostCard = memo(function AchievementPostCard({ post, onO
       <header className="flex items-center gap-3">
         {isCouple ? (
           // Os dois avatares sobrepostos: a conquista é do casal.
-          <span className="flex shrink-0 -space-x-3">
-            <Avatar name={me.profile.display_name} src={me.profile.avatar_url} color={me.color} size="sm" />
-            {partner && (
-              <Avatar
-                name={partner.profile.display_name}
-                src={partner.profile.avatar_url}
-                color={partner.color}
-                size="sm"
-              />
-            )}
-          </span>
+          <AvatarPair members={partner ? [me, partner] : [me]} />
         ) : (
           owner && (
             <Avatar name={owner.profile.display_name} src={owner.profile.avatar_url} color={owner.color} size="sm" />

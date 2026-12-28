@@ -1,6 +1,7 @@
 # DuoFit — guia rápido para agentes
 
-PWA mobile-first de desafio fitness para casais: placar competitivo individual + Meta Cooperativa do casal,
+PWA mobile-first de desafio fitness para casais, em duas modalidades: **Duelo no Casal** (placar competitivo individual +
+Meta Cooperativa) e **Duelo entre Casais** (2 × 2, maior soma vence; chave `COUPLES_DUEL_ENABLED`), com
 check-ins com foto, hábitos diários (Água, Dieta), conquistas, feed e push. **Toda a interface é em PT-BR.**
 
 ## Stack real
@@ -24,7 +25,8 @@ npm run preview    # serve o build local
 
 Variáveis (veja `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
 `VITE_VAPID_PUBLIC_KEY` (alias `VT_VAPID_PUBLIC_KEY` na Vercel), `VITE_GOOGLE_CLIENT_ID`.
-Só chaves **públicas** com prefixo `VITE_*`. Migrations em `supabase/migrations/` são aplicadas à mão no SQL Editor.
+`VITE_APP_ENV` (`development` no Preview/dev). Só em dev: `VITE_ENABLE_DEV_LOGIN` e `VITE_DEV_SUPABASE_URL` (contas de teste no login). Só chaves **públicas** com prefixo `VITE_*`.
+Migrations em `supabase/migrations/` são aplicadas pela Supabase CLI (`npm run db:*`), primeiro em dev.
 
 ## Mapa da arquitetura
 
@@ -33,13 +35,13 @@ Só chaves **públicas** com prefixo `VITE_*`. Migrations em `supabase/migration
 | `src/app/` | `router.tsx`, guards (`RequireAuth`, `PublicOnly`, `ChallengeGate`), layout raiz, 404 |
 | `src/features/<tela>/` | telas e componentes por funcionalidade (home, checkin, diary, setup, lobby, profile, onboarding…) |
 | `src/components/ui/` | kit base (Button, Card, Sheet, TextField, ProgressBar, SegmentedControl…) |
-| `src/components/{brand,layout,coop}/` | marca/mascotes, AppShell + navegação, peças da Meta Cooperativa |
+| `src/components/{brand,layout,challenge,coop,duel,reward}/` | marca/mascotes, AppShell + navegação, troca de desafio, imagem do prêmio, peças da Meta Cooperativa e do Duelo entre Casais |
 | `src/hooks/` | hooks de dados (React Query) e de UI |
 | `src/services/` | **única camada que fala com o Supabase** (`*.service.ts`) |
-| `src/lib/` | regras puras e utilitários (datas, timing, coopGoal, formValidation, pwaInstall…) |
+| `src/lib/` | regras puras e utilitários (datas, timing, standings, coopGoal, formValidation, pwaInstall…) |
 | `src/constants/` | catálogo de atividades, água, conquistas, cores de gráfico |
 | `src/contexts/` | `AuthContext`, `ChallengeContext` |
-| `src/assets/` | **todas as imagens WebP** (mascots, brand, achievements, onboarding) |
+| `src/assets/` | **todas as imagens WebP** (mascots, brand, achievements, onboarding, rewards) e as fontes (`fonts/`) |
 | `public/` | só favicon e ícones do PWA |
 | `supabase/` | migrations, Edge Function `send-push`, seeds de teste |
 
@@ -47,16 +49,21 @@ Fluxo de rotas: `/login` → `ChallengeGate` decide entre `/lobby` (sem desafio)
 (aguardando parceiro) e o AppShell (`/`, `/diario`, `/regras`, `/perfil`) + `/check-in`.
 Não existe rota `/admin`.
 
+Cada pessoa pode ter **até um desafio de cada modalidade** ao mesmo tempo. `useChallenge()` devolve o que está na tela e `other`
+(o outro, ou nulo); ações que valem nos dois recarregam o cache dos dois (`docs/decisions/0008-dois-desafios-ao-mesmo-tempo.md`).
+
 ## Travas obrigatórias
 
 1. **Nomenclatura:** na UI o placar individual é **"modo competitivo"** / **"Placar Competitivo"** e o prêmio,
-   **"Prêmio do Vencedor"**. Nunca escreva "X1" em texto visível (o termo só sobrevive em nomes internos de código/banco).
+   **"Prêmio do Vencedor"** (entre casais, **"Placar do Duelo"** e **"Prêmio do Duelo"**). Nunca escreva "X1" em texto visível (o termo só sobrevive em nomes internos de código/banco).
 2. **Gráficos:** sempre recharts. Barras verticais usam `GlossyBar` (`src/features/diary/evolution/GlossyBar.tsx`)
    via `shape`. Barras horizontais da Home usam a trilha + `ProgressGloss`. Não troque de biblioteca.
 3. **Privacidade:** `weight_kg` só o próprio usuário vê; `user_settings.onboarding_completed` é só do dono;
    e-mails nunca aparecem para o parceiro nem no preview de convite; fotos de check-in e de perfil ficam em
    buckets privados com URL assinada. Não crie consulta, RPC ou tela que exponha isso ao parceiro
-   (nem o peso, a data da pesagem ou a semana ignorada no botão roxo da Home).
+   (nem o peso, a data da pesagem ou a semana ignorada no botão roxo da Home). No Duelo entre Casais, litros de água,
+   motivo do Day Off e conquistas são **só do casal**: leia litros e motivo de `check_in_details`, nunca de `check_ins`.
+   **O parceiro é quem tem o mesmo `team_id`**, nunca "o outro membro": use `partner`/`duel` (`ChallengeContext`) e, no banco, `private.partner_of`.
 4. **Senha:** mínimo único em `MIN_PASSWORD_LENGTH` (`src/lib/formValidation.ts`, hoje 8). Nunca repita o número.
 5. **Instalação PWA:** o Safari só é citado quando `isIos` (`src/lib/device.ts`) é verdadeiro.
 6. **Design System:** títulos em Nunito, corpo em DM Sans; cards táteis (`cardClasses`, borda 2px + base 4px);
@@ -72,12 +79,25 @@ Não existe rota `/admin`.
 
 - Componentes pequenos; comentários curtos em PT-BR só onde a lógica é complexa.
 - Imports com alias `@/` → `src/`. `cn()` (`src/lib/cn.ts`) concatena classes, **sem** tailwind-merge.
-- Erros do Supabase viram mensagens PT-BR em `src/lib/errors.ts`.
+- Erros do Supabase viram mensagens PT-BR em `src/lib/errors.ts`; consulta sem dados que falhou usa `<QueryError>` (com "Tentar de novo").
+- Números, pontos e plurais: `src/lib/format.ts` (`formatGain` = "+2 pts", `formatPoints` = "2 pts"). Nome do placar por modalidade: `CHALLENGE_MODES[mode].scoreboard`. `localStorage`: sempre por `src/lib/storage.ts` (nunca derruba a tela).
+  Folha aberta pela URL (`?livro=1`): `useUrlFlag`. Desafio acabou: `hasEnded` (`src/lib/challengeTiming.ts`).
 - Datas do desafio sempre no fuso do desafio (`todayIn`, `src/lib/dates.ts`); nunca `new Date()` cru para "hoje".
 - Novas imagens: WebP em `src/assets/`, com `width`, `height` e `decoding="async"`.
 - Mudança de schema = nova migration datada em `supabase/migrations/` + `src/lib/database.types.ts` + README.
 - Avisos rápidos de sucesso usam `showToast()` (`src/lib/toast.ts`, desenhado no topo pelo `ToastHost`); ações destrutivas
   ficam num menu "⋮" e pedem confirmação em `Sheet`.
+
+## Ambientes e branches
+
+- **`develop`** = desenvolvimento (Preview da Vercel, projeto Supabase *DuoFit Dev*, `VITE_APP_ENV=development`).
+  **`main`** = produção. Todo trabalho vai para a `develop` (ou branch que parte dela). **Nunca** faça push ou merge
+  na `main` sem pedido explícito do dono: produção só muda pelo merge aprovado por ele.
+- Migrations: aplicadas pela Supabase CLI (`npm run db:push` age no projeto vinculado, o dev; produção só com
+  o comando completo `npx -y supabase@3.8.0 db push --remote=<ref>`, feito pelo dono). Na CLI 3, sem `--remote`
+  os comandos de banco miram um stack local (Docker). Nunca rode a CLI contra produção nem `config push`/`db reset --linked`.
+- Em dev o app mostra a etiqueta "DEV" e instala como "DuoFit Dev" (`EnvBadge`, `vite.config.ts`, ícones em
+  `public/icons/dev/`). Guia completo: `docs/ambientes.md`.
 
 ## Versão e changelog
 
@@ -101,6 +121,7 @@ Não existe rota `/admin`.
 | `docs/qa-checklist.md` | antes de cada release ou ao validar uma mudança visual/fluxo |
 | `docs/decisions/` | entender por que algo é assim (ADRs) ou registrar uma decisão nova |
 | `docs/stitch/` | referências visuais originais (parte do conteúdo está desatualizada) |
+| `docs/ambientes.md` | dev × produção, painéis da Vercel/Supabase/Google, Supabase CLI, fluxo de release |
 | `README.md` | setup do Supabase, ordem das migrations, configuração do push e da Vercel |
 
 Em caso de conflito, **o código atual prevalece**: corrija o documento no mesmo commit.

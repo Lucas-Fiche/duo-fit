@@ -1,5 +1,6 @@
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister'
 import { removeOldestQuery, type PersistQueryClientOptions } from '@tanstack/react-query-persist-client'
+import { removeStorage } from './storage'
 
 /**
  * Cache do React Query guardado no aparelho (localStorage).
@@ -53,9 +54,5 @@ export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
 
 /** Apaga o cache guardado no aparelho (ao sair da conta: nada fica para a próxima pessoa). */
 export function clearPersistedCache() {
-  try {
-    getStorage()?.removeItem(STORAGE_KEY)
-  } catch {
-    // Sem acesso ao armazenamento: não havia nada guardado.
-  }
+  removeStorage((key) => key === STORAGE_KEY)
 }

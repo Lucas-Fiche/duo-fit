@@ -1,9 +1,9 @@
 import {
+  ArrowLeft,
   ArrowRight,
   ChevronRight,
   CircleCheck,
   History,
-  LogOut,
   Ticket,
   Trophy,
   X,
@@ -14,19 +14,19 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { SplashScreen } from '@/components/brand/SplashScreen'
 import { Logo } from '@/components/brand/Logo'
 import { FlashMessage } from '@/components/layout/FlashMessage'
-import { Button, Card, cardClasses, TextField } from '@/components/ui'
+import { SignOutButton } from '@/components/layout/SignOutButton'
+import { Button, Card, cardClasses, IconButton, TextField } from '@/components/ui'
+import { CHALLENGE_MODES, creatableModes, freeModes } from '@/constants/challengeModes'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
+import { useOngoingChallenges } from '@/hooks/useChallenges'
 import { cn } from '@/lib/cn'
 import { clearLobbyNotice, readLobbyNotice } from '@/lib/lobbyNotice'
-import {
-  extractCodeFromInviteLink,
-  INVITE_CODE_LENGTH,
-  isValidInviteCode,
-  normalizeInviteCode,
-} from '@/services/challenges.service'
-import { signOut } from '@/services/auth.service'
+import { extractCodeFromInviteLink, INVITE_CODE_MAX, isValidInviteCode, normalizeInviteCode } from '@/lib/inviteCode'
 
-/** Primeira tela após o login, para quem ainda não está em um desafio. */
+/**
+ * Primeira tela após o login, para quem ainda não está em um desafio. Quem já
+ * está em um chega aqui por "Seus desafios", para começar o do outro tipo.
+ */
 export function LobbyPage() {
   const navigate = useNavigate()
   // Aviso deixado por um cancelamento: aparece uma vez e some do storage.
@@ -35,6 +35,9 @@ export function LobbyPage() {
   const [code, setCode] = useState('')
   const [codeFromLink, setCodeFromLink] = useState(false)
   const unseenResult = useUnseenResult()
+  const { data: ongoing = [] } = useOngoingChallenges()
+  const current = ongoing[0]
+  const [missingMode] = freeModes(ongoing)
 
   // Colou o link inteiro? Fica só o código. O resto fica como foi digitado:
   // um caractere inválido vira aviso embaixo do campo, nunca some calado.
@@ -47,8 +50,8 @@ export function LobbyPage() {
   const normalized = normalizeInviteCode(code)
   const codeError = /[^A-Z0-9]/.test(normalized)
     ? 'O código tem só letras e números (ex.: FIT24K).'
-    : normalized.length > INVITE_CODE_LENGTH
-      ? `O código tem ${INVITE_CODE_LENGTH} caracteres.`
+    : normalized.length > INVITE_CODE_MAX
+      ? `O código tem no máximo ${INVITE_CODE_MAX} caracteres.`
       : null
   const codeHelp = codeError ?? (codeFromLink ? 'Usamos o código que estava no link.' : null)
 
@@ -66,14 +69,13 @@ export function LobbyPage() {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 pt-6 pb-10">
       <header className="flex items-center justify-between">
         <Logo />
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          className="inline-flex items-center gap-1 font-display text-label-lg font-extrabold text-on-surface-variant hover:text-primary"
-        >
-          <LogOut className="size-4" aria-hidden />
-          Sair
-        </button>
+        {current ? (
+          <IconButton label="Voltar ao desafio atual" onClick={() => navigate('/')}>
+            <ArrowLeft className="size-5" />
+          </IconButton>
+        ) : (
+          <SignOutButton label="Sair" />
+        )}
       </header>
 
       {/* Aviso de redirecionamento (ex.: abriu uma tela de desafio sem estar em um). */}
@@ -93,23 +95,31 @@ export function LobbyPage() {
       )}
 
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-balance text-on-surface">
-          Bora começar o desafio?
+        <h1 className="font-display text-page-title tracking-tight text-balance text-on-surface">
+          {current ? 'Bora para mais um desafio?' : 'Bora começar o desafio?'}
         </h1>
+        {current && missingMode && (
+          <p className="text-body-md text-on-surface-variant">
+            Você já está em um {CHALLENGE_MODES[current.mode].label}. Aqui você começa um{' '}
+            {CHALLENGE_MODES[missingMode].label}, e os dois seguem ao mesmo tempo.
+          </p>
+        )}
       </div>
 
       {/* Criar desafio (coral) */}
-      <Card className="flex flex-col gap-4">
-        <LobbyCardHeader
-          icon={Trophy}
-          iconClass="bg-coral text-white"
-          title="Criar novo desafio"
-          body="Defina duração, recompensas e o catálogo de pontos. Depois é só mandar o convite para o seu parceiro."
-        />
-        <Button fullWidth onClick={() => navigate('/desafio/novo')} leftIcon={<ArrowRight className="size-4" />}>
-          Criar desafio
-        </Button>
-      </Card>
+      {creatableModes(ongoing).length > 0 && (
+        <Card className="flex flex-col gap-4">
+          <LobbyCardHeader
+            icon={Trophy}
+            iconClass="bg-coral text-white"
+            title="Criar novo desafio"
+            body="Defina duração, recompensas e o catálogo de pontos. Depois é só mandar o convite."
+          />
+          <Button fullWidth onClick={() => navigate('/desafio/novo')} leftIcon={<ArrowRight className="size-4" />}>
+            Criar desafio
+          </Button>
+        </Card>
+      )}
 
       {/* Entrar com código (turquesa) */}
       <Card className="flex flex-col gap-4">
@@ -117,7 +127,7 @@ export function LobbyPage() {
           icon={Ticket}
           iconClass="bg-teal-accent text-white"
           title="Entrar com código de convite"
-          body="Seu parceiro já criou? Digite o código que você recebeu."
+          body="Alguém já criou? Digite o código que você recebeu."
         />
         <form onSubmit={handleJoin} className="flex flex-col gap-1.5">
           <div className="flex items-end gap-2">

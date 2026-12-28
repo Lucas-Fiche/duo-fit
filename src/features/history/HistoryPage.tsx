@@ -2,24 +2,27 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Mascot } from '@/components/brand/Mascot'
 import { BottomNav } from '@/components/layout/BottomNav'
-import { buttonClasses, ErrorMessage, IconButton, Skeleton } from '@/components/ui'
+import { buttonClasses, IconButton, QueryError, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { useRequiredUser } from '@/contexts/AuthContext'
 import { useChallengeHistory } from '@/hooks/useChallengeHistory'
 import { useCurrentChallenge } from '@/hooks/useChallenges'
-import { getErrorMessage } from '@/lib/errors'
+import { getStandings } from '@/lib/standings'
 import { PastChallengeCard } from './PastChallengeCard'
 
 /** Histórico de desafios encerrados (acessível pelo Perfil e pelo Lobby). */
 export function HistoryPage() {
   const navigate = useNavigate()
+  const user = useRequiredUser()
   const location = useLocation()
-  const { data: challenges, isLoading, error } = useChallengeHistory()
+  const history = useChallengeHistory()
+  const challenges = history.data
   // Vindo do Perfil (desafio ativo), mantém a navegação inferior das abas.
   // Vindo do Lobby (sem desafio), as abas não levariam a lugar nenhum.
   const { data: current } = useCurrentChallenge()
   const showNav = current?.status === 'active'
 
-  const isEmpty = !isLoading && !error && challenges?.length === 0
+  const isEmpty = challenges?.length === 0
 
   return (
     <>
@@ -44,7 +47,7 @@ export function HistoryPage() {
           <span className="font-display text-label-sm font-extrabold tracking-wide text-primary uppercase">
             Histórico de desafios
           </span>
-          <h1 className="font-display text-[28px] leading-[34px] font-black tracking-tight text-on-surface">
+          <h1 className="font-display text-page-title tracking-tight text-on-surface">
             Nossas memórias
           </h1>
           {challenges && challenges.length > 0 && (
@@ -67,12 +70,12 @@ export function HistoryPage() {
           )}
         </header>
 
-        {isLoading ? (
-          <Skeleton className="h-72 rounded-2xl" />
-        ) : error ? (
-          <ErrorMessage message={getErrorMessage(error)} />
+        {!challenges ? (
+          history.error ? <QueryError query={history} /> : <Skeleton className="h-72 rounded-2xl" />
         ) : (
-          challenges?.map((challenge) => <PastChallengeCard key={challenge.id} challenge={challenge} />)
+          challenges.map((challenge) => (
+            <PastChallengeCard key={challenge.id} challenge={challenge} standings={getStandings(challenge, user.id)} />
+          ))
         )}
       </main>
       {showNav && <BottomNav />}

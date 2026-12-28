@@ -3,14 +3,18 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { clearAccountStorage } from '@/lib/accountStorage'
 import { clearLocalOnboarding } from '@/lib/onboardingStorage'
+import { clearPhotoCache } from '@/lib/photoCache'
 import { clearPersistedCache } from '@/lib/queryPersistence'
 import { supabase } from '@/lib/supabase'
+import { clearSignedUrls } from '@/services/storage.service'
 
 type AuthContextValue = {
   session: Session | null
   user: User | null
   /** true até sabermos se existe sessão salva (evita "piscar" a tela de login). */
   isLoading: boolean
+  /** O app foi aberto pelo link de "Esqueci minha senha" (e a senha ainda não foi trocada). */
+  isPasswordRecovery: boolean
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -19,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState<Session | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
 
   useEffect(() => {
     // 1. Sessão já salva no navegador (localStorage).
@@ -33,13 +38,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
       setIsLoading(false)
-      // Ao sair, limpa todo o cache (na memória e o guardado no aparelho)
-      // para não vazar dados para outra conta.
+      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true)
+      if (event === 'USER_UPDATED' || event === 'SIGNED_OUT') setIsPasswordRecovery(false)
+      // Ao sair (pelo botão ou porque a sessão venceu), limpa tudo o que era da
+      // conta, na memória e no aparelho, para não vazar para outra pessoa.
       if (event === 'SIGNED_OUT') {
         queryClient.clear()
         clearPersistedCache()
         clearLocalOnboarding()
         clearAccountStorage()
+        clearSignedUrls()
+        void clearPhotoCache().catch(() => {})
       }
     })
 
@@ -47,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient])
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, isLoading }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, isLoading, isPasswordRecovery }}>
+      {children}
+    </AuthContext.Provider>
   )
 }
 

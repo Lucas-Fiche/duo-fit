@@ -1,65 +1,56 @@
 import { todayIn } from '@/lib/dates'
 import { supabase } from '@/lib/supabase'
-import type { ActivityDraft, Challenge, ChallengeDetails, RewardOption } from '@/types/domain'
+import type { ActivityDraft, Challenge, ChallengeDetails, RewardOption, TeamInput } from '@/types/domain'
+import { PEOPLE_SELECT, toChallengePeople, toTeamJson } from './challengePeople'
 
 /**
- * Busca o desafio em andamento do usuário logado (aguardando parceiro ou
- * ativo), com membros, recompensas e catálogo. A RLS garante que só voltam
- * desafios dos quais o usuário participa.
+ * Busca os desafios em andamento do usuário logado (na sala de espera ou
+ * ativos; até um de cada modalidade, o mais novo primeiro), com pessoas, casais,
+ * recompensas e catálogo. A RLS garante que só voltam desafios dos quais ele participa.
  */
-export async function getCurrentChallenge(): Promise<ChallengeDetails | null> {
+export async function getOngoingChallenges(): Promise<ChallengeDetails[]> {
   const { data, error } = await supabase
     .from('challenges')
-    .select(
-      `*,
-       members:challenge_members(*, profile:profiles(*)),
-       rewards:challenge_rewards(*),
-       activities(*)`,
-    )
+    .select(`*, ${PEOPLE_SELECT}, rewards:challenge_rewards(*), activities(*)`)
     .in('status', ['waiting', 'active'])
     .order('created_at', { ascending: false })
     .order('position', { referencedTable: 'activities' })
-    .order('joined_at', { referencedTable: 'challenge_members' })
 
   if (error) throw error
 
   // Desafio que já passou da data final não está mais "em andamento".
-  const ongoing = data.find((challenge) => challenge.end_date >= todayIn(challenge.timezone))
-  return ongoing ?? null
+  return data
+    .filter((challenge) => challenge.end_date >= todayIn(challenge.timezone))
+    .map((challenge) => ({ ...challenge, ...toChallengePeople(challenge) }))
 }
 
-/** Dados preenchidos na tela "Criar Novo Desafio". */
+/** Dados preenchidos em "Criar Novo Desafio". O prêmio de quem vence existe nas duas modalidades. */
 export type CreateChallengeInput = {
   name: string
   startDate: string
   durationDays: number
-  coopGoalPts: number
   togetherBonusPts: number
   immunityCards: number
   weeklyWeight: boolean
-  x1Reward: RewardOption
-  coopReward: RewardOption
+  winnerReward: RewardOption
   activities: ActivityDraft[]
-}
+} & ({ mode: 'couple'; coopGoalPts: number; coopReward: RewardOption } | { mode: 'teams'; team: TeamInput })
 
-/** Cria desafio + membro + recompensas + catálogo numa transação (RPC). */
+const toRewardJson = (reward: RewardOption) => ({
+  emoji: reward.emoji,
+  title: reward.title,
+  is_custom: reward.isCustom,
+})
+
+/** Cria desafio + membro (e casal) + recompensas + catálogo numa transação só (RPC). */
 export async function createChallenge(input: CreateChallengeInput): Promise<Challenge> {
-  const toRewardJson = (reward: RewardOption) => ({
-    emoji: reward.emoji,
-    title: reward.title,
-    is_custom: reward.isCustom,
-  })
-
-  const { data, error } = await supabase.rpc('create_challenge', {
+  const common = {
     p_name: input.name.trim(),
     p_start_date: input.startDate,
     p_duration_days: input.durationDays,
-    p_coop_goal_pts: input.coopGoalPts,
     p_together_bonus_pts: input.togetherBonusPts,
     p_immunity_cards: input.immunityCards,
     p_weekly_weight: input.weeklyWeight,
-    p_x1_reward: toRewardJson(input.x1Reward),
-    p_coop_reward: toRewardJson(input.coopReward),
     p_activities: input.activities.map((activity) => ({
       category_key: activity.categoryKey,
       name: activity.name,
@@ -68,98 +59,30 @@ export async function createChallenge(input: CreateChallengeInput): Promise<Chal
       proof: activity.proof,
       counts_as_workout: activity.countsAsWorkout,
     })),
-  })
+  }
+  const winnerReward = toRewardJson(input.winnerReward)
+
+  const { data, error } =
+    input.mode === 'teams'
+      ? await supabase.rpc('create_teams_challenge', {
+          ...common,
+          p_reward: winnerReward,
+          p_team: toTeamJson(input.team),
+        })
+      : await supabase.rpc('create_challenge', {
+          ...common,
+          p_coop_goal_pts: input.coopGoalPts,
+          p_x1_reward: winnerReward,
+          p_coop_reward: toRewardJson(input.coopReward),
+        })
   if (error) throw error
   return data
 }
 
-/** Tamanho dos códigos gerados pelo banco (generate_invite_code). */
-export const INVITE_CODE_LENGTH = 6
-
-/**
- * Ajuste leve do que a pessoa digitou: "#abc123 " → "ABC123". Só tira o "#"
- * do começo, os espaços das pontas e põe em maiúsculas. Nada do meio é
- * apagado, para que um caractere errado vire aviso e não suma em silêncio.
- */
-export function normalizeInviteCode(code: string): string {
-  return code.trim().replace(/^#/, '').toUpperCase()
-}
-
-/** Código no formato gerado pelo banco: exatamente 6 letras ou números. */
-export function isValidInviteCode(code: string): boolean {
-  return new RegExp(`^[A-Z0-9]{${INVITE_CODE_LENGTH}}$`).test(normalizeInviteCode(code))
-}
-
-/** Se o texto colado for um link de convite (".../convite/FIT24K"), devolve o código dele. */
-export function extractCodeFromInviteLink(text: string): string | null {
-  const match = text.trim().match(/\/convite\/([^?#\s]+)/i)
-  if (!match) return null
-  try {
-    return normalizeInviteCode(decodeURIComponent(match[1]))
-  } catch {
-    return normalizeInviteCode(match[1]) // "%" solto no link: usa como veio
-  }
-}
-
-type PreviewReward = { emoji: string; title: string }
-
-export type InvitePreview = {
-  challengeName: string
-  /** Só o primeiro nome de quem criou. */
-  creatorName: string
-  startDate: string
-  durationDays: number
-  /** null = banco ainda sem a migration da prévia completa (20261228). */
-  coopGoalPts: number | null
-  x1Reward: PreviewReward | null
-  coopReward: PreviewReward | null
-  isOpen: boolean
-}
-
-function previewReward(emoji: string | null | undefined, title: string | null | undefined): PreviewReward | null {
-  return emoji && title ? { emoji, title } : null
-}
-
-/**
- * Prévia do convite antes de entrar (só metadados do desafio). `null` = código
- * inválido ou convite que não está mais aberto (migration 20261229).
- */
-export async function getInvitePreview(code: string): Promise<InvitePreview | null> {
-  const { data, error } = await supabase.rpc('get_invite_preview', { p_code: normalizeInviteCode(code) })
+/** Sai da sala de espera de um desafio em que entrei por convite. */
+export async function leaveChallenge(challengeId: string): Promise<void> {
+  const { error } = await supabase.rpc('leave_challenge', { p_challenge_id: challengeId })
   if (error) throw error
-  const row = data[0]
-  if (!row) return null
-  return {
-    challengeName: row.challenge_name,
-    // Banco antigo devolvia o nome completo: mostra só o primeiro, igual à função nova.
-    creatorName: row.creator_name.trim().split(/\s+/)[0],
-    startDate: row.start_date,
-    durationDays: row.duration_days,
-    // Colunas da migration 20261228: ausentes num banco ainda não migrado (a tela só as omite).
-    coopGoalPts: row.coop_goal_pts ?? null,
-    x1Reward: previewReward(row.x1_reward_emoji, row.x1_reward_title),
-    coopReward: previewReward(row.coop_reward_emoji, row.coop_reward_title),
-    isOpen: row.is_open,
-  }
-}
-
-/**
- * Situação do convite. Funciona sem login (tela de login aberta por um link
- * de convite) e não revela nada além disso.
- */
-export type InviteStatus = 'open' | 'full' | 'cancelled' | 'ended' | 'invalid'
-
-export async function getInviteStatus(code: string): Promise<InviteStatus> {
-  const { data, error } = await supabase.rpc('get_invite_status', { p_code: normalizeInviteCode(code) })
-  if (error) throw error
-  return data as InviteStatus
-}
-
-/** Entra no desafio pelo código. Retorna o id do desafio. */
-export async function joinChallenge(code: string): Promise<string> {
-  const { data, error } = await supabase.rpc('join_challenge', { p_code: normalizeInviteCode(code) })
-  if (error) throw error
-  return data
 }
 
 /** Cancela um desafio que ainda está na sala de espera. */
@@ -169,8 +92,9 @@ export async function cancelChallenge(challengeId: string): Promise<void> {
 }
 
 /**
- * Cancela o desafio em andamento (qualquer um dos dois pode). O banco
- * confere de novo o texto "cancelar desafio" e avisa o parceiro por push.
+ * Cancela o desafio em andamento (qualquer um pode). O banco confere de novo o
+ * texto "cancelar desafio" e avisa os outros por push. No Duelo entre Casais,
+ * registra o "sim" do meu casal: só cancela quando os dois casais aceitam.
  */
 export async function cancelActiveChallenge({
   challengeId,
@@ -186,7 +110,8 @@ export async function cancelActiveChallenge({
   if (error) throw error
 }
 
-/** Link que o parceiro abre para entrar no desafio. */
-export function buildInviteLink(code: string): string {
-  return `${window.location.origin}/convite/${code}`
+/** Retira o "sim" do meu casal para cancelar (Duelo entre Casais). */
+export async function withdrawCancelRequest(challengeId: string): Promise<void> {
+  const { error } = await supabase.rpc('withdraw_cancel_request', { p_challenge_id: challengeId })
+  if (error) throw error
 }

@@ -38,5 +38,5 @@ export function summarizeWater(logs: WaterLog[], userIds: string[], { startDate,
     return { date, byUser }
   })
 
-  return { members, days, daysElapsed }
+  return { members, days }
 }

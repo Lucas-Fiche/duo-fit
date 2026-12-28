@@ -1,97 +1,70 @@
-import { Camera } from 'lucide-react'
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Mascot } from '@/components/brand/Mascot'
-import { Avatar, Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
-import { useEditProfile } from '@/hooks/useProfile'
-import { getErrorMessage } from '@/lib/errors'
+import { useState } from 'react'
+import { Button, Sheet } from '@/components/ui'
 import type { PartnerColor, Profile } from '@/types/domain'
-import { ChangePasswordSection } from './ChangePasswordSection'
-import { WaterGoalSection } from './WaterGoalSection'
+import { ChangePasswordForm } from './ChangePasswordForm'
+import { EditProfileForm } from './EditProfileForm'
+import { useChangePassword } from './useChangePassword'
+import { useEditProfileForm } from './useEditProfileForm'
 
-type EditProfileSheetProps = { profile: Profile; color: PartnerColor; onClose: () => void }
+type Props = { profile: Profile; color: PartnerColor; onClose: () => void }
 
-/** Modal "Editar perfil": nome e foto e, em seções à parte, a Meta de Hidratação e a senha. */
-export function EditProfileSheet({ profile, color, onClose }: EditProfileSheetProps) {
-  const [name, setName] = useState(profile.display_name)
-  const [file, setFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const previewRef = useRef<string | null>(null)
-  const editProfile = useEditProfile()
+const PROFILE_FORM_ID = 'edit-profile-form'
+const PASSWORD_FORM_ID = 'change-password-form'
 
-  const trimmed = name.trim()
-  const nameError = trimmed.length < 2 ? 'Use pelo menos 2 letras' : trimmed.length > 40 ? 'Máximo de 40 letras' : null
+/** Modal "Editar Perfil", em duas telas: nome e foto, e a sub-tela da senha. */
+export function EditProfileSheet({ profile, color, onClose }: Props) {
+  const [view, setView] = useState<'profile' | 'password'>('profile')
+  const profileForm = useEditProfileForm(profile, onClose)
+  const passwordForm = useChangePassword({ onSaved: () => setView('profile') })
 
-  // Libera a URL da prévia ao fechar a folha.
-  useEffect(
-    () => () => {
-      if (previewRef.current) URL.revokeObjectURL(previewRef.current)
-    },
-    [],
-  )
-
-  function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const selected = event.target.files?.[0]
-    if (!selected) return
-    if (previewRef.current) URL.revokeObjectURL(previewRef.current)
-    previewRef.current = URL.createObjectURL(selected)
-    setPreviewUrl(previewRef.current)
-    setFile(selected)
-  }
-
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    if (nameError) return
-    editProfile.mutate(
-      { displayName: trimmed, avatarFile: file, previousAvatarUrl: profile.avatar_url },
-      { onSuccess: onClose },
+  if (view === 'password') {
+    return (
+      <Sheet
+        title={passwordForm.hasPassword ? 'Alterar senha' : 'Criar uma senha'}
+        variant="center"
+        titleBar
+        onBack={() => {
+          // A senha digitada não fica guardada ao sair da tela.
+          passwordForm.reset()
+          setView('profile')
+        }}
+        onClose={onClose}
+        footer={
+          <Button type="submit" form={PASSWORD_FORM_ID} fullWidth isLoading={passwordForm.isPending}>
+            {passwordForm.hasPassword ? 'Atualizar senha' : 'Criar senha'}
+          </Button>
+        }
+      >
+        <ChangePasswordForm id={PASSWORD_FORM_ID} form={passwordForm} />
+      </Sheet>
     )
   }
 
+  // Mesmo <Sheet> nas duas telas (mesma posição): o modal troca o conteúdo sem fechar e abrir de novo.
   return (
     <Sheet
-      hero={<Mascot pose="edit-profile" className="w-36" />}
       title="Editar Perfil"
-      description="Deixe seu perfil com a sua cara!"
-      onClose={onClose}
       variant="center"
-    >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <label className="flex cursor-pointer flex-col items-center gap-2 self-center">
-          <span className="relative">
-            <Avatar
-              name={trimmed || profile.display_name}
-              src={previewUrl ?? profile.avatar_url}
-              color={color}
-              size="xl"
-            />
-            <span className="absolute right-0 bottom-0 flex size-9 items-center justify-center rounded-full border-4 border-white bg-coral text-white">
-              <Camera className="size-4" aria-hidden />
-            </span>
-          </span>
-          <span className="font-display text-label-lg font-extrabold text-primary">Trocar foto</span>
-          <input type="file" accept="image/*" className="sr-only" onChange={handleFile} />
-        </label>
-
-        <TextField
-          label="Nome de exibição"
-          value={name}
-          maxLength={40}
-          autoComplete="nickname"
-          onChange={(event) => setName(event.target.value)}
-          error={nameError ?? undefined}
-        />
-
-        <ErrorMessage message={editProfile.error ? getErrorMessage(editProfile.error) : null} />
-
-        {/* Logo abaixo do nome e sem "Cancelar": o "X" do modal já fecha. */}
-        <Button type="submit" fullWidth isLoading={editProfile.isPending} disabled={Boolean(nameError)}>
+      titleBar
+      onClose={onClose}
+      footer={
+        <Button
+          type="submit"
+          form={PROFILE_FORM_ID}
+          fullWidth
+          isLoading={profileForm.isPending}
+          disabled={!profileForm.canSave}
+        >
           Salvar alterações
         </Button>
-      </form>
-
-      {/* Fora do form acima: a meta vem da pesagem e a senha tem o próprio formulário. */}
-      <WaterGoalSection />
-      <ChangePasswordSection />
+      }
+    >
+      <EditProfileForm
+        id={PROFILE_FORM_ID}
+        form={profileForm}
+        color={color}
+        onOpenPassword={() => setView('password')}
+      />
     </Sheet>
   )
 }
