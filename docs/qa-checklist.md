@@ -75,6 +75,8 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Alterar senha: voltar e "X" limpam os campos; erros embaixo de cada campo (atual errada, menos de 8, confirmação diferente, igual à atual);
   errar a atual não desloga; ao trocar, o aviso aparece por cima do modal. Conta só do Google vê "Criar uma senha".
 - [ ] "Metas pessoais" no Perfil: sem o peso da semana pede a pesagem; com ele mostra a meta e "Editar peso". Some sem a Meta de Água no desafio.
+- [ ] Acesso rápido (só dev): os quatro perfis entram, senha errada mostra o erro no bloco e trocar de conta não traz dados da anterior.
+  No build de produção, `grep -rE "Acesso rápido|teste@example" dist` não encontra nada.
 - [ ] Nenhum texto visível com "X1".
 - [ ] Perfil → "Versões e novidades" com o selo da versão de `package.json`; o modal lista as versões
   agrupadas (Novidades/Melhorias/Correções, sem pílula por item), marca a atual com "• Atual" e mostra a data local certa.

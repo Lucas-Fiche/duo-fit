@@ -19,6 +19,14 @@ export default defineConfig(({ mode }) => {
   // ícones com a etiqueta "DEV" e barra dourada, para nunca confundir com produção.
   // Sem a variável, o build é de produção.
   const isDevEnv = env.VITE_APP_ENV === 'development'
+  // Acesso rápido às contas de teste no login. As três travas valem juntas: ambiente de
+  // testes, chave ligada e Supabase igual ao de dev informado. É decidido aqui, e não no
+  // app, para o build de produção nem gerar o arquivo com as contas.
+  const devLogin =
+    isDevEnv &&
+    env.VITE_ENABLE_DEV_LOGIN === 'true' &&
+    Boolean(env.VITE_DEV_SUPABASE_URL) &&
+    env.VITE_DEV_SUPABASE_URL === env.VITE_SUPABASE_URL
   const icons = isDevEnv ? '/icons/dev' : '/icons'
   const themeColor = isDevEnv ? '#F2A900' : '#F7F8FA'
 
@@ -28,6 +36,7 @@ export default defineConfig(({ mode }) => {
       // Muda a cada build: o cache de dados guardado no aparelho é descartado quando sai uma versão nova.
       __BUILD_ID__: JSON.stringify(Date.now().toString(36)),
       __APP_VERSION__: JSON.stringify(version),
+      __DEV_LOGIN__: JSON.stringify(devLogin),
     },
     plugins: [
       react(),

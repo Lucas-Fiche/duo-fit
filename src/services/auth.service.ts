@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js'
-import { AppError } from '@/lib/errors'
+import { AppError, isWrongCredentials } from '@/lib/errors'
 import { createIsolatedClient, supabase } from '@/lib/supabase'
 import { unregisterDeviceOnSignOut } from './push.service'
 
@@ -83,7 +83,7 @@ export class WrongPasswordError extends AppError {
 async function verifyPassword(email: string, password: string) {
   const isolated = createIsolatedClient()
   const { error } = await isolated.auth.signInWithPassword({ email, password })
-  if (error) throw error.code === 'invalid_credentials' ? new WrongPasswordError() : error
+  if (error) throw isWrongCredentials(error) ? new WrongPasswordError() : error
   // Encerra só a sessão temporária. Se falhar, tudo bem: a troca de senha também a derruba.
   void isolated.auth.signOut({ scope: 'local' }).catch(() => undefined)
 }

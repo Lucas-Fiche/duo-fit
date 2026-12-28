@@ -1,5 +1,5 @@
 import { Ticket, TicketX, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useLocation } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Mascot } from '@/components/brand/Mascot'
@@ -11,6 +11,9 @@ import { isValidInviteCode } from '@/lib/inviteCode'
 import { AuthForm, type AuthMode } from './AuthForm'
 import { GoogleButton } from './GoogleButton'
 import { inviteCodeFromPath, postLoginPath } from './inviteRedirect'
+
+// Contas de teste: arquivo à parte, que só existe no build de dev (travas em vite.config.ts).
+const DevQuickLogin = __DEV_LOGIN__ ? lazy(() => import('./devLogin/DevQuickLogin')) : null
 
 export function LoginPage() {
   const location = useLocation()
@@ -82,6 +85,12 @@ export function LoginPage() {
           </div>
 
           <GoogleButton redirectPath={postLoginPath(from, inviteStatus.data)} onError={setGoogleError} />
+
+          {DevQuickLogin && mode === 'signin' && (
+            <Suspense fallback={null}>
+              <DevQuickLogin />
+            </Suspense>
+          )}
         </Card>
       </div>
     </main>

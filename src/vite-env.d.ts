@@ -21,3 +21,6 @@ declare const __BUILD_ID__: string
 
 /** Versão do app ("version" do package.json), injetada pelo Vite. Use APP_VERSION de @/constants/changelog. */
 declare const __APP_VERSION__: string
+
+/** Mostrar o acesso rápido às contas de teste? Decidido no build (vite.config.ts); em produção é sempre falso. */
+declare const __DEV_LOGIN__: boolean

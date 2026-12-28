@@ -15,6 +15,9 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
 - **Troca de senha:** o app confere a senha atual antes de `updateUser`, porque o Supabase aceita trocar sem ela. A conferência usa um
   cliente à parte (`createIsolatedClient`, só na memória), encerrado em seguida: a sessão aberta não é trocada nem derrubada.
   Só com "Secure password change" ligado e login antigo a sessão é renovada, com a senha já conferida.
+- **Contas de teste (só dev):** o acesso rápido do login é decidido no build (`__DEV_LOGIN__`, `vite.config.ts`) e nunca entra no de
+  produção. Use a constante direto no `import()`: importada de outro arquivo, o Vite geraria o arquivo das contas mesmo sem usá-lo.
+  A senha nunca vai em `VITE_*` (o site de dev é aberto): fica no aparelho (`duofit-dev:senha-teste`), fora da limpeza do logout.
 - **`/redefinir-senha`:** só mostra o formulário a quem veio do link do e-mail (`isPasswordRecovery`, evento `PASSWORD_RECOVERY`
   no `AuthContext`). Estar logado não basta: aí a troca é no Editar perfil, com a senha atual.
 - **Esqueci a senha:** mostra a mesma mensagem com ou sem conta cadastrada (não revela se o e-mail existe).

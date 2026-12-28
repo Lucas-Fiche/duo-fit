@@ -44,6 +44,11 @@ function isPostgrestError(error: unknown): error is PostgrestError {
   return typeof error === 'object' && error !== null && 'code' in error && 'details' in error
 }
 
+/** O Supabase recusou o e-mail ou a senha (e não outro problema, como falta de internet). */
+export function isWrongCredentials(error: unknown): boolean {
+  return error instanceof AuthError && error.code === 'invalid_credentials'
+}
+
 /**
  * Converte qualquer erro (Postgres, Auth, rede) numa mensagem em português
  * pronta para exibir na interface.

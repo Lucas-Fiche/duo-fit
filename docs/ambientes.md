@@ -57,6 +57,8 @@ Git, para a Vercel (além das chaves públicas `VITE_*`) ou para o chat.
    | `VITE_VAPID_PUBLIC_KEY` | — | pública de dev (passo E) |
    | `VITE_GOOGLE_CLIENT_ID` | o mesmo | o mesmo |
    | `VITE_APP_ENV` | `production` | `development` |
+   | `VITE_ENABLE_DEV_LOGIN` | — (não criar) | `true` |
+   | `VITE_DEV_SUPABASE_URL` | — (não criar) | URL do DuoFit Dev, igual a `VITE_SUPABASE_URL` |
 
    Todas são do tipo **Config** (valores públicos, que vão para o navegador). A Vercel recusa salvar uma
    variável `VITE_*` do tipo *Secret* e não deixa trocar o tipo depois: apague e crie de novo como Config.
@@ -80,7 +82,13 @@ Git, para a Vercel (além das chaves públicas `VITE_*`) ou para o chat.
    No plano gratuito, um projeto parado por 7 dias é pausado: é só clicar em *Restore* quando voltar.
 2. Aplique as migrations **pela CLI** (passo F). Não precisa colar nada no SQL Editor.
 3. Contas de teste: abra `supabase/seed/contas-teste.sql` no seu computador, troque a senha na linha
-   marcada com `<<<` (sem salvar no Git) e rode no SQL Editor **do DuoFit Dev**.
+   marcada com `<<<` (sem salvar no Git) e rode no SQL Editor **do DuoFit Dev**. Os e-mails são públicos
+   (estão no repositório): use uma senha forte.
+   - **Acesso rápido na tela de login:** quatro botões entram direto nessas contas. Aparecem com `VITE_APP_ENV=development`,
+     `VITE_ENABLE_DEV_LOGIN=true` e `VITE_DEV_SUPABASE_URL` igual a `VITE_SUPABASE_URL` (na Vercel, só em Preview; no
+     computador, no `.env.development.local`). Mudou uma variável na Vercel, faça *Redeploy*.
+   - A senha **não** vai em variável: o app pede uma vez por aparelho e guarda só ali. "Trocar a senha guardada" pede de novo.
+   - Mudou um e-mail no script? Mude também em `src/features/auth/devLogin/devTestAccounts.ts`.
 4. *Authentication → URL Configuration*:
    - **Site URL:** o domínio de dev (B.3);
    - **Redirect URLs:** `https://<dominio-de-dev>/**`, `http://localhost:5173/**` e, para os previews

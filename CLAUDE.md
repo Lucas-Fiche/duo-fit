@@ -25,7 +25,7 @@ npm run preview    # serve o build local
 
 Variáveis (veja `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
 `VITE_VAPID_PUBLIC_KEY` (alias `VT_VAPID_PUBLIC_KEY` na Vercel), `VITE_GOOGLE_CLIENT_ID`.
-`VITE_APP_ENV` (`development` no Preview/dev). Só chaves **públicas** com prefixo `VITE_*`.
+`VITE_APP_ENV` (`development` no Preview/dev). Só em dev: `VITE_ENABLE_DEV_LOGIN` e `VITE_DEV_SUPABASE_URL` (contas de teste no login). Só chaves **públicas** com prefixo `VITE_*`.
 Migrations em `supabase/migrations/` são aplicadas pela Supabase CLI (`npm run db:*`), primeiro em dev.
 
 ## Mapa da arquitetura
