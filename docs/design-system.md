@@ -94,6 +94,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   **topo**, centralizada, abaixo da área segura (`top-[calc(env(safe-area-inset-top)+12px)]`), `z-[60]` acima da navegação,
   do "+" e dos FABs, `pointer-events-none`, some em 3 s; entra com `toast-in` (só transform/opacity, desligado com
   movimento reduzido). O aviso é um `popover`, na mesma camada dos modais nativos: aparece também por cima de um modal aberto.
+- **Cards de meta** (`GoalCard`, `src/features/profile/goals/`): etiqueta da meta à esquerda e a situação à direita, título, texto,
+  ilustração 3D (`GoalArt`) e botão na largura toda. Água em `water-soft` com faixa azul no topo e botão `water`; peso em cinza-azulado com botão coral.
 - **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
   selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet`: um card neutro por versão (mais nova primeiro), sem pílula
   por item. A atual tem só um filete roxo no topo e "• Atual" em texto roxo. Os itens ficam agrupados em Novidades,
@@ -105,7 +107,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
     Ao focar um campo, ele rola para a área visível.
   - `titleBar` (com `center`): título centralizado em barra fixa, "X" redondo e, com `onBack`, a seta de voltar. Para modais com
     mais de uma tela (Editar Perfil → Alterar senha): o `<Sheet>` é o mesmo, só muda o conteúdo. O botão principal vai em `footer`, ligado ao formulário por `form={id}`.
-- **Campos:** `TextField` aceita `trailing` (ícone ou botão dentro do campo); senha com mostrar/ocultar usa `PasswordField`.
+- **Campos:** `TextField` aceita `trailing` (ícone, botão ou unidade dentro do campo) e `large` (um número só, grande e centralizado: peso); senha com mostrar/ocultar usa `PasswordField`.
   - Os dois travam a rolagem do fundo (`useBodyScrollLock`). As telas cheias usam `min-h-dvh`.
 
 ## Imagens (WebP em `src/assets/`)
@@ -116,6 +118,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
 | `rewards/` | cafe, cinema, cozinha, drinks, jantar, massagem, pizza, presente, sorvete, sushi, viagem (224×224, fundo transparente) |
+| `goals/` | agua, balanca (336px de altura, fundo transparente; `GoalArt`) |
 | `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |
 
 - Toda `<img>` nova leva `width`, `height` (evita salto de layout), `decoding="async"` e `alt` (vazio + `aria-hidden` se for decorativa).

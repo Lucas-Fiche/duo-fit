@@ -101,9 +101,11 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
   `weight_logs_before_write`), a mesma do push de lembrete. Não é a semana de segunda a domingo.
 - **Botão roxo da Home** (`WeightFab`, `useWeeklyWeightPrompt`): aparece só com `weekly_weight_enabled` no desafio,
   "Lembrete semanal de pesagem" (`profiles.weekly_weight_reminder`) ligado, desafio em andamento, sem pesagem
-  na semana atual e semana não ignorada. Abre `WeeklyWeightSheet` ("Peso da semana": explica que os pesos semanais formam
-  o **índice de evolução** pessoal, que é a linha de peso da Evolução, e ajustam a meta de água; aviso "100% privado";
-  aceita vírgula ou ponto, 20–400 kg, `src/lib/weight.ts`).
+  na semana atual e semana não ignorada.
+- **Modal único** (`WeightSheet`, `src/features/weight/`), aberto pela Home, pelo Perfil (`/perfil?peso=1`) e pela Evolução
+  (`/diario?aba=evolucao&peso=1`). Mostra a pesagem anterior e a meta de água do valor digitado; aviso "100% privado"; aceita vírgula
+  ou ponto, 20–400 kg (`src/lib/weight.ts`). O **índice de evolução** citado nele é a linha de peso da Evolução.
+  A situação da semana (pesagem atual, anterior, desafio encerrado) vem sempre de `useWeekWeight`.
 - "Ignorar peso desta semana" grava `duofit:peso-ignorado:<user_id>:<challengeId>:S<semana>` = `1` neste aparelho
   (apagado no logout). Na semana seguinte o botão volta.
 

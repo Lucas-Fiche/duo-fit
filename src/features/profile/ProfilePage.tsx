@@ -9,7 +9,7 @@ import { ChangelogSheet } from './ChangelogSheet'
 import { EditProfileSheet } from './EditProfileSheet'
 import { InstallAppCard } from './install/InstallAppCard'
 import { NotificationSettingsCard } from './NotificationSettingsCard'
-import { PersonalGoalsSection } from './PersonalGoalsSection'
+import { PersonalGoalsSection } from './goals/PersonalGoalsSection'
 import { ProfileHeaderCard } from './ProfileHeaderCard'
 
 /** Perfil & Ajustes (print 7). */

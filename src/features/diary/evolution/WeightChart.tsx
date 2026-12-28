@@ -9,7 +9,7 @@ import type { PartnerColor, WeightLog } from '@/types/domain'
 import { yAxisWidth } from './axisWidth'
 import { ChartTooltip } from './ChartTooltip'
 import { DataTable } from './DataTable'
-import { formatWeight } from './formatWeight'
+import { formatWeight } from '@/features/weight/formatWeight'
 
 type WeightChartProps = {
   logs: WeightLog[]

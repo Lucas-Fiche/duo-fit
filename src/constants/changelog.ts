@@ -32,6 +32,15 @@ export type ChangelogEntry = {
 /** Da mais recente para a mais antiga. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.1',
+    title: 'Metas pessoais de cara nova',
+    changes: [
+      { kind: 'Melhoria', text: 'Metas pessoais agora são dois cards no Perfil: um para a meta de água e outro para o peso da semana.' },
+      { kind: 'Melhoria', text: 'Registre ou edite o peso sem sair do Perfil.' },
+      { kind: 'Melhoria', text: 'Nova tela do peso da semana: campo maior, seu último registro e a meta de água calculada enquanto você digita.' },
+    ],
+  },
+  {
     version: '1.1.0',
     date: '2026-12-28',
     title: 'Duelo entre Casais',

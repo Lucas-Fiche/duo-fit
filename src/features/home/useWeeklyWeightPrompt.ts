@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useChallenge } from '@/contexts/ChallengeContext'
-import { useChallengeTiming } from '@/hooks/useChallengeToday'
-import { useMyWeightLogs } from '@/hooks/useEvolution'
+import { useWeekWeight } from '@/features/weight/useWeekWeight'
+import { useChallengeToday } from '@/hooks/useChallengeToday'
 import { useMyProfile } from '@/hooks/useProfile'
 import { ignoredWeightWeekKey } from '@/lib/accountStorage'
-import { getCurrentWeek } from '@/lib/challengeTiming'
 import { daysBetween, isoDateIn } from '@/lib/dates'
 import { readStorage, writeStorage } from '@/lib/storage'
 
@@ -17,14 +16,12 @@ import { readStorage, writeStorage } from '@/lib/storage'
 export function useWeeklyWeightPrompt() {
   const { challenge, me, other } = useChallenge()
   const { data: profile } = useMyProfile()
-  const weightLogs = useMyWeightLogs()
-  const timing = useChallengeTiming()
+  const { logs: weightLogs, weekNumber, currentLog, isOver } = useWeekWeight()
+  const today = useChallengeToday()
   // Força nova leitura do localStorage depois de "Ignorar".
   const [, setVersion] = useState(0)
 
-  const weekNumber = getCurrentWeek(challenge, timing.today)
   const ignoreKey = ignoredWeightWeekKey(me.user_id, challenge.id, weekNumber)
-  const hasLogThisWeek = weightLogs.data?.some((log) => log.week_number === weekNumber) ?? true
 
   // Em dois desafios, a semana de cada um vira num dia diferente e o peso vale nos
   // dois: quem se pesou há menos de 7 dias não precisa se pesar de novo (igual ao push).
@@ -33,15 +30,15 @@ export function useWeeklyWeightPrompt() {
     other?.challenge.status === 'active' &&
     other.challenge.weekly_weight_enabled &&
     lastLog !== undefined &&
-    daysBetween(isoDateIn(new Date(lastLog.created_at), challenge.timezone), timing.today) < 7
+    daysBetween(isoDateIn(new Date(lastLog.created_at), challenge.timezone), today) < 7
 
   const visible =
     challenge.weekly_weight_enabled &&
     challenge.status === 'active' &&
-    !timing.hasEnded &&
+    !isOver &&
     profile?.weekly_weight_reminder === true &&
     weightLogs.isSuccess &&
-    !hasLogThisWeek &&
+    currentLog === null &&
     !weighedRecently &&
     readStorage(ignoreKey) !== '1'
 
@@ -50,5 +47,5 @@ export function useWeeklyWeightPrompt() {
     setVersion((version) => version + 1)
   }
 
-  return { visible, weekNumber, ignoreThisWeek }
+  return { visible, ignoreThisWeek }
 }
