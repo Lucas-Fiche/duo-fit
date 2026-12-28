@@ -2,24 +2,27 @@ import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import type { PersonDayStatus } from '@/hooks/useTodayStatus'
+import { firstName } from '@/lib/names'
+import { StatusAvatar } from './StatusAvatar'
 import { TodayRow } from './TodayRow'
 import { rowPrimaryAction, rowSoftAction } from './todayRowActions'
-import { DAY_OFF_ICON, DONE_ICON, PENDING_ICON } from './todayRowIcons'
-import { trainedSubtitle } from './todayRowStatus'
+import { TrainedSubtitle } from './TrainedSubtitle'
 
 /** Minha linha no Status de Hoje, sempre com o atalho para o Novo Check-in. */
 export function MyTodayRow({ status }: { status: PersonDayStatus }) {
-  const { challenge } = useChallenge()
+  const { me } = useChallenge()
+  const name = firstName(me.profile.display_name)
 
   if (status.trainedToday) {
     return (
       <TodayRow
-        {...DONE_ICON}
-        title="Você"
-        subtitle={trainedSubtitle(status, challenge.timezone)}
+        media={<StatusAvatar member={me} state="done" />}
+        title={name}
+        isMe
+        subtitle={<TrainedSubtitle status={status} />}
         action={
-          <Link to="/check-in" className={rowSoftAction}>
-            <Plus className="size-4 max-[359px]:hidden" aria-hidden /> Registrar mais
+          <Link to="/check-in" className={rowSoftAction} aria-label="Registrar mais um check-in">
+            <Plus className="size-4 max-[359px]:hidden" aria-hidden /> Registrar
           </Link>
         }
       />
@@ -29,8 +32,9 @@ export function MyTodayRow({ status }: { status: PersonDayStatus }) {
   if (status.dayOff) {
     return (
       <TodayRow
-        {...DAY_OFF_ICON}
-        title="Você"
+        media={<StatusAvatar member={me} state="dayOff" />}
+        title={name}
+        isMe
         subtitle="De Day Off hoje"
         action={
           <Link
@@ -47,8 +51,9 @@ export function MyTodayRow({ status }: { status: PersonDayStatus }) {
 
   return (
     <TodayRow
-      {...PENDING_ICON}
-      title="Você"
+      media={<StatusAvatar member={me} state="pending" />}
+      title={name}
+      isMe
       subtitle="Ainda não treinou"
       action={
         <Link to="/check-in" className={rowPrimaryAction}>

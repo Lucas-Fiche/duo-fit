@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 type Props = {
-  icon: ReactNode
-  /** Fundo do círculo do ícone (ex.: 'bg-success-container'). */
-  iconBg?: string
+  /** À esquerda: a foto com o status do dia (ou um ícone, nos avisos). */
+  media: ReactNode
   title: string
+  /** Minha linha: "(Você)" depois do nome, sempre inteiro mesmo com o nome cortado. */
+  isMe?: boolean
   subtitle: ReactNode
   /** Botão compacto à direita. */
   action?: ReactNode
@@ -15,25 +16,19 @@ type Props = {
 
 /**
  * Linha do card "Status de Hoje". A minha e a do parceiro têm exatamente a
- * mesma estrutura (ícone + nome + subtítulo à esquerda, botão à direita),
+ * mesma estrutura (foto + nome + subtítulo à esquerda, botão à direita),
  * então ficam com a mesma altura. Nomes longos são cortados com "…" e
  * nunca empurram o botão.
  */
-export function TodayRow({ icon, iconBg = 'bg-surface-container-low', title, subtitle, action, wrap = false }: Props) {
+export function TodayRow({ media, title, isMe = false, subtitle, action, wrap = false }: Props) {
   return (
-    <div className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 max-[359px]:gap-2">
-      <div className="flex min-w-0 items-center gap-3 max-[359px]:gap-2">
-        <span className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-full', iconBg)}>
-          {icon}
-        </span>
+    <div className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 max-[389px]:gap-2">
+      <div className="flex min-w-0 items-center gap-3">
+        {media}
         <div className="flex min-w-0 flex-col">
-          <span
-            className={cn(
-              'font-display text-title-md font-extrabold tracking-tight text-on-surface',
-              !wrap && 'truncate',
-            )}
-          >
-            {title}
+          <span className="flex font-display text-title-md font-extrabold tracking-tight text-on-surface">
+            <span className={cn(!wrap && 'truncate')}>{title}</span>
+            {isMe && <span className="shrink-0 whitespace-pre"> (Você)</span>}
           </span>
           <span className={cn('tabular text-xs font-medium text-on-surface-variant', !wrap && 'truncate')}>
             {subtitle}

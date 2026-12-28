@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react'
-import { useChallenge } from '@/contexts/ChallengeContext'
 import type { PersonDayStatus } from '@/hooks/useTodayStatus'
 import { firstName } from '@/lib/names'
 import type { FeedFilter, MemberWithProfile } from '@/types/domain'
 import { SeeWorkoutLink } from './SeeWorkoutLink'
+import { StatusAvatar } from './StatusAvatar'
 import { TodayRow } from './TodayRow'
-import { DAY_OFF_ICON, DONE_ICON, PENDING_ICON } from './todayRowIcons'
-import { trainedSubtitle } from './todayRowStatus'
+import { TrainedSubtitle } from './TrainedSubtitle'
 
 type Props = {
   member: MemberWithProfile
@@ -23,21 +22,27 @@ type Props = {
  * treinou → "Ver treino"; de Day Off ou ainda sem treino → só informa.
  */
 export function PersonTodayRow({ member, status, feedFilter, pendingSubtitle, pendingAction }: Props) {
-  const { challenge } = useChallenge()
   const name = firstName(member.profile.display_name)
 
-  if (status.trainedToday) {
+  if (status.firstWorkout) {
     return (
       <TodayRow
-        {...DONE_ICON}
+        media={<StatusAvatar member={member} state="done" />}
         title={name}
-        subtitle={trainedSubtitle(status, challenge.timezone)}
-        action={<SeeWorkoutLink name={name} filter={feedFilter} />}
+        subtitle={<TrainedSubtitle status={status} />}
+        action={<SeeWorkoutLink name={name} filter={feedFilter} workout={status.firstWorkout} />}
       />
     )
   }
-  if (status.dayOff) return <TodayRow {...DAY_OFF_ICON} title={name} subtitle="De Day Off hoje" />
+  if (status.dayOff) {
+    return <TodayRow media={<StatusAvatar member={member} state="dayOff" />} title={name} subtitle="De Day Off hoje" />
+  }
   return (
-    <TodayRow {...PENDING_ICON} title={name} subtitle={pendingSubtitle ?? 'Ainda não treinou'} action={pendingAction} />
+    <TodayRow
+      media={<StatusAvatar member={member} state="pending" />}
+      title={name}
+      subtitle={pendingSubtitle ?? 'Ainda não treinou'}
+      action={pendingAction}
+    />
   )
 }

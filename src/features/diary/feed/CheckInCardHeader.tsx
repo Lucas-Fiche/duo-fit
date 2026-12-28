@@ -44,7 +44,7 @@ export function CheckInCardHeader({ item, author, isMine, onRemove }: CheckInCar
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-display text-title-md tracking-tight text-on-surface">
-          {isMine ? `${name} (você)` : name}
+          {isMine ? `${name} (Você)` : name}
         </span>
         <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 text-body-sm text-on-surface-variant">
           <time dateTime={item.created_at}>{formatRelativeDateTime(item.created_at, challenge.timezone)}</time>

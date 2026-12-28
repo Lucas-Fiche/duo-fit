@@ -672,6 +672,21 @@
   }
 }
 
+/* Feed: o card aberto por "Ver treino" acende um anel coral, que some sozinho. */
+@keyframes feed-target {
+  0%,
+  45% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-coral-accent) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+
+.feed-target > * {
+  animation: feed-target 2200ms ease-out both;
+}
+
 /* Splash: aparece só se o carregamento passar de ~150 ms (sem piscar), a dupla
    flutua de leve e cada frase entra com um fade curto. */
 @keyframes splash-in {

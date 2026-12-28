@@ -53,9 +53,11 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Eixo Y:** largura calculada pelo maior rótulo (`src/features/diary/evolution/axisWidth.ts`), para "100,5" não cortar.
 - **Indicador do Placar Competitivo:** ao lado do título, em texto, com coroa na cor de quem lidera ("Você +2" / "{nome} +2").
   Em cinza quando dá "Empate". Sem pílula e sem "pts" (`src/features/home/ScoreboardCard.tsx`).
-- **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com círculo de status,
-  nome truncado, subtítulo e botão compacto. Quando os dois treinaram, aparece a faixa roxa "Dupla completa hoje"
-  (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima; adversário só tem "Ver treino" ou relógio.
+- **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com a foto e o status no canto
+  (`StatusAvatar`), nome truncado ("(Você)" sempre inteiro), subtítulo e botão compacto. Quando os dois treinaram, o selo de dupla completa
+  (`DuoCompleteSeal`, 128px) fica carimbado sobre um fio coral → turquesa que fecha o grupo
+  (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima, com título de mascotes + nome na cor do casal
+  (`TodayTeamHeader`, sem pílula); adversário só tem "Ver treino" ou relógio.
 - **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma
   com uma linha por pessoa, mais a do bônus quando houver (`TeamBreakdown`, também no Resultado). O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.

@@ -6,6 +6,7 @@ import { useAchievementBook } from '@/hooks/useAchievements'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { useDeleteCheckIn } from '@/hooks/useCheckInMutations'
 import { useFeed } from '@/hooks/useFeed'
+import { cn } from '@/lib/cn'
 import { firstName } from '@/lib/names'
 import { showToast } from '@/lib/toast'
 import type { FeedFilter, FeedItem } from '@/types/domain'
@@ -16,6 +17,7 @@ import { DayOffCard } from './DayOffCard'
 import { WaterCheckInCard } from './WaterCheckInCard'
 import { FeedSkeleton } from './FeedSkeleton'
 import { RemoveCheckInSheet } from './RemoveCheckInSheet'
+import { useFeedTarget } from './useFeedTarget'
 
 const EMPTY_MESSAGES: Record<FeedFilter, string> = {
   todos: 'Nenhum treino registrado hoje ainda. Quem vai dar o primeiro passo? 💪',
@@ -72,9 +74,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
   // Mesma consulta do botão do Livro (já em cache): não busca nada a mais.
   const { data: book } = useAchievementBook()
 
-  if (!feed.data) return feed.error ? <QueryError query={feed} /> : <FeedSkeleton />
-
-  const items = feed.data.pages.flat()
+  const items = feed.data?.pages.flat() ?? []
   // Só a primeira foto da lista ganha prioridade de download.
   const firstPhotoId = items.find((item) => item.photoUrl)?.id
   const partnerId = partner?.user_id ?? null
@@ -82,6 +82,9 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
     ? filterAchievementPosts(buildAchievementPosts(book, me.user_id, partnerId), filter, me.user_id, partnerId)
     : []
   const entries = mergeFeed(items, posts, feed.hasNextPage)
+  const target = useFeedTarget(feed, entries)
+
+  if (!feed.data) return feed.error ? <QueryError query={feed} /> : <FeedSkeleton />
 
   // A confirmação fica fora da lista: removendo o último check-in, o Feed vira o estado vazio.
   const overlays = (
@@ -126,21 +129,25 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
         const author = challenge.members.find((member) => member.user_id === item.user_id)
         if (!author) return null
         if (item.kind === 'day_off') return <DayOffCard key={item.id} item={item} author={author} isMine={isMine} />
-        const priority = item.id === firstPhotoId
+        const isTarget = item.id === target.targetId
+        const priority = isTarget || item.id === firstPhotoId
         // Nunca no check-in dos outros. setToRemove é estável: o memo dos cards continua valendo.
         const onRemove = isMine && canRemove ? setToRemove : undefined
-        // Meta de Água: card compacto, sem foto.
-        return item.activity?.is_water ? (
-          <WaterCheckInCard key={item.id} item={item} author={author} isMine={isMine} onRemove={onRemove} />
-        ) : (
-          <CheckInCard
+        return (
+          // scroll-mt: respiro acima do card (e dos corações do Treino em Casal) ao chegar por "Ver treino".
+          <div
             key={item.id}
-            item={item}
-            author={author}
-            isMine={isMine}
-            priority={priority}
-            onRemove={onRemove}
-          />
+            ref={isTarget ? target.ref : undefined}
+            tabIndex={isTarget ? -1 : undefined}
+            className={cn(isTarget && 'feed-target scroll-mt-8 outline-none')}
+          >
+            {/* Meta de Água: card compacto, sem foto. */}
+            {item.activity?.is_water ? (
+              <WaterCheckInCard item={item} author={author} isMine={isMine} onRemove={onRemove} />
+            ) : (
+              <CheckInCard item={item} author={author} isMine={isMine} priority={priority} onRemove={onRemove} />
+            )}
+          </div>
         )
       })}
 

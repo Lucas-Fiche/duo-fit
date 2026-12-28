@@ -21,7 +21,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 const VARIANTS: Record<ButtonVariant, string> = {
   // Coral cheio: ações principais ("Publicar Check-in")
   primary: 'press-3d bg-coral text-white [--press-shade:var(--color-coral-shade)] hover:brightness-105',
-  // Coral claro com borda: destaque suave, abaixo do coral cheio ("Registrar mais")
+  // Coral claro com borda: destaque suave, abaixo do coral cheio ("Registrar")
   soft: 'press-3d border-2 border-coral-line bg-primary-soft text-primary [--press-depth:3px] [--press-shade:var(--color-coral-line-strong)] hover:brightness-[0.98]',
   // Branco com borda e texto coral ("Tirar foto agora")
   outline:

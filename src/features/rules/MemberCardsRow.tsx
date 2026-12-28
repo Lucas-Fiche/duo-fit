@@ -22,7 +22,7 @@ export function MemberCardsRow({ member, cardsLeft, totalCards, isMe }: MemberCa
       <Avatar name={member.profile.display_name} src={member.profile.avatar_url} color={member.color} size="sm" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate font-display text-title-md tracking-tight text-on-surface">
-          {isMe ? `${name} (você)` : name}
+          {isMe ? `${name} (Você)` : name}
         </span>
         <span aria-hidden className="flex gap-1">
           {Array.from({ length: totalCards }, (_, index) => (

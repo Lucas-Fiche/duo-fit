@@ -209,7 +209,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
 - **Treino junto = um card só**, rosa claro com borda e base em rosa escuro, diferente do card branco dos treinos solo e do roxo do Day Off. No topo aparecem as fotos dos dois, sobrepostas, com a de quem fez o check-in por cima (no Duelo entre Casais, sempre o par do mesmo casal). Textos e pontos seguem as cores dos outros cards; o ícone da modalidade e as bolinhas de esforço ficam rosa. Quando o card aparece na tela, coraçõezinhos rosa sobem por ele uma vez: os pequenos somem no caminho e os dois maiores param cruzados no centro do topo; com “reduzir movimento”, já aparecem parados. O selo 3D **Treino em Casal** (`src/assets/brand/selo-treino-casal.webp`) sai do canto superior direito da foto; sem foto, fica ao lado da modalidade. A cópia do parceiro não aparece. Ele entra nos filtros Meus e Parceiro dos dois.
-- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) já abre filtrado no parceiro.
+- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) abre no filtro da pessoa e rola até a postagem (`&post=<id>`). No Treino em Casal, vai para o card único dos dois. No “voltar”, o Diário fica onde a pessoa estava.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
@@ -281,16 +281,17 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 ## Cutucada
 
-- Na Home, o card **Status de Hoje** tem duas linhas espelhadas, com a mesma estrutura e altura: o parceiro em cima e **Você** embaixo. Cada linha mostra um círculo de status (✓ verde quando já treinou, relógio cinza quando ainda não, escudo roxo no Day Off), o primeiro nome (cortado com reticências se for longo) e um subtítulo:
-  - já treinou: “Treinou às 07:45” (horário do 1º treino, no fuso do desafio); com mais de um treino no dia, a forma curta com a contagem: “às 07:45 · 2 hoje”;
+- Na Home, o card **Status de Hoje** tem duas linhas espelhadas, com a mesma estrutura e altura: o parceiro em cima e eu embaixo. Cada linha mostra a foto de perfil (ou as iniciais) com um selo de status no canto (✓ verde quando já treinou, relógio cinza quando ainda não, escudo roxo no Day Off), o primeiro nome (cortado com reticências se for longo; o meu com “(Você)”) e um subtítulo:
+  - já treinou: “Treinou hoje às 07:45”, em verde (horário do 1º treino, no fuso do desafio); com mais de um treino no dia, a contagem: “2 treinos hoje · 07:45”. Em telas com menos de 375px o “hoje” sai, para o horário caber;
   - ainda não treinou: “Ainda não treinou”;
   - de Day Off: “De Day Off hoje”.
 - O botão compacto à direita segue a hierarquia: o meu é o destaque, o do parceiro é neutro (branco), e nenhum leva emoji.
-  - Parceiro treinou: **Ver treino** (abre o Diário filtrado no parceiro).
+  - Parceiro treinou: **Ver treino** (abre o Diário direto na postagem desse treino, a do horário mostrado, que acende um anel por um instante).
   - Parceiro não treinou: **Cutucar** (1 por dia, só com o desafio em andamento, respeitando a preferência “Permitir cutucadas”). Depois de cutucar vira “✓ Cutucada enviada” (texto neutro, vale para qualquer pessoa). Se ele desativou as cutucadas, aparece só o aviso “Cutucadas desativadas”.
   - Parceiro de Day Off: sem botão.
-  - Eu não treinei: **Fazer check-in** (coral cheio). Já treinei: **Registrar mais** (coral claro). De Day Off: **Treinar** (coral claro; o Day Off volta para o saldo).
-- Quando **os dois** já treinaram, aparece no pé do card a faixa roxa **“Dupla completa hoje”** (“Os dois já garantiram o check-in”), com a dupla de capivaras comemorando. Com um só (ou nenhum) treino, a faixa não aparece.
+  - Eu não treinei: **Fazer check-in** (coral cheio). Já treinei: **+ Registrar** (coral claro). De Day Off: **Treinar** (coral claro; o Day Off volta para o saldo).
+- Quando **os dois** já treinaram, aparece no pé do grupo do casal o selo **“Treino de hoje: dupla completa”**. Com um só (ou nenhum) treino, o selo não aparece.
+- No Duelo entre Casais, cada grupo tem um título com os mascotes: “Seu casal · Casal {nome} (Você)” e “Casal adversário · Casal {nome}” (se o nome já começa com “Casal”, não repete). O selo vale só para o meu casal.
 - Quem recebe vê o aviso “Fulano te cutucou!” no topo da Home até dispensar (marca como vista).
 - Quem recebe também ganha uma **notificação push** (se ativou o push no aparelho). Com o app aberto, o aviso aparece ao vivo (Realtime).
 

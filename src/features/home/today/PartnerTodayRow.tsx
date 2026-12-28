@@ -27,7 +27,7 @@ export function PartnerTodayRow({ status }: { status: PersonDayStatus }) {
         <span
           aria-live="polite"
           aria-label={`Você cutucou ${name}`}
-          className="inline-flex h-9 items-center gap-1 font-display text-[13px] font-extrabold whitespace-nowrap text-success"
+          className="inline-flex h-9 items-center gap-1 font-display text-[13px] font-extrabold whitespace-nowrap text-success max-[374px]:w-16 max-[374px]:text-right max-[374px]:leading-4 max-[374px]:whitespace-normal"
         >
           <Check className="size-4 max-[359px]:hidden" strokeWidth={3} aria-hidden /> Cutucada enviada
         </span>

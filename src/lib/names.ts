@@ -8,3 +8,8 @@ export function firstName(displayName: string): string {
 export function joinNames(names: string[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names.at(-1)}` : (names[0] ?? '')
 }
+
+/** Nome do casal com "Casal" na frente ("Teste" → "Casal Teste"), sem repetir quando o nome já começa assim. */
+export function coupleName(teamName: string): string {
+  return /^casal\b/i.test(teamName.trim()) ? teamName : `Casal ${teamName}`
+}
