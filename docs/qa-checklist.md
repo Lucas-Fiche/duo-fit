@@ -70,6 +70,11 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Conta que já viu o tutorial: o aviso “Dois jeitos de competir” abre uma vez na Home ou no Lobby; “Entendi” fecha e “Ver tutorial completo” abre o carrossel.
 - [ ] Instalação: o Safari aparece **só** no iPhone/iPad. Android e desktop mostram a instrução pelo menu.
 - [ ] Modais com teclado aberto (peso, editar perfil) ficam acima do teclado. Folhas respeitam a safe-area.
+- [ ] Editar Perfil (375, 390 e 430px): topo e rodapé fixos, "Salvar alterações" desabilitado até mudar nome ou foto, nada por cima do modal;
+  depois de salvar, nome e foto mudam na hora.
+- [ ] Alterar senha: voltar e "X" limpam os campos; erros embaixo de cada campo (atual errada, menos de 8, confirmação diferente, igual à atual);
+  errar a atual não desloga; ao trocar, o aviso aparece por cima do modal. Conta só do Google vê "Criar uma senha".
+- [ ] "Metas pessoais" no Perfil: sem o peso da semana pede a pesagem; com ele mostra a meta e "Editar peso". Some sem a Meta de Água no desafio.
 - [ ] Nenhum texto visível com "X1".
 - [ ] Perfil → "Versões e novidades" com o selo da versão de `package.json`; o modal lista as versões
   agrupadas (Novidades/Melhorias/Correções, sem pílula por item), marca a atual com "• Atual" e mostra a data local certa.

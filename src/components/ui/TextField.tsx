@@ -4,7 +4,8 @@ import { cn } from '@/lib/cn'
 // text-input = 16px: abaixo disso o iPhone dá zoom ao focar o campo (issue #1).
 const fieldClass =
   'w-full rounded-md bg-surface-container-low px-3.5 text-input text-on-surface placeholder:text-on-surface-variant/70 ' +
-  'border-2 border-stroke outline-none transition duration-[120ms] focus:border-coral focus:bg-surface-container-lowest ' +
+  // scroll-my: ao rolar até o campo, o rótulo e a mensagem de erro vêm junto.
+  'scroll-my-9 border-2 border-stroke outline-none transition duration-[120ms] focus:border-coral focus:bg-surface-container-lowest ' +
   // Variante (e não classe solta): assim a borda vermelha sempre vence a cinza.
   'aria-[invalid=true]:border-error'
 
@@ -61,18 +62,29 @@ function Field({ label, error, hint, id, children }: FieldProps) {
 const DATE_LINE = 'leading-[2.75rem]'
 const isDateLike = (type?: string) => type === 'date' || type === 'time' || type === 'datetime-local'
 
-type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & FieldWrapperProps
+type TextFieldProps = InputHTMLAttributes<HTMLInputElement> &
+  FieldWrapperProps & {
+    /** Ícone ou botão dentro do campo, à direita (ex.: cadeado, mostrar senha). */
+    trailing?: ReactNode
+  }
 
 /** Campo de texto com rótulo e mensagem de erro. */
-export function TextField({ label, error, hint, className, id, ...rest }: TextFieldProps) {
+export function TextField({ label, error, hint, className, id, trailing, ...rest }: TextFieldProps) {
   return (
     <Field label={label} error={error} hint={hint} id={id}>
       {(control) => (
-        <input
-          {...control}
-          className={cn(fieldClass, 'h-12', isDateLike(rest.type) && DATE_LINE, className)}
-          {...rest}
-        />
+        <div className="relative">
+          <input
+            {...control}
+            className={cn(fieldClass, 'h-12', isDateLike(rest.type) && DATE_LINE, Boolean(trailing) && 'pr-12', className)}
+            {...rest}
+          />
+          {trailing && (
+            <span className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-on-surface-variant">
+              {trailing}
+            </span>
+          )}
+        </div>
       )}
     </Field>
   )

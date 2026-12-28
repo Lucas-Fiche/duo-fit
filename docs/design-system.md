@@ -92,7 +92,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Aviso curto:** `showToast(texto)` (`src/lib/toast.ts`) + `ToastHost` (montado uma vez no `RootLayout`). Pílula verde no
   **topo**, centralizada, abaixo da área segura (`top-[calc(env(safe-area-inset-top)+12px)]`), `z-[60]` acima da navegação,
   do "+" e dos FABs, `pointer-events-none`, some em 3 s; entra com `toast-in` (só transform/opacity, desligado com
-  movimento reduzido). Modais nativos (`<dialog>`) ficam por cima de tudo, então mostre o aviso depois de fechar o modal.
+  movimento reduzido). O aviso é um `popover`, na mesma camada dos modais nativos: aparece também por cima de um modal aberto.
 - **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
   selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet`: um card neutro por versão (mais nova primeiro), sem pílula
   por item. A atual tem só um filete roxo no topo e "• Atual" em texto roxo. Os itens ficam agrupados em Novidades,
@@ -101,13 +101,17 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Modais:** `src/components/ui/Sheet.tsx`.
   - `variant="sheet"` (sem campo de texto): sobe de baixo, `max-h-[90dvh]`, com `safe-area-inset-bottom`.
   - `variant="center"` (com campo de texto): presa ao `visualViewport` (`useVisualViewport`), fica acima do teclado e fecha por "X" ou Esc.
+    Ao focar um campo, ele rola para a área visível.
+  - `titleBar` (com `center`): título centralizado em barra fixa, "X" redondo e, com `onBack`, a seta de voltar. Para modais com
+    mais de uma tela (Editar Perfil → Alterar senha): o `<Sheet>` é o mesmo, só muda o conteúdo. O botão principal vai em `footer`, ligado ao formulário por `form={id}`.
+- **Campos:** `TextField` aceita `trailing` (ícone ou botão dentro do campo); senha com mostrar/ocultar usa `PasswordField`.
   - Os dois travam a rolagem do fundo (`useBodyScrollLock`). As telas cheias usam `min-h-dvh`.
 
 ## Imagens (WebP em `src/assets/`)
 
 | Pasta | Conteúdo |
 |---|---|
-| `mascots/` | cancel, day-off, edit-profile, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-team-onca-pintada, tug-team-ariranha, tug-rope |
+| `mascots/` | cancel, day-off, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-team-onca-pintada, tug-team-ariranha, tug-rope |
 | `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
 | `rewards/` | cafe, cinema, cozinha, drinks, jantar, massagem, pizza, presente, sorvete, sushi, viagem (224×224, fundo transparente) |

@@ -1,5 +1,5 @@
 import { AuthError, type PostgrestError } from '@supabase/supabase-js'
-import { MIN_PASSWORD_LENGTH } from './formValidation'
+import { MIN_PASSWORD_LENGTH, SAME_PASSWORD_MESSAGE } from './formValidation'
 
 /** Violações de UNIQUE do schema traduzidas para mensagens amigáveis. */
 const UNIQUE_MESSAGES: Record<string, string> = {
@@ -27,7 +27,7 @@ const AUTH_MESSAGES: Record<string, string> = {
   email_exists: 'Este e-mail já está cadastrado. Tente entrar.',
   email_not_confirmed: 'Confirme seu e-mail pelo link que enviamos antes de entrar.',
   weak_password: `Senha fraca: use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`,
-  same_password: 'A nova senha precisa ser diferente da atual.',
+  same_password: SAME_PASSWORD_MESSAGE,
   reauthentication_needed: 'Por segurança, saia da conta e entre de novo antes de trocar a senha.',
   over_email_send_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
   over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',

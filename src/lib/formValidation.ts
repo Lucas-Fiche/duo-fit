@@ -12,6 +12,8 @@ export const MIN_PASSWORD_LENGTH = 8
 // Simples de propósito: algo@algo.dominio. Quem confirma de verdade é o e-mail de confirmação.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
+export const SAME_PASSWORD_MESSAGE = 'A nova senha precisa ser diferente da atual.'
+
 export const PASSWORD_HINT = `Use pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`
 
 export function emailError(email: string): string | undefined {

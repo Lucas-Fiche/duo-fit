@@ -1,5 +1,6 @@
 import { Droplet, Lock, Pencil, Scale } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { PageSection } from '@/components/layout/PageSection'
 import { buttonClasses, Skeleton } from '@/components/ui'
 import { formatLiters } from '@/constants/water'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -10,25 +11,26 @@ import { getCurrentWeek } from '@/lib/challengeTiming'
 /** Abre o modal "Peso da semana" na Evolução do Diário. */
 const WEIGHT_PATH = '/diario?aba=evolucao&peso=1'
 
-/** "💧 Meta diária: 3,5 L" em destaque. */
+/** "Meta diária: 3,5 L" em destaque. */
 function GoalTitle({ goalMl, suffix }: { goalMl: number; suffix?: string }) {
   return (
     <p className="tabular font-display text-title-md font-extrabold text-on-water-container">
-      💧 Meta diária: {formatLiters(goalMl)}
+      Meta diária: {formatLiters(goalMl)}
       {suffix && <span className="font-body text-body-sm font-normal"> {suffix}</span>}
     </p>
   )
 }
 
 /**
- * Meta de Hidratação no Editar Perfil, num bloco só que muda conforme o caso:
+ * "Metas pessoais" do Perfil & Ajustes: por enquanto, a Meta de Hidratação, num
+ * card só que muda conforme o caso:
  * - desafio sem pesagem semanal → meta padrão de 2 L;
  * - pesagem da semana feita → a meta calculada + "Editar peso" discreto;
  * - falta a pesagem da semana → aviso + botão "Registrar peso".
  * A meta nunca é escolhida à mão: vem do peso (peso × 35 ml).
  * Só aparece se o desafio tem a atividade de água.
  */
-export function WaterGoalSection() {
+export function PersonalGoalsSection() {
   const { challenge } = useChallenge()
   const navigate = useNavigate()
   const timing = useChallengeTiming()
@@ -94,14 +96,13 @@ export function WaterGoalSection() {
   }
 
   return (
-    <section aria-labelledby="water-goal-title" className="flex flex-col gap-3 border-t-2 border-stroke pt-4">
-      <h3
-        id="water-goal-title"
-        className="flex items-center gap-2 font-display text-title-md tracking-tight text-on-surface"
-      >
-        <Droplet className="size-5 text-water" aria-hidden /> Meta de Hidratação
-      </h3>
-      <div className="rounded-2xl border-2 border-water-line bg-water-container px-4 py-3">{content()}</div>
-    </section>
+    <PageSection title="Metas pessoais">
+      <div className="flex flex-col gap-2.5 rounded-2xl border-2 border-b-4 border-water-line bg-water-container p-4">
+        <h3 className="flex items-center gap-2 font-display text-label-lg font-extrabold text-on-water-container">
+          <Droplet className="size-4 text-water" aria-hidden /> Meta de Hidratação
+        </h3>
+        {content()}
+      </div>
+    </PageSection>
   )
 }

@@ -12,7 +12,9 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
 - **E-mail/senha:** mínimo em `MIN_PASSWORD_LENGTH` (`src/lib/formValidation.ts`, hoje 8), usado em cadastro, redefinição,
   troca de senha e na mensagem `weak_password` (`src/lib/errors.ts`). O servidor precisa do mesmo mínimo
   **[Verificar no painel do Supabase: Auth → mínimo de senha = 8]**.
-- **Troca de senha:** o app confere a senha atual (novo login) antes de `updateUser`, porque o Supabase aceita trocar sem ela.
+- **Troca de senha:** o app confere a senha atual antes de `updateUser`, porque o Supabase aceita trocar sem ela. A conferência usa um
+  cliente à parte (`createIsolatedClient`, só na memória), encerrado em seguida: a sessão aberta não é trocada nem derrubada.
+  Só com "Secure password change" ligado e login antigo a sessão é renovada, com a senha já conferida.
 - **`/redefinir-senha`:** só mostra o formulário a quem veio do link do e-mail (`isPasswordRecovery`, evento `PASSWORD_RECOVERY`
   no `AuthContext`). Estar logado não basta: aí a troca é no Editar perfil, com a senha atual.
 - **Esqueci a senha:** mostra a mesma mensagem com ou sem conta cadastrada (não revela se o e-mail existe).

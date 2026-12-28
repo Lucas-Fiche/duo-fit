@@ -73,8 +73,19 @@ export function useEditProfile() {
       await updateProfile(user.id, patch)
       // Só apaga a foto antiga depois que a nova já está salva no perfil.
       if (avatarFile) await removeAvatar(previousAvatarUrl).catch(() => undefined)
+      return patch
     },
-    onSuccess: () => {
+    onSuccess: (patch) => {
+      // Nome e foto novos na tela na hora; em seguida o banco confirma.
+      queryClient.setQueryData<Profile>(queryKeys.profile(user.id), (old) => old && { ...old, ...patch })
+      queryClient.setQueryData<ChallengeDetails[]>(queryKeys.ongoingChallenges(user.id), (challenges) =>
+        challenges?.map((challenge) => ({
+          ...challenge,
+          members: challenge.members.map((member) =>
+            member.user_id === user.id ? { ...member, profile: { ...member.profile, ...patch } } : member,
+          ),
+        })),
+      )
       void queryClient.invalidateQueries({ queryKey: queryKeys.profile(user.id) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.ongoingChallenges(user.id) })
     },

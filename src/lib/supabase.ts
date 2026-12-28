@@ -19,3 +19,19 @@ export const supabase = createClient<Database>(url, key, {
     detectSessionInUrl: true, // necessário para o retorno do login com Google
   },
 })
+
+/**
+ * Conexão avulsa, só na memória: não lê, não troca e não encerra a sessão aberta
+ * no app. Usada para conferir a senha atual antes de trocá-la.
+ */
+export function createIsolatedClient() {
+  return createClient<Database>(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      // Chave própria: os avisos entre abas da sessão principal não passam por aqui.
+      storageKey: 'duofit-password-check',
+    },
+  })
+}

@@ -284,7 +284,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - **Abas do Diário montadas:** Feed e Evolução continuam montados ao trocar de aba (a escondida fica
   `inert`, invisível e sem altura). A Evolução é montada com o navegador ocioso e os gráficos entram
   logo após o 1º quadro, com esqueletos do mesmo tamanho no lugar (sem pulo de layout).
-- **Mascotes dos modais:** os mascotes de Cancelar desafio e Editar perfil são pré-carregados quando a
+- **Mascotes dos modais:** o mascote de Cancelar desafio é pré-carregado quando a
   tela abre, para o modal já aparecer com a imagem.
 - **Fotos do Supabase (Feed e perfil):** o service worker guarda cada foto depois da 1ª vez (cache
   `duofit-fotos`, "cache primeiro", até 200 fotos por 30 dias). A chave ignora o `?token=` dos links
@@ -336,8 +336,8 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
   mesmas das barras da Home.
 - Ícones lucide com traço 2.5 (via `LucideProvider`); emojis em reações e nas falas dos mascotes; prêmios usam as imagens de `src/assets/rewards/` (`<RewardArt>`).
 - Mascotes: a dupla de capivaras (coral e turquesa) em `<Mascot pose="...">`
-  (`src/components/brand/Mascot.tsx`), nos momentos-chave: Login, Sala de espera, Day Off, meta cooperativa batida, Diário vazio, confirmação de cancelar desafio,
-  Editar perfil e Histórico. As imagens ficam em
+  (`src/components/brand/Mascot.tsx`), nos momentos-chave: Login, Sala de espera, Day Off, meta cooperativa batida,
+  Diário vazio, confirmação de cancelar desafio e Histórico. As imagens ficam em
   `src/assets/mascots` como WebP de 400px (~25 KB cada), cortadas sem a borda transparente. Não
   coloque PNGs grandes em `public/`: o PWA guarda todo `.png` de lá no cache offline.
 - Placar da Home: VS dourado (`src/assets/brand/vs-gold.webp`, 192px para 80–96px exibidos, ~11 KB) e as
@@ -363,7 +363,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 ## Status
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
-- [x] Mascotes nos momentos-chave (Login, Splash, Sala de espera, Home, Day Off, meta batida, Diário vazio, cancelar desafio, Editar perfil, Histórico)
+- [x] Mascotes nos momentos-chave (Login, Splash, Sala de espera, Home, Day Off, meta batida, Diário vazio, cancelar desafio e Histórico)
 - [x] Alterar senha no Editar perfil (confere a senha atual; contas do Google podem criar uma)
 - [x] Redesign visual: todas as telas (design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio, Sala de espera, Login/Cadastro, Entrar no desafio, Lobby e 404)
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
