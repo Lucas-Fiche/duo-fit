@@ -230,6 +230,8 @@ para a `main` junto com o lançamento:
 
 - **App de dev mostrando dados de produção:** as variáveis de Preview na Vercel não foram trocadas
   ou o deploy é anterior à troca. Corrija (B.2) e faça *Redeploy* do último deploy da `develop`.
+- **Acesso rápido não aparece no login de dev:** no log do build da Vercel, procure `[DuoFit Dev] Acesso rápido`: a linha diz qual
+  variável faltou ou não bate. Corrija em Preview e faça *Redeploy*.
 - **Etiqueta "DEV" não aparece no domínio de dev:** falta `VITE_APP_ENV=development` em Preview.
 - **Botão do Google não aparece em dev:** o domínio não está nas origens autorizadas (D.1), ou é um
   preview de commit (sem Google, use e-mail).

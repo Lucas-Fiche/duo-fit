@@ -19,14 +19,7 @@ export default defineConfig(({ mode }) => {
   // ícones com a etiqueta "DEV" e barra dourada, para nunca confundir com produção.
   // Sem a variável, o build é de produção.
   const isDevEnv = env.VITE_APP_ENV === 'development'
-  // Acesso rápido às contas de teste no login. As três travas valem juntas: ambiente de
-  // testes, chave ligada e Supabase igual ao de dev informado. É decidido aqui, e não no
-  // app, para o build de produção nem gerar o arquivo com as contas.
-  const devLogin =
-    isDevEnv &&
-    env.VITE_ENABLE_DEV_LOGIN === 'true' &&
-    Boolean(env.VITE_DEV_SUPABASE_URL) &&
-    env.VITE_DEV_SUPABASE_URL === env.VITE_SUPABASE_URL
+  const devLogin = isDevLoginEnabled(env)
   const icons = isDevEnv ? '/icons/dev' : '/icons'
   const themeColor = isDevEnv ? '#F2A900' : '#F7F8FA'
 
@@ -99,6 +92,27 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
+
+/**
+ * Acesso rápido às contas de teste no login. As três travas valem juntas: ambiente de
+ * testes, chave ligada e Supabase igual ao de dev informado. É decidido aqui, e não no
+ * app, para o build de produção nem gerar o arquivo com as contas. Em dev, o log do
+ * build diz se ligou ou o que faltou (só o nome da variável, nunca o valor).
+ */
+function isDevLoginEnabled(env: Record<string, string>): boolean {
+  if (env.VITE_APP_ENV !== 'development') return false
+  // Espaço ou "/" sobrando no fim, comuns ao colar no painel, não mudam o endereço.
+  const cleanUrl = (value = '') => value.trim().replace(/\/+$/, '')
+  const devUrl = cleanUrl(env.VITE_DEV_SUPABASE_URL)
+
+  let problem = ''
+  if (env.VITE_ENABLE_DEV_LOGIN?.trim() !== 'true') problem = 'VITE_ENABLE_DEV_LOGIN não chegou ou não é "true"'
+  else if (!devUrl) problem = 'VITE_DEV_SUPABASE_URL não chegou'
+  else if (devUrl !== cleanUrl(env.VITE_SUPABASE_URL)) problem = 'VITE_DEV_SUPABASE_URL é diferente de VITE_SUPABASE_URL'
+
+  console.log(`[DuoFit Dev] Acesso rápido: ${problem ? `DESLIGADO (${problem})` : 'ligado'}`)
+  return !problem
+}
 
 /** No ambiente de dev, troca título, favicon, ícone do iPhone e cor da barra no index.html. */
 function devEnvHtml(themeColor: string): Plugin {
