@@ -76,7 +76,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Alterar senha: voltar e "X" limpam os campos; erros embaixo de cada campo (atual errada, menos de 8, confirmação diferente, igual à atual);
   errar a atual não desloga; ao trocar, o aviso aparece por cima do modal. Conta só do Google vê "Criar uma senha".
 - [ ] "Metas pessoais" no Perfil, card de água: sem nenhuma pesagem tem "Definir meta de água"; com pesagem mostra a meta atual, sem botão. Some sem a Meta de Água.
-- [ ] Card de peso: "Pendente" com "Registrar peso", "Registrado" com o peso e "Editar peso". Some sem pesagem semanal ou com o desafio encerrado. Com o peso escondido na Evolução, aparece "••,• kg".
+- [ ] Card de peso: sem o peso da semana tem "Registrar peso"; com ele, mostra o peso e "Editar peso". Some sem pesagem semanal ou com o desafio encerrado. Com o peso escondido na Evolução, aparece "••,• kg".
 - [ ] Modal do peso igual na Home, no Perfil e na Evolução: a meta de água muda ao digitar, e "Salvar peso" fica à vista com o teclado aberto.
 - [ ] Acesso rápido (só dev): os quatro perfis entram, senha errada mostra o erro no bloco e trocar de conta não traz dados da anterior.
   No build de produção, `grep -rE "Acesso rápido|teste@example" dist` não encontra nada.

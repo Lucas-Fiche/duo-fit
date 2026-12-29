@@ -29,9 +29,6 @@ export function WaterGoalCard({ onRegister }: { onRegister: () => void }) {
   return (
     <GoalCard
       goal="water"
-      icon={Droplet}
-      label="Meta de Hidratação"
-      status={{ text: 'Diária', tone: 'neutral' }}
       title={canDefine ? 'Definir Meta de Água' : 'Sua Meta de Água'}
       footer={
         canDefine && (

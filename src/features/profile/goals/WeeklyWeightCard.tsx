@@ -8,20 +8,13 @@ import { GoalCard } from './GoalCard'
 
 /** Pesagem da semana: convida a registrar ou mostra o peso, com "Editar peso". */
 export function WeeklyWeightCard({ onRegister }: { onRegister: () => void }) {
-  const { weekNumber, currentLog, previousLog } = useWeekWeight()
+  const { currentLog, previousLog } = useWeekWeight()
   // Respeita o olho da Evolução: peso escondido lá também fica escondido aqui.
   const [hideValues] = useHiddenWeight()
 
   return (
     <GoalCard
       goal="weight"
-      icon={Scale}
-      label="Peso Semanal"
-      status={
-        currentLog
-          ? { text: `Semana ${weekNumber} • Registrado`, tone: 'done' }
-          : { text: `Semana ${weekNumber} • Pendente`, tone: 'pending' }
-      }
       title={currentLog ? 'Seu Peso da Semana' : 'Registrar Peso Semanal'}
       footer={
         <>

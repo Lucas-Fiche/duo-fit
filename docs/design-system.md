@@ -95,7 +95,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   **topo**, centralizada, abaixo da área segura (`top-[calc(env(safe-area-inset-top)+12px)]`), `z-[60]` acima da navegação,
   do "+" e dos FABs, `pointer-events-none`, some em 3 s; entra com `toast-in` (só transform/opacity, desligado com
   movimento reduzido). O aviso é um `popover`, na mesma camada dos modais nativos: aparece também por cima de um modal aberto.
-- **Cards de meta** (`GoalCard`, `src/features/profile/goals/`): etiqueta da meta à esquerda e a situação à direita, título, texto,
+- **Cards de meta** (`GoalCard`, `src/features/profile/goals/`): sem etiquetas (o título já diz a meta e a situação), título, texto,
   ilustração 3D (`GoalArt`) e botão na largura toda. Água em `water-soft` com botão `water`; peso em cinza-azulado com botão coral.
 - **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
   selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet`: um card neutro por versão (mais nova primeiro), sem pílula

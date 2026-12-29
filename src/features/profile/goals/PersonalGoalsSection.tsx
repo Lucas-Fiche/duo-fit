@@ -31,8 +31,8 @@ export function PersonalGoalsSection() {
       if (logs.error) return <QueryError query={logs} />
       return (
         <>
-          {hasWater && <Skeleton className="h-64 rounded-2xl" />}
-          {showWeight && <Skeleton className="h-64 rounded-2xl" />}
+          {hasWater && <Skeleton className="h-48 rounded-2xl" />}
+          {showWeight && <Skeleton className="h-60 rounded-2xl" />}
         </>
       )
     }
