@@ -98,7 +98,9 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] 3 seções (Casal, Duelo, Individuais) em grade de 3, com rolagem interna e "Fechar" sempre à vista em 375×667, 390×844 e 430×932.
 - [ ] "Disciplina na Balança": o parceiro não a vê no Livro, no detalhe nem no Feed; o meu detalhe diz "Só você vê" e não tem "Compartilhar".
 - [ ] Depois de uma atualização com conquistas novas, as que já nascem desbloqueadas não disparam uma fila de comemorações.
-- [ ] Conquista de duelo comemorada em um desafio não se repete ao trocar para o outro.
+- [ ] Conquista comemorada não se repete ao trocar de desafio, recarregar ou abrir em outro aparelho.
+- [ ] Desafio novo: as medalhas antigas continuam coloridas e o detalhe mostra "Ganhar de novo neste desafio". Ganhou de novo: selo ×2.
+- [ ] Remover o check-in que liberou uma medalha não a tira do Livro.
 
 ## Cache, privacidade e acessibilidade
 
@@ -106,7 +108,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Sair da conta sem internet: volta ao Login, e os outros aparelhos continuam logados.
 - [ ] Sem internet, com o app já usado antes: Home e Diário abrem com o que estava guardado; o que não tem dado mostra "Tentar de novo".
 - [ ] Sair da conta e entrar com outra no mesmo navegador: nenhum dado ou foto da conta anterior aparece, e o
-  `localStorage` não guarda mais rascunho de água, conquistas vistas, semanas de peso ignoradas nem "esconder peso".
+  `localStorage` não guarda mais rascunho de água, semanas de peso ignoradas nem "esconder peso".
 - [ ] Fotos de perfil abrem por link assinado (`/object/sign/avatars/`) e o console não mostra violação de CSP
   (Home, Check-in, Login com o botão do Google, Perfil).
 - [ ] O parceiro não vê peso, e-mail nem configurações do usuário atual (conferir Feed, Evolução, Resultado e prévia de convite).

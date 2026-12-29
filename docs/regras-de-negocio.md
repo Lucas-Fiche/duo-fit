@@ -47,7 +47,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Day Off:** a chave “Usar também em {nome}” vem ligada, gasta 1 Day Off de cada desafio e mostra quantos restam lá.
 - **Peso:** a pesagem vale nos dois (se os dois têm pesagem semanal), e corrigir em um corrige no outro. Com dois desafios, quem se pesou há menos de 7 dias não vê o botão roxo nem recebe o lembrete. Continua privado.
 - **Remover check-in:** se ele vale nos dois, a confirmação pergunta: “Remover dos dois” ou “Só deste desafio”.
-- **Reações, cutucadas e conquistas** são de cada desafio.
+- **Reações e cutucadas** são de cada desafio. O Livro de Conquistas é um só, da pessoa.
 
 ## Desafio e dupla
 
@@ -225,17 +225,21 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   - Feito pela RPC `delete_check_in` (migration `20261230000000_delete_own_check_in.sql`); o DELETE direto na tabela continua bloqueado.
 - **Conquistas no Feed:** cada conquista desbloqueada vira uma postagem, na ordem em que aconteceu (data de desbloqueio), entre os check-ins. Mostra quem desbloqueou (“Você desbloqueou”, “Maria desbloqueou” ou “Conquista do casal”, com os dois avatares), a medalha, o nome, a frase da conquista e o botão **“Ver no Livro de Conquistas”**. O fundo usa a cor de apoio da medalha.
   - Do casal e de duelo: uma postagem. Individuais: uma para cada pessoa que desbloqueou (Disciplina na Balança, só para o dono).
-  - As que somam todos os desafios só viram postagem se saíram durante o desafio da tela.
+  - Só entram as que saíram **durante o desafio da tela**. As medalhas ganhas antes ficam só no Livro. Ganhar de novo em outro desafio gera uma postagem nova.
   - Filtros: Meus e Parceiro mostram as da pessoa + as do casal; Treinos Juntos, só as do casal.
-  - Nada é gravado: as postagens saem da mesma consulta do Livro (`get_achievements`). Enquanto há check-ins para carregar, só aparecem as conquistas até o check-in mais antigo já carregado; as outras entram com o “Carregar mais”.
+  - As postagens saem da mesma consulta do Livro (`get_achievement_book`). Enquanto há check-ins para carregar, só aparecem as conquistas até o check-in mais antigo já carregado; as outras entram com o “Carregar mais”.
 
 ## Livro de Conquistas
 
 - Botão flutuante com o livro no canto inferior direito do **Diário** (acima da navegação), com o selo do contador (ex.: `4/28`). Abre o álbum em tela quase cheia; o estado fica na URL (`/diario?livro=1`).
 - **28 conquistas em 3 seções:** Conquistas do Casal (7), Conquistas de Duelo (6) e Individuais (15). O contador soma as do casal, as de duelo e as **minhas**; no detalhe de uma individual aparecem você e o parceiro.
-- **Recomeçam a cada desafio**, menos as 6 de duelo e o Clube dos 50, que somam **todos** os desafios.
-- **Só aparecem as que valem no desafio:** sem Meta Cooperativa (Duelo entre Casais) não há Meta Batida; sem a categoria Água não há Tanque Cheio; sem pesagem semanal não há Disciplina na Balança.
-- **Nada é guardado:** a função `get_achievements` calcula tudo a partir dos check-ins, pesagens, cutucadas, da meta e dos duelos. Por isso uma conquista nova já nasce valendo para o histórico. A data de desbloqueio é o momento em que a meta da conquista foi atingida. Se um check-in deixar de existir, a conquista acompanha.
+- **A medalha é da pessoa, para sempre:** vale em qualquer desafio e com qualquer parceiro, e continua lá mesmo que o check-in que a liberou seja removido ou o desafio seja cancelado.
+- **Contador de repetições:** ganhar de novo em **outro** desafio (no máximo uma vez por desafio) soma no selo roxo da medalha: `×2`, `×3`… As vitórias de duelo contam uma por duelo. O mesmo treino publicado nos dois desafios conta uma vez.
+- **Só se ganha uma vez:** Primeiro Passo e Clube dos 50 (por pessoa); Primeiro Treino Juntos, Estreia na Arena e Rivalidade Saudável (por casal: com outro parceiro, valem de novo).
+- **O progresso é do desafio na tela** e recomeça a cada um, menos o das de duelo e o do Clube dos 50, que somam todos. Se a medalha já é sua e repete, o detalhe mostra “Ganhar de novo neste desafio” com a barra.
+- **Outro parceiro:** as do casal que ganhei continuam no meu Livro, e o parceiro atual não as vê. Ele vê só as minhas individuais (menos a Disciplina na Balança).
+- **O Livro mostra sempre as 28.** As que o desafio da tela não disputa aparecem como “Em outros desafios”: Meta Batida no Duelo entre Casais, Tanque Cheio sem a categoria Água, Disciplina na Balança sem pesagem semanal.
+- **Como é gravado:** `get_achievements` calcula o progresso do desafio, e ao abrir o app ou publicar um check-in o banco grava o que ficou pronto em `user_achievements`, com a data em que a meta foi atingida. Vale para os dois do casal, mesmo que só um abra o app.
 
 | Conquista | Tipo | Regra |
 |---|---|---|
@@ -274,9 +278,9 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 - **Clube dos 50 do parceiro:** só entram na conta os treinos dos desafios que vocês dividem.
 
 - Cada conquista tem a sua medalha 3D. **Bloqueada:** a mesma medalha em cinza e apagada, com mini barra de progresso (ex.: `3/7`). Nas sequências, o progresso é a sequência **atual**.
-- **Desbloqueada:** medalha colorida e “Desbloqueado em 14/12”.
+- **Desbloqueada:** medalha colorida e “Desbloqueado em 14/12” (a 1ª vez; de outro ano, `14/12/25`). Com repetição, o detalhe diz “Ganha 2 vezes, a última em…”.
 - Tocar numa medalha abre o detalhe com a frase motivacional e a situação de cada um. Desbloqueada: confete leve e a medalha entra com um “pulinho”. Bloqueada: “Como desbloquear: …” e a barra de progresso (ex.: “3 de 7 dias”).
-- **Comemoração:** quando surge uma conquista nova (minha ou do casal), aparece “Conquista Desbloqueada! 🏆” com confete e a dupla de capivaras, em qualquer aba. Com várias, uma por vez (“Próxima”). As já comemoradas ficam guardadas no aparelho (por usuário e desafio; as de duelo e o Clube dos 50, só por usuário, para não repetir a festa em cada desafio). Só festeja o que o aparelho já tinha visto bloqueado: na primeira vez, ou quando o app ganha conquistas novas, as que já nascem desbloqueadas pelo histórico entram em silêncio.
+- **Comemoração:** quando surge uma conquista nova (minha ou do casal), aparece “Conquista Desbloqueada! 🏆” com confete e a dupla de capivaras, em qualquer aba. Com várias, uma por vez (“Próxima”). Na repetição, “Ganha pela 2ª vez!”. As já comemoradas ficam marcadas no banco (`seen_at`): a festa acontece uma vez só, em qualquer aparelho. O histórico anterior a esta regra entrou em silêncio.
 
 ## Day Off
 
@@ -418,7 +422,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   do desafio recarregam (a conexão ao vivo pode ter caído).
 - **Último dado salvo no aparelho:** o app guarda no navegador os últimos dados carregados (por até 24 h)
   e os mostra na hora ao reabrir, já recarregando do banco em segundo plano. O que mudou aparece em
-  seguida. Ao sair da conta esses dados são apagados (junto com o rascunho de água, as conquistas já comemoradas, as semanas de pesagem ignoradas e a opção de esconder o peso), então outra pessoa no mesmo aparelho nunca vê
+  seguida. Ao sair da conta esses dados são apagados (junto com o rascunho de água, as semanas de pesagem ignoradas e a opção de esconder o peso), então outra pessoa no mesmo aparelho nunca vê
   dados da conta anterior. Uma versão nova do app descarta o que estava salvo.
 
 ## Card para compartilhar (Stories)

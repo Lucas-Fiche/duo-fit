@@ -80,7 +80,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
   const firstPhotoId = items.find((item) => item.photoUrl)?.id
   const partnerId = partner?.user_id ?? null
   const posts = book
-    ? filterAchievementPosts(buildAchievementPosts(book, me.user_id, partnerId, challenge), filter, me.user_id, partnerId)
+    ? filterAchievementPosts(buildAchievementPosts(book, me.user_id, partnerId), filter, me.user_id, partnerId)
     : []
   const entries = mergeFeed(items, posts, feed.hasNextPage)
   const target = useFeedTarget(feed, entries)

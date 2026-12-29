@@ -147,13 +147,14 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
 
 ## Conquistas, Diário e cutucadas
 
-- 28 conquistas (7 do casal, 6 de duelo, 15 individuais), calculadas sob demanda por `get_achievements`, sem nada gravado.
-  Tabela completa em `docs/regras-de-negocio.md`. Recomeçam a cada desafio, menos as `isLifetime` (as de duelo e `clube_50`).
-  Duelos concluídos do casal: `get_couple_duels`. Dia e hora locais: `local_moment`.
+- 28 conquistas (7 do casal, 6 de duelo, 15 individuais). Tabela completa em `docs/regras-de-negocio.md`; decisão em
+  `docs/decisions/0009-conquistas-para-sempre.md`. Arquivos: `src/lib/achievements.ts`, `src/constants/achievements.ts`.
+- **A medalha é da pessoa, para sempre** (`user_achievements`, 1 linha por pessoa, conquista e desafio). O app lê tudo por
+  `get_achievement_book`, que grava o que ficou pronto; `get_achievements` só calcula o progresso do desafio.
+  Conquista nova = regra em `get_achievements` + item em `ACHIEVEMENTS`. Se for de uma vez só, ponha a chave na lista de
+  `private.record_achievements` **e** `isOnce`. Para valer no histórico sem comemorar, repita o bloco final da 20261231070000.
+- Comemoração: `seen_at` no banco, marcado por `mark_achievement_seen`. Nada no aparelho.
 - `disciplina_balanca` é `isPrivate`: o banco só devolve a linha do próprio usuário. Nunca a mostre ao parceiro nem a compartilhe.
-  Arquivos: `src/lib/achievements.ts`, `src/constants/achievements.ts`.
-  As já comemoradas ficam no aparelho (`duofit:conquistas-vistas:<user_id>:<challengeId>`, e `:todos` para as `isLifetime`),
-  em `{ known, seen }`: conquista que o aparelho ainda não conhecia entra sem comemoração.
 - Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`);
   no Duelo entre Casais, Todos/Meu Casal (`feedFilterOptions.ts`).
   Treino em Casal = 1 card rosa. A cópia do parceiro não aparece. Conquistas entram como postagens.

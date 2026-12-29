@@ -788,6 +788,21 @@ export type Database = {
           always_synced: boolean
         }[]
       }
+      get_achievement_book: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          achievement_key: string
+          user_id: string | null
+          progress: number
+          target: number | null
+          times: number
+          first_unlocked_at: string | null
+          last_unlocked_at: string | null
+          is_new: boolean
+          in_challenge: string[]
+        }[]
+      }
+      mark_achievement_seen: { Args: { p_key: string }; Returns: undefined }
       local_moment: { Args: { p_at: string; p_timezone: string }; Returns: string }
       get_achievements: {
         Args: { p_challenge_id: string }

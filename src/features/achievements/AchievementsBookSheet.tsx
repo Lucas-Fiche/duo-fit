@@ -30,7 +30,7 @@ export function AchievementsBookSheet({ onClose }: { onClose: () => void }) {
     <>
       <Sheet
         title="Livro de Conquistas 📖"
-        description="Colecione conquistas e celebre cada marco juntos!"
+        description="Suas medalhas ficam aqui para sempre. Colecione e celebre!"
         hero={<Mascot pose="goal-reached" className="w-28" />}
         onClose={onClose}
         fullHeight
@@ -88,7 +88,7 @@ type BookSectionProps = {
 
 function BookSection({ title, icon: Icon, items, timezone, onSelect }: BookSectionProps) {
   if (items.length === 0) return null
-  const unlocked = items.filter((item) => item.mine.unlockedAt).length
+  const unlocked = items.filter((item) => item.mine.times > 0).length
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">

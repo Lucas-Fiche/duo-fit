@@ -27,7 +27,7 @@ function CelebrationQueue() {
   const navigate = useNavigate()
   if (!current) return null
 
-  const { definition } = current
+  const { definition, mine } = current
   const tone = MEDAL_TONES[definition.tone]
 
   function openBook() {
@@ -69,10 +69,12 @@ function CelebrationQueue() {
       }
     >
       <div className={cn('flex items-center gap-4 rounded-2xl border-2 p-4', tone.soft)}>
-        <AchievementMedal definition={definition} unlocked pop />
+        <AchievementMedal definition={definition} unlocked times={mine.times} pop />
         <div className="flex min-w-0 flex-col gap-1">
           <p className="font-display text-[19px] leading-tight font-extrabold text-on-surface">{definition.name}</p>
-          <p className="text-body-sm text-on-surface-variant">{definition.requirement}</p>
+          <p className="text-body-sm text-on-surface-variant">
+            {mine.times > 1 ? `Ganha pela ${mine.times}ª vez!` : definition.requirement}
+          </p>
         </div>
       </div>
       <p className="text-center text-body-md text-on-surface-variant">{definition.phrase}</p>

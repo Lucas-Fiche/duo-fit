@@ -2,15 +2,14 @@ import { ACHIEVEMENTS, type AchievementDefinition, type AchievementKey, type Ach
 import type { AchievementRow } from '@/services/achievements.service'
 
 /** Situação de uma conquista para uma pessoa (ou para o casal). */
-export type AchievementStatus = {
-  progress: number
-  target: number
-  unlockedAt: string | null
-}
+export type AchievementStatus = Pick<
+  AchievementRow,
+  'progress' | 'target' | 'times' | 'firstUnlockedAt' | 'lastUnlockedAt' | 'isNew' | 'inChallenge'
+>
 
 export type AchievementItem = {
   definition: AchievementDefinition
-  /** Do casal ou de duelo: a situação do casal. Individual: a minha. */
+  /** Do casal ou de duelo: as que ganhei com o meu par. Individual: a minha. */
   mine: AchievementStatus
   /** Só nas individuais: a situação do parceiro (null sem parceiro ou se a conquista é privada). */
   partner: AchievementStatus | null
@@ -21,29 +20,33 @@ export type AchievementBook = Record<AchievementScope, AchievementItem[]> & {
   total: number
 }
 
-const EMPTY = (target: number): AchievementStatus => ({ progress: 0, target, unlockedAt: null })
-
-function toStatus(row: AchievementRow | undefined): AchievementStatus | null {
-  return row ? { progress: row.progress, target: row.target, unlockedAt: row.unlockedAt } : null
+const EMPTY: AchievementStatus = {
+  progress: 0,
+  target: null,
+  times: 0,
+  firstUnlockedAt: null,
+  lastUnlockedAt: null,
+  isNew: false,
+  inChallenge: [],
 }
 
 /**
  * Monta o álbum a partir das linhas do banco. O contador (ex.: 4/28) soma as
- * conquistas do casal, as de duelo e as MINHAS individuais: cada um tem o seu livro.
+ * conquistas do casal, as de duelo e as MINHAS individuais: cada um tem o seu
+ * livro, sempre com todas. As que o desafio da tela não disputa ficam com
+ * target null (ex.: Meta Batida num Duelo entre Casais).
  */
 export function buildAchievementBook(rows: AchievementRow[], myId: string, partnerId: string | null): AchievementBook {
-  const find = (key: AchievementKey, userId: string | null) =>
-    rows.find((row) => row.key === key && row.userId === userId)
+  const find = (key: AchievementKey, userId: string | null): AchievementStatus =>
+    rows.find((row) => row.key === key && row.userId === userId) ?? EMPTY
 
-  // O banco só devolve as que valem neste desafio (ex.: sem Meta Cooperativa não há "Meta Batida").
-  const available = ACHIEVEMENTS.filter((definition) => rows.some((row) => row.key === definition.key))
-  const items = available.map((definition): AchievementItem => {
-    if (definition.scope !== 'individual') {
-      return { definition, mine: toStatus(find(definition.key, null)) ?? EMPTY(1), partner: null }
+  const items = ACHIEVEMENTS.map((definition): AchievementItem => {
+    const isIndividual = definition.scope === 'individual'
+    return {
+      definition,
+      mine: find(definition.key, isIndividual ? myId : null),
+      partner: isIndividual && partnerId && !definition.isPrivate ? find(definition.key, partnerId) : null,
     }
-    const mine = toStatus(find(definition.key, myId)) ?? EMPTY(1)
-    const partner = partnerId && !definition.isPrivate ? (toStatus(find(definition.key, partnerId)) ?? EMPTY(mine.target)) : null
-    return { definition, mine, partner }
   })
 
   const inScope = (scope: AchievementScope) => items.filter((item) => item.definition.scope === scope)
@@ -51,19 +54,19 @@ export function buildAchievementBook(rows: AchievementRow[], myId: string, partn
     couple: inScope('couple'),
     duel: inScope('duel'),
     individual: inScope('individual'),
-    unlocked: items.filter((item) => item.mine.unlockedAt).length,
+    unlocked: items.filter((item) => item.mine.times > 0).length,
     total: items.length,
   }
 }
 
-/** Todas as conquistas do Livro, na ordem das seções. */
-export function allItems(book: AchievementBook): AchievementItem[] {
+/** Conquistas que ainda não comemorei, da mais antiga à mais nova. */
+export function newAchievements(book: AchievementBook): AchievementItem[] {
   return [...book.couple, ...book.duel, ...book.individual]
+    .filter((item) => item.mine.isNew)
+    .sort((a, b) => (a.mine.lastUnlockedAt ?? '').localeCompare(b.mine.lastUnlockedAt ?? ''))
 }
 
-/** Itens desbloqueados por mim ou pelo casal, do mais antigo ao mais novo. */
-export function unlockedItems(items: AchievementItem[]): AchievementItem[] {
-  return items
-    .filter((item) => item.mine.unlockedAt)
-    .sort((a, b) => (a.mine.unlockedAt ?? '').localeCompare(b.mine.unlockedAt ?? ''))
+/** Já é minha e dá para ganhar de novo no desafio da tela? */
+export function canWinAgain({ definition, mine }: AchievementItem): boolean {
+  return mine.times > 0 && !definition.isOnce && mine.target !== null && mine.progress < mine.target
 }

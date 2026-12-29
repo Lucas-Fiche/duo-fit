@@ -1,11 +1,10 @@
 import type { AchievementDefinition } from '@/constants/achievements'
-import { isoDateIn } from '@/lib/dates'
-import type { AchievementBook } from '@/lib/achievements'
-import type { Challenge, FeedFilter, FeedItem } from '@/types/domain'
+import type { AchievementBook, AchievementStatus } from '@/lib/achievements'
+import type { FeedFilter, FeedItem } from '@/types/domain'
 
 /** Uma conquista desbloqueada, como postagem do Feed. */
 export type AchievementPost = {
-  /** Chave estável da postagem (conquista + dono). */
+  /** Chave estável da postagem (conquista + dono + momento). */
   id: string
   definition: AchievementDefinition
   /** Quem desbloqueou: id da pessoa, ou null nas conquistas do casal. */
@@ -17,44 +16,26 @@ export type AchievementPost = {
 export type FeedEntry = { type: 'check-in'; item: FeedItem } | { type: 'achievement'; post: AchievementPost }
 
 /**
- * Postagens das conquistas desbloqueadas: as do casal (uma só) e as
- * individuais de cada um (a minha e a do parceiro são postagens separadas).
- * As que somam todos os desafios só entram se saíram durante este.
+ * Postagens das conquistas que saíram durante este desafio: as do casal (uma
+ * só) e as individuais de cada um (a minha e a do parceiro são postagens
+ * separadas). As medalhas ganhas antes ficam só no Livro.
  */
-export function buildAchievementPosts(
-  book: AchievementBook,
-  myId: string,
-  partnerId: string | null,
-  challenge: Pick<Challenge, 'start_date' | 'timezone'>,
-): AchievementPost[] {
-  const posts: AchievementPost[] = []
-  for (const item of [...book.couple, ...book.duel]) {
-    if (item.mine.unlockedAt) {
-      posts.push({
-        id: item.definition.key,
-        definition: item.definition,
-        ownerId: null,
-        unlockedAt: item.mine.unlockedAt,
-      })
-    }
-  }
-  for (const item of book.individual) {
-    const owners = [
-      { id: myId, status: item.mine },
-      { id: partnerId, status: item.partner },
-    ]
-    for (const owner of owners) {
-      if (owner.id && owner.status?.unlockedAt) {
-        posts.push({
-          id: `${item.definition.key}:${owner.id}`,
-          definition: item.definition,
-          ownerId: owner.id,
-          unlockedAt: owner.status.unlockedAt,
-        })
-      }
-    }
-  }
-  return posts.filter((post) => isoDateIn(new Date(post.unlockedAt), challenge.timezone) >= challenge.start_date)
+export function buildAchievementPosts(book: AchievementBook, myId: string, partnerId: string | null): AchievementPost[] {
+  const postsOf = (definition: AchievementDefinition, ownerId: string | null, status: AchievementStatus | null) =>
+    (status?.inChallenge ?? []).map((unlockedAt): AchievementPost => ({
+      id: `${definition.key}:${ownerId ?? 'casal'}:${unlockedAt}`,
+      definition,
+      ownerId,
+      unlockedAt,
+    }))
+
+  return [
+    ...[...book.couple, ...book.duel].flatMap(({ definition, mine }) => postsOf(definition, null, mine)),
+    ...book.individual.flatMap(({ definition, mine, partner }) => [
+      ...postsOf(definition, myId, mine),
+      ...postsOf(definition, partnerId, partner),
+    ]),
+  ]
 }
 
 /** Mesmo filtro do Feed: Meus/Parceiro incluem as do casal; Treinos Juntos, só as do casal. */

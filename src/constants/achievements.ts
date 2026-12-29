@@ -86,8 +86,8 @@ export type AchievementDefinition = {
   tone: AchievementTone
   /** Unidade da mini barra de progresso (ex.: "3/7 dias"). */
   unit?: string
-  /** Soma todos os desafios, em vez de recomeçar a cada um. */
-  isLifetime?: boolean
+  /** Só se ganha uma vez (as do casal, uma vez por casal). As outras repetem a cada desafio: ×2, ×3... */
+  isOnce?: boolean
   /** Só o dono vê: nem o parceiro sabe do progresso (o banco também não devolve). */
   isPrivate?: boolean
 }
@@ -102,6 +102,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     phrase: 'Suar junto aproxima. Esse foi só o primeiro de muitos!',
     image: casalTreinoJuntos,
     tone: 'purple',
+    isOnce: true,
   },
   {
     key: 'in_sync',
@@ -170,7 +171,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     phrase: 'Vocês entraram na arena. Daqui para a frente, é só história para contar!',
     image: dueloEstreiaNaArena,
     tone: 'gold',
-    isLifetime: true,
+    isOnce: true,
   },
   {
     key: 'vitoria_na_arena',
@@ -180,7 +181,6 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     phrase: 'O troféu é de vocês. Que dupla!',
     image: dueloVitoriaNaArena,
     tone: 'purple',
-    isLifetime: true,
   },
   {
     key: 'virada_epica',
@@ -190,7 +190,6 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     phrase: 'Quem acredita até o fim escreve as melhores histórias.',
     image: dueloViradaEpica,
     tone: 'coral',
-    isLifetime: true,
   },
   {
     key: 'no_limite',
@@ -200,7 +199,6 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     phrase: 'Foi no detalhe! Cada treino contou.',
     image: dueloNoLimite,
     tone: 'teal',
-    isLifetime: true,
   },
   {
     key: 'invictos',
@@ -210,7 +208,6 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     phrase: 'Nenhum dia em branco. Dupla impecável do começo ao fim!',
     image: dueloInvictos,
     tone: 'teal',
-    isLifetime: true,
   },
   {
     key: 'rivalidade_saudavel',
@@ -221,7 +218,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     image: dueloRivalidadeSaudavel,
     tone: 'gold',
     unit: 'duelos',
-    isLifetime: true,
+    isOnce: true,
   },
 
   // Individuais
@@ -233,6 +230,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     phrase: 'Toda jornada começa com um passo. O seu já foi dado!',
     image: indivPrimeiroPasso,
     tone: 'teal',
+    isOnce: true,
   },
   {
     key: 'streak_7',
@@ -359,7 +357,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     image: indivClube50,
     tone: 'gold',
     unit: 'treinos',
-    isLifetime: true,
+    isOnce: true,
   },
   {
     key: 'de_volta_ao_jogo',
