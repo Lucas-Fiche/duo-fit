@@ -35,7 +35,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '1.1.1',
     title: 'Ícone e metas pessoais de cara nova',
     changes: [
-      { kind: 'Novidade', text: 'Novo ícone do DuoFit, com as duas capivaras. Se o antigo continuar na sua tela inicial, remova o app e instale de novo.' },
+      { kind: 'Novidade', text: 'Novo ícone e nova logo do DuoFit, com as duas capivaras. Se o ícone antigo continuar na sua tela inicial, remova o app e instale de novo.' },
       { kind: 'Melhoria', text: 'Metas pessoais agora são dois cards no Perfil: um para a meta de água e outro para o peso da semana.' },
       { kind: 'Melhoria', text: 'Registre ou edite o peso sem sair do Perfil.' },
       { kind: 'Melhoria', text: 'Nova tela do peso da semana: campo maior, seu último registro e a meta de água calculada enquanto você digita.' },

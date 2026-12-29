@@ -1,4 +1,4 @@
-import heartUrl from '@/assets/brand/duofit-heart.webp'
+import logoUrl from '@/assets/brand/duofit-capivaras.webp'
 import goalReachedUrl from '@/assets/mascots/goal-reached.webp'
 import type { AchievementKey } from '@/constants/achievements'
 import { formatNumber } from '@/lib/format'
@@ -175,20 +175,20 @@ function drawHeader(ctx: CanvasRenderingContext2D, input: ShareCardInput): numbe
 }
 
 /** Rodapé: a marca DuoFit. Devolve onde começa. */
-function drawFooter(ctx: CanvasRenderingContext2D, heart: HTMLImageElement | null): number {
+function drawFooter(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null): number {
   const top = H - FOOTER_HEIGHT
   ctx.textBaseline = 'middle'
   ctx.font = `900 72px ${DISPLAY}`
   const word = 'DuoFit'
   const wordW = ctx.measureText(word).width
-  const heartW = heart ? 112 : 0
-  const heartH = heart ? (heart.height / heart.width) * heartW : 0
-  const gap = heart ? 20 : 0
-  const startX = (W - (heartW + gap + wordW)) / 2
-  if (heart) ctx.drawImage(heart, startX, top + 60 - heartH / 2, heartW, heartH)
+  const logoW = logo ? 112 : 0
+  const logoH = logo ? (logo.height / logo.width) * logoW : 0
+  const gap = logo ? 20 : 0
+  const startX = (W - (logoW + gap + wordW)) / 2
+  if (logo) ctx.drawImage(logo, startX, top + 60 - logoH / 2, logoW, logoH)
   ctx.textAlign = 'left'
   ctx.fillStyle = '#FFFFFF'
-  ctx.fillText(word, startX + heartW + gap, top + 64)
+  ctx.fillText(word, startX + logoW + gap, top + 64)
   ctx.textAlign = 'center'
   ctx.font = `400 36px ${BODY}`
   ctx.fillStyle = 'rgba(255,255,255,0.85)'
@@ -235,7 +235,7 @@ function drawScores(ctx: CanvasRenderingContext2D, input: ShareCardInput, x: num
 /** Desenha o card e devolve o PNG. */
 export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   const artUrl = input.art.kind === 'medal' ? (medalUrl(input.art.key) ?? goalReachedUrl) : goalReachedUrl
-  const [art, heart] = await Promise.all([loadImage(artUrl), loadImage(heartUrl).catch(() => null), loadFonts()])
+  const [art, logo] = await Promise.all([loadImage(artUrl), loadImage(logoUrl).catch(() => null), loadFonts()])
 
   const canvas = document.createElement('canvas')
   canvas.width = W
@@ -245,7 +245,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
 
   drawBackground(ctx)
   const headerBottom = drawHeader(ctx, input)
-  const footerTop = drawFooter(ctx, heart)
+  const footerTop = drawFooter(ctx, logo)
 
   // Cartão branco: mede o conteúdo antes, para centralizar entre o topo e o rodapé.
   const cardX = 90

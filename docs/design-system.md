@@ -116,7 +116,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | Pasta | Conteúdo |
 |---|---|
 | `mascots/` | cancel, day-off, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-team-onca-pintada, tug-team-ariranha, tug-rope |
-| `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
+| `brand/` | achievements-book, duofit-capivaras (logo, 240×240 com cantos arredondados; `Logo`/`LogoMark` e card de compartilhar), selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
 | `rewards/` | cafe, cinema, cozinha, drinks, jantar, massagem, pizza, presente, sorvete, sushi, viagem (224×224, fundo transparente) |
 | `goals/` | agua, balanca (336px de altura, fundo transparente; `GoalArt`) |
