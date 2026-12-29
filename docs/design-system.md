@@ -44,6 +44,9 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   `WaterDropGauge` do modal do peso, que repete só até o peso ser digitado). Começa quando o elemento aparece na tela
   (`useSeen` + classe `is-running`) e o estado sem animação é o final, usado também com `prefers-reduced-motion`. O que pode
   sair do card fica num pai com `contain: layout`, senão a página muda de altura e rola sozinha.
+- **Navegação inferior** (`BottomNav`, classes `nav-*` em `src/index.css`): ao tocar, o ícone e o "+" encolhem e voltam com
+  `--ease-spring`; ao trocar de aba, o fundo coral claro cresce do centro e o ícone dá um pulinho, uma vez. Até 0,3 s, só
+  transform/opacity, sem animar ao abrir o app e desligado com movimento reduzido.
 - **Barras horizontais brilhantes (Home):** trilha + `ProgressGloss` (`src/components/ui/ProgressGloss.tsx`,
   `progressStyles.ts`). É um fio branco a 35% no topo do trecho preenchido, que some em trechos curtos.
   Usado na Meta Cooperativa e no cabo de guerra (`TugOfWarBar.tsx`).

@@ -67,6 +67,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] "Ver treino" abre o Diário na postagem certa: parceiro, adversário, Treino em Casal e treino fora da 1ª página do Feed.
   Day Off também.
 - [ ] Placar Competitivo nos 3 estados: você lidera, o parceiro lidera, empate (inclusive 0 a 0). O título não quebra linha.
+- [ ] Menu inferior: tocar numa aba anima o ícone e o fundo uma vez, sem atrasar a troca; o "+" afunda e volta. Com "reduzir movimento", troca sem animação.
 - [ ] Onboarding no navegador (6 slides, com instalação) e em modo standalone (5 slides); com `COUPLES_DUEL_ENABLED` desligada, 5 e 4, sem citar o Duelo entre Casais. Pular, Esc e "Continuar no navegador" fecham.
 - [ ] Conta nova: concluir o tutorial, sair e entrar de novo não o reabre (o visto foi gravado no banco).
 - [ ] Conta que já viu o tutorial: o aviso “Dois jeitos de competir” abre uma vez na Home ou no Lobby; “Entendi” fecha e “Ver tutorial completo” abre o carrossel.
