@@ -28,7 +28,7 @@ function toStatus(row: AchievementRow | undefined): AchievementStatus | null {
 }
 
 /**
- * Monta o álbum a partir das linhas do banco. O contador (ex.: 4/27) soma as
+ * Monta o álbum a partir das linhas do banco. O contador (ex.: 4/28) soma as
  * conquistas do casal, as de duelo e as MINHAS individuais: cada um tem o seu livro.
  */
 export function buildAchievementBook(rows: AchievementRow[], myId: string, partnerId: string | null): AchievementBook {

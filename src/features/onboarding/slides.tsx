@@ -201,7 +201,7 @@ export const INFO_SLIDES: InfoSlide[] = [
         icon: Award,
         content: (
           <>
-            <K>Conquistas e Evolução:</K> até 27 medalhas no botão flutuante do Diário e gráficos semanais.
+            <K>Conquistas e Evolução:</K> até 28 medalhas no botão flutuante do Diário e gráficos semanais.
           </>
         ),
       },

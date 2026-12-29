@@ -11,6 +11,7 @@ import dueloRivalidadeSaudavel from '@/assets/achievements/rivalidade_saudavel.w
 import dueloViradaEpica from '@/assets/achievements/virada_epica.webp'
 import dueloVitoriaNaArena from '@/assets/achievements/vitoria_na_arena.webp'
 import indivClube50 from '@/assets/achievements/clube_50.webp'
+import indivDeVoltaAoJogo from '@/assets/achievements/de_volta_ao_jogo.webp'
 import indivCorujaAcademia from '@/assets/achievements/coruja_academia.webp'
 import indivDisciplinaBalanca from '@/assets/achievements/disciplina_balanca.webp'
 import indivDobradinha from '@/assets/achievements/dobradinha.webp'
@@ -62,6 +63,7 @@ export type AchievementKey =
   | 'disciplina_balanca'
   | 'fim_de_semana_ativo'
   | 'clube_50'
+  | 'de_volta_ao_jogo'
 
 /**
  * Seção do Livro. couple e duel = uma conquista só para o casal;
@@ -164,7 +166,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     key: 'estreia_na_arena',
     scope: 'duel',
     name: 'Estreia na Arena',
-    requirement: 'Concluam o primeiro Duelo entre Casais.',
+    requirement: 'Façam o primeiro check-in em um Duelo entre Casais.',
     phrase: 'Vocês entraram na arena. Daqui para a frente, é só história para contar!',
     image: dueloEstreiaNaArena,
     tone: 'gold',
@@ -184,7 +186,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     key: 'virada_epica',
     scope: 'duel',
     name: 'Virada Épica',
-    requirement: 'Vençam um duelo depois de terminar um dia atrás no placar.',
+    requirement: 'Vençam um duelo depois de terminar uma semana atrás no placar.',
     phrase: 'Quem acredita até o fim escreve as melhores histórias.',
     image: dueloViradaEpica,
     tone: 'coral',
@@ -194,7 +196,7 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     key: 'no_limite',
     scope: 'duel',
     name: 'No Limite',
-    requirement: 'Vençam um duelo por exatamente 1 ponto de diferença.',
+    requirement: 'Vençam um duelo por menos de 10 pontos de diferença.',
     phrase: 'Foi no detalhe! Cada treino contou.',
     image: dueloNoLimite,
     tone: 'teal',
@@ -358,5 +360,14 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     tone: 'gold',
     unit: 'treinos',
     isLifetime: true,
+  },
+  {
+    key: 'de_volta_ao_jogo',
+    scope: 'individual',
+    name: 'De Volta ao Jogo',
+    requirement: 'Faça um check-in depois de 5 dias seguidos sem nenhum.',
+    phrase: 'Pausas acontecem. O que conta é voltar, e você voltou!',
+    image: indivDeVoltaAoJogo,
+    tone: 'coral',
   },
 ]

@@ -88,7 +88,7 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 
 ## RLS, Storage e migrations
 
-Versionado em `supabase/migrations/` (24 arquivos, de `20261213000000_init.sql` a `20261231050000_more_achievements.sql`):
+Versionado em `supabase/migrations/` (25 arquivos, de `20261213000000_init.sql` a `20261231060000_achievement_rules.sql`):
 
 - RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
 - `profiles`: leitura própria ou de quem divide desafio não cancelado (`shares_challenge_with`). UPDATE só em colunas permitidas;

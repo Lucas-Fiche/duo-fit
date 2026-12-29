@@ -231,8 +231,8 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 ## Livro de Conquistas
 
-- Botão flutuante com o livro no canto inferior direito do **Diário** (acima da navegação), com o selo do contador (ex.: `4/27`). Abre o álbum em tela quase cheia; o estado fica na URL (`/diario?livro=1`).
-- **27 conquistas em 3 seções:** Conquistas do Casal (7), Conquistas de Duelo (6) e Individuais (14). O contador soma as do casal, as de duelo e as **minhas**; no detalhe de uma individual aparecem você e o parceiro.
+- Botão flutuante com o livro no canto inferior direito do **Diário** (acima da navegação), com o selo do contador (ex.: `4/28`). Abre o álbum em tela quase cheia; o estado fica na URL (`/diario?livro=1`).
+- **28 conquistas em 3 seções:** Conquistas do Casal (7), Conquistas de Duelo (6) e Individuais (15). O contador soma as do casal, as de duelo e as **minhas**; no detalhe de uma individual aparecem você e o parceiro.
 - **Recomeçam a cada desafio**, menos as 6 de duelo e o Clube dos 50, que somam **todos** os desafios.
 - **Só aparecem as que valem no desafio:** sem Meta Cooperativa (Duelo entre Casais) não há Meta Batida; sem a categoria Água não há Tanque Cheio; sem pesagem semanal não há Disciplina na Balança.
 - **Nada é guardado:** a função `get_achievements` calcula tudo a partir dos check-ins, pesagens, cutucadas, da meta e dos duelos. Por isso uma conquista nova já nasce valendo para o histórico. A data de desbloqueio é o momento em que a meta da conquista foi atingida. Se um check-in deixar de existir, a conquista acompanha.
@@ -246,10 +246,10 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 | Grudados no Ritmo | Casal | 30 dias **seguidos** em que os dois registraram treino (na Sintonia Fina os dias não precisam ser seguidos) |
 | Final de Semana a Dois | Casal | os dois treinam no sábado **e** no domingo do mesmo fim de semana |
 | Salva-Vidas | Casal | o treino que completa a dupla do dia (o 1º do segundo a treinar) sai às **21h ou depois** |
-| Estreia na Arena | Duelo | 1º Duelo entre Casais concluído |
+| Estreia na Arena | Duelo | 1º check-in de um dos dois em um Duelo entre Casais (sai na hora, sem esperar o fim) |
 | Vitória na Arena | Duelo | 1ª vitória (vale a decidida no desempate por dias juntos; empate não é vitória) |
-| Virada Épica | Duelo | vencer depois de **terminar** pelo menos um dia atrás no placar |
-| No Limite | Duelo | vencer por exatamente 1 ponto |
+| Virada Épica | Duelo | vencer depois de **fechar uma semana** do duelo (7º dia, 14º…) atrás no placar acumulado. Duelo de até 7 dias não tem virada |
+| No Limite | Duelo | vencer por **menos de 10 pontos** (inclui a vitória no desempate) |
 | Invictos | Duelo | vencer com os dois treinando em **todos** os dias do duelo |
 | Rivalidade Saudável | Duelo | 3 duelos concluídos, com qualquer resultado |
 | Primeiro Passo | Individual | 1º check-in de atividade |
@@ -266,9 +266,10 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 | Disciplina na Balança | Individual, **privada** | peso registrado por 4 semanas seguidas do desafio |
 | Fim de Semana Ativo | Individual | treino no sábado **e** no domingo do mesmo fim de semana |
 | Clube dos 50 | Individual | 50 treinos somando todos os desafios (o mesmo treino publicado em dois desafios conta uma vez) |
+| De Volta ao Jogo | Individual | check-in depois de 5 dias inteiros sem nenhum check-in no desafio (Day Off não é check-in) |
 
 - **Dia e hora** são sempre os do fuso do desafio (função `local_moment`). Day Off não conta como treino em nenhuma das conquistas de dupla.
-- **Duelo concluído** = o prazo acabou sem cancelamento. A conquista sai à meia-noite do dia seguinte ao último. Só contam os duelos em que você e o parceiro atual estavam no mesmo casal. Cutucar adversários não vale nada aqui.
+- **Duelo concluído** = o prazo acabou sem cancelamento. As conquistas de duelo saem à meia-noite do dia seguinte ao último, menos a Estreia na Arena. Só contam os duelos em que você e o parceiro atual estavam no mesmo casal. Cutucar adversários não vale nada aqui.
 - **Disciplina na Balança é só do dono:** o banco nunca devolve a do parceiro, ela não vira postagem no Feed dele, não tem botão de compartilhar e o detalhe avisa “Só você vê esta conquista”. Conta apenas a semana do registro, nunca os quilos.
 - **Clube dos 50 do parceiro:** só entram na conta os treinos dos desafios que vocês dividem.
 
@@ -370,7 +371,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   2. “Dispute ponto a ponto. Vença em dupla.” (coral): modo competitivo (cada categoria pontua 1x por dia no placar individual), Meta Cooperativa do Duelo no Casal (treinos extras no mesmo dia somam para o prêmio) e sequência diária.
   3. “Check-in rápido para qualquer treino” (coral): botão + com as mais frequentes ou por categoria, foto real tirada na câmera e o mesmo check-in valendo nos dois desafios.
   4. “Água e Dieta no ritmo do dia” (turquesa): garrafinhas de 500 ml sem foto (pontua com 100%), meta pelo peso privado (editável no Perfil) e Dieta 100% com foto ou print.
-  5. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e pontos de bônus, reações e cutucadas no Diário, até 27 medalhas no Livro de Conquistas e gráficos semanais.
+  5. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e pontos de bônus, reações e cutucadas no Diário, até 28 medalhas no Livro de Conquistas e gráficos semanais.
   6. Instalação do app (coral), **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem um slide a menos e o último botão é “Começar” (ou “Fechar” no Perfil).
 - **Enquanto o Duelo entre Casais não é lançado em produção**, lá o tutorial não fala dele: sai o slide 1, a linha “Vale nos dois” dá lugar a “Do jeito de vocês” (categorias e pontos são escolhidos ao criar o desafio) e a Meta Cooperativa volta ao texto sem o nome da modalidade.
 - **Aviso para quem já usa o app:** quem já tinha visto o tutorial recebe uma única vez, na Home ou no Lobby, uma folha com o slide “Dois jeitos de competir” e os botões “Entendi” e “Ver tutorial completo”. Não abre por cima de convite, resultado ou check-in. O registro é do aparelho: em outro celular, aparece uma vez de novo. Quem faz o tutorial completo no primeiro acesso não recebe o aviso.

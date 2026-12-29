@@ -81,6 +81,7 @@ Configuração dos painéis, uso da Supabase CLI e fluxo de release: [`docs/ambi
        estão em uso, cutucadas e avisos só com o desafio em andamento, origem da foto de perfil e serviço de push)
    24. `20261231050000_more_achievements.sql` (Livro de Conquistas com 27: `get_achievements` nova, duelos concluídos do
        casal em `get_couple_duels` e dia/hora do desafio em `local_moment`. Nada é gravado: o histórico já conta)
+   25. `20261231060000_achievement_rules.sql` (De Volta ao Jogo e novas regras de Estreia na Arena, Virada Épica e No Limite)
    - **Pela CLI (padrão do projeto):** `npm run db:login`, `npm run db:link -- --project-ref <ref>` e
      `npm run db:push`. A CLI guarda no banco quais migrations já rodaram e aplica só as que faltam.
      Passo a passo e comandos de produção em [`docs/ambientes.md`](docs/ambientes.md) (seção F).
@@ -351,7 +352,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - Selo 3D "Treino em Casal" no Feed (`src/assets/brand/selo-treino-casal.webp`, corações e halter em rosa): fundo
   transparente, 348px para até 116px exibidos, ~25 KB.
 - Livro de Conquistas (`src/features/achievements`): ícone do livro em `src/assets/brand/achievements-book.webp`
-  (fundo recortado, 144px para 44px exibidos, ~11 KB). As 27 medalhas 3D ficam em `src/assets/achievements/`
+  (fundo recortado, 144px para 44px exibidos, ~11 KB). As 28 medalhas 3D ficam em `src/assets/achievements/`
   (WebP de 160 a 256px, recortadas sem a borda transparente, 8 a 18 KB cada, ~340 KB no total), exibidas a 64px
   na grade e a 80px no detalhe. Bloqueada = a **mesma** imagem com filtro cinza (`.medal-locked`), sem
   arquivo extra. Carregamento: o service worker guarda todas na instalação, a Vercel serve `/assets/*` com
@@ -373,7 +374,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera
 - [x] Categorias de treino (4 categorias + Hábitos Diários, pontos definidos só na criação, X1 1x por categoria por dia, extras para a Meta do Casal, modalidades com busca e Mais frequentes no check-in)
 - [x] Home: Placar X1, Meta Cooperativa, Status de Hoje e Cutucada
-- [x] Livro de Conquistas no Diário (27 medalhas em 3 seções, detalhe e comemoração com confete)
+- [x] Livro de Conquistas no Diário (28 medalhas em 3 seções, detalhe e comemoração com confete)
 - [x] Meta de Água: meta pela pesagem semanal (2 L sem peso), escala de garrafinhas sem foto no check-in, card no Feed e Hidratação na Evolução
 - [x] Novo Check-in + Day Off
 - [x] Diário: Feed com reações e Evolução

@@ -118,7 +118,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 |---|---|
 | `mascots/` | cancel, day-off, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-team-onca-pintada, tug-team-ariranha, tug-rope |
 | `brand/` | achievements-book, duofit-capivaras (logo, 240×240 com cantos arredondados; `Logo`/`LogoMark` e card de compartilhar), selo-treino-casal, tug-left, tug-right, vs-gold |
-| `achievements/` | 27 medalhas: `casal-1..4` e `indiv-1..8` (160px) e as outras 15 com o nome da chave, ex. `coruja_academia.webp` (256px) + `share/share-<nome>.webp` (480px) para o card 9:16 |
+| `achievements/` | 28 medalhas: `casal-1..4` e `indiv-1..8` (160px) e as outras 16 com o nome da chave, ex. `coruja_academia.webp` (256px) + `share/share-<nome>.webp` (480px) para o card 9:16 |
 | `rewards/` | cafe, cinema, cozinha, drinks, jantar, massagem, pizza, presente, sorvete, sushi, viagem (224×224, fundo transparente) |
 | `goals/` | agua, balanca (336px de altura, fundo transparente; `GoalArt`) |
 | `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |

@@ -68,6 +68,7 @@ const MEDAL_FILES: Record<AchievementKey, string> = {
   disciplina_balanca: 'disciplina_balanca',
   fim_de_semana_ativo: 'fim_de_semana_ativo',
   clube_50: 'clube_50',
+  de_volta_ao_jogo: 'de_volta_ao_jogo',
 }
 
 function medalUrl(key: AchievementKey): string | undefined {
