@@ -53,6 +53,21 @@ const MEDAL_FILES: Record<AchievementKey, string> = {
   versatile: 'indiv-6-polivalente',
   early_bird: 'indiv-7-madrugador',
   focus: 'indiv-8-foco-total',
+  grudados_no_ritmo: 'grudados_no_ritmo',
+  fim_de_semana_a_dois: 'fim_de_semana_a_dois',
+  salva_vidas: 'salva_vidas',
+  estreia_na_arena: 'estreia_na_arena',
+  vitoria_na_arena: 'vitoria_na_arena',
+  virada_epica: 'virada_epica',
+  no_limite: 'no_limite',
+  invictos: 'invictos',
+  rivalidade_saudavel: 'rivalidade_saudavel',
+  coruja_academia: 'coruja_academia',
+  dobradinha: 'dobradinha',
+  tanque_cheio: 'tanque_cheio',
+  disciplina_balanca: 'disciplina_balanca',
+  fim_de_semana_ativo: 'fim_de_semana_ativo',
+  clube_50: 'clube_50',
 }
 
 function medalUrl(key: AchievementKey): string | undefined {

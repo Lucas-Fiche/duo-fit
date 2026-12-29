@@ -3,7 +3,7 @@ import type { ShareCardContent } from './shareCardTypes'
 
 /** Card de uma conquista: do casal, ou minha (as individuais que eu desbloqueei). */
 export function achievementShareContent(definition: AchievementDefinition, myFirstName: string): ShareCardContent {
-  const isCouple = definition.scope === 'couple'
+  const isCouple = definition.scope !== 'individual'
   return {
     kicker: isCouple ? 'Conquista do casal' : `Conquista de ${myFirstName}`,
     title: definition.name,
@@ -14,7 +14,7 @@ export function achievementShareContent(definition: AchievementDefinition, myFir
 }
 
 export function achievementShareText(definition: AchievementDefinition) {
-  const verb = definition.scope === 'couple' ? 'Desbloqueamos' : 'Desbloqueei'
+  const verb = definition.scope !== 'individual' ? 'Desbloqueamos' : 'Desbloqueei'
   return `${verb} “${definition.name}” no DuoFit! 🏆`
 }
 

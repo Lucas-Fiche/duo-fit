@@ -777,6 +777,18 @@ export type Database = {
           active_days: number
         }[]
       }
+      get_couple_duels: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          challenge_id: string
+          ended_at: string
+          won: boolean
+          margin: number
+          was_behind: boolean
+          always_synced: boolean
+        }[]
+      }
+      local_moment: { Args: { p_at: string; p_timezone: string }; Returns: string }
       get_achievements: {
         Args: { p_challenge_id: string }
         Returns: {

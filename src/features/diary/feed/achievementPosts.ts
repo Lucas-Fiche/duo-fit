@@ -1,6 +1,7 @@
 import type { AchievementDefinition } from '@/constants/achievements'
+import { isoDateIn } from '@/lib/dates'
 import type { AchievementBook } from '@/lib/achievements'
-import type { FeedFilter, FeedItem } from '@/types/domain'
+import type { Challenge, FeedFilter, FeedItem } from '@/types/domain'
 
 /** Uma conquista desbloqueada, como postagem do Feed. */
 export type AchievementPost = {
@@ -18,14 +19,16 @@ export type FeedEntry = { type: 'check-in'; item: FeedItem } | { type: 'achievem
 /**
  * Postagens das conquistas desbloqueadas: as do casal (uma só) e as
  * individuais de cada um (a minha e a do parceiro são postagens separadas).
+ * As que somam todos os desafios só entram se saíram durante este.
  */
 export function buildAchievementPosts(
   book: AchievementBook,
   myId: string,
   partnerId: string | null,
+  challenge: Pick<Challenge, 'start_date' | 'timezone'>,
 ): AchievementPost[] {
   const posts: AchievementPost[] = []
-  for (const item of book.couple) {
+  for (const item of [...book.couple, ...book.duel]) {
     if (item.mine.unlockedAt) {
       posts.push({
         id: item.definition.key,
@@ -51,7 +54,7 @@ export function buildAchievementPosts(
       }
     }
   }
-  return posts
+  return posts.filter((post) => isoDateIn(new Date(post.unlockedAt), challenge.timezone) >= challenge.start_date)
 }
 
 /** Mesmo filtro do Feed: Meus/Parceiro incluem as do casal; Treinos Juntos, só as do casal. */

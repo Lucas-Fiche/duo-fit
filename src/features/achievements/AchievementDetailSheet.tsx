@@ -1,4 +1,4 @@
-import { CheckCircle2, Quote } from 'lucide-react'
+import { CheckCircle2, Lock, Quote } from 'lucide-react'
 import { Confetti } from '@/components/brand/Confetti'
 import { Button, Sheet } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -30,7 +30,7 @@ function formatFullDate(iso: string, timezone: string) {
 export function AchievementDetailSheet({ item, partnerName, timezone, onClose }: AchievementDetailSheetProps) {
   const { definition, mine, partner } = item
   const tone = MEDAL_TONES[definition.tone]
-  const isCouple = definition.scope === 'couple'
+  const isCouple = definition.scope !== 'individual'
   const unlocked = Boolean(mine.unlockedAt)
   const { me } = useChallenge()
 
@@ -52,8 +52,8 @@ export function AchievementDetailSheet({ item, partnerName, timezone, onClose }:
       onClose={onClose}
       footer={
         <div className="flex flex-col gap-2">
-          {/* Só a medalha desbloqueada (do casal ou minha) vira card para compartilhar. */}
-          {unlocked && (
+          {/* Só a medalha desbloqueada (do casal ou minha) vira card para compartilhar; as privadas, nunca. */}
+          {unlocked && !definition.isPrivate && (
             <ShareButton
               label="Compartilhar conquista"
               content={achievementShareContent(definition, firstName(me.profile.display_name))}
@@ -90,6 +90,12 @@ export function AchievementDetailSheet({ item, partnerName, timezone, onClose }:
           />
         )}
       </ul>
+
+      {definition.isPrivate && (
+        <p className="flex items-center justify-center gap-1.5 text-body-sm text-on-surface-variant">
+          <Lock className="size-3.5 shrink-0" aria-hidden /> Só você vê esta conquista
+        </p>
+      )}
     </Sheet>
   )
 }

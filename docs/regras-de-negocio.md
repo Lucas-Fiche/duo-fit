@@ -224,15 +224,18 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   - **Treino em Casal:** o treino do parceiro continua (vira treino individual dele, sem a foto) e o bônus de treino junto daquele dia sai da Meta Cooperativa. Nenhum check-in do parceiro é apagado.
   - Feito pela RPC `delete_check_in` (migration `20261230000000_delete_own_check_in.sql`); o DELETE direto na tabela continua bloqueado.
 - **Conquistas no Feed:** cada conquista desbloqueada vira uma postagem, na ordem em que aconteceu (data de desbloqueio), entre os check-ins. Mostra quem desbloqueou (“Você desbloqueou”, “Maria desbloqueou” ou “Conquista do casal”, com os dois avatares), a medalha, o nome, a frase da conquista e o botão **“Ver no Livro de Conquistas”**. O fundo usa a cor de apoio da medalha.
-  - Do casal: uma postagem. Individuais: uma para cada pessoa que desbloqueou.
+  - Do casal e de duelo: uma postagem. Individuais: uma para cada pessoa que desbloqueou (Disciplina na Balança, só para o dono).
+  - As que somam todos os desafios só viram postagem se saíram durante o desafio da tela.
   - Filtros: Meus e Parceiro mostram as da pessoa + as do casal; Treinos Juntos, só as do casal.
   - Nada é gravado: as postagens saem da mesma consulta do Livro (`get_achievements`). Enquanto há check-ins para carregar, só aparecem as conquistas até o check-in mais antigo já carregado; as outras entram com o “Carregar mais”.
 
 ## Livro de Conquistas
 
-- Botão flutuante com o livro no canto inferior direito do **Diário** (acima da navegação), com o selo do contador (ex.: `4/12`). Abre o álbum em tela quase cheia; o estado fica na URL (`/diario?livro=1`).
-- **12 conquistas por desafio** (recomeçam a cada desafio): 4 do casal + 8 individuais. O contador soma as do casal e as **minhas**; no detalhe de uma individual aparecem você e o parceiro.
-- **Nada é guardado:** a função `get_achievements` calcula tudo a partir dos check-ins, cutucadas e da meta. A data de desbloqueio é o momento em que a meta da conquista foi atingida. Se um check-in deixar de existir, a conquista acompanha.
+- Botão flutuante com o livro no canto inferior direito do **Diário** (acima da navegação), com o selo do contador (ex.: `4/27`). Abre o álbum em tela quase cheia; o estado fica na URL (`/diario?livro=1`).
+- **27 conquistas em 3 seções:** Conquistas do Casal (7), Conquistas de Duelo (6) e Individuais (14). O contador soma as do casal, as de duelo e as **minhas**; no detalhe de uma individual aparecem você e o parceiro.
+- **Recomeçam a cada desafio**, menos as 6 de duelo e o Clube dos 50, que somam **todos** os desafios.
+- **Só aparecem as que valem no desafio:** sem Meta Cooperativa (Duelo entre Casais) não há Meta Batida; sem a categoria Água não há Tanque Cheio; sem pesagem semanal não há Disciplina na Balança.
+- **Nada é guardado:** a função `get_achievements` calcula tudo a partir dos check-ins, pesagens, cutucadas, da meta e dos duelos. Por isso uma conquista nova já nasce valendo para o histórico. A data de desbloqueio é o momento em que a meta da conquista foi atingida. Se um check-in deixar de existir, a conquista acompanha.
 
 | Conquista | Tipo | Regra |
 |---|---|---|
@@ -240,6 +243,15 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 | Sintonia Fina | Casal | 7 dias em que **os dois** registraram treino |
 | Cutucada Eficaz | Casal | quem foi cutucado registra um treino no mesmo dia, **depois** da cutucada |
 | Meta Batida | Casal | total da Meta Cooperativa (pontos + bônus) ≥ meta |
+| Grudados no Ritmo | Casal | 30 dias **seguidos** em que os dois registraram treino (na Sintonia Fina os dias não precisam ser seguidos) |
+| Final de Semana a Dois | Casal | os dois treinam no sábado **e** no domingo do mesmo fim de semana |
+| Salva-Vidas | Casal | o treino que completa a dupla do dia (o 1º do segundo a treinar) sai às **21h ou depois** |
+| Estreia na Arena | Duelo | 1º Duelo entre Casais concluído |
+| Vitória na Arena | Duelo | 1ª vitória (vale a decidida no desempate por dias juntos; empate não é vitória) |
+| Virada Épica | Duelo | vencer depois de **terminar** pelo menos um dia atrás no placar |
+| No Limite | Duelo | vencer por exatamente 1 ponto |
+| Invictos | Duelo | vencer com os dois treinando em **todos** os dias do duelo |
+| Rivalidade Saudável | Duelo | 3 duelos concluídos, com qualquer resultado |
 | Primeiro Passo | Individual | 1º check-in de atividade |
 | Fogo no Parquinho | Individual | sequência de 7 dias (mesma regra do streak: treino ou Day Off) |
 | Imparável | Individual | sequência de 30 dias |
@@ -248,11 +260,22 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 | Polivalente | Individual | 3 modalidades de **treino** diferentes (pela modalidade escolhida: Musculação e Funcional contam como 2, mesmo sendo da mesma categoria) |
 | Madrugador | Individual | treino registrado entre **4h e 7h** no fuso do desafio (antes das 4h é “treino da noite”) |
 | Foco Total | Individual | 10 check-ins de Hábitos Diários (Água e Dieta) |
+| Coruja da Academia | Individual | treino registrado das **20h às 3h59** (completa o Madrugador, que começa às 4h) |
+| Dobradinha | Individual | 2 treinos no mesmo dia |
+| Tanque Cheio | Individual | Meta de Água batida por 7 dias seguidos |
+| Disciplina na Balança | Individual, **privada** | peso registrado por 4 semanas seguidas do desafio |
+| Fim de Semana Ativo | Individual | treino no sábado **e** no domingo do mesmo fim de semana |
+| Clube dos 50 | Individual | 50 treinos somando todos os desafios (o mesmo treino publicado em dois desafios conta uma vez) |
+
+- **Dia e hora** são sempre os do fuso do desafio (função `local_moment`). Day Off não conta como treino em nenhuma das conquistas de dupla.
+- **Duelo concluído** = o prazo acabou sem cancelamento. A conquista sai à meia-noite do dia seguinte ao último. Só contam os duelos em que você e o parceiro atual estavam no mesmo casal. Cutucar adversários não vale nada aqui.
+- **Disciplina na Balança é só do dono:** o banco nunca devolve a do parceiro, ela não vira postagem no Feed dele, não tem botão de compartilhar e o detalhe avisa “Só você vê esta conquista”. Conta apenas a semana do registro, nunca os quilos.
+- **Clube dos 50 do parceiro:** só entram na conta os treinos dos desafios que vocês dividem.
 
 - Cada conquista tem a sua medalha 3D. **Bloqueada:** a mesma medalha em cinza e apagada, com mini barra de progresso (ex.: `3/7`). Nas sequências, o progresso é a sequência **atual**.
 - **Desbloqueada:** medalha colorida e “Desbloqueado em 14/12”.
 - Tocar numa medalha abre o detalhe com a frase motivacional e a situação de cada um. Desbloqueada: confete leve e a medalha entra com um “pulinho”. Bloqueada: “Como desbloquear: …” e a barra de progresso (ex.: “3 de 7 dias”).
-- **Comemoração:** quando surge uma conquista nova (minha ou do casal), aparece “Conquista Desbloqueada! 🏆” com confete e a dupla de capivaras, em qualquer aba. Com várias, uma por vez (“Próxima”). As já comemoradas ficam guardadas no aparelho (por usuário e desafio); na primeira vez num aparelho, as que já existem entram em silêncio.
+- **Comemoração:** quando surge uma conquista nova (minha ou do casal), aparece “Conquista Desbloqueada! 🏆” com confete e a dupla de capivaras, em qualquer aba. Com várias, uma por vez (“Próxima”). As já comemoradas ficam guardadas no aparelho (por usuário e desafio; as de duelo e o Clube dos 50, só por usuário, para não repetir a festa em cada desafio). Só festeja o que o aparelho já tinha visto bloqueado: na primeira vez, ou quando o app ganha conquistas novas, as que já nascem desbloqueadas pelo histórico entram em silêncio.
 
 ## Day Off
 
@@ -347,7 +370,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   2. “Dispute ponto a ponto. Vença em dupla.” (coral): modo competitivo (cada categoria pontua 1x por dia no placar individual), Meta Cooperativa do Duelo no Casal (treinos extras no mesmo dia somam para o prêmio) e sequência diária.
   3. “Check-in rápido para qualquer treino” (coral): botão + com as mais frequentes ou por categoria, foto real tirada na câmera e o mesmo check-in valendo nos dois desafios.
   4. “Água e Dieta no ritmo do dia” (turquesa): garrafinhas de 500 ml sem foto (pontua com 100%), meta pelo peso privado (editável no Perfil) e Dieta 100% com foto ou print.
-  5. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e pontos de bônus, reações e cutucadas no Diário, até 12 medalhas no Livro de Conquistas e gráficos semanais.
+  5. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e pontos de bônus, reações e cutucadas no Diário, até 27 medalhas no Livro de Conquistas e gráficos semanais.
   6. Instalação do app (coral), **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem um slide a menos e o último botão é “Começar” (ou “Fechar” no Perfil).
 - **Enquanto o Duelo entre Casais não é lançado em produção**, lá o tutorial não fala dele: sai o slide 1, a linha “Vale nos dois” dá lugar a “Do jeito de vocês” (categorias e pontos são escolhidos ao criar o desafio) e a Meta Cooperativa volta ao texto sem o nome da modalidade.
 - **Aviso para quem já usa o app:** quem já tinha visto o tutorial recebe uma única vez, na Home ou no Lobby, uma folha com o slide “Dois jeitos de competir” e os botões “Entendi” e “Ver tutorial completo”. Não abre por cima de convite, resultado ou check-in. O registro é do aparelho: em outro celular, aparece uma vez de novo. Quem faz o tutorial completo no primeiro acesso não recebe o aviso.

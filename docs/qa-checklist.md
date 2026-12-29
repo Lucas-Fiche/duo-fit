@@ -93,6 +93,13 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Botão roxo de peso na Home: aparece só com lembrete ligado e sem peso na semana do desafio; some depois de salvar
   ou de "Ignorar peso desta semana" (inclusive após recarregar) e volta na semana seguinte; não cobre os botões do Status de Hoje.
 
+## Livro de Conquistas
+
+- [ ] 3 seções (Casal, Duelo, Individuais) em grade de 3, com rolagem interna e "Fechar" sempre à vista em 375×667, 390×844 e 430×932.
+- [ ] "Disciplina na Balança": o parceiro não a vê no Livro, no detalhe nem no Feed; o meu detalhe diz "Só você vê" e não tem "Compartilhar".
+- [ ] Depois de uma atualização com conquistas novas, as que já nascem desbloqueadas não disparam uma fila de comemorações.
+- [ ] Conquista de duelo comemorada em um desafio não se repete ao trocar para o outro.
+
 ## Cache, privacidade e acessibilidade
 
 - [ ] `/redefinir-senha` com a conta aberta e sem link do e-mail: não mostra o formulário. Pelo link, a senha é trocada.

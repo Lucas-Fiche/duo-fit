@@ -26,6 +26,11 @@ export function seenAchievementsKey(userId: string, challengeId: string) {
   return `${SEEN_ACHIEVEMENTS_PREFIX}${userId}:${challengeId}`
 }
 
+/** O mesmo, para as que somam todos os desafios (duelos e Clube dos 50). */
+export function seenLifetimeAchievementsKey(userId: string) {
+  return `${SEEN_ACHIEVEMENTS_PREFIX}${userId}:todos`
+}
+
 /**
  * "Ignorar peso desta semana" (botão roxo da Home), por pessoa, desafio e
  * semana do desafio. Guarda só "1": nem o peso nem a data ficam no aparelho.

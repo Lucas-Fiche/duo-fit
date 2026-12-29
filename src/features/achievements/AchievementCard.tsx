@@ -30,7 +30,7 @@ export function AchievementCard({ item, timezone, onSelect }: AchievementCardPro
       <span className="flex min-h-8 items-center">
         <span
           className={cn(
-            'line-clamp-2 font-display text-[12px] leading-4 font-extrabold text-balance',
+            'line-clamp-3 font-display text-[12px] leading-4 font-extrabold text-balance',
             unlocked ? 'text-on-surface' : 'text-on-surface-variant',
           )}
         >

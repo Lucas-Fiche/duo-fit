@@ -1,7 +1,7 @@
 import type { AchievementDefinition } from '@/constants/achievements'
 import { cn } from '@/lib/cn'
 
-/** Tamanhos na tela (a imagem tem 160px: nítida até 80px em tela retina). */
+/** Tamanhos na tela (as imagens têm de 160 a 256px: nítidas em tela retina). */
 const SIZES = {
   md: { px: 64, className: 'size-16' },
   lg: { px: 80, className: 'size-20' },

@@ -33,8 +33,10 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.1.1',
-    title: 'Ícone e metas pessoais de cara nova',
+    title: 'Novas conquistas e metas pessoais de cara nova',
     changes: [
+      { kind: 'Novidade', text: '15 conquistas novas no Livro, que agora tem 27 medalhas. O que vocês já fizeram conta!' },
+      { kind: 'Novidade', text: 'Conquistas de Duelo: uma seção só para as histórias do Duelo entre Casais, da estreia à virada épica.' },
       { kind: 'Novidade', text: 'Novo ícone e nova logo do DuoFit, com as duas capivaras. Se o ícone antigo continuar na sua tela inicial, remova o app e instale de novo.' },
       { kind: 'Novidade', text: 'Meta de Água no Feed: card mais limpo, que se enche de água quando aparece na tela.' },
       { kind: 'Melhoria', text: 'Metas pessoais agora são dois cards no Perfil: um para a meta de água e outro para o peso da semana.' },

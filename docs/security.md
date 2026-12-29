@@ -40,7 +40,7 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
 | Público no convite | nome do desafio, primeiro nome do criador, datas, duração, meta, títulos/emojis dos prêmios, status do convite | quem tem o código (status: inclusive anônimo; prévia: só logado e só com o convite aberto) |
 | Compartilhado no desafio | `display_name`, avatar, check-ins (modalidade, pontos, foto, legenda, esforço), reações, placar, saldo de Days Off, nome/cor/mascotes dos casais | todos os participantes (2 no Duelo no Casal, 4 no Duelo entre Casais) |
 | Só do casal | litros de água e motivo do Day Off (`check_in_details`), conquistas, cutucadas, código de convite do casal (`team_invites`) | o usuário atual e o próprio parceiro, nunca o casal adversário |
-| Privado | `weight_kg` e pesagens, `user_settings` (inclui `onboarding_completed`), e-mail, inscrições de push, preferências locais | só o próprio usuário |
+| Privado | `weight_kg` e pesagens, a conquista Disciplina na Balança e o progresso dela, `user_settings` (inclui `onboarding_completed`), e-mail, inscrições de push, preferências locais | só o próprio usuário |
 
 O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o app gera um link de 1 h
 (`useAvatarSrc`, `src/services/storage.service.ts`). Fotos da conta Google continuam como URL externa.
@@ -88,7 +88,7 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 
 ## RLS, Storage e migrations
 
-Versionado em `supabase/migrations/` (23 arquivos, de `20261213000000_init.sql` a `20261231040000_security_checks.sql`):
+Versionado em `supabase/migrations/` (24 arquivos, de `20261213000000_init.sql` a `20261231050000_more_achievements.sql`):
 
 - RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
 - `profiles`: leitura própria ou de quem divide desafio não cancelado (`shares_challenge_with`). UPDATE só em colunas permitidas;

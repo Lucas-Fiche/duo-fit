@@ -71,7 +71,12 @@ export function useSaveWeight() {
     mutationFn: ({ weightKg, existingLogId }: { weightKg: number; existingLogId: string | null }) =>
       saveWeeklyWeight({ challengeId: challenge.id, userId: me.user_id, weightKg, existingLogId }),
     onSuccess: () => {
-      if (other) void queryClient.invalidateQueries({ queryKey: queryKeys.weightLogs(other.challenge.id, me.user_id) })
+      // A pesagem conta para a conquista Disciplina na Balança.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.achievements(challenge.id) })
+      if (other) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.achievements(other.challenge.id) })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.weightLogs(other.challenge.id, me.user_id) })
+      }
       return queryClient.invalidateQueries({ queryKey: queryKeys.weightLogs(challenge.id, me.user_id) })
     },
   })

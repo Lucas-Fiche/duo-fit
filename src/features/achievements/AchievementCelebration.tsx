@@ -49,12 +49,14 @@ function CelebrationQueue() {
       onClose={dismiss}
       footer={
         <div className="flex flex-col gap-2">
-          <ShareButton
-            label="Compartilhar conquista"
-            content={achievementShareContent(definition, firstName(me.profile.display_name))}
-            shareText={achievementShareText(definition)}
-            prepareOnMount
-          />
+          {!definition.isPrivate && (
+            <ShareButton
+              label="Compartilhar conquista"
+              content={achievementShareContent(definition, firstName(me.profile.display_name))}
+              shareText={achievementShareText(definition)}
+              prepareOnMount
+            />
+          )}
           <div className="flex gap-2">
             <Button variant="outline" className="flex-1" onClick={openBook}>
               Ver no Livro

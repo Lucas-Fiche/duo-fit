@@ -44,7 +44,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
   Vence a maior soma; desempate por mais dias em que os dois treinaram; empate nos dois é empate real. Não há Meta Cooperativa.
 - **Extra na mesma categoria** não soma nada: aparece no Diário com o selo "Categoria já pontuada".
 - **Entre adversários:** dá para ver treinos e reagir. Cutucada, Treino em Casal e push de check-in são só com o par (garantido no banco).
-- **Só o casal vê:** litros de água, motivo do Day Off e conquistas (11: sem "Meta Batida").
+- **Só o casal vê:** litros de água, motivo do Day Off e conquistas (26: sem "Meta Batida").
 - **Cancelar em andamento:** um "sim" de cada casal. O primeiro vira pedido (`challenge_teams.cancel_requested_at`), que pode ser
   retirado (`withdraw_cancel_request`); o segundo encerra sem vencedor (`cancel_active_challenge`).
 
@@ -147,9 +147,13 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
 
 ## Conquistas, Diário e cutucadas
 
-- 12 conquistas por desafio (4 do casal + 8 individuais), calculadas sob demanda por `get_achievements`, sem nada gravado.
+- 27 conquistas (7 do casal, 6 de duelo, 14 individuais), calculadas sob demanda por `get_achievements`, sem nada gravado.
+  Tabela completa em `docs/regras-de-negocio.md`. Recomeçam a cada desafio, menos as `isLifetime` (as de duelo e `clube_50`).
+  Duelos concluídos do casal: `get_couple_duels`. Dia e hora locais: `local_moment`.
+- `disciplina_balanca` é `isPrivate`: o banco só devolve a linha do próprio usuário. Nunca a mostre ao parceiro nem a compartilhe.
   Arquivos: `src/lib/achievements.ts`, `src/constants/achievements.ts`.
-  As já comemoradas ficam no aparelho (`duofit:conquistas-vistas:<user_id>:<challengeId>`).
+  As já comemoradas ficam no aparelho (`duofit:conquistas-vistas:<user_id>:<challengeId>`, e `:todos` para as `isLifetime`),
+  em `{ known, seen }`: conquista que o aparelho ainda não conhecia entra sem comemoração.
 - Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`);
   no Duelo entre Casais, Todos/Meu Casal (`feedFilterOptions.ts`).
   Treino em Casal = 1 card rosa. A cópia do parceiro não aparece. Conquistas entram como postagens.
