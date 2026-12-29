@@ -34,7 +34,7 @@ function PersonWaterTile({ person, summary }: { person: ChartSeries; summary: Wa
 }
 
 /**
- * "Hidratação no Desafio 💧" (só aparece se o desafio tem Meta de Água):
+ * "Hidratação no Desafio" (só aparece se o desafio tem Meta de Água):
  * totais lado a lado e barras de litros por dia nos últimos 7 dias. Só do
  * meu casal: os litros revelam o peso (35 ml/kg), então o adversário não os vê.
  */
@@ -61,7 +61,7 @@ export const HydrationCard = memo(function HydrationCard() {
   const maxLiters = Math.max(3, ...days.flatMap((day) => Object.values(day.byUser).map((ml) => Math.ceil(ml / 1000))))
 
   return (
-    <PageSection title="Hidratação no Desafio 💧">
+    <PageSection title="Hidratação no Desafio">
       <Card className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
           {people.map((person, index) => (

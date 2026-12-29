@@ -15,11 +15,11 @@ type PublishedCheckIn = {
 /** Mensagem que aparece na Home depois de publicar o check-in. */
 export function publishFlash({ points, isWater, together, repeatedCategory, isDuel, inBoth }: PublishedCheckIn): string {
   if (inBoth) {
-    if (isWater) return 'Meta de água batida nos dois desafios! 💧'
+    if (isWater) return 'Meta de água batida nos dois desafios!'
     return together ? 'Treino de vocês dois publicado nos dois desafios! 🤝' : 'Check-in publicado nos dois desafios!'
   }
   const pts = formatGain(points)
-  if (isWater) return `Meta de água batida! 💧 ${pts}`
+  if (isWater) return `Meta de água batida! ${pts}`
   if (repeatedCategory && isDuel) return together ? 'Treino de vocês dois publicado! 🤝' : 'Check-in publicado!'
   if (together) return `Treino de vocês dois publicado! 🤝 ${pts}`
   if (repeatedCategory) return `Check-in publicado! ${pts} para a Meta do Casal 💜`

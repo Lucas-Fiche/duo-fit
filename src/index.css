@@ -721,6 +721,41 @@
   }
 }
 
+/* Gota do modal do peso: enche e esvazia enquanto espera o peso; depois fica cheia. É um
+   indicador de espera, por isso repete. Com "reduzir movimento", espera parada pela metade. */
+.water-gauge-level {
+  transition: transform 500ms ease-out;
+}
+
+.is-waiting .water-gauge-level {
+  transform: translateY(10px);
+}
+
+@keyframes water-gauge-level {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes water-gauge-wave {
+  to {
+    transform: translateX(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-waiting .water-gauge-level {
+    animation: water-gauge-level 2.2s ease-in-out infinite alternate;
+  }
+
+  .is-waiting .water-gauge-wave {
+    animation: water-gauge-wave 1.6s linear infinite;
+  }
+}
+
 /* Livro de Conquistas: medalha bloqueada = a MESMA imagem com filtro cinza
    (sem segunda imagem para baixar; trocar de estado não depende da rede). */
 .medal-locked {

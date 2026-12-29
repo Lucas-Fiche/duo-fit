@@ -1,10 +1,8 @@
-import { Droplet, History } from 'lucide-react'
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { History } from 'lucide-react'
+import { useId, useState, type FormEvent } from 'react'
 import { GoalArt } from '@/components/brand/GoalArt'
 import { Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
-import { formatLiters, waterGoalFromLogs } from '@/constants/water'
 import { useHasWaterActivity, useSaveWeight } from '@/hooks/useEvolution'
-import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
 import { showToast } from '@/lib/toast'
 import { parseWeight, WEIGHT_RANGE_ERROR } from '@/lib/weight'
@@ -12,30 +10,7 @@ import { formatWeight } from './formatWeight'
 import { PrivateWeightNote } from './PrivateWeightNote'
 import { useHiddenWeight } from './useHiddenWeight'
 import { useWeekWeight } from './useWeekWeight'
-
-type InfoTileProps = {
-  icon: ReactNode
-  label: string
-  /** null enquanto não há um peso válido digitado. */
-  value: string | null
-  className: string
-}
-
-/** Quadradinho de apoio abaixo do campo: rótulo em cima, valor embaixo. */
-function InfoTile({ icon, label, value, className }: InfoTileProps) {
-  return (
-    <div className={cn('flex grow flex-col gap-0.5 rounded-md border-2 px-2.5 py-2', className)}>
-      <span className="flex items-center gap-1 text-body-sm whitespace-nowrap">
-        {icon} {label}
-      </span>
-      {value ? (
-        <strong className="tabular font-display text-title-md font-extrabold">{value}</strong>
-      ) : (
-        <span className="text-body-sm leading-[22px] opacity-80">Digite o peso</span>
-      )}
-    </div>
-  )
-}
+import { WaterGoalTile } from './WaterGoalTile'
 
 type WeightSheetProps = {
   onClose: () => void
@@ -125,24 +100,19 @@ export function WeightSheet({ onClose, onIgnore }: WeightSheetProps) {
         />
 
         {(previousLog || hasWater) && (
-          <div className="flex gap-2.5">
+          // Lado a lado; em tela estreita a meta de água desce para a linha de baixo, sem espremer o texto.
+          <div className="flex flex-wrap gap-2.5">
             {previousLog && (
-              <InfoTile
-                icon={<History className="size-3.5 shrink-0" aria-hidden />}
-                label={`Semana ${previousLog.week_number}`}
-                value={formatWeight(previousLog.weight_kg, hideValues)}
-                className="border-stroke bg-surface-container-low text-on-surface-variant"
-              />
+              <div className="flex grow flex-col gap-0.5 rounded-md border-2 border-stroke bg-surface-container-low px-2.5 py-2 text-on-surface-variant">
+                <span className="flex items-center gap-1 text-body-sm whitespace-nowrap">
+                  <History className="size-3.5 shrink-0" aria-hidden /> Semana {previousLog.week_number}
+                </span>
+                <strong className="tabular font-display text-title-md font-extrabold">
+                  {formatWeight(previousLog.weight_kg, hideValues)}
+                </strong>
+              </div>
             )}
-            {hasWater && (
-              // Acompanha a digitação: mostra na hora a meta que este peso vai dar.
-              <InfoTile
-                icon={<Droplet className="size-3.5 shrink-0" aria-hidden />}
-                label="Meta de água"
-                value={weight === null ? null : `${formatLiters(waterGoalFromLogs([{ weight_kg: weight }]))} / dia`}
-                className="border-water-line bg-water-soft text-on-water-container"
-              />
-            )}
+            {hasWater && <WaterGoalTile weightKg={weight} />}
           </div>
         )}
 

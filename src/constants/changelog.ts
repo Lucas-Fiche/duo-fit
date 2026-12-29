@@ -39,7 +39,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Novidade', text: 'Meta de Água no Feed: card mais limpo, que se enche de água quando aparece na tela.' },
       { kind: 'Melhoria', text: 'Metas pessoais agora são dois cards no Perfil: um para a meta de água e outro para o peso da semana.' },
       { kind: 'Melhoria', text: 'Registre ou edite o peso sem sair do Perfil.' },
-      { kind: 'Melhoria', text: 'Nova tela do peso da semana: campo maior, seu último registro e a meta de água calculada enquanto você digita.' },
+      { kind: 'Melhoria', text: 'Nova tela do peso da semana: campo maior, seu último registro e a meta de água calculada enquanto você digita, com uma gota que enche e esvazia até lá.' },
       { kind: 'Melhoria', text: 'Fotos dos casais bem maiores no Placar do Duelo.' },
       { kind: 'Melhoria', text: 'Sala de espera: “Cancelar desafio” agora tem cara de botão, igual ao da aba Regras.' },
     ],
