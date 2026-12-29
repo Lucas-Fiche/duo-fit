@@ -15,7 +15,9 @@ export type CheckIn = Tables<'check_ins'>
 export type PartnerColor = Tables<'challenge_teams'>['color']
 /** couple = Duelo no Casal (2 pessoas) · teams = Duelo entre Casais (4 pessoas). */
 export type ChallengeMode = Challenge['mode']
-export type TeamMascot = Tables<'challenge_teams'>['mascot']
+/** Mascote como está no banco, com os aposentados (veja currentMascot, em constants/teams.ts). */
+export type StoredMascot = Tables<'challenge_teams'>['mascot']
+export type TeamMascot = Exclude<StoredMascot, 'onca-pintada' | 'ariranha' | 'lobo-guara'>
 export type ProofType = Enums<'proof_type'>
 export type RewardKind = Enums<'reward_kind'>
 
@@ -119,7 +121,7 @@ export type FeedItem = CheckIn & {
 }
 
 /** Filtros do Feed (chips no topo). `casal` só existe no Duelo entre Casais; `meus`, `parceiro` e `juntos`, no Duelo no Casal. */
-export type FeedFilter = 'todos' | 'meus' | 'parceiro' | 'juntos' | 'casal'
+export type FeedFilter = 'todos' | 'treinos' | 'meus' | 'parceiro' | 'juntos' | 'casal'
 
 /** Grid 2x2 da aba Evolução (RPC get_challenge_stats). */
 export type ChallengeStats = {

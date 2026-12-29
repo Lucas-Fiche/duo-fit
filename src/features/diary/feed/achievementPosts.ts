@@ -38,7 +38,7 @@ export function buildAchievementPosts(book: AchievementBook, myId: string, partn
   ]
 }
 
-/** Mesmo filtro do Feed: Meus/Parceiro incluem as do casal; Treinos Juntos, só as do casal. */
+/** Mesmo filtro do Feed: Meus/Parceiro incluem as do casal; Treinos Juntos, só as do casal; Treinos, nenhuma. */
 export function filterAchievementPosts(
   posts: AchievementPost[],
   filter: FeedFilter,
@@ -46,6 +46,8 @@ export function filterAchievementPosts(
   partnerId: string | null,
 ): AchievementPost[] {
   switch (filter) {
+    case 'treinos':
+      return []
     case 'meus':
       return posts.filter((post) => post.ownerId === null || post.ownerId === myId)
     case 'parceiro':

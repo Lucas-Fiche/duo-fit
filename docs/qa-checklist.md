@@ -33,9 +33,10 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Sala de espera: código e "Convidar parceiro/a" na cor do casal (coral, turquesa e azul); o convite do adversário fica neutro.
 - [ ] Placar do Duelo: fotos grandes e inteiras dos dois casais de 320 a 430px, sem encostar no outro lado.
 - [ ] Sala de espera: 4 lugares, cada casal vê só o próprio código, quem entrou tem "Sair do desafio" e só quem criou cancela. Com a 4ª pessoa, abre a Home.
-- [ ] Home com capivaras à esquerda × lobos à direita e o inverso (cada conta vê o próprio casal à esquerda), sem cortar orelhas nem tênis.
+- [ ] Home com capivaras à esquerda × araras, tucanos ou veados à direita e o inverso (cada conta vê o próprio casal à esquerda), sem cortar chifres, bicos nem tênis.
+- [ ] Duelo antigo com onças, ariranhas ou lobos abre normalmente, com araras, tucanos e veados no lugar.
 - [ ] Sem Meta Cooperativa. "Cutucar" só no parceiro. Adversário: "Ver treino" ou relógio.
-- [ ] Diário: "Todos" e "Meu Casal", selo do casal em cada post; adversário não vê litros nem motivo do Day Off.
+- [ ] Diário: "Todos", "Treinos" (sem água, dieta, Day Off nem conquistas) e "Meu Casal", selo do casal em cada post; adversário não vê litros nem motivo do Day Off.
 - [ ] Evolução: "Por casal" e "Por pessoa", meu casal primeiro, eixo Y inteiro. Hidratação só do meu casal.
 - [ ] Extra na mesma categoria: selo "Categoria já pontuada" e nenhum ponto a mais. Treino em Casal soma o bônus 1x por dia.
 - [ ] Home: o Prêmio do Duelo é dourado claro, um reflexo só dá 3 voltas lentas na borda e some, e o halo continua de leve; com "reduzir movimento" ligado, fica parado.

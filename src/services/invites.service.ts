@@ -1,3 +1,4 @@
+import { currentMascot } from '@/constants/teams'
 import { normalizeInviteCode } from '@/lib/inviteCode'
 import { supabase } from '@/lib/supabase'
 import type { ChallengeMode, TeamInput } from '@/types/domain'
@@ -42,7 +43,11 @@ export async function getInvitePreview(code: string): Promise<InvitePreview | nu
     durationDays: row.duration_days,
     mode: row.mode,
     inviteKind: row.invite_kind,
-    teams: row.teams.map(({ is_yours: isYours, ...team }) => ({ ...team, isYours })),
+    teams: row.teams.map(({ is_yours: isYours, ...team }) => ({
+      ...team,
+      mascot: currentMascot(team.mascot),
+      isYours,
+    })),
     coopGoalPts: row.coop_goal_pts,
     winnerReward: previewReward(row.x1_reward_emoji, row.x1_reward_title),
     coopReward: previewReward(row.coop_reward_emoji, row.coop_reward_title),

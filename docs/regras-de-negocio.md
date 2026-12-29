@@ -14,7 +14,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 
 ## Duelo entre Casais
 
-- **Criação:** quem cria dá um nome ao casal (até 30 letras) e escolhe cor (coral, turquesa ou azul) e mascotes (capivaras, lobos-guará, onças-pintadas ou ariranhas). Só há um prêmio, o **Prêmio do Duelo**, pago pelo casal que ficar em 2º. Não há Meta Cooperativa.
+- **Criação:** quem cria dá um nome ao casal (até 30 letras) e escolhe cor (coral, turquesa ou azul) e mascotes (capivaras, araras-canindé, tucanos ou veados-campeiros). Casais antigos com onças, ariranhas ou lobos aparecem como araras, tucanos e veados, nessa ordem. Só há um prêmio, o **Prêmio do Duelo**, pago pelo casal que ficar em 2º. Não há Meta Cooperativa.
 - **Convites:** só existem depois de tocar em “Criar Desafio e Gerar Convite”. São três: o do parceiro de quem criou, o do casal adversário e, quando ele entra, o do par dele. Cada casal só vê o próprio código.
   - O convite do adversário mostra os dados do desafio (com quem criou) e pede nome, cor e mascotes em “Monte o seu casal”. O que o outro casal escolheu aparece “Em uso” e não pode ser repetido (o banco também recusa).
   - O convite do parceiro diz com quem e em qual casal a pessoa vai jogar (“Fazer dupla com Ana”).
@@ -24,7 +24,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Placar:** pontos dos dois (com as sequências) + bônus de Treino em Casal, 1x por dia (`get_team_scoreboard`). Um treino extra na mesma categoria do dia aparece no Diário com “Categoria já pontuada”, mas não soma.
 - **Vencedor:** a maior soma. Empate: mais dias em que os dois do casal treinaram. Empate nos dois = empate de verdade.
 - **Home:** Placar do Duelo com o meu casal sempre à esquerda, os mascotes puxando a corda, a vantagem (“Seu casal +9”) e a soma detalhada, uma linha por pessoa e uma do bônus (Beto 6, Você 8, Bônus 5); depois o Prêmio do Duelo e o Status de Hoje, com um grupo por casal. Do adversário dá para “Ver treino”, nunca cutucar.
-- **Diário:** filtros Todos e Meu Casal, com o nome do casal em cada postagem. Dá para reagir aos 3 outros participantes. Dos adversários, a água mostra só “Meta batida!”. Conquistas são só do meu casal.
+- **Diário:** filtros Todos, Treinos e Meu Casal, com o nome do casal em cada postagem. Dá para reagir aos 3 outros participantes. Dos adversários, a água mostra só “Meta batida!”. Conquistas são só do meu casal.
 - **Evolução:** Casais Frente a Frente (pontos, bônus, dias treinados e dias com os dois treinando), Consistência Semanal por casal ou por pessoa e Hidratação só do meu casal.
 - **Notificações:** novo check-in só do parceiro; reação, de qualquer participante.
 - **Cancelar em andamento:** precisa do “sim” dos dois casais. Qualquer pessoa pede (digitando “cancelar desafio”), o outro casal recebe um push e vê “Concordar e cancelar” em Regras. Quem pediu pode desistir enquanto o outro não responde.
@@ -213,7 +213,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
 - **Treino junto = um card só**, rosa claro com borda e base em rosa escuro, diferente do card branco dos treinos solo e do roxo do Day Off. No topo aparecem as fotos dos dois, sobrepostas, com a de quem fez o check-in por cima (no Duelo entre Casais, sempre o par do mesmo casal). Textos e pontos seguem as cores dos outros cards; o ícone da modalidade e as bolinhas de esforço ficam rosa. Quando o card aparece na tela, coraçõezinhos rosa sobem por ele uma vez: os pequenos somem no caminho e os dois maiores param cruzados no centro do topo; com “reduzir movimento”, já aparecem parados. O selo 3D **Treino em Casal** (`src/assets/brand/selo-treino-casal.webp`) sai do canto superior direito da foto; sem foto, fica ao lado da modalidade. A cópia do parceiro não aparece. Ele entra nos filtros Meus e Parceiro dos dois.
-- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) abre no filtro da pessoa e rola até a postagem (`&post=<id>`). No Treino em Casal, vai para o card único dos dois. No “voltar”, o Diário fica onde a pessoa estava.
+- Filtros: Todos, Treinos (só treinos, de todo mundo: sem água, dieta, Day Off nem conquistas), Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) abre no filtro da pessoa e rola até a postagem (`&post=<id>`). No Treino em Casal, vai para o card único dos dois. No “voltar”, o Diário fica onde a pessoa estava.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
@@ -226,7 +226,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 - **Conquistas no Feed:** cada conquista desbloqueada vira uma postagem, na ordem em que aconteceu (data de desbloqueio), entre os check-ins. Mostra quem desbloqueou (“Você desbloqueou”, “Maria desbloqueou” ou “Conquista do casal”, com os dois avatares), a medalha, o nome, a frase da conquista e o botão **“Ver no Livro de Conquistas”**. O fundo usa a cor de apoio da medalha.
   - Do casal e de duelo: uma postagem. Individuais: uma para cada pessoa que desbloqueou (Disciplina na Balança, só para o dono).
   - Só entram as que saíram **durante o desafio da tela**. As medalhas ganhas antes ficam só no Livro. Ganhar de novo em outro desafio gera uma postagem nova.
-  - Filtros: Meus e Parceiro mostram as da pessoa + as do casal; Treinos Juntos, só as do casal.
+  - Filtros: Meus e Parceiro mostram as da pessoa + as do casal; Treinos Juntos, só as do casal; Treinos, nenhuma.
   - As postagens saem da mesma consulta do Livro (`get_achievement_book`). Enquanto há check-ins para carregar, só aparecem as conquistas até o check-in mais antigo já carregado; as outras entram com o “Carregar mais”.
 
 ## Livro de Conquistas

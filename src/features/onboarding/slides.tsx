@@ -30,7 +30,7 @@ export const INSTALL_ART: ImageArt = { src: installUrl, width: 720, height: 572 
 export const DUELS_SLIDE: InfoSlide = {
   key: 'modalidades',
   accent: 'coral',
-  art: { node: <TugOfWarTeams left="capivara" right="lobo-guara" longRope /> },
+  art: { node: <TugOfWarTeams left="capivara" right="arara-caninde" longRope /> },
   title: 'Dois jeitos de competir',
   rows: [
     {

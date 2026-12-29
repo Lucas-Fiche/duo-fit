@@ -11,7 +11,15 @@ type PartnerColor = Database['public']['Enums']['partner_color']
 /** Colunas de texto com CHECK no banco (a CLI geraria só `string`). */
 type ChallengeMode = 'couple' | 'teams'
 type TeamColor = 'coral' | 'teal' | 'blue'
-type TeamMascot = 'capivara' | 'lobo-guara' | 'onca-pintada' | 'ariranha'
+type TeamMascot =
+  | 'capivara'
+  | 'arara-caninde'
+  | 'tucano'
+  | 'veado-campeiro'
+  // Aposentados: só em casais antigos.
+  | 'onca-pintada'
+  | 'ariranha'
+  | 'lobo-guara'
 
 export type Database = {
   __InternalSupabase: {

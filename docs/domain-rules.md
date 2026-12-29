@@ -34,7 +34,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
 
 - **O casal** = membros com o mesmo `team_id`. No front: `partner` (nunca é um adversário) e `duel` (`myTeam`, `rivalTeam`,
   `teams` com o meu primeiro) em `ChallengeContext`. No banco: `private.partner_of` e `is_my_couple`.
-- **Equipe** (`challenge_teams`): nome (1 a 30), cor (coral, turquesa ou azul) e mascotes (capivaras, lobos-guará, onças-pintadas ou ariranhas), sem
+- **Equipe** (`challenge_teams`): nome (1 a 30), cor (coral, turquesa ou azul) e mascotes (capivaras, araras-canindé, tucanos ou veados-campeiros), sem
   repetir entre os dois casais (`src/constants/teams.ts`). A cor do casal é a cor das duas pessoas em todas as telas.
 - **Três convites:** `challenges.invite_code` chama o casal adversário (`join_as_rival_team`, que cria a equipe) e
   `team_invites.code` completa cada casal (`join_challenge`). Cada casal só vê o próprio código.
@@ -44,7 +44,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
   Vence a maior soma; desempate por mais dias em que os dois treinaram; empate nos dois é empate real. Não há Meta Cooperativa.
 - **Extra na mesma categoria** não soma nada: aparece no Diário com o selo "Categoria já pontuada".
 - **Entre adversários:** dá para ver treinos e reagir. Cutucada, Treino em Casal e push de check-in são só com o par (garantido no banco).
-- **Só o casal vê:** litros de água, motivo do Day Off e conquistas (27: sem "Meta Batida").
+- **Só o casal vê:** litros de água, motivo do Day Off e conquistas.
 - **Cancelar em andamento:** um "sim" de cada casal. O primeiro vira pedido (`challenge_teams.cancel_requested_at`), que pode ser
   retirado (`withdraw_cancel_request`); o segundo encerra sem vencedor (`cancel_active_challenge`).
 
@@ -155,8 +155,8 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
   `private.record_achievements` **e** `isOnce`. Para valer no histórico sem comemorar, repita o bloco final da 20261231070000.
 - Comemoração: `seen_at` no banco, marcado por `mark_achievement_seen`. Nada no aparelho.
 - `disciplina_balanca` é `isPrivate`: o banco só devolve a linha do próprio usuário. Nunca a mostre ao parceiro nem a compartilhe.
-- Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`);
-  no Duelo entre Casais, Todos/Meu Casal (`feedFilterOptions.ts`).
+- Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Treinos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`);
+  no Duelo entre Casais, Todos/Treinos/Meu Casal (`feedFilterOptions.ts`).
   Treino em Casal = 1 card rosa. A cópia do parceiro não aparece. Conquistas entram como postagens.
 - Reações: em check-in de qualquer outro participante, 🔥 👏 💪 ❤️ (`src/constants/reactions.ts`).
 - Cutucada: 1 por dia por remetente, respeitando `allow_nudges` do parceiro (`src/services/nudges.service.ts`, índice único no banco).

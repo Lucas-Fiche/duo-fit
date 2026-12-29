@@ -29,6 +29,8 @@ function buildFeedQuery({ challengeId, filter, myUserId, partnerUserId, offset }
   if (filter === 'meus') query = query.or(`user_id.eq.${myUserId},trained_together.is.true`)
   if (filter === 'parceiro' && partnerUserId) query = query.or(`user_id.eq.${partnerUserId},trained_together.is.true`)
   if (filter === 'casal') query = query.in('user_id', partnerUserId ? [myUserId, partnerUserId] : [myUserId])
+  // Só treinos: sem água, dieta nem Day Off (que não tem atividade).
+  if (filter === 'treinos') query = query.eq('activity.counts_as_workout', true).not('activity', 'is', null)
   if (filter === 'juntos') query = query.eq('trained_together', true)
   return query
 }

@@ -40,8 +40,8 @@ export function DuelScoreCard() {
               right={rivalTeam.mascot}
               leading={diff === 0 ? null : diff > 0 ? 'left' : 'right'}
             />
-            {/* No vão entre as cabeças, acima da corda: não cobre orelhas nem mãos. */}
-            <VersusMark className="absolute -top-2 left-1/2 aspect-square h-auto w-[17%] -translate-x-1/2" />
+            {/* No vão entre as cabeças, acima da corda: não cobre orelhas, bicos nem mãos. */}
+            <VersusMark className="absolute -top-2 left-1/2 aspect-square h-auto w-[14%] -translate-x-1/2" />
           </div>
           <TugBar
             left={{ color: myTeam.color, points: myPoints }}

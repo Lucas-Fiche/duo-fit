@@ -1,8 +1,8 @@
-import tugAriranhaUrl from '@/assets/mascots/tug-team-ariranha.webp'
+import tugAraraUrl from '@/assets/mascots/tug-team-arara-caninde.webp'
 import tugCapivaraUrl from '@/assets/mascots/tug-team-capivara.webp'
-import tugLoboGuaraUrl from '@/assets/mascots/tug-team-lobo-guara.webp'
-import tugOncaPintadaUrl from '@/assets/mascots/tug-team-onca-pintada.webp'
-import type { PartnerColor, TeamMascot } from '@/types/domain'
+import tugTucanoUrl from '@/assets/mascots/tug-team-tucano.webp'
+import tugVeadoUrl from '@/assets/mascots/tug-team-veado-campeiro.webp'
+import type { PartnerColor, StoredMascot, TeamMascot } from '@/types/domain'
 
 /** Limite do banco (challenge_teams.name). */
 export const TEAM_NAME_MAX = 30
@@ -23,9 +23,21 @@ type MascotArt = {
 /** Na ordem em que aparecem para escolher. Mascote novo exige migration (CHECK em challenge_teams.mascot). */
 export const TEAM_MASCOTS: Record<TeamMascot, MascotArt> = {
   capivara: { label: 'Capivaras', image: tugCapivaraUrl },
-  'lobo-guara': { label: 'Lobos-guará', image: tugLoboGuaraUrl },
-  'onca-pintada': { label: 'Onças-pintadas', image: tugOncaPintadaUrl },
-  ariranha: { label: 'Ariranhas', image: tugAriranhaUrl },
+  'arara-caninde': { label: 'Araras-canindé', image: tugAraraUrl },
+  tucano: { label: 'Tucanos', image: tugTucanoUrl },
+  'veado-campeiro': { label: 'Veados-campeiros', image: tugVeadoUrl },
+}
+
+/** Mascotes aposentados que ainda estão no banco → quem aparece no lugar (um para cada, para nunca repetir no duelo). */
+const LEGACY_MASCOTS: Record<Exclude<StoredMascot, TeamMascot>, TeamMascot> = {
+  'onca-pintada': 'arara-caninde',
+  ariranha: 'tucano',
+  'lobo-guara': 'veado-campeiro',
+}
+
+/** Mascote do banco → o que o app mostra. */
+export function currentMascot(stored: StoredMascot): TeamMascot {
+  return stored in LEGACY_MASCOTS ? LEGACY_MASCOTS[stored as keyof typeof LEGACY_MASCOTS] : (stored as TeamMascot)
 }
 
 /** Tamanho dos arquivos: todos têm o mesmo quadro, com a corda centrada na mesma altura (52%). */

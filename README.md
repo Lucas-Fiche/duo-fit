@@ -84,6 +84,8 @@ Configuração dos painéis, uso da Supabase CLI e fluxo de release: [`docs/ambi
    25. `20261231060000_achievement_rules.sql` (De Volta ao Jogo e novas regras de Estreia na Arena, Virada Épica e No Limite)
    26. `20261231070000_permanent_achievements.sql` (conquistas para sempre: tabela `user_achievements`, contador de repetições,
        Livro em `get_achievement_book` e histórico de todos já gravado)
+   27. `20261231080000_brazilian_mascots.sql` (Duelo entre Casais: aceita araras-canindé, tucanos e veados-campeiros;
+       as chaves antigas continuam valendo)
    - **Pela CLI (padrão do projeto):** `npm run db:login`, `npm run db:link -- --project-ref <ref>` e
      `npm run db:push`. A CLI guarda no banco quais migrations já rodaram e aplica só as que faltam.
      Passo a passo e comandos de produção em [`docs/ambientes.md`](docs/ambientes.md) (seção F).
