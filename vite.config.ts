@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
         filename: 'sw.ts',
         // O service worker se atualiza sozinho quando sai uma versão nova.
         registerType: 'autoUpdate',
+        // Os ícones entram no cache pelas regras do injectManifest, abaixo.
+        includeManifestIcons: false,
         includeAssets: isDevEnv ? ['icons/dev/favicon.png', 'icons/dev/apple-touch-icon.png'] : ['favicon.png', 'icons/apple-touch-icon.png'],
         manifest: {
           name: isDevEnv ? 'DuoFit Dev (testes)' : 'DuoFit — Desafio fitness a dois',
@@ -64,8 +66,8 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
           // Fora do cache offline (baixam na hora): medalhas em alta do card de compartilhar
           // e as artes do tutorial (vistas uma vez, logo após o 1º login).
-          // Os ícones do outro ambiente também ficam fora.
-          globIgnores: ['**/share-*.webp', '**/onboarding-*.webp', isDevEnv ? 'icons/*.png' : 'icons/dev/**'],
+          // Também ficam fora os ícones de 512px (só o sistema os usa, ao instalar) e os do outro ambiente.
+          globIgnores: ['**/share-*.webp', '**/onboarding-*.webp', 'icons/**/*-512.png', isDevEnv ? 'icons/*.png' : 'icons/dev/**'],
         },
       }),
     ],

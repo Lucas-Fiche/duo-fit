@@ -16,6 +16,7 @@ import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheFirst } from 'workbox-strategies'
+import { IS_DEV_ENV } from './lib/env'
 import { isStoragePhotoUrl, PHOTO_CACHE_NAME, photoCacheKey } from './lib/photoCache'
 
 declare const self: ServiceWorkerGlobalScope
@@ -57,6 +58,9 @@ self.skipWaiting()
 clientsClaim()
 
 // --- Notificações push --------------------------------------------------
+/** Em dev, a notificação usa o ícone com a etiqueta DEV. */
+const NOTIFICATION_ICON = IS_DEV_ENV ? '/icons/dev/pwa-192.png' : '/icons/pwa-192.png'
+
 type PushMessage = { title: string; body: string; url: string; tag: string }
 
 self.addEventListener('push', (event) => {
@@ -73,8 +77,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(message.title, {
       body: message.body,
       tag: message.tag, // mesma tag substitui a anterior em vez de empilhar
-      icon: '/icons/pwa-192.png',
-      badge: '/icons/pwa-192.png',
+      icon: NOTIFICATION_ICON,
+      badge: NOTIFICATION_ICON,
       data: { url: message.url },
     }),
   )

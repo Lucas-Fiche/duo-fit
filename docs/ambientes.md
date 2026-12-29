@@ -9,7 +9,7 @@ nas fotos ou nas notificações dos usuários reais.
 | Vercel | deploy de *Preview*, com domínio fixo de dev | deploy de *Production*, no domínio atual |
 | Supabase | projeto **DuoFit Dev** | projeto atual |
 | Dados | contas de teste (`supabase/seed/contas-teste.sql`) | usuários reais |
-| App instalado | "DuoFit Dev", ícone com etiqueta DEV, barra dourada e etiqueta "DEV" na tela | "DuoFit" |
+| App instalado | "DuoFit Dev", ícone das capivaras com etiqueta DEV, barra dourada e etiqueta "DEV" na tela | "DuoFit", ícone das capivaras |
 | `VITE_APP_ENV` | `development` | `production` (ou vazio) |
 
 Decisão registrada em [ADR 0006](decisions/0006-ambientes-dev-e-producao.md).

@@ -125,7 +125,9 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - Toda `<img>` nova leva `width`, `height` (evita salto de layout), `decoding="async"` e `alt` (vazio + `aria-hidden` se for decorativa).
   Fora da primeira dobra, use também `loading="lazy"`.
 - `share-*.webp` e `onboarding-*.webp` ficam **fora do precache** do service worker (`globIgnores` em `vite.config.ts`).
-- `public/` tem só favicon e ícones do PWA.
+- `public/` tem só favicon e ícones do PWA: as duas capivaras (`public/icons/`) e a mesma arte com a etiqueta DEV (`public/icons/dev/`).
+  São cinco arquivos por ambiente: `apple-touch-icon` (180px, quadrado e **sem** transparência, porque o iPhone arredonda sozinho),
+  `pwa-192` e `pwa-512` (cantos já arredondados), `maskable-512` (Android: arte 10% menor, com sobra para o corte em círculo) e `favicon` (64px).
 
 ## Textos e acessibilidade
 

@@ -4,7 +4,7 @@
     "target": "es2023",
     "lib": ["ES2023", "WebWorker"],
     "module": "esnext",
-    "types": [],
+    "types": ["vite/types/importMeta.d.ts"],
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "verbatimModuleSyntax": true,
