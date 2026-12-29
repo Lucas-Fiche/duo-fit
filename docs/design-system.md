@@ -141,6 +141,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | "2,5 L bebidos" / "registrados" | "L concluídos" |
 | Safari só no iPhone/iPad (`isIos`) | citar Safari em Android ou desktop |
 
+- Card da água no Feed (`WaterCheckInCard`): uma ilustração (`GoalArt`) e uma mensagem só, sem gota repetida nem emoji.
 - Sem emojis do sistema em botões e badges: use ícones `lucide-react` (ex.: `Share2` em Compartilhar, `Droplet` no botão da água).
   Emoji é aceitável em texto corrido, títulos de comemoração e reações.
 - **Prêmio nunca aparece como emoji:** use `<RewardArt emoji={reward.emoji} className="size-…" />` (`src/components/reward/`) com o título em texto
