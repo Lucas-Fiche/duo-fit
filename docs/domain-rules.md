@@ -131,7 +131,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
   (`20261228000000_invite_preview_details.sql`, `20261229000000_private_avatars_and_invite_preview.sql`).
 - Sem login, o convite abre o Login na aba **Entrar** e volta ao convite depois do login (`src/features/auth/inviteRedirect.ts`).
   Convite inválido ou completo leva ao Lobby.
-- O código fica na Sala de espera enquanto falta o parceiro. Com a dupla completa, o Perfil mostra "Dupla completa com {nome}".
+- O código fica na Sala de espera enquanto falta o parceiro. Com a dupla completa, o Perfil mostra a foto e o nome de "Sua dupla".
 
 ## Onboarding e instalação PWA
 

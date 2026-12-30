@@ -23,7 +23,7 @@ export function PrizesCard() {
             label={hasCoop ? 'Vencedor' : winnerPrize}
             tone="coral"
             wide={!hasCoop}
-            description={`Pago pelo 2º lugar. Desempate: ${tiebreak}.`}
+            description={`Quem perde paga. Desempate: ${tiebreak}.`}
           />
         )}
         {hasCoop && (
@@ -31,7 +31,7 @@ export function PrizesCard() {
             reward={coop}
             label={`Meta ${formatNumber(challenge.coop_goal_pts ?? 0)} pts`}
             tone="cooperative"
-            description="Prêmio Conjunto ao bater a meta do casal."
+            description="Para os dois, ao bater a meta do casal."
           />
         )}
       </div>

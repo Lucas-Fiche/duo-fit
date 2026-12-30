@@ -28,7 +28,7 @@ export function CancelChallengeCard() {
           <DuelCancelStatus duel={duel} onOpen={() => setOpen(true)} />
         ) : (
           <>
-            <Consequences>O desafio termina agora para vocês dois, </Consequences>
+            <Consequences>O desafio termina na hora para os dois, </Consequences>
             <Button variant="danger-outline" fullWidth onClick={() => setOpen(true)}>
               Cancelar desafio
             </Button>
@@ -44,8 +44,7 @@ function Consequences({ children }: { children: string }) {
   return (
     <p className="text-body-sm text-on-surface-variant">
       {children}
-      <strong className="text-on-surface">sem vencedor e sem prêmios</strong>. Os pontos e check-ins deixam de contar e{' '}
-      <strong className="text-on-surface">não dá para desfazer</strong>.
+      <strong className="text-on-surface">sem vencedor nem prêmio</strong>. Não dá para desfazer.
     </p>
   )
 }
@@ -58,7 +57,7 @@ function DuelCancelStatus({ duel: { myTeam, rivalTeam }, onOpen }: { duel: Duel;
   if (myTeam.cancelRequested) {
     return (
       <>
-        <Notice>Seu casal pediu para cancelar. Falta o sim do casal {rivalTeam?.name}.</Notice>
+        <Notice>Seu casal pediu para cancelar. Falta {rivalTeam?.name} concordar.</Notice>
         <ErrorMessage message={withdraw.error ? getErrorMessage(withdraw.error) : null} />
         <Button
           variant="outline"
@@ -75,11 +74,11 @@ function DuelCancelStatus({ duel: { myTeam, rivalTeam }, onOpen }: { duel: Duel;
   const rivalAsked = rivalTeam?.cancelRequested ?? false
   return (
     <>
-      {rivalAsked && <Notice>O casal {rivalTeam?.name} pediu para cancelar. Se vocês concordarem, o desafio acaba.</Notice>}
+      {rivalAsked && <Notice>{rivalTeam?.name} pediu para cancelar.</Notice>}
       <Consequences>
         {rivalAsked
-          ? 'O desafio termina para os dois casais, '
-          : 'Só cancela com o sim dos dois casais. Aí o desafio termina '}
+          ? 'Se vocês concordarem, o desafio termina na hora, '
+          : 'Se o outro casal concordar, o desafio termina '}
       </Consequences>
       <Button variant="danger-outline" fullWidth onClick={onOpen}>
         {rivalAsked ? 'Concordar e cancelar' : 'Pedir cancelamento'}

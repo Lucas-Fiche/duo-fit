@@ -23,7 +23,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Data de início:** a escolhida. Se a 4ª pessoa entrar depois dela, o desafio começa nesse dia, com a duração completa.
 - **Placar:** pontos dos dois (com as sequências) + bônus de Treino em Casal, 1x por dia (`get_team_scoreboard`). Um treino extra na mesma categoria do dia aparece no Diário com “Categoria já pontuada”, mas não soma.
 - **Vencedor:** a maior soma. Empate: mais dias em que os dois do casal treinaram. Empate nos dois = empate de verdade.
-- **Home:** Placar do Duelo com o meu casal sempre à esquerda, os mascotes puxando a corda, a vantagem (“Seu casal +9”) e a soma detalhada, uma linha por pessoa e uma do bônus (Beto 6, Você 8, Bônus 5); depois o Prêmio do Duelo e o Status de Hoje, com um grupo por casal. Do adversário dá para “Ver treino”, nunca cutucar.
+- **Home:** Placar do Duelo com o meu casal sempre à esquerda, os mascotes puxando a corda, a vantagem (“Seu casal +9”) e de onde vem a soma: os pontos de cada um lado a lado, na ordem das fotos, e embaixo o bônus (“+5 treino junto” ou “Sem treino junto”; some se o desafio não tem bônus); depois o Prêmio do Duelo e o Status de Hoje, com um grupo por casal. Do adversário dá para “Ver treino”, nunca cutucar.
 - **Diário:** filtros Todos, Treinos e Meu Casal, com o nome do casal em cada postagem. Dá para reagir aos 3 outros participantes. Dos adversários, a água mostra só “Meta batida!”. Conquistas são só do meu casal.
 - **Evolução:** Casais Frente a Frente (pontos, bônus, dias treinados e dias com os dois treinando), Consistência Semanal por casal ou por pessoa e Hidratação só do meu casal.
 - **Notificações:** novo check-in só do parceiro; reação, de qualquer participante.
@@ -65,7 +65,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Convite aberto sem login:** a tela de login abre sempre na aba **Entrar** (quem recebe o convite pode já ter conta; “Criar conta” fica ao lado). Depois de entrar, o app volta ao convite **só se ele ainda vale**; convite inválido, completo, cancelado ou encerrado leva ao início, sem repetir o aviso de erro.
 - **Prévia do convite** (`/convite/CÓDIGO`, antes de “Entrar no desafio”): nome do desafio, primeiro nome de quem criou, início, duração, meta cooperativa, Prêmio do Vencedor e prêmio da meta (`get_invite_preview`, migrations `20261228000000_invite_preview_details.sql` e `20261229000000_private_avatars_and_invite_preview.sql`). A função só devolve esses metadados, nunca peso, e-mail, fotos ou check-ins, exige login e só responde enquanto o convite está aberto (desafio completo, cancelado ou encerrado não mostra mais nada além do aviso). Sem essa migration, a tela mostra só nome, criador, início e duração.
 - Quem já está num desafio da mesma modalidade e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um Duelo no Casal em andamento”, sem o botão de entrar. Convite da outra modalidade funciona normalmente. Abrir o próprio convite leva ao desafio.
-- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparece “Dupla completa com {nome}” no lugar do código (o convite já foi usado).
+- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparecem a foto e o nome de “Sua dupla” no lugar do código (o convite já foi usado).
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
 - **Imagens dos prêmios:** todo prêmio aparece com uma das 11 imagens do app (Presente, Jantar, Sushi, Pizza, Comida caseira, Café da manhã, Sorvete, Drinks, Spa, Cinema e Viagem), nunca com emoji. Na **recompensa personalizada**, tocar na imagem abre a grade com todas; sem escolha, fica o Presente. O banco continua guardando um emoji (`challenge_rewards.emoji`), que serve só de código da imagem (`rewardArtOf`, `src/constants/rewards.ts`). Prêmios criados quando dava para escolher qualquer emoji ganham a imagem mais parecida: 🍔🌮🍝 viram Jantar, 🍰🍫 viram Sorvete, 🍷🥂🍺 viram Drinks, 🏖️⛺ viram Viagem, 🧖💅 viram Spa, 🍿 vira Cinema e o resto vira Presente.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
@@ -122,9 +122,9 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 ## Regras & Inventário
 
 - Tela só de consulta (as regras são definidas no Setup e não mudam durante o desafio).
-- **Prêmios em jogo:** o do X1 (“pago pelo 2º lugar”) e o cooperativo, com a meta em pontos.
-- **Days Off:** saldo de cada um (“2/3”, um escudo por Day Off). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 Days Off, a tela avisa.
-- **Pontos do Desafio:** as categorias e hábitos ativos, cada um na sua cor, com exemplos de modalidades, “1x por dia no placar” e a prova exigida, mais o Bônus Treino Junto (só aparece se o bônus for maior que 0). O rodapé explica a regra do Placar Competitivo e que os pontos não mudam depois de criar o desafio.
+- **Prêmios em jogo:** o do X1 (“quem perde paga”, com o critério de desempate) e o cooperativo, com a meta em pontos.
+- **Days Off:** saldo de cada um, um escudo por Day Off (com mais de 5, um escudo e “7/10”). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 Days Off, a tela avisa.
+- **Pontos do Desafio:** as categorias e hábitos ativos, cada um na sua cor, com um detalhe curto (duas modalidades de exemplo, “Ao bater a sua meta”, “Foto/Print”), mais o Bônus Treino Junto (só aparece se o bônus for maior que 0). O “1x por dia” vale para todas e fica no título. O rodapé diz que treino pede foto na hora e o que acontece ao repetir a categoria no dia.
 - Desafios criados antes das categorias continuam mostrando as atividades antigas, como eram.
 
 ## Categorias e check-in

@@ -63,8 +63,13 @@ export function FinalScoreCard({ result, standings, userId }: Props) {
                   color={side.color}
                   members={side.members}
                   scores={result.scores}
-                  bonusPoints={result.teamScores.find((score) => score.teamId === side.id)?.bonusPoints ?? 0}
+                  bonusPoints={
+                    result.together_bonus_pts > 0
+                      ? (result.teamScores.find((score) => score.teamId === side.id)?.bonusPoints ?? 0)
+                      : null
+                  }
                   userId={userId}
+                  className="mt-auto bg-surface-container-lowest"
                 />
               )}
             </div>

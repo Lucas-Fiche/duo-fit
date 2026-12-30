@@ -22,7 +22,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 
 - [ ] Convite aberto sem login → Login na aba **Entrar** → depois do login volta ao convite com a prévia completa (nome, criador, datas, meta, prêmios).
 - [ ] Convite inválido, cancelado, encerrado ou completo → mensagem certa, sem alerta preso depois do login.
-- [ ] Sala de espera mostra o código. Depois que o parceiro entra, o Perfil mostra "Dupla completa com {nome}".
+- [ ] Sala de espera mostra o código. Depois que o parceiro entra, o Perfil mostra a foto e o nome de "Sua dupla".
 
 ## Duelo entre Casais (4 contas)
 

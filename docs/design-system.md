@@ -44,6 +44,9 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   `WaterDropGauge` do modal do peso, que repete só até o peso ser digitado). Começa quando o elemento aparece na tela
   (`useSeen` + classe `is-running`) e o estado sem animação é o final, usado também com `prefers-reduced-motion`. O que pode
   sair do card fica num pai com `contain: layout`, senão a página muda de altura e rola sozinha.
+- **Regras:** texto curto. O que vale para todas as linhas vai no título ("1x por dia"); cada linha tem no máximo um detalhe, e o rodapé, até três
+  frases curtas. Não repita em texto o que o desenho já diz (os escudos são o saldo de Days Off).
+- **Pessoa em destaque** (ex.: "Sua dupla" no Perfil): foto + rótulo pequeno + nome, nunca uma pílula colorida.
 - **Navegação inferior** (`BottomNav`, classes `nav-*` em `src/index.css`): ao tocar, o ícone e o "+" encolhem e voltam com
   `--ease-spring`; ao trocar de aba, o fundo coral claro cresce do centro e o ícone dá um pulinho, uma vez. Até 0,3 s, só
   transform/opacity, sem animar ao abrir o app e desligado com movimento reduzido.
@@ -61,8 +64,9 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com a foto e o status no canto
   (`StatusAvatar`), nome truncado ("(Você)" sempre inteiro), subtítulo e botão compacto (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima, com título de mascotes + nome na cor do casal
   (`TodayTeamHeader`, sem pílula); adversário só tem "Ver treino" ou relógio.
-- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair size="duel"`: 80px, 72px abaixo de 390px de tela e 56px abaixo de 360px) e a soma
-  com uma linha por pessoa, mais a do bônus quando houver (`TeamBreakdown`, também no Resultado). O meu casal fica sempre à esquerda; as
+- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair size="duel"`: 80px, 72px abaixo de 390px de tela e 56px abaixo de 360px) e um
+  quadro na cor suave do casal com os pontos de cada um lado a lado, na ordem das fotos, e o bônus embaixo com o coração rosa (`TeamBreakdown`,
+  também no Resultado, em branco). Sem linhas nem marcadores: nada de cara de tabela. O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
 - **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo só, que dá 3 voltas lentas (7 s cada) na borda e some
   (`.prize-shine`); depois fica só o halo, que respira de leve (`.prize-glow`; parado com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.

@@ -1,4 +1,3 @@
-import { Shield } from 'lucide-react'
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, QueryError, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
@@ -18,10 +17,7 @@ export function ImmunityCardsCard() {
   const members = [me, ...(partner ? [partner] : []), ...(duel?.rivalTeam?.members ?? [])]
 
   return (
-    <PageSection
-      title="Days Off"
-      aside={totalCards > 0 && <span className="font-display font-extrabold text-tertiary">Protege o streak</span>}
-    >
+    <PageSection title="Days Off">
       <Card className="flex flex-col gap-3">
         {totalCards === 0 ? (
           <p className="text-body-md text-on-surface-variant">Este desafio não tem Days Off.</p>
@@ -42,10 +38,8 @@ export function ImmunityCardsCard() {
         )}
 
         {totalCards > 0 && (
-          <p className="flex items-start gap-2 border-t-2 border-stroke pt-3 text-body-sm text-on-surface-variant">
-            <Shield className="mt-px size-4 shrink-0 text-tertiary" aria-hidden />
-            Uso sempre manual, pelo Novo Check-in. Vale 0 pts e mantém a sequência. Se você treinar depois no mesmo dia,
-            o Day Off volta para o saldo.
+          <p className="border-t-2 border-stroke pt-3 text-body-sm text-balance text-on-surface-variant">
+            Peça no check-in e descanse sem perder a sequência.
           </p>
         )}
       </Card>
