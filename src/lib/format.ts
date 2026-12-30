@@ -23,6 +23,11 @@ export function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`
 }
 
+/** Treinos em casal: "0 treinos juntos", "+1 treino junto", "+4 treinos juntos". */
+export function formatTogetherWorkouts(count: number): string {
+  return `${count > 0 ? '+' : ''}${plural(count, 'treino junto', 'treinos juntos')}`
+}
+
 /** Saldo: "Resta 1", "Restam 3". */
 export function formatRemaining(count: number): string {
   return `${count === 1 ? 'Resta' : 'Restam'} ${count}`

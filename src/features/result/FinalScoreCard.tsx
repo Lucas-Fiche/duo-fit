@@ -63,13 +63,11 @@ export function FinalScoreCard({ result, standings, userId }: Props) {
                   color={side.color}
                   members={side.members}
                   scores={result.scores}
-                  bonusPoints={
-                    result.together_bonus_pts > 0
-                      ? (result.teamScores.find((score) => score.teamId === side.id)?.bonusPoints ?? 0)
-                      : null
-                  }
+                  teamScore={result.teamScores.find((score) => score.teamId === side.id)}
+                  hasBonus={result.together_bonus_pts > 0}
+                  isLeader={standings.kind === 'win' && side === standings.winner}
                   userId={userId}
-                  className="mt-auto bg-surface-container-lowest"
+                  className="mt-auto"
                 />
               )}
             </div>

@@ -31,6 +31,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Tocar em "Duelo entre Casais" rola a tela até "Seu casal"; no iPhone, o último card não encosta na barra do botão "Continuar".
 - [ ] Os convites são diferentes; o do adversário vai direto aos dados do desafio e a "Monte o seu casal", com cor e mascotes "Em uso" bloqueados; o de parceiro(a) diz "Fazer dupla com {nome}" na cor do casal.
 - [ ] Sala de espera: código e "Convidar parceiro/a" na cor do casal (coral, turquesa e azul); o convite do adversário fica neutro.
+- [ ] Extrato de cada casal no Placar do Duelo: os dois cards com a mesma altura, a soma fecha com o total, nome longo com reticências sem empurrar os pontos, borda colorida só em quem está na frente.
 - [ ] Placar do Duelo: fotos grandes e inteiras dos dois casais de 320 a 430px, sem encostar no outro lado.
 - [ ] Sala de espera: 4 lugares, cada casal vê só o próprio código, quem entrou tem "Sair do desafio" e só quem criou cancela. Com a 4ª pessoa, abre a Home.
 - [ ] Home com capivaras à esquerda × araras, tucanos ou veados à direita e o inverso (cada conta vê o próprio casal à esquerda), sem cortar chifres, bicos nem tênis.

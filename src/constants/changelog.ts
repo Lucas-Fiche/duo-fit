@@ -45,7 +45,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Melhoria', text: 'Metas pessoais agora são dois cards no Perfil: um para a meta de água e outro para o peso da semana.' },
       { kind: 'Melhoria', text: 'Registre ou edite o peso sem sair do Perfil.' },
       { kind: 'Melhoria', text: 'Nova tela do peso da semana: campo maior, seu último registro e a meta de água calculada enquanto você digita, com uma gota que enche e esvazia até lá.' },
-      { kind: 'Melhoria', text: 'Placar do Duelo: os pontos de cada um ficam lado a lado, com o bônus de treino junto em destaque.' },
+      { kind: 'Melhoria', text: 'Placar do Duelo: um extrato por casal mostra os pontos de cada um e o bônus de treinar em dupla.' },
       { kind: 'Melhoria', text: 'Aba Regras mais direta, com menos texto.' },
       { kind: 'Melhoria', text: 'Perfil: a foto e o nome da sua dupla no topo.' },
       { kind: 'Melhoria', text: 'Menu inferior mais vivo: os botões respondem ao toque com uma animação leve.' },

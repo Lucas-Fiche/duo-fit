@@ -65,8 +65,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   (`StatusAvatar`), nome truncado ("(Você)" sempre inteiro), subtítulo e botão compacto (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima, com título de mascotes + nome na cor do casal
   (`TodayTeamHeader`, sem pílula); adversário só tem "Ver treino" ou relógio.
 - **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair size="duel"`: 80px, 72px abaixo de 390px de tela e 56px abaixo de 360px) e um
-  quadro na cor suave do casal com os pontos de cada um lado a lado, na ordem das fotos, e o bônus embaixo com o coração rosa (`TeamBreakdown`,
-  também no Resultado, em branco). Sem linhas nem marcadores: nada de cara de tabela. O meu casal fica sempre à esquerda; as
+  extrato por casal (`TeamBreakdown`, também no Resultado): card branco tátil com filete na cor do casal, uma pessoa por linha na ordem das fotos, tracejado e o
+  bônus em roxo (`HeartHandshake`, "Juntos +4"). Só o casal na frente tem a borda na cor dele (`leadBorder`); no empate, as duas ficam neutras. O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
 - **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo só, que dá 3 voltas lentas (7 s cada) na borda e some
   (`.prize-shine`); depois fica só o halo, que respira de leve (`.prize-glow`; parado com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.
