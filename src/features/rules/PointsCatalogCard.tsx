@@ -10,18 +10,15 @@ import type { Activity, ChallengeMode } from '@/types/domain'
 import { CatalogRow } from './CatalogRow'
 
 /**
- * Regras de cada linha:
- *   categoria de treino → "Musculação, Crossfit, Funcional... • 1x por dia no placar • Foto na hora"
- *   Meta de Água        → "1x por dia • 100% da meta de cada um • Sem foto"
- *   atividade antiga    → "1x por dia • Foto na hora • Conta como treino"
+ * Só o que é próprio de cada linha ("1x por dia" vale para todas e fica no título):
+ *   categoria de treino → "Musculação, Crossfit..."
+ *   Meta de Água        → "Ao bater a sua meta"
+ *   atividade antiga    → "Foto na hora"
  */
 function describeActivity(activity: Activity): string {
   const category = findWorkoutCategory(activity.category_key)
-  if (category) return [categoryExamples(category), '1x por dia no placar', PROOF_LABELS[activity.proof]].join(' • ')
-  if (activity.is_water) return ['1x por dia', '100% da meta de cada um', 'Sem foto'].join(' • ')
-  const parts = ['1x por dia', PROOF_LABELS[activity.proof]]
-  if (activity.counts_as_workout && !activity.category_key) parts.push('Conta como treino')
-  return parts.join(' • ')
+  if (category) return categoryExamples(category, 2)
+  return activity.is_water ? 'Ao bater a sua meta' : PROOF_LABELS[activity.proof]
 }
 
 /** Linha de uma categoria ou hábito, na cor do tipo (coral, azul ou roxo). */
@@ -39,17 +36,15 @@ function ActivityRow({ activity }: { activity: Activity }) {
   )
 }
 
-/** Para onde vão os pontos, em uma ou duas frases. */
+/** O que acontece ao repetir a categoria no dia e para onde vai o bônus. */
 function explainScoring(mode: ChallengeMode, hasCategories: boolean, hasBonus: boolean): string {
-  if (mode === 'teams') {
-    const base =
-      'O placar do casal é a soma dos dois. Cada categoria pontua 1x por dia por pessoa: treinos extras na mesma categoria aparecem no Diário, mas não somam pontos.'
-    return hasBonus ? `${base} O bônus de Treino Junto entra na soma do casal.` : base
+  if (mode === 'teams') return 'O placar soma os pontos do casal. Repetir a categoria no mesmo dia não pontua.'
+  if (!hasCategories) {
+    const base = 'Os pontos valem para o Placar Competitivo e para a Meta do Casal.'
+    return hasBonus ? `${base} O bônus, só para a Meta.` : base
   }
-  const base = hasCategories
-    ? 'No Placar Competitivo, cada categoria pontua 1x por dia por pessoa. Treinos extras na mesma categoria (outra modalidade) somam para a Meta do Casal.'
-    : 'Os pontos das atividades valem para o Placar Competitivo e para a meta do casal.'
-  return hasBonus ? `${base} O bônus de Treino Junto vale só para a meta do casal.` : base
+  const extras = 'Repetir a categoria no mesmo dia soma só para a Meta do Casal'
+  return hasBonus ? `${extras}, assim como o bônus.` : `${extras}.`
 }
 
 /**
@@ -65,7 +60,7 @@ export function PointsCatalogCard() {
   const bonus = challenge.together_bonus_pts
 
   return (
-    <PageSection title="Pontos do Desafio">
+    <PageSection title="Pontos do Desafio" aside="1x por dia">
       <Card>
         <ul className="flex flex-col divide-y-2 divide-stroke">
           {[...workouts, ...habits].map((activity) => (
@@ -76,7 +71,7 @@ export function PointsCatalogCard() {
               icon={<Users className="size-5" aria-hidden />}
               iconClass="bg-tertiary-container text-tertiary"
               name="Bônus Treino Junto"
-              details="1x por dia para o casal • Marque no check-in de treino"
+              details="Para o casal, ao treinar juntos"
               points={formatGain(bonus)}
               pointsClass="text-tertiary"
             />
@@ -84,7 +79,8 @@ export function PointsCatalogCard() {
         </ul>
       </Card>
       <p className="px-1 text-body-sm text-on-surface-variant">
-        {explainScoring(challenge.mode, hasCategories, bonus > 0)} Os pontos não mudam depois que o desafio é criado.
+        {hasCategories && 'Treino pede foto na hora. '}
+        {explainScoring(challenge.mode, hasCategories, bonus > 0)}
       </p>
     </PageSection>
   )

@@ -30,7 +30,7 @@ export const INSTALL_ART: ImageArt = { src: installUrl, width: 720, height: 572 
 export const DUELS_SLIDE: InfoSlide = {
   key: 'modalidades',
   accent: 'coral',
-  art: { node: <TugOfWarTeams left="capivara" right="lobo-guara" longRope /> },
+  art: { node: <TugOfWarTeams left="capivara" right="arara-caninde" longRope /> },
   title: 'Dois jeitos de competir',
   rows: [
     {
@@ -201,7 +201,7 @@ export const INFO_SLIDES: InfoSlide[] = [
         icon: Award,
         content: (
           <>
-            <K>Conquistas e Evolução:</K> até 12 medalhas no botão flutuante do Diário e gráficos semanais.
+            <K>Conquistas e Evolução:</K> até 28 medalhas no botão flutuante do Diário e gráficos semanais.
           </>
         ),
       },

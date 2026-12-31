@@ -8,6 +8,7 @@ import { removeStorage } from './storage'
  * desafio escolhido nem as preferências.
  */
 const WATER_DRAFT_PREFIX = 'duofit:agua:'
+// Não é mais gravado (as vistas ficam no banco): só para apagar o que versões antigas deixaram.
 const SEEN_ACHIEVEMENTS_PREFIX = 'duofit:conquistas-vistas:'
 const IGNORED_WEIGHT_PREFIX = 'duofit:peso-ignorado:'
 const SELECTED_CHALLENGE_PREFIX = 'duofit:desafio-atual:'
@@ -19,11 +20,6 @@ export const HIDDEN_WEIGHT_KEY = 'duofit:ocultar-peso'
 /** Rascunho do dia da Meta de Água, por desafio e pessoa. */
 export function waterDraftKey(challengeId: string, userId: string) {
   return `${WATER_DRAFT_PREFIX}${challengeId}:${userId}`
-}
-
-/** Conquistas já comemoradas neste aparelho, por pessoa e desafio. */
-export function seenAchievementsKey(userId: string, challengeId: string) {
-  return `${SEEN_ACHIEVEMENTS_PREFIX}${userId}:${challengeId}`
 }
 
 /**

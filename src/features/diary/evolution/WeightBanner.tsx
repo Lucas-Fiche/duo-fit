@@ -1,7 +1,7 @@
 import { ArrowRight, Pencil, Scale } from 'lucide-react'
 import { buttonClasses, Card } from '@/components/ui'
+import { formatWeight } from '@/features/weight/formatWeight'
 import type { WeightLog } from '@/types/domain'
-import { formatWeight } from './formatWeight'
 
 type WeightBannerProps = {
   weekNumber: number

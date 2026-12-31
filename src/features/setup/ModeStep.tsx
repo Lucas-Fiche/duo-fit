@@ -52,9 +52,9 @@ export function ModeStep({ draft, onChange, errors, available }: Props) {
           people="4 pessoas"
           description="Seu casal contra outro casal. A maior soma de pontos vence."
           art={
-            // Largura com folga: o selo de escolhido, no canto, não toca nas orelhas do lobo.
+            // Largura com folga: o selo de escolhido, no canto, não toca nos mascotes.
             <span className="flex w-5/6 max-w-64">
-              <TugOfWarTeams left="capivara" right="lobo-guara" longRope />
+              <TugOfWarTeams left="capivara" right="arara-caninde" longRope />
             </span>
           }
         />

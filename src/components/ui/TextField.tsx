@@ -3,11 +3,15 @@ import { cn } from '@/lib/cn'
 
 // text-input = 16px: abaixo disso o iPhone dá zoom ao focar o campo (issue #1).
 const fieldClass =
-  'w-full rounded-md bg-surface-container-low px-3.5 text-input text-on-surface placeholder:text-on-surface-variant/70 ' +
+  'w-full rounded-md bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 ' +
   // scroll-my: ao rolar até o campo, o rótulo e a mensagem de erro vêm junto.
   'scroll-my-9 border-2 border-stroke outline-none transition duration-[120ms] focus:border-coral focus:bg-surface-container-lowest ' +
   // Variante (e não classe solta): assim a borda vermelha sempre vence a cinza.
   'aria-[invalid=true]:border-error'
+
+const REGULAR_TEXT = 'px-3.5 text-input'
+// Número em destaque (ex.: peso): respiro igual dos dois lados, para ficar no centro mesmo com a unidade à direita.
+const LARGE_TEXT = 'h-20 px-14 text-center font-display text-display-lg tabular'
 
 type FieldWrapperProps = { label?: string; error?: string; hint?: string }
 
@@ -66,17 +70,24 @@ type TextFieldProps = InputHTMLAttributes<HTMLInputElement> &
   FieldWrapperProps & {
     /** Ícone ou botão dentro do campo, à direita (ex.: cadeado, mostrar senha). */
     trailing?: ReactNode
+    /** Campo alto com o valor grande e centralizado, para o modal de um número só. */
+    large?: boolean
   }
 
 /** Campo de texto com rótulo e mensagem de erro. */
-export function TextField({ label, error, hint, className, id, trailing, ...rest }: TextFieldProps) {
+export function TextField({ label, error, hint, className, id, trailing, large, ...rest }: TextFieldProps) {
   return (
     <Field label={label} error={error} hint={hint} id={id}>
       {(control) => (
         <div className="relative">
           <input
             {...control}
-            className={cn(fieldClass, 'h-12', isDateLike(rest.type) && DATE_LINE, Boolean(trailing) && 'pr-12', className)}
+            className={cn(
+              fieldClass,
+              large ? LARGE_TEXT : cn(REGULAR_TEXT, 'h-12', Boolean(trailing) && 'pr-12'),
+              isDateLike(rest.type) && DATE_LINE,
+              className,
+            )}
             {...rest}
           />
           {trailing && (
@@ -97,7 +108,7 @@ export function TextArea({ label, error, hint, className, id, ...rest }: TextAre
   return (
     <Field label={label} error={error} hint={hint} id={id}>
       {(control) => (
-        <textarea {...control} className={cn(fieldClass, 'min-h-24 resize-none py-2.5', className)} {...rest} />
+        <textarea {...control} className={cn(fieldClass, REGULAR_TEXT, 'min-h-24 resize-none py-2.5', className)} {...rest} />
       )}
     </Field>
   )

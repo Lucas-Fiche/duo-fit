@@ -9,7 +9,7 @@ nas fotos ou nas notificações dos usuários reais.
 | Vercel | deploy de *Preview*, com domínio fixo de dev | deploy de *Production*, no domínio atual |
 | Supabase | projeto **DuoFit Dev** | projeto atual |
 | Dados | contas de teste (`supabase/seed/contas-teste.sql`) | usuários reais |
-| App instalado | "DuoFit Dev", ícone com etiqueta DEV, barra dourada e etiqueta "DEV" na tela | "DuoFit" |
+| App instalado | "DuoFit Dev", ícone das capivaras com etiqueta DEV, barra dourada e etiqueta "DEV" na tela | "DuoFit", ícone das capivaras |
 | `VITE_APP_ENV` | `development` | `production` (ou vazio) |
 
 Decisão registrada em [ADR 0006](decisions/0006-ambientes-dev-e-producao.md).
@@ -207,17 +207,13 @@ o comando é digitado inteiro, com o ref dela em `--remote=<ref>`. O `--` depois
 o resto para a CLI (ex.: `npm run db:push -- --dry-run`). Não acrescente `--remote=<ref>` a um script
 `db:*`: a CLI recusa `--remote` repetido.
 
-### Lançar a versão 1.1.0 (Duelo entre Casais)
+### Versão em desenvolvimento: 1.1.1
 
-O código já está pronto na `develop`: `COUPLES_DUEL_ENABLED` ligada, versão e data no histórico. Falta, nesta ordem:
-
-1. Confirmar que o dev tem todas as migrations (`npm run db:status`) e testar no celular.
-2. Aplicar em produção as migrations `20261231000000`, `20261231010000`, `20261231020000`, `20261231030000` e `20261231040000`
-   (comando da tabela acima) **antes** do merge: a versão 1.0 do app continua funcionando com elas, mas a 1.1 não funciona sem elas.
-3. Fazer o merge `develop` → `main` e conferir um Duelo no Casal já em andamento.
-
-A função `send-push` e as variáveis da Vercel não mudam nesta versão. Se o app der problema depois do merge, use
-*Instant Rollback* na Vercel: o banco novo funciona com a versão anterior (que não sabe mostrar um Duelo entre Casais já criado).
+A 1.1.0 (Duelo entre Casais) está em produção desde 28/12/2026. A 1.1.1 está na `develop` e **tem quatro migrations**, que
+precisam estar em produção **antes** do merge: `20261231050000`, `20261231060000`, `20261231070000` e `20261231080000`
+(conquistas novas e permanentes, e mascotes brasileiros). A `send-push` e as variáveis da Vercel não mudam.
+Para lançar: aplicar as quatro em dev e em produção, conferir a `date` no bloco dela em `src/constants/changelog.ts`,
+testar no celular e fazer o merge `develop` → `main`.
 
 ### Cuidados
 

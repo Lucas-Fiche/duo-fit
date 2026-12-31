@@ -34,7 +34,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
 
 - **O casal** = membros com o mesmo `team_id`. No front: `partner` (nunca é um adversário) e `duel` (`myTeam`, `rivalTeam`,
   `teams` com o meu primeiro) em `ChallengeContext`. No banco: `private.partner_of` e `is_my_couple`.
-- **Equipe** (`challenge_teams`): nome (1 a 30), cor (coral, turquesa ou azul) e mascotes (capivaras, lobos-guará, onças-pintadas ou ariranhas), sem
+- **Equipe** (`challenge_teams`): nome (1 a 30), cor (coral, turquesa ou azul) e mascotes (capivaras, araras-canindé, tucanos ou veados-campeiros), sem
   repetir entre os dois casais (`src/constants/teams.ts`). A cor do casal é a cor das duas pessoas em todas as telas.
 - **Três convites:** `challenges.invite_code` chama o casal adversário (`join_as_rival_team`, que cria a equipe) e
   `team_invites.code` completa cada casal (`join_challenge`). Cada casal só vê o próprio código.
@@ -44,7 +44,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
   Vence a maior soma; desempate por mais dias em que os dois treinaram; empate nos dois é empate real. Não há Meta Cooperativa.
 - **Extra na mesma categoria** não soma nada: aparece no Diário com o selo "Categoria já pontuada".
 - **Entre adversários:** dá para ver treinos e reagir. Cutucada, Treino em Casal e push de check-in são só com o par (garantido no banco).
-- **Só o casal vê:** litros de água, motivo do Day Off e conquistas (11: sem "Meta Batida").
+- **Só o casal vê:** litros de água, motivo do Day Off e conquistas.
 - **Cancelar em andamento:** um "sim" de cada casal. O primeiro vira pedido (`challenge_teams.cancel_requested_at`), que pode ser
   retirado (`withdraw_cancel_request`); o segundo encerra sem vencedor (`cancel_active_challenge`).
 
@@ -101,9 +101,11 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
   `weight_logs_before_write`), a mesma do push de lembrete. Não é a semana de segunda a domingo.
 - **Botão roxo da Home** (`WeightFab`, `useWeeklyWeightPrompt`): aparece só com `weekly_weight_enabled` no desafio,
   "Lembrete semanal de pesagem" (`profiles.weekly_weight_reminder`) ligado, desafio em andamento, sem pesagem
-  na semana atual e semana não ignorada. Abre `WeeklyWeightSheet` ("Peso da semana": explica que os pesos semanais formam
-  o **índice de evolução** pessoal, que é a linha de peso da Evolução, e ajustam a meta de água; aviso "100% privado";
-  aceita vírgula ou ponto, 20–400 kg, `src/lib/weight.ts`).
+  na semana atual e semana não ignorada.
+- **Modal único** (`WeightSheet`, `src/features/weight/`), aberto pela Home, pelo Perfil (`/perfil?peso=1`) e pela Evolução
+  (`/diario?aba=evolucao&peso=1`). Mostra a pesagem anterior e a meta de água do valor digitado; aviso "Só você vê o seu peso"; aceita vírgula
+  ou ponto, 20–400 kg (`src/lib/weight.ts`). O **índice de evolução** citado nele é a linha de peso da Evolução.
+  A situação da semana (pesagem atual, anterior, desafio encerrado) vem sempre de `useWeekWeight`.
 - "Ignorar peso desta semana" grava `duofit:peso-ignorado:<user_id>:<challengeId>:S<semana>` = `1` neste aparelho
   (apagado no logout). Na semana seguinte o botão volta.
 
@@ -129,7 +131,7 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
   (`20261228000000_invite_preview_details.sql`, `20261229000000_private_avatars_and_invite_preview.sql`).
 - Sem login, o convite abre o Login na aba **Entrar** e volta ao convite depois do login (`src/features/auth/inviteRedirect.ts`).
   Convite inválido ou completo leva ao Lobby.
-- O código fica na Sala de espera enquanto falta o parceiro. Com a dupla completa, o Perfil mostra "Dupla completa com {nome}".
+- O código fica na Sala de espera enquanto falta o parceiro. Com a dupla completa, o Perfil mostra a foto e o nome de "Sua dupla".
 
 ## Onboarding e instalação PWA
 
@@ -145,11 +147,16 @@ e avisos). Decisões em `docs/decisions/0007-duelo-entre-casais.md`. Lançado na
 
 ## Conquistas, Diário e cutucadas
 
-- 12 conquistas por desafio (4 do casal + 8 individuais), calculadas sob demanda por `get_achievements`, sem nada gravado.
-  Arquivos: `src/lib/achievements.ts`, `src/constants/achievements.ts`.
-  As já comemoradas ficam no aparelho (`duofit:conquistas-vistas:<user_id>:<challengeId>`).
-- Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`);
-  no Duelo entre Casais, Todos/Meu Casal (`feedFilterOptions.ts`).
+- 28 conquistas (7 do casal, 6 de duelo, 15 individuais). Tabela completa em `docs/regras-de-negocio.md`; decisão em
+  `docs/decisions/0009-conquistas-para-sempre.md`. Arquivos: `src/lib/achievements.ts`, `src/constants/achievements.ts`.
+- **A medalha é da pessoa, para sempre** (`user_achievements`, 1 linha por pessoa, conquista e desafio). O app lê tudo por
+  `get_achievement_book`, que grava o que ficou pronto; `get_achievements` só calcula o progresso do desafio.
+  Conquista nova = regra em `get_achievements` + item em `ACHIEVEMENTS`. Se for de uma vez só, ponha a chave na lista de
+  `private.record_achievements` **e** `isOnce`. Para valer no histórico sem comemorar, repita o bloco final da 20261231070000.
+- Comemoração: `seen_at` no banco, marcado por `mark_achievement_seen`. Nada no aparelho.
+- `disciplina_balanca` é `isPrivate`: o banco só devolve a linha do próprio usuário. Nunca a mostre ao parceiro nem a compartilhe.
+- Feed (`src/features/diary/feed/`): 10 por página, filtros Todos/Treinos/Meus/Parceiro/Treinos Juntos na URL (`?filtro=`);
+  no Duelo entre Casais, Todos/Treinos/Meu Casal (`feedFilterOptions.ts`).
   Treino em Casal = 1 card rosa. A cópia do parceiro não aparece. Conquistas entram como postagens.
 - Reações: em check-in de qualquer outro participante, 🔥 👏 💪 ❤️ (`src/constants/reactions.ts`).
 - Cutucada: 1 por dia por remetente, respeitando `allow_nudges` do parceiro (`src/services/nudges.service.ts`, índice único no banco).

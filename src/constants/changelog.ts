@@ -32,6 +32,30 @@ export type ChangelogEntry = {
 /** Da mais recente para a mais antiga. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.1',
+    date: '2026-12-30',
+    title: 'Novas conquistas e metas pessoais de cara nova',
+    changes: [
+      { kind: 'Novidade', text: '16 conquistas novas no Livro, que agora tem 28 medalhas. O que vocês já fizeram conta!' },
+      { kind: 'Novidade', text: 'Suas conquistas agora são suas para sempre: continuam no Livro quando um desafio acaba. Ganhou de novo em outro? A medalha mostra ×2, ×3…' },
+      { kind: 'Novidade', text: 'Conquistas de Duelo: uma seção só para as histórias do Duelo entre Casais, da estreia à virada épica.' },
+      { kind: 'Novidade', text: 'Novos mascotes no Duelo entre Casais: araras-canindé, tucanos e veados-campeiros entram no lugar de onças, ariranhas e lobos.' },
+      { kind: 'Novidade', text: 'Diário: novo filtro “Treinos”, só com os treinos, sem conquistas, água ou dieta.' },
+      { kind: 'Novidade', text: 'Novo ícone e nova logo do DuoFit, com as duas capivaras. Se o ícone antigo continuar na sua tela inicial, remova o app e instale de novo.' },
+      { kind: 'Novidade', text: 'Meta de Água no Feed: card mais limpo, que se enche de água quando aparece na tela.' },
+      { kind: 'Melhoria', text: 'Metas pessoais agora são dois cards no Perfil: um para a meta de água e outro para o peso da semana.' },
+      { kind: 'Melhoria', text: 'Registre ou edite o peso sem sair do Perfil.' },
+      { kind: 'Melhoria', text: 'Nova tela do peso da semana: campo maior, seu último registro e a meta de água calculada enquanto você digita, com uma gota que enche e esvazia até lá.' },
+      { kind: 'Melhoria', text: 'Placar do Duelo: uma peça para os pontos de cada um e uma barra rosa para o bônus de treinar juntos.' },
+      { kind: 'Melhoria', text: 'Aba Regras mais direta, com menos texto.' },
+      { kind: 'Melhoria', text: 'Perfil: a foto e o nome da sua dupla no topo.' },
+      { kind: 'Melhoria', text: 'Tela de abertura mais limpa, só com a marca do DuoFit.' },
+      { kind: 'Melhoria', text: 'Menu inferior mais vivo: os botões respondem ao toque com uma animação leve.' },
+      { kind: 'Melhoria', text: 'Fotos dos casais bem maiores no Placar do Duelo.' },
+      { kind: 'Melhoria', text: 'Sala de espera: “Cancelar desafio” agora tem cara de botão, igual ao da aba Regras.' },
+    ],
+  },
+  {
     version: '1.1.0',
     date: '2026-12-28',
     title: 'Duelo entre Casais',

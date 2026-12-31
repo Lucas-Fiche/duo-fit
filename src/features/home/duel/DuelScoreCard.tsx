@@ -40,15 +40,15 @@ export function DuelScoreCard() {
               right={rivalTeam.mascot}
               leading={diff === 0 ? null : diff > 0 ? 'left' : 'right'}
             />
-            {/* No vão entre as cabeças, acima da corda: não cobre orelhas nem mãos. */}
-            <VersusMark className="absolute -top-2 left-1/2 aspect-square h-auto w-[17%] -translate-x-1/2" />
+            {/* No vão entre as cabeças, acima da corda: não cobre orelhas, bicos nem mãos. */}
+            <VersusMark className="absolute -top-2 left-1/2 aspect-square h-auto w-[14%] -translate-x-1/2" />
           </div>
           <TugBar
             left={{ color: myTeam.color, points: myPoints }}
             right={{ color: rivalTeam.color, points: rivalPoints }}
           />
           {/* 4 linhas compartilhadas (fotos, nome, pontos, detalhe): um nome maior não desalinha o outro lado. */}
-          <div className="grid grid-cols-2 grid-rows-[repeat(4,auto)] gap-x-5 gap-y-1.5">
+          <div className="grid grid-cols-2 grid-rows-[repeat(4,auto)] gap-x-2 gap-y-1.5">
             <TeamScoreTile team={myTeam} score={mine} />
             <TeamScoreTile team={rivalTeam} score={rival} />
           </div>

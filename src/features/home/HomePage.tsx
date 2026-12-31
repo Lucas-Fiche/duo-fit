@@ -6,6 +6,7 @@ import { FlashMessage } from '@/components/layout/FlashMessage'
 import { HeaderPill } from '@/components/layout/HeaderPill'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useChallenge } from '@/contexts/ChallengeContext'
+import { WeightSheet } from '@/features/weight/WeightSheet'
 import { useUnseenResult } from '@/hooks/useChallengeResult'
 import { useChallengeTiming } from '@/hooks/useChallengeToday'
 import { cn } from '@/lib/cn'
@@ -18,7 +19,6 @@ import { NudgeBanner } from './NudgeBanner'
 import { ScoreboardCard } from './ScoreboardCard'
 import { TodayStatusCard } from './today/TodayStatusCard'
 import { useWeeklyWeightPrompt } from './useWeeklyWeightPrompt'
-import { WeeklyWeightSheet } from './WeeklyWeightSheet'
 import { WeightFab } from './WeightFab'
 
 /** Home — Painel do desafio. */
@@ -65,7 +65,7 @@ export function HomePage() {
       </main>
       {weightPrompt.visible && <WeightFab onOpen={() => setWeightOpen(true)} />}
       {weightOpen && (
-        <WeeklyWeightSheet
+        <WeightSheet
           onClose={() => setWeightOpen(false)}
           onIgnore={() => {
             weightPrompt.ignoreThisWeek()

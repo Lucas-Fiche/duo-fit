@@ -21,6 +21,7 @@ import { useFeedTarget } from './useFeedTarget'
 
 const EMPTY_MESSAGES: Record<FeedFilter, string> = {
   todos: 'Nenhum treino registrado hoje ainda. Quem vai dar o primeiro passo? 💪',
+  treinos: 'Nenhum treino registrado ainda.',
   meus: 'Você ainda não fez nenhum check-in.',
   parceiro: 'Seu parceiro ainda não fez nenhum check-in.',
   juntos: 'Nenhum treino junto registrado ainda.',

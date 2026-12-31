@@ -11,7 +11,15 @@ type PartnerColor = Database['public']['Enums']['partner_color']
 /** Colunas de texto com CHECK no banco (a CLI geraria só `string`). */
 type ChallengeMode = 'couple' | 'teams'
 type TeamColor = 'coral' | 'teal' | 'blue'
-type TeamMascot = 'capivara' | 'lobo-guara' | 'onca-pintada' | 'ariranha'
+type TeamMascot =
+  | 'capivara'
+  | 'arara-caninde'
+  | 'tucano'
+  | 'veado-campeiro'
+  // Aposentados: só em casais antigos.
+  | 'onca-pintada'
+  | 'ariranha'
+  | 'lobo-guara'
 
 export type Database = {
   __InternalSupabase: {
@@ -777,6 +785,33 @@ export type Database = {
           active_days: number
         }[]
       }
+      get_couple_duels: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          challenge_id: string
+          ended_at: string
+          won: boolean
+          margin: number
+          was_behind: boolean
+          always_synced: boolean
+        }[]
+      }
+      get_achievement_book: {
+        Args: { p_challenge_id: string }
+        Returns: {
+          achievement_key: string
+          user_id: string | null
+          progress: number
+          target: number | null
+          times: number
+          first_unlocked_at: string | null
+          last_unlocked_at: string | null
+          is_new: boolean
+          in_challenge: string[]
+        }[]
+      }
+      mark_achievement_seen: { Args: { p_key: string }; Returns: undefined }
+      local_moment: { Args: { p_at: string; p_timezone: string }; Returns: string }
       get_achievements: {
         Args: { p_challenge_id: string }
         Returns: {

@@ -22,7 +22,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 
 - [ ] Convite aberto sem login → Login na aba **Entrar** → depois do login volta ao convite com a prévia completa (nome, criador, datas, meta, prêmios).
 - [ ] Convite inválido, cancelado, encerrado ou completo → mensagem certa, sem alerta preso depois do login.
-- [ ] Sala de espera mostra o código. Depois que o parceiro entra, o Perfil mostra "Dupla completa com {nome}".
+- [ ] Sala de espera mostra o código. Depois que o parceiro entra, o Perfil mostra a foto e o nome de "Sua dupla".
 
 ## Duelo entre Casais (4 contas)
 
@@ -31,10 +31,13 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Tocar em "Duelo entre Casais" rola a tela até "Seu casal"; no iPhone, o último card não encosta na barra do botão "Continuar".
 - [ ] Os convites são diferentes; o do adversário vai direto aos dados do desafio e a "Monte o seu casal", com cor e mascotes "Em uso" bloqueados; o de parceiro(a) diz "Fazer dupla com {nome}" na cor do casal.
 - [ ] Sala de espera: código e "Convidar parceiro/a" na cor do casal (coral, turquesa e azul); o convite do adversário fica neutro.
+- [ ] Peças de pontos no Placar do Duelo: mesma altura dos dois lados, a soma fecha com o total, nome longo com reticências, "Você" na cor do casal e a barra do bônus sem cortar o texto em 320px.
+- [ ] Placar do Duelo: fotos grandes e inteiras dos dois casais de 320 a 430px, sem encostar no outro lado.
 - [ ] Sala de espera: 4 lugares, cada casal vê só o próprio código, quem entrou tem "Sair do desafio" e só quem criou cancela. Com a 4ª pessoa, abre a Home.
-- [ ] Home com capivaras à esquerda × lobos à direita e o inverso (cada conta vê o próprio casal à esquerda), sem cortar orelhas nem tênis.
+- [ ] Home com capivaras à esquerda × araras, tucanos ou veados à direita e o inverso (cada conta vê o próprio casal à esquerda), sem cortar chifres, bicos nem tênis.
+- [ ] Duelo antigo com onças, ariranhas ou lobos abre normalmente, com araras, tucanos e veados no lugar.
 - [ ] Sem Meta Cooperativa. "Cutucar" só no parceiro. Adversário: "Ver treino" ou relógio.
-- [ ] Diário: "Todos" e "Meu Casal", selo do casal em cada post; adversário não vê litros nem motivo do Day Off.
+- [ ] Diário: "Todos", "Treinos" (sem água, dieta, Day Off nem conquistas) e "Meu Casal", selo do casal em cada post; adversário não vê litros nem motivo do Day Off.
 - [ ] Evolução: "Por casal" e "Por pessoa", meu casal primeiro, eixo Y inteiro. Hidratação só do meu casal.
 - [ ] Extra na mesma categoria: selo "Categoria já pontuada" e nenhum ponto a mais. Treino em Casal soma o bônus 1x por dia.
 - [ ] Home: o Prêmio do Duelo é dourado claro, um reflexo só dá 3 voltas lentas na borda e some, e o halo continua de leve; com "reduzir movimento" ligado, fica parado.
@@ -65,6 +68,7 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] "Ver treino" abre o Diário na postagem certa: parceiro, adversário, Treino em Casal e treino fora da 1ª página do Feed.
   Day Off também.
 - [ ] Placar Competitivo nos 3 estados: você lidera, o parceiro lidera, empate (inclusive 0 a 0). O título não quebra linha.
+- [ ] Menu inferior: tocar numa aba anima o ícone e o fundo uma vez, sem atrasar a troca; o "+" afunda e volta. Com "reduzir movimento", troca sem animação.
 - [ ] Onboarding no navegador (6 slides, com instalação) e em modo standalone (5 slides); com `COUPLES_DUEL_ENABLED` desligada, 5 e 4, sem citar o Duelo entre Casais. Pular, Esc e "Continuar no navegador" fecham.
 - [ ] Conta nova: concluir o tutorial, sair e entrar de novo não o reabre (o visto foi gravado no banco).
 - [ ] Conta que já viu o tutorial: o aviso “Dois jeitos de competir” abre uma vez na Home ou no Lobby; “Entendi” fecha e “Ver tutorial completo” abre o carrossel.
@@ -74,7 +78,9 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
   depois de salvar, nome e foto mudam na hora.
 - [ ] Alterar senha: voltar e "X" limpam os campos; erros embaixo de cada campo (atual errada, menos de 8, confirmação diferente, igual à atual);
   errar a atual não desloga; ao trocar, o aviso aparece por cima do modal. Conta só do Google vê "Criar uma senha".
-- [ ] "Metas pessoais" no Perfil: sem o peso da semana pede a pesagem; com ele mostra a meta e "Editar peso". Some sem a Meta de Água no desafio.
+- [ ] "Metas pessoais" no Perfil, card de água: sem nenhuma pesagem tem "Definir meta de água"; com pesagem mostra a meta atual, sem botão. Some sem a Meta de Água.
+- [ ] Card de peso: sem o peso da semana tem "Registrar peso"; com ele, mostra o peso e "Editar peso". Some sem pesagem semanal ou com o desafio encerrado. Com o peso escondido na Evolução, aparece "••,• kg".
+- [ ] Modal do peso igual na Home, no Perfil e na Evolução: a gota enche e esvazia até haver um peso válido, a meta de água muda ao digitar sem o modal mudar de altura, e "Salvar peso" fica à vista com o teclado aberto.
 - [ ] Acesso rápido (só dev): os quatro perfis entram, senha errada mostra o erro no bloco e trocar de conta não traz dados da anterior.
   No build de produção, `grep -rE "Acesso rápido|teste@example" dist` não encontra nada.
 - [ ] Nenhum texto visível com "X1".
@@ -90,13 +96,22 @@ Teste em **375 px** de largura (e em 390×844 nas telas cheias). Use duas contas
 - [ ] Botão roxo de peso na Home: aparece só com lembrete ligado e sem peso na semana do desafio; some depois de salvar
   ou de "Ignorar peso desta semana" (inclusive após recarregar) e volta na semana seguinte; não cobre os botões do Status de Hoje.
 
+## Livro de Conquistas
+
+- [ ] 3 seções (Casal, Duelo, Individuais) em grade de 3, com rolagem interna e "Fechar" sempre à vista em 375×667, 390×844 e 430×932.
+- [ ] "Disciplina na Balança": o parceiro não a vê no Livro, no detalhe nem no Feed; o meu detalhe diz "Só você vê" e não tem "Compartilhar".
+- [ ] Depois de uma atualização com conquistas novas, as que já nascem desbloqueadas não disparam uma fila de comemorações.
+- [ ] Conquista comemorada não se repete ao trocar de desafio, recarregar ou abrir em outro aparelho.
+- [ ] Desafio novo: as medalhas antigas continuam coloridas e o detalhe mostra "Ganhar de novo neste desafio". Ganhou de novo: selo ×2.
+- [ ] Remover o check-in que liberou uma medalha não a tira do Livro.
+
 ## Cache, privacidade e acessibilidade
 
 - [ ] `/redefinir-senha` com a conta aberta e sem link do e-mail: não mostra o formulário. Pelo link, a senha é trocada.
 - [ ] Sair da conta sem internet: volta ao Login, e os outros aparelhos continuam logados.
 - [ ] Sem internet, com o app já usado antes: Home e Diário abrem com o que estava guardado; o que não tem dado mostra "Tentar de novo".
 - [ ] Sair da conta e entrar com outra no mesmo navegador: nenhum dado ou foto da conta anterior aparece, e o
-  `localStorage` não guarda mais rascunho de água, conquistas vistas, semanas de peso ignoradas nem "esconder peso".
+  `localStorage` não guarda mais rascunho de água, semanas de peso ignoradas nem "esconder peso".
 - [ ] Fotos de perfil abrem por link assinado (`/object/sign/avatars/`) e o console não mostra violação de CSP
   (Home, Check-in, Login com o botão do Google, Perfil).
 - [ ] O parceiro não vê peso, e-mail nem configurações do usuário atual (conferir Feed, Evolução, Resultado e prévia de convite).

@@ -88,7 +88,13 @@ export function formatRelativeDateTime(isoDateTime: string, timezone = DEFAULT_T
   return `${d.getUTCDate()} ${shortName(d, 'month')}, ${time}`
 }
 
-/** "14/12" (dia e mês) de um instante, no fuso do desafio. */
+/** "14/12" (dia e mês) de um instante, no fuso do desafio. De outro ano: "14/12/25". */
 export function formatDayMonth(isoDateTime: string, timezone = DEFAULT_TIMEZONE): string {
-  return new Date(isoDateTime).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: timezone })
+  const isThisYear = isoDateIn(new Date(isoDateTime), timezone).slice(0, 4) === todayIn(timezone).slice(0, 4)
+  return new Date(isoDateTime).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: isThisYear ? undefined : '2-digit',
+    timeZone: timezone,
+  })
 }

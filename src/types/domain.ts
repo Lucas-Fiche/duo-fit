@@ -15,7 +15,9 @@ export type CheckIn = Tables<'check_ins'>
 export type PartnerColor = Tables<'challenge_teams'>['color']
 /** couple = Duelo no Casal (2 pessoas) · teams = Duelo entre Casais (4 pessoas). */
 export type ChallengeMode = Challenge['mode']
-export type TeamMascot = Tables<'challenge_teams'>['mascot']
+/** Mascote como está no banco, com os aposentados (veja currentMascot, em constants/teams.ts). */
+export type StoredMascot = Tables<'challenge_teams'>['mascot']
+export type TeamMascot = Exclude<StoredMascot, 'onca-pintada' | 'ariranha' | 'lobo-guara'>
 export type ProofType = Enums<'proof_type'>
 export type RewardKind = Enums<'reward_kind'>
 
@@ -81,7 +83,6 @@ export type ScoreboardEntry = {
   bestStreak: number
   cardsLeft: number
   trainedToday: boolean
-  dayOffToday: boolean
 }
 
 /** Placar de um casal no Duelo entre Casais (RPC get_team_scoreboard). */
@@ -89,7 +90,6 @@ export type TeamScore = {
   teamId: string
   /** Soma dos dois, sem o bônus de Treino em Casal. */
   membersPoints: number
-  togetherDays: number
   bonusPoints: number
   /** O que vale na disputa: soma dos dois + bônus. */
   totalPoints: number
@@ -100,7 +100,6 @@ export type TeamScore = {
 /** Meta cooperativa (RPC get_coop_progress). */
 export type CoopProgress = {
   membersPoints: number
-  togetherDays: number
   bonusPoints: number
   totalPoints: number
   goalPoints: number
@@ -119,7 +118,7 @@ export type FeedItem = CheckIn & {
 }
 
 /** Filtros do Feed (chips no topo). `casal` só existe no Duelo entre Casais; `meus`, `parceiro` e `juntos`, no Duelo no Casal. */
-export type FeedFilter = 'todos' | 'meus' | 'parceiro' | 'juntos' | 'casal'
+export type FeedFilter = 'todos' | 'treinos' | 'meus' | 'parceiro' | 'juntos' | 'casal'
 
 /** Grid 2x2 da aba Evolução (RPC get_challenge_stats). */
 export type ChallengeStats = {

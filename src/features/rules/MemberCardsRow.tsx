@@ -12,34 +12,39 @@ type MemberCardsRowProps = {
   isMe: boolean
 }
 
-/** Saldo de Days Off de uma pessoa: número grande "2/3" + um escudo por Day Off (cheio = disponível). */
+/** Até aqui, um escudo por Day Off; acima disso a fileira espremeria o nome. */
+const MAX_SHIELDS = 5
+
+/** Saldo de Days Off de uma pessoa: um escudo por Day Off (cheio = disponível) ou, se forem muitos, "7/10" com um só. */
 export function MemberCardsRow({ member, cardsLeft, totalCards, isMe }: MemberCardsRowProps) {
   const name = firstName(member.profile.display_name)
-  const label = plural(cardsLeft, 'Day Off restante', 'Days Off restantes')
 
   return (
     <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
       <Avatar name={member.profile.display_name} src={member.profile.avatar_url} color={member.color} size="sm" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate font-display text-title-md tracking-tight text-on-surface">
-          {isMe ? `${name} (Você)` : name}
-        </span>
-        <span aria-hidden className="flex gap-1">
-          {Array.from({ length: totalCards }, (_, index) => (
-            <Shield
-              key={index}
-              className={cn('size-4', index < cardsLeft ? 'fill-tertiary text-tertiary' : 'text-outline-variant')}
-            />
-          ))}
-        </span>
-      </div>
-      <div className="flex flex-col items-end">
-        <span className="tabular font-display text-[26px] leading-[28px] font-extrabold text-tertiary">
-          {cardsLeft}
-          <span className="text-title-md text-on-surface-variant">/{totalCards}</span>
-        </span>
-        <span className="text-body-sm text-on-surface-variant">{label}</span>
-      </div>
+      <span className="min-w-0 flex-1 truncate font-display text-title-md tracking-tight text-on-surface">
+        {isMe ? `${name} (Você)` : name}
+      </span>
+      <span
+        role="img"
+        aria-label={`${cardsLeft} de ${plural(totalCards, 'Day Off', 'Days Off')}`}
+        className="flex shrink-0 items-center gap-1.5"
+      >
+        {totalCards > MAX_SHIELDS ? (
+          <>
+            <ShieldIcon filled={cardsLeft > 0} />
+            <span className="tabular font-display text-title-md text-tertiary">
+              {cardsLeft}/{totalCards}
+            </span>
+          </>
+        ) : (
+          Array.from({ length: totalCards }, (_, index) => <ShieldIcon key={index} filled={index < cardsLeft} />)
+        )}
+      </span>
     </li>
   )
+}
+
+function ShieldIcon({ filled }: { filled: boolean }) {
+  return <Shield className={cn('size-5', filled ? 'fill-tertiary text-tertiary' : 'text-outline-variant')} />
 }

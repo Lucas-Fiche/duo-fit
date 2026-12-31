@@ -197,6 +197,7 @@
 
   /* Movimento */
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1); /* passa um tiquinho do ponto e volta */
 }
 
 @layer base {
@@ -311,6 +312,51 @@
    sobe + 24px de respiro, para o último card nunca ficar escondido. */
 @utility pb-nav-clearance {
   padding-bottom: calc(var(--nav-height) + var(--nav-safe) + var(--fab-rise) + 24px);
+}
+
+/* Animações da navegação inferior (BottomNav). Só transform e opacity, que o
+   celular anima sem redesenhar a tela. Com "reduzir movimento", nada se mexe.
+     nav-press → encolhe rápido ao tocar e volta com uma molinha
+     nav-chip  → fundo da aba ativa, que cresce a partir do centro
+     nav-icon  → pulinho do ícone, uma vez, na aba que acabou de ser tocada */
+.nav-chip {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+[aria-current='page'] .nav-chip {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes nav-pop {
+  40% {
+    transform: translateY(-3px) scale(1.14);
+  }
+  75% {
+    transform: translateY(0) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-press {
+    transition: transform 280ms var(--ease-spring);
+  }
+
+  :active > .nav-press {
+    transform: scale(0.86);
+    transition: transform 80ms ease-out;
+  }
+
+  .nav-chip {
+    transition:
+      transform 240ms var(--ease-spring),
+      opacity 120ms ease-out;
+  }
+
+  [data-tapped][aria-current='page'] .nav-icon {
+    animation: nav-pop 300ms ease-out;
+  }
 }
 
 /* Brilho que atravessa os blocos de carregamento (Skeleton). Uma faixa clara
@@ -653,6 +699,109 @@
   }
 }
 
+/* Meta de Água no Feed: a água sobe uma vez, passa um pouco do nível, volta e as ondas
+   perdem força até parar. A subida usa `translate` e o vaivém usa `transform`, para os dois
+   andarem juntos sem redesenhar a tela. O estado sem animação é o final (caixa cheia, com
+   ondas no topo), usado também com "reduzir movimento". */
+.water-fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.water-wave {
+  /* Largura de uma onda. O vaivém anda um número inteiro de ondas, para terminar no lugar certo. */
+  --wave: 110px;
+  --drift: calc(var(--wave) * -3);
+  position: absolute;
+  top: 9px;
+  /* Sobra embaixo: a água passa um pouco do nível sem mostrar o fundo da caixa. */
+  bottom: -6px;
+  left: 0;
+  width: calc(100% + var(--wave) * 3);
+  background: linear-gradient(#c4e9fe, #a9defc);
+  /* Molde: a crista da onda repetida no topo e, dali para baixo, tudo cheio. */
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4C18 0 37 0 55 4S92 8 110 4V8H0Z'/%3E%3C/svg%3E")
+      0 0 / var(--wave) 8px repeat-x,
+    linear-gradient(#000 0 0) 0 7px no-repeat;
+}
+
+.water-wave-back {
+  --wave: 150px;
+  --drift: calc(var(--wave) * 3);
+  top: 4px;
+  right: 0;
+  left: auto;
+  background: #d3edfe;
+}
+
+@keyframes water-rise {
+  from {
+    translate: 0 105%;
+  }
+  72% {
+    translate: 0 -4px;
+  }
+  88% {
+    translate: 0 2px;
+  }
+}
+
+@keyframes water-drift {
+  from {
+    transform: translateX(var(--drift));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Antes de o card aparecer na tela: caixa vazia. */
+  .water-fill:not(.is-running) .water-wave {
+    translate: 0 105%;
+  }
+
+  .is-running .water-wave {
+    animation:
+      water-rise 3.2s ease-in-out 0.3s backwards,
+      water-drift 6s cubic-bezier(0.2, 0.5, 0.35, 1) 0.3s backwards;
+  }
+}
+
+/* Gota do modal do peso: enche e esvazia enquanto espera o peso; depois fica cheia. É um
+   indicador de espera, por isso repete. Com "reduzir movimento", espera parada pela metade. */
+.water-gauge-level {
+  transition: transform 500ms ease-out;
+}
+
+.is-waiting .water-gauge-level {
+  transform: translateY(10px);
+}
+
+@keyframes water-gauge-level {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes water-gauge-wave {
+  to {
+    transform: translateX(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-waiting .water-gauge-level {
+    animation: water-gauge-level 2.2s ease-in-out infinite alternate;
+  }
+
+  .is-waiting .water-gauge-wave {
+    animation: water-gauge-wave 1.6s linear infinite;
+  }
+}
+
 /* Livro de Conquistas: medalha bloqueada = a MESMA imagem com filtro cinza
    (sem segunda imagem para baixar; trocar de estado não depende da rede). */
 .medal-locked {
@@ -703,7 +852,7 @@
   animation: feed-target 2200ms ease-out both;
 }
 
-/* Splash: aparece só se o carregamento passar de ~150 ms (sem piscar), a dupla
+/* Splash: aparece só se o carregamento passar de ~150 ms (sem piscar), a marca
    flutua de leve e cada frase entra com um fade curto. */
 @keyframes splash-in {
   from {

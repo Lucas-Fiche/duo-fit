@@ -14,7 +14,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 
 ## Duelo entre Casais
 
-- **Criação:** quem cria dá um nome ao casal (até 30 letras) e escolhe cor (coral, turquesa ou azul) e mascotes (capivaras, lobos-guará, onças-pintadas ou ariranhas). Só há um prêmio, o **Prêmio do Duelo**, pago pelo casal que ficar em 2º. Não há Meta Cooperativa.
+- **Criação:** quem cria dá um nome ao casal (até 30 letras) e escolhe cor (coral, turquesa ou azul) e mascotes (capivaras, araras-canindé, tucanos ou veados-campeiros). Casais antigos com onças, ariranhas ou lobos aparecem como araras, tucanos e veados, nessa ordem. Só há um prêmio, o **Prêmio do Duelo**, pago pelo casal que ficar em 2º. Não há Meta Cooperativa.
 - **Convites:** só existem depois de tocar em “Criar Desafio e Gerar Convite”. São três: o do parceiro de quem criou, o do casal adversário e, quando ele entra, o do par dele. Cada casal só vê o próprio código.
   - O convite do adversário mostra os dados do desafio (com quem criou) e pede nome, cor e mascotes em “Monte o seu casal”. O que o outro casal escolheu aparece “Em uso” e não pode ser repetido (o banco também recusa).
   - O convite do parceiro diz com quem e em qual casal a pessoa vai jogar (“Fazer dupla com Ana”).
@@ -23,8 +23,8 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Data de início:** a escolhida. Se a 4ª pessoa entrar depois dela, o desafio começa nesse dia, com a duração completa.
 - **Placar:** pontos dos dois (com as sequências) + bônus de Treino em Casal, 1x por dia (`get_team_scoreboard`). Um treino extra na mesma categoria do dia aparece no Diário com “Categoria já pontuada”, mas não soma.
 - **Vencedor:** a maior soma. Empate: mais dias em que os dois do casal treinaram. Empate nos dois = empate de verdade.
-- **Home:** Placar do Duelo com o meu casal sempre à esquerda, os mascotes puxando a corda, a vantagem (“Seu casal +9”) e a soma detalhada, uma linha por pessoa e uma do bônus (Beto 6, Você 8, Bônus 5); depois o Prêmio do Duelo e o Status de Hoje, com um grupo por casal. Do adversário dá para “Ver treino”, nunca cutucar.
-- **Diário:** filtros Todos e Meu Casal, com o nome do casal em cada postagem. Dá para reagir aos 3 outros participantes. Dos adversários, a água mostra só “Meta batida!”. Conquistas são só do meu casal.
+- **Home:** Placar do Duelo com o meu casal sempre à esquerda, os mascotes puxando a corda, a vantagem (“Seu casal +9”) e de onde vem a soma: uma peça com os pontos de cada um, na ordem das fotos, e embaixo a barra com os pontos de bônus de treino junto (“+4 pts juntos”, ou “0 pts juntos”; some se o desafio não tem bônus); depois o Prêmio do Duelo e o Status de Hoje, com um grupo por casal. Do adversário dá para “Ver treino”, nunca cutucar.
+- **Diário:** filtros Todos, Treinos e Meu Casal, com o nome do casal em cada postagem. Dá para reagir aos 3 outros participantes. Dos adversários, a água mostra só “Meta batida!”. Conquistas são só do meu casal.
 - **Evolução:** Casais Frente a Frente (pontos, bônus, dias treinados e dias com os dois treinando), Consistência Semanal por casal ou por pessoa e Hidratação só do meu casal.
 - **Notificações:** novo check-in só do parceiro; reação, de qualquer participante.
 - **Cancelar em andamento:** precisa do “sim” dos dois casais. Qualquer pessoa pede (digitando “cancelar desafio”), o outro casal recebe um push e vê “Concordar e cancelar” em Regras. Quem pediu pode desistir enquanto o outro não responde.
@@ -47,7 +47,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Day Off:** a chave “Usar também em {nome}” vem ligada, gasta 1 Day Off de cada desafio e mostra quantos restam lá.
 - **Peso:** a pesagem vale nos dois (se os dois têm pesagem semanal), e corrigir em um corrige no outro. Com dois desafios, quem se pesou há menos de 7 dias não vê o botão roxo nem recebe o lembrete. Continua privado.
 - **Remover check-in:** se ele vale nos dois, a confirmação pergunta: “Remover dos dois” ou “Só deste desafio”.
-- **Reações, cutucadas e conquistas** são de cada desafio.
+- **Reações e cutucadas** são de cada desafio. O Livro de Conquistas é um só, da pessoa.
 
 ## Desafio e dupla
 
@@ -65,7 +65,7 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 - **Convite aberto sem login:** a tela de login abre sempre na aba **Entrar** (quem recebe o convite pode já ter conta; “Criar conta” fica ao lado). Depois de entrar, o app volta ao convite **só se ele ainda vale**; convite inválido, completo, cancelado ou encerrado leva ao início, sem repetir o aviso de erro.
 - **Prévia do convite** (`/convite/CÓDIGO`, antes de “Entrar no desafio”): nome do desafio, primeiro nome de quem criou, início, duração, meta cooperativa, Prêmio do Vencedor e prêmio da meta (`get_invite_preview`, migrations `20261228000000_invite_preview_details.sql` e `20261229000000_private_avatars_and_invite_preview.sql`). A função só devolve esses metadados, nunca peso, e-mail, fotos ou check-ins, exige login e só responde enquanto o convite está aberto (desafio completo, cancelado ou encerrado não mostra mais nada além do aviso). Sem essa migration, a tela mostra só nome, criador, início e duração.
 - Quem já está num desafio da mesma modalidade e abre o convite de outro vê os dados do convite e o aviso “Você já participa de um Duelo no Casal em andamento”, sem o botão de entrar. Convite da outra modalidade funciona normalmente. Abrir o próprio convite leva ao desafio.
-- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparece “Dupla completa com {nome}” no lugar do código (o convite já foi usado).
+- O código de convite fica na **Sala de espera** (copiar/compartilhar) enquanto falta o parceiro. O Perfil só abre com o desafio em andamento, ou seja, com a dupla já completa: lá aparecem a foto e o nome de “Sua dupla” no lugar do código (o convite já foi usado).
 - **Data de início:** de hoje em diante (fuso de Brasília). No Setup, uma data passada escolhida ou digitada volta para hoje na hora, com aviso; ao criar, o formulário e o banco (`create_challenge`) também recusam data passada.
 - **Imagens dos prêmios:** todo prêmio aparece com uma das 11 imagens do app (Presente, Jantar, Sushi, Pizza, Comida caseira, Café da manhã, Sorvete, Drinks, Spa, Cinema e Viagem), nunca com emoji. Na **recompensa personalizada**, tocar na imagem abre a grade com todas; sem escolha, fica o Presente. O banco continua guardando um emoji (`challenge_rewards.emoji`), que serve só de código da imagem (`rewardArtOf`, `src/constants/rewards.ts`). Prêmios criados quando dava para escolher qualquer emoji ganham a imagem mais parecida: 🍔🌮🍝 viram Jantar, 🍰🍫 viram Sorvete, 🍷🥂🍺 viram Drinks, 🏖️⛺ viram Viagem, 🧖💅 viram Spa, 🍿 vira Cinema e o resto vira Presente.
 - O desafio termina quando a data de hoje passa de `end_date` (não há status "finished" gravado).
@@ -122,9 +122,9 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
 ## Regras & Inventário
 
 - Tela só de consulta (as regras são definidas no Setup e não mudam durante o desafio).
-- **Prêmios em jogo:** o do X1 (“pago pelo 2º lugar”) e o cooperativo, com a meta em pontos.
-- **Days Off:** saldo de cada um (“2/3”, um escudo por Day Off). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 Days Off, a tela avisa.
-- **Pontos do Desafio:** as categorias e hábitos ativos, cada um na sua cor, com exemplos de modalidades, “1x por dia no placar” e a prova exigida, mais o Bônus Treino Junto (só aparece se o bônus for maior que 0). O rodapé explica a regra do Placar Competitivo e que os pontos não mudam depois de criar o desafio.
+- **Prêmios em jogo:** o do X1 (“quem perde paga”, com o critério de desempate) e o cooperativo, com a meta em pontos.
+- **Days Off:** saldo de cada um, um escudo por Day Off (com mais de 5, um escudo e “7/10”). O saldo vem de `get_scoreboard` e já considera estornos. Se o desafio tem 0 Days Off, a tela avisa.
+- **Pontos do Desafio:** as categorias e hábitos ativos, cada um na sua cor, com um detalhe curto (duas modalidades de exemplo, “Ao bater a sua meta”, “Foto/Print”), mais o Bônus Treino Junto (só aparece se o bônus for maior que 0). O “1x por dia” vale para todas e fica no título. O rodapé diz que treino pede foto na hora e o que acontece ao repetir a categoria no dia.
 - Desafios criados antes das categorias continuam mostrando as atividades antigas, como eram.
 
 ## Categorias e check-in
@@ -175,7 +175,11 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
   - **Desafio sem pesagem semanal:** meta fixa de **2,0 L** para os dois.
   - A meta acompanha o peso: nova pesagem (ou correção na mesma semana) muda a meta dali em diante. Check-ins já publicados não mudam.
   - O peso continua privado (RLS de `weight_logs`). A conta fica numa função interna do banco (`water_goal_ml`) que o app não pode chamar, para ninguém deduzir a faixa de peso do parceiro; o app faz a mesma conta só com as próprias pesagens (`src/constants/water.ts`).
-- **Perfil & Ajustes → “Metas pessoais” → “Meta de Hidratação”:** um card só, que muda conforme o caso. Pesagem da semana feita: “Meta diária: X,X L” (pela pesagem da semana N) + link discreto “Editar peso”. Falta a pesagem da semana: aviso “Registre seu peso da semana N. Sua meta de água é calculada automaticamente…” (com a meta atual) + botão “Registrar peso”. Os dois levam para Diário → Evolução com a pesagem aberta (`/diario?aba=evolucao&peso=1`). Desafio sem pesagem semanal: “Meta diária: 2,0 L (meta padrão)”. Desafio encerrado: só a meta. O card só aparece se o desafio tem a Meta de Água ativa.
+- **Perfil & Ajustes → “Metas pessoais”:** dois cards, um para a água e outro para o peso, que mudam conforme o caso.
+  - **Água** (só se o desafio tem a Meta de Água). Sem nenhuma pesagem: “Definir Meta de Água”, a meta padrão de 2,0 L e o botão “Definir meta de água”, que abre a pesagem, porque a meta vem do peso. Com pesagem: “Sua Meta de Água”, a meta atual e a semana que a definiu (se falta a desta semana, convida a atualizar), sem botão. Desafio sem pesagem semanal: a meta padrão, igual para todos.
+  - **Peso** (só se o desafio tem pesagem semanal e não acabou). Sem o peso da semana: “Registrar Peso Semanal”, o último registro e o botão “Registrar peso”. Com ele: “Seu Peso da Semana”, o peso, o anterior e “Editar peso”. Respeita o olho de “esconder peso” da Evolução.
+  - Os botões abrem o modal **Peso da semana N** ali mesmo (`/perfil?peso=1`).
+- **Modal “Peso da semana N”:** o mesmo na Home (botão roxo, com “Ignorar peso desta semana”), no Perfil e na Evolução. Mostra o último registro de uma semana anterior e, se o desafio tem a Meta de Água, a meta que o peso digitado vai dar, antes de salvar. Enquanto não há um peso válido: “Digite o peso para calcular automaticamente”, com uma gota que enche e esvazia; depois ela fica cheia e parada.
 - **Escala de garrafinhas no check-in:** cada garrafa vale **500 ml**; são (meta ÷ 500) garrafas + **2 garrafas bônus tracejadas**, para registrar o que passou da meta. Com mais de 6 garrafas, a escala quebra em 2 fileiras.
   - **Toque** numa garrafa enche até ela; tocar na última cheia esvazia só ela. **Arrastar** o dedo enche/esvazia em sequência, inclusive passando de uma fileira para a outra. O arraste não rola a página (`touch-action: none` só na fileira de garrafas); fora dela a tela rola normal. Teclado: Tab + Enter/Espaço.
   - Resumo no topo: “2,5 L / 2,5 L · 100%” e barra de progresso.
@@ -183,8 +187,8 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
   - **Rascunho do dia:** as garrafas marcadas ficam salvas no aparelho (localStorage, por desafio e pessoa) até publicar. Dá para marcar ao longo do dia e voltar depois. Quando o dia vira (fuso do desafio), recomeça do zero. Depois de publicar, o rascunho é apagado.
 - **100% ou nada:** só dá para publicar quando o total chega na meta. Antes disso o botão fica travado com “Faltam X,X L para bater sua meta e pontuar hoje” (ícone de gota, sem emoji); ao bater, vira “Bati minha meta de água! (+X pts)”. O banco confere de novo no trigger `check_ins_before_insert`: check-in de água sem `water_ml` ou abaixo da meta é recusado com “Bata sua meta de água (X,X L) para registrar o check-in”. Os pontos são os da atividade (não há ponto parcial nem extra por passar da meta).
 - **Sem foto:** o check-in de água não tem a seção Comprovação, e o banco descarta qualquer foto enviada (`photo_path = null`). Nas outras atividades o banco grava `water_ml = null`, mesmo que o app mande um valor; no Day Off também. Quanto pode ser gravado: 500 ml a 10 L (`check_ins_water_range`).
-- **Feed:** card compacto com a gota, “💧 2,5 L bebidos — Meta batida!” e o nome da modalidade; legenda se houver; reações normais.
-- **Evolução:** o card “Hidratação no Desafio 💧” só aparece se o desafio tem a Meta de Água ativa. Mostra, para cada um: total de litros no desafio, média por dia (total ÷ dias do desafio já corridos, contando hoje) e dias com meta batida (cada check-in de água = 1 dia). Embaixo, gráfico de barras dos **últimos 7 dias** (litros por dia, casal lado a lado nas cores de cada um), com tooltip e “Ver em tabela”.
+- **Feed:** card compacto com a ilustração da garrafa numa caixa que se enche de água quando aparece na tela, “Meta de Água batida!” e, embaixo, “2,5 L bebidos” (os litros só para o casal); legenda se houver; reações normais.
+- **Evolução:** o card “Hidratação no Desafio” só aparece se o desafio tem a Meta de Água ativa. Mostra, para cada um: total de litros no desafio, média por dia (total ÷ dias do desafio já corridos, contando hoje) e dias com meta batida (cada check-in de água = 1 dia). Embaixo, gráfico de barras dos **últimos 7 dias** (litros por dia, casal lado a lado nas cores de cada um), com tooltip e “Ver em tabela”.
 - Migration: `20261223000000_water_goal.sql`. Enquanto ela não for aplicada, o app segue funcionando como antes (a água volta a ser um check-in comum com foto).
 
 ## “Conta como treino”
@@ -209,7 +213,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - Todos os check-ins do casal, do mais recente para o mais antigo, 10 por vez (“Carregar mais”).
 - **Treino junto = um card só**, rosa claro com borda e base em rosa escuro, diferente do card branco dos treinos solo e do roxo do Day Off. No topo aparecem as fotos dos dois, sobrepostas, com a de quem fez o check-in por cima (no Duelo entre Casais, sempre o par do mesmo casal). Textos e pontos seguem as cores dos outros cards; o ícone da modalidade e as bolinhas de esforço ficam rosa. Quando o card aparece na tela, coraçõezinhos rosa sobem por ele uma vez: os pequenos somem no caminho e os dois maiores param cruzados no centro do topo; com “reduzir movimento”, já aparecem parados. O selo 3D **Treino em Casal** (`src/assets/brand/selo-treino-casal.webp`) sai do canto superior direito da foto; sem foto, fica ao lado da modalidade. A cópia do parceiro não aparece. Ele entra nos filtros Meus e Parceiro dos dois.
-- Filtros: Todos, Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) abre no filtro da pessoa e rola até a postagem (`&post=<id>`). No Treino em Casal, vai para o card único dos dois. No “voltar”, o Diário fica onde a pessoa estava.
+- Filtros: Todos, Treinos (só treinos, de todo mundo: sem água, dieta, Day Off nem conquistas), Meus, Parceiro e Treinos Juntos (check-ins com “Treinamos juntos hoje?”). O filtro fica na URL (`/diario?filtro=parceiro`), e o botão “Ver treino” do Status de Hoje (Home) abre no filtro da pessoa e rola até a postagem (`&post=<id>`). No Treino em Casal, vai para o card único dos dois. No “voltar”, o Diário fica onde a pessoa estava.
 - As fotos ficam num bucket privado; o Feed gera links temporários (1 h), guardados em memória para não pedir de novo a cada recarga. Depois da 1ª vez, a foto fica guardada no aparelho (service worker) e abre na hora, mesmo com um link novo. Ao sair da conta, as fotos guardadas são apagadas.
 - Cada card mostra a **modalidade** e a categoria (ex.: “Funcional · Força & Academia”). Extra que ficou com 0 no X1 leva o selo roxo “Só Meta do Casal”; os demais, “Contabilizado”.
 - Day Off estornado aparece no Feed como “Estornado: treinou no mesmo dia”.
@@ -220,15 +224,22 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   - **Treino em Casal:** o treino do parceiro continua (vira treino individual dele, sem a foto) e o bônus de treino junto daquele dia sai da Meta Cooperativa. Nenhum check-in do parceiro é apagado.
   - Feito pela RPC `delete_check_in` (migration `20261230000000_delete_own_check_in.sql`); o DELETE direto na tabela continua bloqueado.
 - **Conquistas no Feed:** cada conquista desbloqueada vira uma postagem, na ordem em que aconteceu (data de desbloqueio), entre os check-ins. Mostra quem desbloqueou (“Você desbloqueou”, “Maria desbloqueou” ou “Conquista do casal”, com os dois avatares), a medalha, o nome, a frase da conquista e o botão **“Ver no Livro de Conquistas”**. O fundo usa a cor de apoio da medalha.
-  - Do casal: uma postagem. Individuais: uma para cada pessoa que desbloqueou.
-  - Filtros: Meus e Parceiro mostram as da pessoa + as do casal; Treinos Juntos, só as do casal.
-  - Nada é gravado: as postagens saem da mesma consulta do Livro (`get_achievements`). Enquanto há check-ins para carregar, só aparecem as conquistas até o check-in mais antigo já carregado; as outras entram com o “Carregar mais”.
+  - Do casal e de duelo: uma postagem. Individuais: uma para cada pessoa que desbloqueou (Disciplina na Balança, só para o dono).
+  - Só entram as que saíram **durante o desafio da tela**. As medalhas ganhas antes ficam só no Livro. Ganhar de novo em outro desafio gera uma postagem nova.
+  - Filtros: Meus e Parceiro mostram as da pessoa + as do casal; Treinos Juntos, só as do casal; Treinos, nenhuma.
+  - As postagens saem da mesma consulta do Livro (`get_achievement_book`). Enquanto há check-ins para carregar, só aparecem as conquistas até o check-in mais antigo já carregado; as outras entram com o “Carregar mais”.
 
 ## Livro de Conquistas
 
-- Botão flutuante com o livro no canto inferior direito do **Diário** (acima da navegação), com o selo do contador (ex.: `4/12`). Abre o álbum em tela quase cheia; o estado fica na URL (`/diario?livro=1`).
-- **12 conquistas por desafio** (recomeçam a cada desafio): 4 do casal + 8 individuais. O contador soma as do casal e as **minhas**; no detalhe de uma individual aparecem você e o parceiro.
-- **Nada é guardado:** a função `get_achievements` calcula tudo a partir dos check-ins, cutucadas e da meta. A data de desbloqueio é o momento em que a meta da conquista foi atingida. Se um check-in deixar de existir, a conquista acompanha.
+- Botão flutuante com o livro no canto inferior direito do **Diário** (acima da navegação), com o selo do contador (ex.: `4/28`). Abre o álbum em tela quase cheia; o estado fica na URL (`/diario?livro=1`).
+- **28 conquistas em 3 seções:** Conquistas do Casal (7), Conquistas de Duelo (6) e Individuais (15). O contador soma as do casal, as de duelo e as **minhas**; no detalhe de uma individual aparecem você e o parceiro.
+- **A medalha é da pessoa, para sempre:** vale em qualquer desafio e com qualquer parceiro, e continua lá mesmo que o check-in que a liberou seja removido ou o desafio seja cancelado.
+- **Contador de repetições:** ganhar de novo em **outro** desafio (no máximo uma vez por desafio) soma no selo roxo da medalha: `×2`, `×3`… As vitórias de duelo contam uma por duelo. O mesmo treino publicado nos dois desafios conta uma vez.
+- **Só se ganha uma vez:** Primeiro Passo e Clube dos 50 (por pessoa); Primeiro Treino Juntos, Estreia na Arena e Rivalidade Saudável (por casal: com outro parceiro, valem de novo).
+- **O progresso é do desafio na tela** e recomeça a cada um, menos o das de duelo e o do Clube dos 50, que somam todos. Se a medalha já é sua e repete, o detalhe mostra “Ganhar de novo neste desafio” com a barra.
+- **Outro parceiro:** as do casal que ganhei continuam no meu Livro, e o parceiro atual não as vê. Ele vê só as minhas individuais (menos a Disciplina na Balança).
+- **O Livro mostra sempre as 28.** As que o desafio da tela não disputa aparecem como “Em outros desafios”: Meta Batida no Duelo entre Casais, Tanque Cheio sem a categoria Água, Disciplina na Balança sem pesagem semanal.
+- **Como é gravado:** `get_achievements` calcula o progresso do desafio, e ao abrir o app ou publicar um check-in o banco grava o que ficou pronto em `user_achievements`, com a data em que a meta foi atingida. Vale para os dois do casal, mesmo que só um abra o app.
 
 | Conquista | Tipo | Regra |
 |---|---|---|
@@ -236,6 +247,15 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 | Sintonia Fina | Casal | 7 dias em que **os dois** registraram treino |
 | Cutucada Eficaz | Casal | quem foi cutucado registra um treino no mesmo dia, **depois** da cutucada |
 | Meta Batida | Casal | total da Meta Cooperativa (pontos + bônus) ≥ meta |
+| Grudados no Ritmo | Casal | 30 dias **seguidos** em que os dois registraram treino (na Sintonia Fina os dias não precisam ser seguidos) |
+| Final de Semana a Dois | Casal | os dois treinam no sábado **e** no domingo do mesmo fim de semana |
+| Salva-Vidas | Casal | o treino que completa a dupla do dia (o 1º do segundo a treinar) sai às **21h ou depois** |
+| Estreia na Arena | Duelo | 1º check-in de um dos dois em um Duelo entre Casais (sai na hora, sem esperar o fim) |
+| Vitória na Arena | Duelo | 1ª vitória (vale a decidida no desempate por dias juntos; empate não é vitória) |
+| Virada Épica | Duelo | vencer depois de **fechar uma semana** do duelo (7º dia, 14º…) atrás no placar acumulado. Duelo de até 7 dias não tem virada |
+| No Limite | Duelo | vencer por **menos de 10 pontos** (inclui a vitória no desempate) |
+| Invictos | Duelo | vencer com os dois treinando em **todos** os dias do duelo |
+| Rivalidade Saudável | Duelo | 3 duelos concluídos, com qualquer resultado |
 | Primeiro Passo | Individual | 1º check-in de atividade |
 | Fogo no Parquinho | Individual | sequência de 7 dias (mesma regra do streak: treino ou Day Off) |
 | Imparável | Individual | sequência de 30 dias |
@@ -244,11 +264,23 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 | Polivalente | Individual | 3 modalidades de **treino** diferentes (pela modalidade escolhida: Musculação e Funcional contam como 2, mesmo sendo da mesma categoria) |
 | Madrugador | Individual | treino registrado entre **4h e 7h** no fuso do desafio (antes das 4h é “treino da noite”) |
 | Foco Total | Individual | 10 check-ins de Hábitos Diários (Água e Dieta) |
+| Coruja da Academia | Individual | treino registrado das **20h às 3h59** (completa o Madrugador, que começa às 4h) |
+| Dobradinha | Individual | 2 treinos no mesmo dia |
+| Tanque Cheio | Individual | Meta de Água batida por 7 dias seguidos |
+| Disciplina na Balança | Individual, **privada** | peso registrado por 4 semanas seguidas do desafio |
+| Fim de Semana Ativo | Individual | treino no sábado **e** no domingo do mesmo fim de semana |
+| Clube dos 50 | Individual | 50 treinos somando todos os desafios (o mesmo treino publicado em dois desafios conta uma vez) |
+| De Volta ao Jogo | Individual | check-in depois de 5 dias inteiros sem nenhum check-in no desafio (Day Off não é check-in) |
+
+- **Dia e hora** são sempre os do fuso do desafio (função `local_moment`). Day Off não conta como treino em nenhuma das conquistas de dupla.
+- **Duelo concluído** = o prazo acabou sem cancelamento. As conquistas de duelo saem à meia-noite do dia seguinte ao último, menos a Estreia na Arena. Só contam os duelos em que você e o parceiro atual estavam no mesmo casal. Cutucar adversários não vale nada aqui.
+- **Disciplina na Balança é só do dono:** o banco nunca devolve a do parceiro, ela não vira postagem no Feed dele, não tem botão de compartilhar e o detalhe avisa “Só você vê esta conquista”. Conta apenas a semana do registro, nunca os quilos.
+- **Clube dos 50 do parceiro:** só entram na conta os treinos dos desafios que vocês dividem.
 
 - Cada conquista tem a sua medalha 3D. **Bloqueada:** a mesma medalha em cinza e apagada, com mini barra de progresso (ex.: `3/7`). Nas sequências, o progresso é a sequência **atual**.
-- **Desbloqueada:** medalha colorida e “Desbloqueado em 14/12”.
+- **Desbloqueada:** medalha colorida e “Desbloqueado em 14/12” (a 1ª vez; de outro ano, `14/12/25`). Com repetição, o detalhe diz “Ganha 2 vezes, a última em…”.
 - Tocar numa medalha abre o detalhe com a frase motivacional e a situação de cada um. Desbloqueada: confete leve e a medalha entra com um “pulinho”. Bloqueada: “Como desbloquear: …” e a barra de progresso (ex.: “3 de 7 dias”).
-- **Comemoração:** quando surge uma conquista nova (minha ou do casal), aparece “Conquista Desbloqueada! 🏆” com confete e a dupla de capivaras, em qualquer aba. Com várias, uma por vez (“Próxima”). As já comemoradas ficam guardadas no aparelho (por usuário e desafio); na primeira vez num aparelho, as que já existem entram em silêncio.
+- **Comemoração:** quando surge uma conquista nova (minha ou do casal), aparece “Conquista Desbloqueada! 🏆” com confete e a dupla de capivaras, em qualquer aba. Com várias, uma por vez (“Próxima”). Na repetição, “Ganha pela 2ª vez!”. As já comemoradas ficam marcadas no banco (`seen_at`): a festa acontece uma vez só, em qualquer aparelho. O histórico anterior a esta regra entrou em silêncio.
 
 ## Day Off
 
@@ -272,7 +304,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
 
 - Pesagem semanal opcional (ligada no Setup). Uma por semana (S1, S2… a partir do início); pode corrigir na mesma semana.
 - **O peso é privado:** só a própria pessoa vê o seu (RLS em `weight_logs`).
-- **Botão roxo na Home:** botão redondo roxo com uma balança, no canto inferior direito (mesmo tamanho do botão do Livro de Conquistas), aparece só quando: o desafio tem pesagem semanal, o interruptor “Lembrete semanal de pesagem” do Perfil está ligado, o desafio está em andamento, falta o peso da **semana do desafio** atual (S1 começa no dia do início, como o push de lembrete — não é semana de segunda a domingo) e a semana não foi ignorada neste aparelho. Abre “Peso da semana”, que explica que os pesos de cada semana montam um **índice de evolução** pessoal (a linha de peso da Evolução) e ajustam a meta de água, com o aviso “100% privado” (cadeado: peso e índice só para você), campo que aceita vírgula ou ponto (20 a 400 kg, erro na hora), **“Salvar peso”** (roxo) e **“Ignorar peso desta semana”** (texto discreto). Depois de salvar ou ignorar, o botão some até a semana seguinte; salvar também atualiza a meta de água. O “ignorar” fica guardado no aparelho e é apagado ao sair da conta.
+- **Botão roxo na Home:** botão redondo roxo com uma balança, no canto inferior direito (mesmo tamanho do botão do Livro de Conquistas), aparece só quando: o desafio tem pesagem semanal, o interruptor “Lembrete semanal de pesagem” do Perfil está ligado, o desafio está em andamento, falta o peso da **semana do desafio** atual (S1 começa no dia do início, como o push de lembrete — não é semana de segunda a domingo) e a semana não foi ignorada neste aparelho. Abre “Peso da semana”, que explica que os pesos de cada semana montam um **índice de evolução** pessoal (a linha de peso da Evolução) e ajustam a meta de água, com o aviso “Só você vê o seu peso” (cadeado: peso e índice só para você), campo que aceita vírgula ou ponto (20 a 400 kg, erro na hora), **“Salvar peso”** (roxo) e **“Ignorar peso desta semana”** (texto discreto). Depois de salvar ou ignorar, o botão some até a semana seguinte; salvar também atualiza a meta de água. O “ignorar” fica guardado no aparelho e é apagado ao sair da conta.
 - Banner “Pesagem semanal” aparece enquanto o peso da semana atual não foi registrado; depois vira “registrado · Editar”. Não aparece depois que o desafio termina. A pesagem também define a meta de água (veja Meta de Água); o link `/diario?aba=evolucao&peso=1` abre a folha de peso direto.
 - Gráfico de peso só com a linha da própria pessoa, na cor dela. O botão de olho esconde os valores (preferência lembrada no aparelho).
 - Consistência Semanal: dias com treino por semana, casal lado a lado, nas últimas 4 semanas. Cada pessoa mantém sempre a sua cor.
@@ -343,7 +375,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   2. “Dispute ponto a ponto. Vença em dupla.” (coral): modo competitivo (cada categoria pontua 1x por dia no placar individual), Meta Cooperativa do Duelo no Casal (treinos extras no mesmo dia somam para o prêmio) e sequência diária.
   3. “Check-in rápido para qualquer treino” (coral): botão + com as mais frequentes ou por categoria, foto real tirada na câmera e o mesmo check-in valendo nos dois desafios.
   4. “Água e Dieta no ritmo do dia” (turquesa): garrafinhas de 500 ml sem foto (pontua com 100%), meta pelo peso privado (editável no Perfil) e Dieta 100% com foto ou print.
-  5. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e pontos de bônus, reações e cutucadas no Diário, até 12 medalhas no Livro de Conquistas e gráficos semanais.
+  5. “Evoluam juntos e ganhem medalhas” (roxo): selo “Treino em Casal” no Feed e pontos de bônus, reações e cutucadas no Diário, até 28 medalhas no Livro de Conquistas e gráficos semanais.
   6. Instalação do app (coral), **só quando o DuoFit não está aberto pelo ícone**. Aberto pelo ícone (já instalado), o tutorial tem um slide a menos e o último botão é “Começar” (ou “Fechar” no Perfil).
 - **Enquanto o Duelo entre Casais não é lançado em produção**, lá o tutorial não fala dele: sai o slide 1, a linha “Vale nos dois” dá lugar a “Do jeito de vocês” (categorias e pontos são escolhidos ao criar o desafio) e a Meta Cooperativa volta ao texto sem o nome da modalidade.
 - **Aviso para quem já usa o app:** quem já tinha visto o tutorial recebe uma única vez, na Home ou no Lobby, uma folha com o slide “Dois jeitos de competir” e os botões “Entendi” e “Ver tutorial completo”. Não abre por cima de convite, resultado ou check-in. O registro é do aparelho: em outro celular, aparece uma vez de novo. Quem faz o tutorial completo no primeiro acesso não recebe o aviso.
@@ -390,7 +422,7 @@ Os Hábitos Diários (Meta de Água e Dieta 100%) somam pontos, mas não fazem n
   do desafio recarregam (a conexão ao vivo pode ter caído).
 - **Último dado salvo no aparelho:** o app guarda no navegador os últimos dados carregados (por até 24 h)
   e os mostra na hora ao reabrir, já recarregando do banco em segundo plano. O que mudou aparece em
-  seguida. Ao sair da conta esses dados são apagados (junto com o rascunho de água, as conquistas já comemoradas, as semanas de pesagem ignoradas e a opção de esconder o peso), então outra pessoa no mesmo aparelho nunca vê
+  seguida. Ao sair da conta esses dados são apagados (junto com o rascunho de água, as semanas de pesagem ignoradas e a opção de esconder o peso), então outra pessoa no mesmo aparelho nunca vê
   dados da conta anterior. Uma versão nova do app descarta o que estava salvo.
 
 ## Card para compartilhar (Stories)

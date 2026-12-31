@@ -40,9 +40,16 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   (`src/features/diary/feed/CheckInCard.tsx`), com os textos nas cores normais e o selo 3D `src/assets/brand/selo-treino-casal.webp`.
   Topo com `AvatarPair firstOnTop`: as fotos do casal, a de quem fez o check-in por cima (igual no “Treinamos juntos hoje?”).
   `CoupleHearts`: corações sobem pelo card uma vez (cerca de 6 s) e os dois maiores param cruzados no centro do topo.
-- **Animação de destaque tem fim:** toca uma vez e para; nada gira sem parar. Começa quando o elemento aparece na tela
+- **Animação de destaque tem fim:** toca uma vez e para; nada gira sem parar (exceção: indicador de espera, como a gota
+  `WaterDropGauge` do modal do peso, que repete só até o peso ser digitado). Começa quando o elemento aparece na tela
   (`useSeen` + classe `is-running`) e o estado sem animação é o final, usado também com `prefers-reduced-motion`. O que pode
   sair do card fica num pai com `contain: layout`, senão a página muda de altura e rola sozinha.
+- **Regras:** texto curto. O que vale para todas as linhas vai no título ("1x por dia"); cada linha tem no máximo um detalhe, e o rodapé, até três
+  frases curtas. Não repita em texto o que o desenho já diz (os escudos são o saldo de Days Off).
+- **Pessoa em destaque** (ex.: "Sua dupla" no Perfil): foto + rótulo pequeno + nome, nunca uma pílula colorida.
+- **Navegação inferior** (`BottomNav`, classes `nav-*` em `src/index.css`): ao tocar, o ícone e o "+" encolhem e voltam com
+  `--ease-spring`; ao trocar de aba, o fundo coral claro cresce do centro e o ícone dá um pulinho, uma vez. Até 0,3 s, só
+  transform/opacity, sem animar ao abrir o app e desligado com movimento reduzido.
 - **Barras horizontais brilhantes (Home):** trilha + `ProgressGloss` (`src/components/ui/ProgressGloss.tsx`,
   `progressStyles.ts`). É um fio branco a 35% no topo do trecho preenchido, que some em trechos curtos.
   Usado na Meta Cooperativa e no cabo de guerra (`TugOfWarBar.tsx`).
@@ -57,8 +64,10 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com a foto e o status no canto
   (`StatusAvatar`), nome truncado ("(Você)" sempre inteiro), subtítulo e botão compacto (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima, com título de mascotes + nome na cor do casal
   (`TodayTeamHeader`, sem pílula); adversário só tem "Ver treino" ou relógio.
-- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair`) e a soma
-  com uma linha por pessoa, mais a do bônus quando houver (`TeamBreakdown`, também no Resultado). O meu casal fica sempre à esquerda; as
+- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair size="duel"`: 80px, 72px abaixo de 390px de tela e 56px abaixo de 360px) e, por
+  casal, uma bandeja cinza com uma peça tátil por pessoa, na ordem das fotos (`TeamBreakdown`, também no Resultado, sem a bandeja): pontos grandes na cor do casal e nome
+  embaixo; a de "Você" fica na cor suave do casal (`selfBorder`). Embaixo, a barra do bônus com dois corações (`TogetherBonusBar`), no rosa do Treino em Casal do Feed: forte no meu casal,
+  claro no adversário, cinza sem bônus (nunca dourada: competiria com o Prêmio do Duelo, logo abaixo). Cantos de 10 a 12px, para não virar pílula. O número é de pontos, não de treinos. O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
 - **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo só, que dá 3 voltas lentas (7 s cada) na borda e some
   (`.prize-shine`); depois fica só o halo, que respira de leve (`.prize-glow`; parado com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.
@@ -86,6 +95,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   Diário: Livro de Conquistas (`AchievementsFab`, branco). Home: pesagem semanal (`WeightFab`, roxo `bg-tertiary` +
   base `tertiary-shade`, ícone `Scale`, entra com `medal-pop`, desligado com movimento reduzido). A tela com FAB ganha
   padding inferior (`pb-16`/`pb-20`) para o último botão rolar acima dele.
+- **Cancelar ou sair do desafio** (Regras e Sala de espera): botão `danger-outline` na largura toda; a confirmação vem no modal.
 - **Ações destrutivas:** escondidas num menu "⋮" (`MoreVertical`, 36px, `CheckInMenu`) no canto do cabeçalho do card,
   ao lado dos pontos: cinza (`text-outline`) em todos os cards. O menu é um card tátil pequeno (`z-30`, `min-w-[180px]`) com o item vermelho "Remover check-in" (`Trash2`);
   fecha ao tocar fora, com Esc, ao rolar ou ao escolher. A ação passa por confirmação em `Sheet` com `danger`
@@ -94,6 +104,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   **topo**, centralizada, abaixo da área segura (`top-[calc(env(safe-area-inset-top)+12px)]`), `z-[60]` acima da navegação,
   do "+" e dos FABs, `pointer-events-none`, some em 3 s; entra com `toast-in` (só transform/opacity, desligado com
   movimento reduzido). O aviso é um `popover`, na mesma camada dos modais nativos: aparece também por cima de um modal aberto.
+- **Cards de meta** (`GoalCard`, `src/features/profile/goals/`): sem etiquetas (o título já diz a meta e a situação), título, texto,
+  ilustração 3D (`GoalArt`) e botão na largura toda. Água em `water-soft` com botão `water`; peso em cinza-azulado com botão coral.
 - **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
   selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet`: um card neutro por versão (mais nova primeiro), sem pílula
   por item. A atual tem só um filete roxo no topo e "• Atual" em texto roxo. Os itens ficam agrupados em Novidades,
@@ -105,23 +117,26 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
     Ao focar um campo, ele rola para a área visível.
   - `titleBar` (com `center`): título centralizado em barra fixa, "X" redondo e, com `onBack`, a seta de voltar. Para modais com
     mais de uma tela (Editar Perfil → Alterar senha): o `<Sheet>` é o mesmo, só muda o conteúdo. O botão principal vai em `footer`, ligado ao formulário por `form={id}`.
-- **Campos:** `TextField` aceita `trailing` (ícone ou botão dentro do campo); senha com mostrar/ocultar usa `PasswordField`.
+- **Campos:** `TextField` aceita `trailing` (ícone, botão ou unidade dentro do campo) e `large` (um número só, grande e centralizado: peso); senha com mostrar/ocultar usa `PasswordField`.
   - Os dois travam a rolagem do fundo (`useBodyScrollLock`). As telas cheias usam `min-h-dvh`.
 
 ## Imagens (WebP em `src/assets/`)
 
 | Pasta | Conteúdo |
 |---|---|
-| `mascots/` | cancel, day-off, goal-reached, history, training, waiting, tug-team-capivara, tug-team-lobo-guara, tug-team-onca-pintada, tug-team-ariranha, tug-rope |
-| `brand/` | achievements-book, duofit-heart, selo-treino-casal, tug-left, tug-right, vs-gold |
-| `achievements/` | 12 medalhas (`casal-1..4`, `indiv-1..8`) + `share/` em alta para o card 9:16 |
+| `mascots/` | cancel, day-off, goal-reached, history, training, waiting, tug-team-capivara, tug-team-arara-caninde, tug-team-tucano, tug-team-veado-campeiro, tug-rope |
+| `brand/` | achievements-book, duofit-capivaras (logo, 240×240 com cantos arredondados; `Logo`/`LogoMark` e card de compartilhar), selo-treino-casal, tug-left, tug-right, vs-gold |
+| `achievements/` | 28 medalhas: `casal-1..4` e `indiv-1..8` (160px) e as outras 16 com o nome da chave, ex. `coruja_academia.webp` (256px) + `share/share-<nome>.webp` (480px) para o card 9:16 |
 | `rewards/` | cafe, cinema, cozinha, drinks, jantar, massagem, pizza, presente, sorvete, sushi, viagem (224×224, fundo transparente) |
+| `goals/` | agua, balanca (336px de altura, fundo transparente; `GoalArt`) |
 | `onboarding/` | onboarding-compete, -checkin, -habits, -social, -install |
 
 - Toda `<img>` nova leva `width`, `height` (evita salto de layout), `decoding="async"` e `alt` (vazio + `aria-hidden` se for decorativa).
   Fora da primeira dobra, use também `loading="lazy"`.
 - `share-*.webp` e `onboarding-*.webp` ficam **fora do precache** do service worker (`globIgnores` em `vite.config.ts`).
-- `public/` tem só favicon e ícones do PWA.
+- `public/` tem só favicon e ícones do PWA: as duas capivaras (`public/icons/`) e a mesma arte com a etiqueta DEV (`public/icons/dev/`).
+  São cinco arquivos por ambiente: `apple-touch-icon` (180px, quadrado e **sem** transparência, porque o iPhone arredonda sozinho),
+  `pwa-192` e `pwa-512` (cantos já arredondados), `maskable-512` (Android: arte 10% menor, com sobra para o corte em círculo) e `favicon` (64px).
 
 ## Textos e acessibilidade
 
@@ -135,6 +150,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 | "2,5 L bebidos" / "registrados" | "L concluídos" |
 | Safari só no iPhone/iPad (`isIos`) | citar Safari em Android ou desktop |
 
+- Card da água no Feed (`WaterCheckInCard`): uma ilustração (`GoalArt`) e uma mensagem só, sem gota repetida nem emoji.
+  `WaterFill`: a água enche a caixa uma vez (cerca de 6 s) e as ondas param no topo.
 - Sem emojis do sistema em botões e badges: use ícones `lucide-react` (ex.: `Share2` em Compartilhar, `Droplet` no botão da água).
   Emoji é aceitável em texto corrido, títulos de comemoração e reações.
 - **Prêmio nunca aparece como emoji:** use `<RewardArt emoji={reward.emoji} className="size-…" />` (`src/components/reward/`) com o título em texto

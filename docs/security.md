@@ -27,7 +27,7 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
   3. apaga o cache de fotos do service worker e os links assinados em memória;
   4. limpa o React Query em memória e o cache persistido (`duofit:cache`);
   5. apaga o registro local do tutorial (`duofit:onboarding_completed:<user_id>`); o do aviso de novidade (`duofit:novidade-dois-duelos`) fica, pois não identifica ninguém;
-  6. apaga rascunho de água, conquistas já comemoradas e "esconder peso" (`clearAccountStorage`, `src/lib/accountStorage.ts`).
+  6. apaga rascunho de água e "esconder peso" (`clearAccountStorage`, `src/lib/accountStorage.ts`).
      Os passos 3 a 6 ficam no `AuthContext`: valem também quando a sessão vence ou é revogada, não só no botão.
      Toda chave nova de `localStorage` ligada à conta deve usar um prefixo registrado nesse arquivo.
 - O cache persistido (`src/lib/queryPersistence.ts`) dura 24 h e é descartado a cada build (`__BUILD_ID__`).
@@ -39,8 +39,8 @@ do projeto Supabase aparecem marcados como **[Verificar no painel do Supabase]**
 |---|---|---|
 | Público no convite | nome do desafio, primeiro nome do criador, datas, duração, meta, títulos/emojis dos prêmios, status do convite | quem tem o código (status: inclusive anônimo; prévia: só logado e só com o convite aberto) |
 | Compartilhado no desafio | `display_name`, avatar, check-ins (modalidade, pontos, foto, legenda, esforço), reações, placar, saldo de Days Off, nome/cor/mascotes dos casais | todos os participantes (2 no Duelo no Casal, 4 no Duelo entre Casais) |
-| Só do casal | litros de água e motivo do Day Off (`check_in_details`), conquistas, cutucadas, código de convite do casal (`team_invites`) | o usuário atual e o próprio parceiro, nunca o casal adversário |
-| Privado | `weight_kg` e pesagens, `user_settings` (inclui `onboarding_completed`), e-mail, inscrições de push, preferências locais | só o próprio usuário |
+| Só do casal | litros de água e motivo do Day Off (`check_in_details`), conquistas (as do casal, só as minhas; as individuais, as minhas e as do parceiro atual), cutucadas, código de convite do casal (`team_invites`) | o usuário atual e o próprio parceiro, nunca o casal adversário |
+| Privado | `weight_kg` e pesagens, a conquista Disciplina na Balança e o progresso dela, `user_settings` (inclui `onboarding_completed`), e-mail, inscrições de push, preferências locais | só o próprio usuário |
 
 O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o app gera um link de 1 h
 (`useAvatarSrc`, `src/services/storage.service.ts`). Fotos da conta Google continuam como URL externa.
@@ -88,7 +88,7 @@ O avatar fica num bucket **privado** (`avatars`): o perfil guarda o caminho e o 
 
 ## RLS, Storage e migrations
 
-Versionado em `supabase/migrations/` (23 arquivos, de `20261213000000_init.sql` a `20261231040000_security_checks.sql`):
+Versionado em `supabase/migrations/` (27 arquivos, de `20261213000000_init.sql` a `20261231080000_brazilian_mascots.sql`):
 
 - RLS ligado em todas as tabelas. A permissão é revogada de `anon`/`authenticated` e depois concedida tabela a tabela e coluna a coluna.
 - `profiles`: leitura própria ou de quem divide desafio não cancelado (`shares_challenge_with`). UPDATE só em colunas permitidas;
@@ -105,6 +105,8 @@ Versionado em `supabase/migrations/` (23 arquivos, de `20261213000000_init.sql` 
   (`is_my_couple`). Nenhuma tem escrita direta: só por RPC ou trigger.
 - `reactions`: só no check-in de outro participante. Cada um apaga só as próprias.
 - `weight_logs`: SELECT/INSERT/UPDATE só do dono (UPDATE só em `weight_kg`).
+- `user_achievements`: sem policy e sem grant, fechada para o app. Só `get_achievement_book` lê (as minhas + as individuais do parceiro
+  atual, sem Disciplina na Balança e sem dizer com quem ou em que desafio foram ganhas) e só o banco grava.
 - `nudges`: remetente/destinatário leem. Insere como remetente, só para o próprio parceiro e com o desafio em andamento (trigger `nudges_before_insert`). Só o destinatário marca `seen_at`.
 - `push_subscriptions`, `user_settings`: só o dono. O endereço de push precisa ser do Google, da Apple, da Mozilla ou da Microsoft
   (`register_push_subscription`); ficam os 10 aparelhos mais recentes.

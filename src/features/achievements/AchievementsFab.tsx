@@ -9,7 +9,7 @@ import { preloadMedals } from './preloadMedals'
 /**
  * Botão flutuante do Diário (canto inferior direito, acima da navegação)
  * que abre o Livro de Conquistas. O selo mostra quantas já foram
- * desbloqueadas (ex.: 4/12).
+ * desbloqueadas (ex.: 4/28).
  */
 export function AchievementsFab({ onOpen }: { onOpen: () => void }) {
   const { data: book } = useAchievementBook()

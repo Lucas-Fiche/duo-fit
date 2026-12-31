@@ -1,4 +1,4 @@
-import { Pencil, UsersRound } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { Avatar, Card, Skeleton } from '@/components/ui'
 import { useChallenge } from '@/contexts/ChallengeContext'
 import { useRequiredUser } from '@/contexts/AuthContext'
@@ -8,7 +8,7 @@ import { firstName } from '@/lib/names'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 
 /**
- * Topo do Perfil: foto, nome, e-mail e a situação da dupla.
+ * Topo do Perfil: foto, nome, e-mail e com quem a pessoa faz dupla.
  *
  * O Perfil só abre com o desafio em andamento, e o desafio só fica em
  * andamento quando todos entram. Então aqui a dupla está sempre completa e
@@ -45,16 +45,15 @@ export function ProfileHeaderCard({ onEdit }: { onEdit: () => void }) {
       </div>
 
       {partner && (
-        <span
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-label-lg font-extrabold',
-            PARTNER_STYLES[partner.color].softBg,
-            PARTNER_STYLES[partner.color].text,
-          )}
-        >
-          <UsersRound className="size-4" aria-hidden />
-          Dupla completa com {firstName(partner.profile.display_name)}
-        </span>
+        <div className="mt-1 flex w-full items-center justify-center gap-3 border-t-2 border-stroke pt-4">
+          <Avatar name={partner.profile.display_name} src={partner.profile.avatar_url} color={partner.color} size="sm" />
+          <p className="flex min-w-0 flex-col text-left">
+            <span className="text-body-sm text-on-surface-variant">Sua dupla</span>
+            <span className="truncate font-display text-title-md tracking-tight text-on-surface">
+              {firstName(partner.profile.display_name)}
+            </span>
+          </p>
+        </div>
       )}
     </Card>
   )

@@ -4,12 +4,12 @@ import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip,
 import { PageSection } from '@/components/layout/PageSection'
 import { Card, IconButton } from '@/components/ui'
 import { CHART_COLORS, SERIES_COLORS } from '@/constants/chartColors'
+import { formatWeight } from '@/features/weight/formatWeight'
 import { formatNumber } from '@/lib/format'
 import type { PartnerColor, WeightLog } from '@/types/domain'
 import { yAxisWidth } from './axisWidth'
 import { ChartTooltip } from './ChartTooltip'
 import { DataTable } from './DataTable'
-import { formatWeight } from './formatWeight'
 
 type WeightChartProps = {
   logs: WeightLog[]
@@ -125,7 +125,7 @@ export const WeightChart = memo(function WeightChart({ logs, color, hideValues, 
               <DataTable
                 caption="Peso por semana"
                 columns={['Semana', 'Peso']}
-                rows={logs.map((log) => [`S${log.week_number}`, `${formatNumber(log.weight_kg)} kg`])}
+                rows={logs.map((log) => [`S${log.week_number}`, formatKg(log.weight_kg)])}
               />
             )}
           </>

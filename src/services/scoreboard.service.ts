@@ -16,7 +16,6 @@ export async function getScoreboard(challengeId: string): Promise<ScoreboardEntr
     bestStreak: row.best_streak,
     cardsLeft: row.cards_left,
     trainedToday: row.trained_today,
-    dayOffToday: row.day_off_today,
   }))
 }
 
@@ -27,7 +26,6 @@ export async function getTeamScoreboard(challengeId: string): Promise<TeamScore[
   return data.map((row) => ({
     teamId: row.team_id,
     membersPoints: Number(row.members_points),
-    togetherDays: row.together_days,
     bonusPoints: Number(row.bonus_points),
     totalPoints: Number(row.total_points),
     syncDays: row.sync_days,
@@ -41,7 +39,6 @@ export async function getCoopProgress(challengeId: string): Promise<CoopProgress
   const row = data[0]
   return {
     membersPoints: Number(row?.members_points ?? 0),
-    togetherDays: row?.together_days ?? 0,
     bonusPoints: Number(row?.bonus_points ?? 0),
     totalPoints: Number(row?.total_points ?? 0),
     goalPoints: Number(row?.goal_points ?? 0),

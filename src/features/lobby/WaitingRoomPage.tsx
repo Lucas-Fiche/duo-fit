@@ -100,7 +100,7 @@ export function WaitingRoomPage() {
           )}
         </PageSection>
 
-        <Button variant="ghost" onClick={() => setExiting(true)}>
+        <Button variant="danger-outline" fullWidth onClick={() => setExiting(true)}>
           {isCreator ? 'Cancelar desafio' : 'Sair do desafio'}
         </Button>
       </main>

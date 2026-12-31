@@ -111,7 +111,9 @@ export function Sheet({
       >
         {title}
       </h2>
-      {description && <p className="text-body-sm text-on-surface-variant">{description}</p>}
+      {description && (
+        <p className={cn('text-body-sm text-on-surface-variant', Boolean(hero) && 'text-balance')}>{description}</p>
+      )}
     </div>
   )
 

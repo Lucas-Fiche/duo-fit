@@ -8,6 +8,7 @@ export type ButtonVariant =
   | 'cooperative'
   | 'secondary'
   | 'blue'
+  | 'water'
   | 'ghost'
   | 'danger'
   | 'danger-outline'
@@ -35,6 +36,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary: 'press-3d bg-teal-accent text-white [--press-shade:var(--color-teal-shade)] hover:brightness-110',
   // Azul: ações de um casal azul (Duelo entre Casais)
   blue: 'press-3d bg-blue-accent text-white [--press-shade:var(--color-blue-shade)] hover:brightness-110',
+  // Azul da água: ações da Meta de Hidratação
+  water: 'press-3d bg-water text-white [--press-shade:var(--color-on-water-container)] hover:brightness-110',
   // Só texto (links de ação discretos)
   ghost: 'text-primary hover:bg-primary-soft active:scale-[0.98]',
   // Vermelho: ações destrutivas ("Descartar" check-in)

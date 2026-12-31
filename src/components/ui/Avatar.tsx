@@ -10,7 +10,7 @@ type AvatarProps = {
   /** Caminho no bucket de avatares, URL externa (Google) ou prévia local (blob:). */
   src?: string | null
   color?: PartnerColor
-  size?: 'sm' | 'md' | 'lg' | 'score' | 'xl'
+  size?: 'sm' | 'md' | 'lg' | 'duel' | 'score' | 'xl'
   /** Anel de 3px (em vez de 2px): destaque do placar da Home. */
   thickRing?: boolean
   className?: string
@@ -20,6 +20,8 @@ const SIZES = {
   sm: 'size-10 text-label-lg',
   md: 'size-12 text-title-md',
   lg: 'size-[72px] text-headline-lg',
+  // Placar do Duelo da Home, duas fotos por lado: 80px, e menores em telas estreitas para caber o casal.
+  duel: 'size-20 text-headline-lg max-[390px]:size-[72px] max-[360px]:size-14 max-[360px]:text-headline-md',
   // Placar Competitivo da Home: 80px, 88px a partir do sm.
   score: 'size-20 text-headline-lg sm:size-[88px]',
   xl: 'size-28 text-display-md',

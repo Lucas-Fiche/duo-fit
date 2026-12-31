@@ -1,3 +1,4 @@
+import { currentMascot } from '@/constants/teams'
 import type { ChallengePeople, MemberWithProfile, TeamInput } from '@/types/domain'
 import type { Tables } from '@/lib/database.types'
 
@@ -28,7 +29,7 @@ export function toChallengePeople(row: PeopleRow): ChallengePeople {
       id: team.id,
       name: team.name,
       color: team.color,
-      mascot: team.mascot,
+      mascot: currentMascot(team.mascot),
       members: members.filter((member) => member.team_id === team.id),
       inviteCode: team.invite?.code ?? null,
       cancelRequested: team.cancel_requested_at !== null,

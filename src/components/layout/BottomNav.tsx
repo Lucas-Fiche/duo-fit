@@ -1,4 +1,5 @@
 import { House, Images, ListChecks, Plus, UserRound, type LucideIcon } from 'lucide-react'
+import type { MouseEvent } from 'react'
 import { Link, NavLink } from 'react-router'
 import { cn } from '@/lib/cn'
 
@@ -13,33 +14,35 @@ const RIGHT_TABS: Tab[] = [
   { to: '/perfil', label: 'Perfil', icon: UserRound },
 ]
 
+/**
+ * Marca a aba tocada: só nela o ícone dá o pulinho (ao abrir o app, nada pula).
+ * Direto no elemento, e não em estado, para não redesenhar o menu a cada toque.
+ */
+function markTapped({ currentTarget }: MouseEvent<HTMLAnchorElement>) {
+  currentTarget.closest('nav')?.querySelector('[data-tapped]')?.removeAttribute('data-tapped')
+  currentTarget.dataset.tapped = ''
+}
+
 function TabLink({ to, label, icon: Icon }: Tab) {
   return (
     <NavLink
       to={to}
       end={to === '/'}
+      onClick={markTapped}
       className={({ isActive }) =>
         cn(
-          'group flex flex-1 flex-col items-center justify-center gap-0.5 font-display text-[11px] font-extrabold',
-          'transition-colors duration-[120ms] active:scale-95',
+          'flex flex-1 flex-col items-center justify-center gap-0.5 font-display text-[11px] font-extrabold',
+          'transition-colors duration-[120ms]',
           isActive ? 'text-primary' : 'text-on-surface-variant/80 hover:text-on-surface',
         )
       }
     >
-      {({ isActive }) => (
-        <>
-          {/* Aba ativa: ícone num "chip" coral bem suave, sem disputar com o "+". */}
-          <span
-            className={cn(
-              'inline-flex h-7 w-11 items-center justify-center rounded-md transition-colors duration-[120ms]',
-              isActive && 'bg-primary-soft',
-            )}
-          >
-            <Icon className="size-[22px]" aria-hidden />
-          </span>
-          {label}
-        </>
-      )}
+      {/* Aba ativa: ícone num "chip" coral bem suave, sem disputar com o "+". */}
+      <span className="nav-press relative inline-flex h-7 w-11 items-center justify-center">
+        <span className="nav-chip absolute inset-0 rounded-md bg-primary-soft" />
+        <Icon className="nav-icon relative size-[22px]" aria-hidden />
+      </span>
+      {label}
     </NavLink>
   )
 }
@@ -68,7 +71,9 @@ export function BottomNav() {
               // Volume tátil por dentro do círculo (base mais escura embaixo) e um
               // contorno de 2px na cor da borda da barra, que "recorta" a linha do topo.
               'shadow-[inset_0_-4px_0_0_var(--color-coral-shade),0_0_0_2px_var(--color-stroke)]',
-              'transition duration-[120ms] ease-out hover:brightness-105 active:scale-95',
+              // Afunda rápido ao tocar e volta com a mesma molinha das abas.
+              'transition duration-300 ease-spring hover:brightness-105 active:scale-90 active:duration-[80ms] active:ease-out',
+              'motion-reduce:transition-none motion-reduce:active:scale-100',
               'active:shadow-[inset_0_-1px_0_0_var(--color-coral-shade),0_0_0_2px_var(--color-stroke)]',
             )}
           >
