@@ -7,10 +7,10 @@ import { formatNumber } from '@/lib/format'
 import { PARTNER_STYLES } from '@/lib/partnerStyles'
 import type { ChallengeTeam, TeamScore } from '@/types/domain'
 
-type Props = { team: ChallengeTeam; score: TeamScore | undefined; isLeader: boolean }
+type Props = { team: ChallengeTeam; score: TeamScore | undefined }
 
 /** Um lado do placar: fotos do casal, nome, soma e de onde ela vem (TeamBreakdown). */
-export function TeamScoreTile({ team, score, isLeader }: Props) {
+export function TeamScoreTile({ team, score }: Props) {
   const { me, challenge } = useChallenge()
   const { data: scores } = useScoreboard()
 
@@ -32,9 +32,8 @@ export function TeamScoreTile({ team, score, isLeader }: Props) {
         scores={scores}
         teamScore={score}
         hasBonus={challenge.together_bonus_pts > 0}
-        isLeader={isLeader}
         userId={me.user_id}
-        className="mt-1.5"
+        className="mt-1.5 rounded-2xl border-2 border-stroke bg-surface-container-low p-1.5"
       />
     </section>
   )

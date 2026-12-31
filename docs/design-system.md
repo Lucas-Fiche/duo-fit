@@ -64,9 +64,10 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 - **Status de Hoje:** duas linhas espelhadas (parceiro em cima, você embaixo), com a foto e o status no canto
   (`StatusAvatar`), nome truncado ("(Você)" sempre inteiro), subtítulo e botão compacto (`src/features/home/today/`). No Duelo entre Casais há um grupo por casal, o meu em cima, com título de mascotes + nome na cor do casal
   (`TodayTeamHeader`, sem pílula); adversário só tem "Ver treino" ou relógio.
-- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair size="duel"`: 80px, 72px abaixo de 390px de tela e 56px abaixo de 360px) e um
-  extrato por casal (`TeamBreakdown`, também no Resultado): card branco tátil com filete na cor do casal, uma pessoa por linha na ordem das fotos, tracejado e o
-  bônus em roxo (`HeartHandshake`, "Juntos +4"). Só o casal na frente tem a borda na cor dele (`leadBorder`); no empate, as duas ficam neutras. O meu casal fica sempre à esquerda; as
+- **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair size="duel"`: 80px, 72px abaixo de 390px de tela e 56px abaixo de 360px) e, por
+  casal, uma bandeja cinza com uma peça tátil por pessoa, na ordem das fotos (`TeamBreakdown`, também no Resultado, sem a bandeja): pontos grandes na cor do casal e nome
+  embaixo; a de "Você" fica na cor suave do casal (`selfBorder`). Embaixo, a barra do bônus com dois corações (`TogetherBonusBar`): dourada no meu casal,
+  dourado claro no adversário, cinza sem bônus. Cantos de 10 a 12px, para não virar pílula. O número é de pontos, não de treinos. O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
 - **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo só, que dá 3 voltas lentas (7 s cada) na borda e some
   (`.prize-shine`); depois fica só o halo, que respira de leve (`.prize-glow`; parado com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.

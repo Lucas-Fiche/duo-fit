@@ -48,9 +48,9 @@ export function DuelScoreCard() {
             right={{ color: rivalTeam.color, points: rivalPoints }}
           />
           {/* 4 linhas compartilhadas (fotos, nome, pontos, detalhe): um nome maior não desalinha o outro lado. */}
-          <div className="grid grid-cols-2 grid-rows-[repeat(4,auto)] gap-x-3 gap-y-1.5">
-            <TeamScoreTile team={myTeam} score={mine} isLeader={diff > 0} />
-            <TeamScoreTile team={rivalTeam} score={rival} isLeader={diff < 0} />
+          <div className="grid grid-cols-2 grid-rows-[repeat(4,auto)] gap-x-2 gap-y-1.5">
+            <TeamScoreTile team={myTeam} score={mine} />
+            <TeamScoreTile team={rivalTeam} score={rival} />
           </div>
         </div>
       )}
