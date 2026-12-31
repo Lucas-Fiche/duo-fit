@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Logo } from './Logo'
-import { Mascot } from './Mascot'
 
-/** Frases que se revezam embaixo da dupla enquanto o app carrega. */
+/** Frases que se revezam embaixo da marca enquanto o app carrega. */
 const PHRASES = [
   'Preparando os halteres...',
   'Enchendo a garrafinha...',
@@ -13,7 +12,7 @@ const PHRASE_MS = 1600
 
 /**
  * Tela de carregamento do DuoFit (sessão, desafio, telas sob demanda).
- * A dupla flutua de leve e as frases se revezam. Ela só aparece depois de
+ * A marca flutua de leve e as frases se revezam. Ela só aparece depois de
  * ~150 ms (classe splash-in): quando o carregamento é rápido, nada pisca.
  */
 export function SplashScreen() {
@@ -30,8 +29,7 @@ export function SplashScreen() {
       aria-label="Carregando o DuoFit"
       className="splash-in flex min-h-dvh flex-col items-center justify-center gap-5 bg-surface px-6"
     >
-      <Mascot pose="training" className="splash-float w-44" />
-      <Logo />
+      <Logo size="lg" className="splash-float" />
       {/* key: cada frase nova entra com um fade curto. */}
       <p
         key={index}

@@ -852,7 +852,7 @@
   animation: feed-target 2200ms ease-out both;
 }
 
-/* Splash: aparece só se o carregamento passar de ~150 ms (sem piscar), a dupla
+/* Splash: aparece só se o carregamento passar de ~150 ms (sem piscar), a marca
    flutua de leve e cada frase entra com um fade curto. */
 @keyframes splash-in {
   from {

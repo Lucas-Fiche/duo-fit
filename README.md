@@ -372,7 +372,7 @@ de resultado (`/resultado/:id`), uma vez por pessoa.
 ## Status
 
 - [x] Base: design system, componentes de UI, navegação inferior, PWA
-- [x] Mascotes nos momentos-chave (Login, Splash, Sala de espera, Home, Day Off, meta batida, Diário vazio, cancelar desafio e Histórico)
+- [x] Mascotes nos momentos-chave (Login, Sala de espera, Home, Day Off, meta batida, Diário vazio, cancelar desafio e Histórico)
 - [x] Alterar senha no Editar perfil (confere a senha atual; contas do Google podem criar uma)
 - [x] Redesign visual: todas as telas (design system base, Home, Diário, Regras, Perfil, Novo Check-in, Histórico, Resultado, Criar Desafio, Sala de espera, Login/Cadastro, Entrar no desafio, Lobby e 404)
 - [x] Fluxo de entrada: Login/Cadastro (e-mail e Google), Lobby, Criar Desafio, Convite, Sala de espera

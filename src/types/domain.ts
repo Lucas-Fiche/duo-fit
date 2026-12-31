@@ -83,7 +83,6 @@ export type ScoreboardEntry = {
   bestStreak: number
   cardsLeft: number
   trainedToday: boolean
-  dayOffToday: boolean
 }
 
 /** Placar de um casal no Duelo entre Casais (RPC get_team_scoreboard). */
@@ -91,7 +90,6 @@ export type TeamScore = {
   teamId: string
   /** Soma dos dois, sem o bônus de Treino em Casal. */
   membersPoints: number
-  togetherDays: number
   bonusPoints: number
   /** O que vale na disputa: soma dos dois + bônus. */
   totalPoints: number
@@ -102,7 +100,6 @@ export type TeamScore = {
 /** Meta cooperativa (RPC get_coop_progress). */
 export type CoopProgress = {
   membersPoints: number
-  togetherDays: number
   bonusPoints: number
   totalPoints: number
   goalPoints: number

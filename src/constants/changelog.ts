@@ -33,6 +33,7 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.1.1',
+    date: '2026-12-30',
     title: 'Novas conquistas e metas pessoais de cara nova',
     changes: [
       { kind: 'Novidade', text: '16 conquistas novas no Livro, que agora tem 28 medalhas. O que vocês já fizeram conta!' },
@@ -48,6 +49,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { kind: 'Melhoria', text: 'Placar do Duelo: uma peça para os pontos de cada um e uma barra rosa para o bônus de treinar juntos.' },
       { kind: 'Melhoria', text: 'Aba Regras mais direta, com menos texto.' },
       { kind: 'Melhoria', text: 'Perfil: a foto e o nome da sua dupla no topo.' },
+      { kind: 'Melhoria', text: 'Tela de abertura mais limpa, só com a marca do DuoFit.' },
       { kind: 'Melhoria', text: 'Menu inferior mais vivo: os botões respondem ao toque com uma animação leve.' },
       { kind: 'Melhoria', text: 'Fotos dos casais bem maiores no Placar do Duelo.' },
       { kind: 'Melhoria', text: 'Sala de espera: “Cancelar desafio” agora tem cara de botão, igual ao da aba Regras.' },

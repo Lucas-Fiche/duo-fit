@@ -209,8 +209,11 @@ o resto para a CLI (ex.: `npm run db:push -- --dry-run`). Não acrescente `--rem
 
 ### Versão em desenvolvimento: 1.1.1
 
-A 1.1.0 (Duelo entre Casais) está em produção desde 28/12/2026. A 1.1.1 está na `develop` e, até aqui, **não tem migration**.
-Para lançar: preencher `date` no bloco dela em `src/constants/changelog.ts`, testar no celular e fazer o merge `develop` → `main`.
+A 1.1.0 (Duelo entre Casais) está em produção desde 28/12/2026. A 1.1.1 está na `develop` e **tem quatro migrations**, que
+precisam estar em produção **antes** do merge: `20261231050000`, `20261231060000`, `20261231070000` e `20261231080000`
+(conquistas novas e permanentes, e mascotes brasileiros). A `send-push` e as variáveis da Vercel não mudam.
+Para lançar: aplicar as quatro em dev e em produção, conferir a `date` no bloco dela em `src/constants/changelog.ts`,
+testar no celular e fazer o merge `develop` → `main`.
 
 ### Cuidados
 
