@@ -24,7 +24,7 @@ export function preloadTabImages(teams: { mascot: TeamMascot }[]) {
     vsGoldUrl,
     ...tugOfWar,
     MASCOT_IMAGES['goal-reached'].src,
-    MASCOT_IMAGES['high-five'].src,
+    MASCOT_IMAGES.training.src,
     MASCOT_IMAGES['day-off'].src,
   ])
 }

@@ -36,7 +36,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Metas pessoais mais compactas',
     changes: [
       { kind: 'Melhoria', text: 'Metas pessoais ocupam bem menos espaço no Perfil: dois botões e, depois de preencher, um card só com a meta de água e o peso.' },
-      { kind: 'Melhoria', text: 'Diário vazio com a nova arte das capivaras.' },
+      { kind: 'Melhoria', text: 'Nova arte das capivaras no Login, em Criar desafio e no Diário vazio.' },
     ],
   },
   {

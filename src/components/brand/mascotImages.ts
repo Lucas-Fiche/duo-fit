@@ -1,7 +1,6 @@
 import cancelUrl from '@/assets/mascots/cancel.webp'
 import dayOffUrl from '@/assets/mascots/day-off.webp'
 import goalReachedUrl from '@/assets/mascots/goal-reached.webp'
-import highFiveUrl from '@/assets/mascots/high-five.webp'
 import historyUrl from '@/assets/mascots/history.webp'
 import trainingUrl from '@/assets/mascots/training.webp'
 import waitingUrl from '@/assets/mascots/waiting.webp'
@@ -20,9 +19,7 @@ export const MASCOT_IMAGES = {
   /** A dupla comemorando com troféu e coração roxo. */
   'goal-reached': { src: goalReachedUrl, width: 400, height: 332 },
   /** A dupla de "toca aqui", com halteres e coração roxo. */
-  training: { src: trainingUrl, width: 400, height: 322 },
-  /** A dupla de "toca aqui" no traço novo, para o Diário vazio. */
-  'high-five': { src: highFiveUrl, width: 400, height: 315 },
+  training: { src: trainingUrl, width: 400, height: 315 },
   /** A dupla pensativa no banco, com a mala de treino e o coração partido ("Tem certeza?"). */
   cancel: { src: cancelUrl, width: 400, height: 361 },
   /** A dupla folheando o álbum de memórias, com troféu e medalhas ao fundo. */
