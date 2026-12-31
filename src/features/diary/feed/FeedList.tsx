@@ -20,7 +20,7 @@ import { RemoveCheckInSheet } from './RemoveCheckInSheet'
 import { useFeedTarget } from './useFeedTarget'
 
 const EMPTY_MESSAGES: Record<FeedFilter, string> = {
-  todos: 'Nenhum treino registrado hoje ainda. Quem vai dar o primeiro passo? 💪',
+  todos: 'Nenhum treino registrado hoje ainda. Quem vai dar o primeiro passo?',
   treinos: 'Nenhum treino registrado ainda.',
   meus: 'Você ainda não fez nenhum check-in.',
   parceiro: 'Seu parceiro ainda não fez nenhum check-in.',
@@ -106,7 +106,7 @@ export function FeedList({ filter, onOpenBook }: FeedListProps) {
     return (
       <>
         <Card className="flex flex-col items-center gap-4 px-6 pt-6 pb-8 text-center">
-          <Mascot pose="training" className="w-40" />
+          <Mascot pose="high-five" className="w-40" />
           <p className="font-display text-title-md tracking-tight text-balance text-on-surface">
             {EMPTY_MESSAGES[filter]}
           </p>

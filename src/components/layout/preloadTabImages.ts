@@ -9,7 +9,7 @@ import type { TeamMascot } from '@/types/domain'
 
 /**
  * Imagens fixas da Home e do Diário (~130 KB no total): o VS dourado, os
- * mascotes de treino, meta batida e Day Off e quem puxa a corda do placar: as
+ * mascotes do Diário vazio, meta batida e Day Off e quem puxa a corda do placar: as
  * capivaras (Duelo no Casal) ou as duplas dos casais (`teams`).
  *
  * Sem isso, cada imagem só começava a baixar quando o card aparecia, depois
@@ -24,7 +24,7 @@ export function preloadTabImages(teams: { mascot: TeamMascot }[]) {
     vsGoldUrl,
     ...tugOfWar,
     MASCOT_IMAGES['goal-reached'].src,
-    MASCOT_IMAGES.training.src,
+    MASCOT_IMAGES['high-five'].src,
     MASCOT_IMAGES['day-off'].src,
   ])
 }

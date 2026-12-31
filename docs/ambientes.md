@@ -209,8 +209,8 @@ o resto para a CLI (ex.: `npm run db:push -- --dry-run`). Não acrescente `--rem
 
 ### Versão em produção: 1.1.1
 
-A 1.1.1 está em produção desde 30/12/2026, com as migrations até `20261231080000`. Não há versão nova em desenvolvimento.
-Ao começar a próxima, anote aqui se ela tem migration: a migration vai para dev e produção **antes** do merge `develop` → `main`.
+A 1.1.1 está em produção desde 30/12/2026, com as migrations até `20261231080000`. 
+A 1.1.2 está em desenvolvimento na `develop` e, até aqui, **não tem migration**. Se passar a ter, anote aqui: a migration vai para dev e produção **antes** do merge `develop` → `main`.
 
 ### Cuidados
 

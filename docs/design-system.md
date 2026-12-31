@@ -104,8 +104,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   **topo**, centralizada, abaixo da área segura (`top-[calc(env(safe-area-inset-top)+12px)]`), `z-[60]` acima da navegação,
   do "+" e dos FABs, `pointer-events-none`, some em 3 s; entra com `toast-in` (só transform/opacity, desligado com
   movimento reduzido). O aviso é um `popover`, na mesma camada dos modais nativos: aparece também por cima de um modal aberto.
-- **Cards de meta** (`GoalCard`, `src/features/profile/goals/`): sem etiquetas (o título já diz a meta e a situação), título, texto,
-  ilustração 3D (`GoalArt`) e botão na largura toda. Água em `water-soft` com botão `water`; peso em cinza-azulado com botão coral.
+- **Metas pessoais** (`src/features/profile/goals/`): o que falta preencher é só um botão na largura toda (`water` para a água, coral para o peso);
+  o que já tem valor vai para um card branco único (`GoalMeasuresCard`), uma linha por medida: ilustração 3D (`GoalArt`), rótulo, valor e "Editar".
 - **Perfil "Conta e Desafio":** linhas com ícone, rótulo e chevron; "Versões e novidades" (`Sparkles`) leva a versão como
   selo (`text-xs font-bold tabular-nums`) e abre `ChangelogSheet`: um card neutro por versão (mais nova primeiro), sem pílula
   por item. A atual tem só um filete roxo no topo e "• Atual" em texto roxo. Os itens ficam agrupados em Novidades,
@@ -124,7 +124,7 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
 
 | Pasta | Conteúdo |
 |---|---|
-| `mascots/` | cancel, day-off, goal-reached, history, training, waiting, tug-team-capivara, tug-team-arara-caninde, tug-team-tucano, tug-team-veado-campeiro, tug-rope |
+| `mascots/` | cancel, day-off, goal-reached, high-five, history, training, waiting, tug-team-capivara, tug-team-arara-caninde, tug-team-tucano, tug-team-veado-campeiro, tug-rope |
 | `brand/` | achievements-book, duofit-capivaras (logo, 240×240 com cantos arredondados; `Logo`/`LogoMark` e card de compartilhar), selo-treino-casal, tug-left, tug-right, vs-gold |
 | `achievements/` | 28 medalhas: `casal-1..4` e `indiv-1..8` (160px) e as outras 16 com o nome da chave, ex. `coruja_academia.webp` (256px) + `share/share-<nome>.webp` (480px) para o card 9:16 |
 | `rewards/` | cafe, cinema, cozinha, drinks, jantar, massagem, pizza, presente, sorvete, sushi, viagem (224×224, fundo transparente) |

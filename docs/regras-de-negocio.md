@@ -175,10 +175,12 @@ Enquanto o Duelo entre Casais está em teste, a escolha só aparece no ambiente 
   - **Desafio sem pesagem semanal:** meta fixa de **2,0 L** para os dois.
   - A meta acompanha o peso: nova pesagem (ou correção na mesma semana) muda a meta dali em diante. Check-ins já publicados não mudam.
   - O peso continua privado (RLS de `weight_logs`). A conta fica numa função interna do banco (`water_goal_ml`) que o app não pode chamar, para ninguém deduzir a faixa de peso do parceiro; o app faz a mesma conta só com as próprias pesagens (`src/constants/water.ts`).
-- **Perfil & Ajustes → “Metas pessoais”:** dois cards, um para a água e outro para o peso, que mudam conforme o caso.
-  - **Água** (só se o desafio tem a Meta de Água). Sem nenhuma pesagem: “Definir Meta de Água”, a meta padrão de 2,0 L e o botão “Definir meta de água”, que abre a pesagem, porque a meta vem do peso. Com pesagem: “Sua Meta de Água”, a meta atual e a semana que a definiu (se falta a desta semana, convida a atualizar), sem botão. Desafio sem pesagem semanal: a meta padrão, igual para todos.
-  - **Peso** (só se o desafio tem pesagem semanal e não acabou). Sem o peso da semana: “Registrar Peso Semanal”, o último registro e o botão “Registrar peso”. Com ele: “Seu Peso da Semana”, o peso, o anterior e “Editar peso”. Respeita o olho de “esconder peso” da Evolução.
-  - Os botões abrem o modal **Peso da semana N** ali mesmo (`/perfil?peso=1`).
+- **Perfil & Ajustes → “Metas pessoais”:** o que falta preencher é um botão; o que já tem valor aparece num card só.
+  - **Sem nenhuma pesagem:** só os botões “Definir meta de água” (se o desafio tem a Meta de Água) e “Registrar peso”. Os dois abrem a mesma pesagem, porque a meta vem do peso.
+  - **Com o peso da semana:** card com a meta de água e o peso, com “Editar”. O peso respeita o olho de “esconder peso” da Evolução.
+  - **Virou a semana:** o card mostra a meta de água e o último peso (com a semana dele), sem “Editar”, e embaixo volta o botão “Registrar peso da semana N”.
+  - **Desafio sem pesagem semanal ou já encerrado:** o card mostra só a meta de água. Sem a Meta de Água, a seção some.
+  - O modal **Peso da semana N** abre ali mesmo (`/perfil?peso=1`).
 - **Modal “Peso da semana N”:** o mesmo na Home (botão roxo, com “Ignorar peso desta semana”), no Perfil e na Evolução. Mostra o último registro de uma semana anterior e, se o desafio tem a Meta de Água, a meta que o peso digitado vai dar, antes de salvar. Enquanto não há um peso válido: “Digite o peso para calcular automaticamente”, com uma gota que enche e esvazia; depois ela fica cheia e parada.
 - **Escala de garrafinhas no check-in:** cada garrafa vale **500 ml**; são (meta ÷ 500) garrafas + **2 garrafas bônus tracejadas**, para registrar o que passou da meta. Com mais de 6 garrafas, a escala quebra em 2 fileiras.
   - **Toque** numa garrafa enche até ela; tocar na última cheia esvazia só ela. **Arrastar** o dedo enche/esvazia em sequência, inclusive passando de uma fileira para a outra. O arraste não rola a página (`touch-action: none` só na fileira de garrafas); fora dela a tela rola normal. Teclado: Tab + Enter/Espaço.
