@@ -1,4 +1,4 @@
-import { History } from 'lucide-react'
+import { History, Lock } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { GoalArt } from '@/components/brand/GoalArt'
 import { Button, ErrorMessage, Sheet, TextField } from '@/components/ui'
@@ -7,7 +7,6 @@ import { getErrorMessage } from '@/lib/errors'
 import { showToast } from '@/lib/toast'
 import { parseWeight, WEIGHT_RANGE_ERROR } from '@/lib/weight'
 import { formatWeight } from './formatWeight'
-import { PrivateWeightNote } from './PrivateWeightNote'
 import { useHiddenWeight } from './useHiddenWeight'
 import { useWeekWeight } from './useWeekWeight'
 import { WaterGoalTile } from './WaterGoalTile'
@@ -116,7 +115,9 @@ export function WeightSheet({ onClose, onIgnore }: WeightSheetProps) {
           </div>
         )}
 
-        <PrivateWeightNote />
+        <p className="flex items-center justify-center gap-1.5 text-body-sm text-on-surface-variant">
+          <Lock className="size-3.5 shrink-0" aria-hidden /> Só você vê o seu peso
+        </p>
       </form>
     </Sheet>
   )

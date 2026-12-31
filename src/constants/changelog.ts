@@ -32,6 +32,15 @@ export type ChangelogEntry = {
 /** Da mais recente para a mais antiga. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.1.2',
+    date: '2026-12-30',
+    title: 'Metas pessoais mais compactas',
+    changes: [
+      { kind: 'Melhoria', text: 'Metas pessoais ocupam bem menos espaço no Perfil: dois botões e, depois de preencher, um card só com a meta de água e o peso.' },
+      { kind: 'Melhoria', text: 'Nova arte das capivaras no Login, em Criar desafio e no Diário vazio.' },
+    ],
+  },
+  {
     version: '1.1.1',
     date: '2026-12-30',
     title: 'Novas conquistas e metas pessoais de cara nova',

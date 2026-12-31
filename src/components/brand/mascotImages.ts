@@ -19,7 +19,7 @@ export const MASCOT_IMAGES = {
   /** A dupla comemorando com troféu e coração roxo. */
   'goal-reached': { src: goalReachedUrl, width: 400, height: 332 },
   /** A dupla de "toca aqui", com halteres e coração roxo. */
-  training: { src: trainingUrl, width: 400, height: 322 },
+  training: { src: trainingUrl, width: 400, height: 315 },
   /** A dupla pensativa no banco, com a mala de treino e o coração partido ("Tem certeza?"). */
   cancel: { src: cancelUrl, width: 400, height: 361 },
   /** A dupla folheando o álbum de memórias, com troféu e medalhas ao fundo. */
