@@ -33,6 +33,7 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.1.2',
+    date: '2026-12-30',
     title: 'Metas pessoais mais compactas',
     changes: [
       { kind: 'Melhoria', text: 'Metas pessoais ocupam bem menos espaço no Perfil: dois botões e, depois de preencher, um card só com a meta de água e o peso.' },
