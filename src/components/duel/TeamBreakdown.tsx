@@ -13,7 +13,7 @@ type Props = {
   scores: ScoreboardEntry[] | undefined
   /** Placar do casal, de onde sai o bônus de treino junto. */
   teamScore: TeamScore | undefined
-  /** Desafio criado sem bônus não mostra a barra dourada. */
+  /** Desafio criado sem bônus não mostra a barra do bônus. */
   hasBonus: boolean
   /** Quem está vendo: aparece como "Você", com a peça na cor do casal. */
   userId: string

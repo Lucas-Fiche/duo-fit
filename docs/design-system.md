@@ -66,8 +66,8 @@ Nos gráficos, as cores vêm de `src/constants/chartColors.ts`.
   (`TodayTeamHeader`, sem pílula); adversário só tem "Ver treino" ou relógio.
 - **Placar do Duelo** (`src/features/home/duel/`): `TugOfWarTeams`, VS dourado, barra `TugBar`, fotos sobrepostas (`AvatarPair size="duel"`: 80px, 72px abaixo de 390px de tela e 56px abaixo de 360px) e, por
   casal, uma bandeja cinza com uma peça tátil por pessoa, na ordem das fotos (`TeamBreakdown`, também no Resultado, sem a bandeja): pontos grandes na cor do casal e nome
-  embaixo; a de "Você" fica na cor suave do casal (`selfBorder`). Embaixo, a barra do bônus com dois corações (`TogetherBonusBar`): dourada no meu casal,
-  dourado claro no adversário, cinza sem bônus. Cantos de 10 a 12px, para não virar pílula. O número é de pontos, não de treinos. O meu casal fica sempre à esquerda; as
+  embaixo; a de "Você" fica na cor suave do casal (`selfBorder`). Embaixo, a barra do bônus com dois corações (`TogetherBonusBar`), no rosa do Treino em Casal do Feed: forte no meu casal,
+  claro no adversário, cinza sem bônus (nunca dourada: competiria com o Prêmio do Duelo, logo abaixo). Cantos de 10 a 12px, para não virar pílula. O número é de pontos, não de treinos. O meu casal fica sempre à esquerda; as
   linhas dos dois lados ficam alinhadas (`grid-rows-subgrid`) mesmo com um nome maior.
 - **Prêmio do Duelo na Home** (`DuelPrizeCard`): único card dourado (`gold-soft` → `gold-tint`), com um reflexo só, que dá 3 voltas lentas (7 s cada) na borda e some
   (`.prize-shine`); depois fica só o halo, que respira de leve (`.prize-glow`; parado com `prefers-reduced-motion`). É destaque: não repita o brilho em outros cards.

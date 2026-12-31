@@ -8,14 +8,14 @@ type Props = {
   isMyTeam: boolean
 }
 
-/** Barra do bônus de treino junto: dourada no meu casal, dourado claro no adversário e apagada sem bônus. */
+/** Barra do bônus de treino junto, no rosa do Treino em Casal do Feed: forte no meu casal, claro no adversário e cinza sem bônus. */
 export function TogetherBonusBar({ points, isMyTeam }: Props) {
   const hasPoints = points > 0
   const tone = !hasPoints
     ? 'border-outline-variant bg-surface-container text-on-surface-variant'
     : isMyTeam
-      ? 'border-gold-shade bg-gold text-on-warning-container'
-      : 'border-gold-line bg-gold-tint text-on-warning-container'
+      ? 'border-pink-shade bg-pink-accent text-white'
+      : 'border-pink-line bg-pink-tint text-pink'
 
   return (
     <p
