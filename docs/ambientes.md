@@ -207,13 +207,10 @@ o comando é digitado inteiro, com o ref dela em `--remote=<ref>`. O `--` depois
 o resto para a CLI (ex.: `npm run db:push -- --dry-run`). Não acrescente `--remote=<ref>` a um script
 `db:*`: a CLI recusa `--remote` repetido.
 
-### Versão em desenvolvimento: 1.1.1
+### Versão em produção: 1.1.1
 
-A 1.1.0 (Duelo entre Casais) está em produção desde 28/12/2026. A 1.1.1 está na `develop` e **tem quatro migrations**, que
-precisam estar em produção **antes** do merge: `20261231050000`, `20261231060000`, `20261231070000` e `20261231080000`
-(conquistas novas e permanentes, e mascotes brasileiros). A `send-push` e as variáveis da Vercel não mudam.
-Para lançar: aplicar as quatro em dev e em produção, conferir a `date` no bloco dela em `src/constants/changelog.ts`,
-testar no celular e fazer o merge `develop` → `main`.
+A 1.1.1 está em produção desde 30/12/2026, com as migrations até `20261231080000`. Não há versão nova em desenvolvimento.
+Ao começar a próxima, anote aqui se ela tem migration: a migration vai para dev e produção **antes** do merge `develop` → `main`.
 
 ### Cuidados
 
